@@ -5,8 +5,8 @@ import { fetchCartsBoard, type CartsRow } from "@/lib/algecarts/leaderboard";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 /**
- * The Alge Carts board under the stage: the top ten by smashes, with the bots
- * on it until ten students have raced. `refresh` changes after each match.
+ * The Alge Carts board under the stage: the top ten by smashes, and the
+ * student's own row below when they are further down. `refresh` changes after each match.
  */
 export function CartsLeaderboard({ userId, refresh }: { userId: string | null; refresh: number }) {
   const [rows, setRows] = useState<CartsRow[] | null>(null);

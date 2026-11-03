@@ -5,7 +5,8 @@ import { publicLeaderboardName } from "@/lib/leaderboard";
  * The Alge Carts board: smashes, wins and matches per racer, bots included.
  * Students write their own row from their kart profile; the tab hosting a
  * lobby adds each match's bot results to the bots' rows. The board shows the
- * top ten, with bots filling whatever seats students have not taken yet.
+ * top ten by smashes, everyone ranked the same way, plus the student's own row
+ * when they are further down.
  * See supabase/schema-2026-10-31-carts-leaderboard.sql.
  */
 
@@ -46,19 +47,28 @@ export function canWriteBoard(userId: string): boolean {
 export async function fetchCartsBoard(userId: string | null): Promise<{ rows: CartsRow[]; error: string | null }> {
   const supabase = createClient();
   if (!supabase) return { rows: [], error: null };
-  const { data, error } = await supabase.from(TABLE).select(COLS).order("smashes", { ascending: false }).order("wins", { ascending: false }).limit(60);
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select(COLS)
+    .order("smashes", { ascending: false })
+    .order("wins", { ascending: false })
+    .order("matches", { ascending: false })
+    .order("name", { ascending: true })
+    .limit(BOARD_SIZE);
   if (error) return { rows: [], error: error.message };
-  const all = (data ?? []) as DbRow[];
-  const people = all.filter((r) => !r.is_bot);
-  const bots = all.filter((r) => r.is_bot);
-  // Students first; bots fill the seats left, never pushing a student off.
-  const picked = [...people.slice(0, BOARD_SIZE), ...bots.slice(0, Math.max(0, BOARD_SIZE - Math.min(people.length, BOARD_SIZE)))];
-  picked.sort((a, b) => b.smashes - a.smashes || b.wins - a.wins || b.matches - a.matches || a.name.localeCompare(b.name));
   const me = userId ? `u:${userId}` : null;
-  return {
-    rows: picked.map((r, i) => ({ key: r.key, name: r.name, isBot: r.is_bot, smashes: r.smashes, wins: r.wins, matches: r.matches, bestStreak: r.best_streak, xp: r.xp, rank: i + 1, isMe: r.key === me })),
-    error: null,
-  };
+  const toRow = (r: DbRow, rank: number): CartsRow => ({ key: r.key, name: r.name, isBot: r.is_bot, smashes: r.smashes, wins: r.wins, matches: r.matches, bestStreak: r.best_streak, xp: r.xp, rank, isMe: r.key === me });
+  const rows = ((data ?? []) as DbRow[]).map((r, i) => toRow(r, i + 1));
+  // Off the top ten, the student still sees their own row and where it stands.
+  if (me && !rows.some((r) => r.isMe)) {
+    const { data: mine } = await supabase.from(TABLE).select(COLS).eq("key", me).maybeSingle();
+    if (mine) {
+      const own = mine as DbRow;
+      const { count } = await supabase.from(TABLE).select("key", { count: "exact", head: true }).gt("smashes", own.smashes);
+      rows.push(toRow(own, Math.max(BOARD_SIZE + 1, (count ?? BOARD_SIZE) + 1)));
+    }
+  }
+  return { rows, error: null };
 }
 
 /** The student's own row, from the kart profile on this device. */
