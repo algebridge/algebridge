@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { courseOfUnit, getUnit, isUnitVisible, visibleUnits } from "@/data/curriculum";
+import { notFound } from "next/navigation";
+import { allUnits, courseOfUnit, getUnit, isUnitVisible } from "@/data/curriculum";
+import { Algebra2Gate } from "@/components/Algebra2Gate";
 import { CourseGate } from "@/components/CourseGate";
 import { UnitPath } from "@/components/UnitPath";
 import { UnitArena } from "@/components/UnitArena";
@@ -12,7 +13,7 @@ import { hueVars, unitHue } from "@/lib/hues";
 import { Icon } from "@/components/Icon";
 
 export function generateStaticParams() {
-  return visibleUnits().map((unit) => ({ unitId: unit.id }));
+  return allUnits().map((unit) => ({ unitId: unit.id }));
 }
 
 /** The tab says which unit, for a teacher with many open. */
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ unitId: s
   const { unitId } = await params;
   const unit = getUnit(unitId);
   if (!unit) return {};
-  return { title: `Unit ${unit.number}: ${unit.title}` };
+  return { title: `Unit ${unit.number}: ${unit.title}`, ...(isUnitVisible(unitId) ? {} : { robots: { index: false, follow: false } }) };
 }
 
 export default async function UnitPage({
@@ -31,12 +32,11 @@ export default async function UnitPage({
   const { unitId } = await params;
   const unit = getUnit(unitId);
   if (!unit) notFound();
-  if (!isUnitVisible(unitId)) redirect("/");
   const course = courseOfUnit(unitId);
   const units = course?.units ?? [];
   const home = course?.id === "algebra-2" ? "/algebra-2" : "/";
 
-  return (
+  const page = (
     <div className="space-y-6" style={hueVars(unitHue(unit.id))}>
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
         <Link href={home} className="-my-1 inline-block rounded px-0.5 py-1 hover:text-bridge-600">{course?.id === "algebra-2" ? "AlgeBridge 2" : "Home"}</Link>
@@ -87,4 +87,6 @@ export default async function UnitPage({
       <QuoteCard quote={quoteForUnit(unit.id)} variant="banner" />
     </div>
   );
+  // A hidden course (Algebra 2) opens for Ivan's accounts only; everyone else goes home.
+  return isUnitVisible(unitId) ? page : <Algebra2Gate>{page}</Algebra2Gate>;
 }

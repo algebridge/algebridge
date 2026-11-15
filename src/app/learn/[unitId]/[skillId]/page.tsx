@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { getSkill, getUnit, isUnitVisible, visibleUnits } from "@/data/curriculum";
+import { notFound } from "next/navigation";
+import { allUnits, getSkill, getUnit, isUnitVisible } from "@/data/curriculum";
 import { LearnContent } from "@/components/LearnContent";
+import { Algebra2Gate } from "@/components/Algebra2Gate";
 
 export function generateStaticParams() {
-  return visibleUnits().flatMap((unit) =>
+  return allUnits().flatMap((unit) =>
     unit.skills.map((skill) => ({
       unitId: unit.id,
       skillId: skill.id,
@@ -22,7 +23,8 @@ export async function generateMetadata({
   const unit = getUnit(unitId);
   const skill = getSkill(unitId, skillId);
   if (!unit || !skill) return {};
-  return { title: `${skill.title}, Unit ${unit.number}` };
+  // A hidden course's pages stay out of search.
+  return { title: `${skill.title}, Unit ${unit.number}`, ...(isUnitVisible(unitId) ? {} : { robots: { index: false, follow: false } }) };
 }
 
 export default async function LearnPage({
@@ -34,9 +36,9 @@ export default async function LearnPage({
   const unit = getUnit(unitId);
   const skill = getSkill(unitId, skillId);
 
-  // A hidden course's pages, and its old lesson links, go home.
-  if (unit && !isUnitVisible(unitId)) redirect("/");
   if (!unit || !skill) notFound();
 
-  return <LearnContent unit={unit} skill={skill} unitId={unitId} skillId={skillId} />;
+  const page = <LearnContent unit={unit} skill={skill} unitId={unitId} skillId={skillId} />;
+  // A hidden course (Algebra 2) opens for Ivan's accounts only; everyone else goes home.
+  return isUnitVisible(unitId) ? page : <Algebra2Gate>{page}</Algebra2Gate>;
 }

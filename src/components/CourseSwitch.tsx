@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { COURSES, SHOW_ALGEBRA_2, courseOfUnit, type CourseId } from "@/data/curriculum";
 import { Icon } from "@/components/Icon";
+import { useAlgebra2Access } from "@/components/Algebra2Gate";
 
 const KEY = "algebridge:course";
 
@@ -13,8 +14,11 @@ const ALL_COURSE_LINKS: { id: CourseId; name: string; subject: string; href: str
   { id: "algebra-1", name: "AlgeBridge 1", subject: "Algebra 1", href: "/" },
   { id: "algebra-2", name: "AlgeBridge 2", subject: "Algebra 2", href: "/algebra-2" },
 ];
-/** The courses the menu offers: Algebra 1 only while SHOW_ALGEBRA_2 is off. */
-const COURSE_LINKS = ALL_COURSE_LINKS.filter((c) => c.id !== "algebra-2" || SHOW_ALGEBRA_2);
+/** The courses the menu offers: Algebra 1 only while SHOW_ALGEBRA_2 is off, except to Ivan's accounts (early-access.ts). */
+function useCourseLinks() {
+  const a2 = useAlgebra2Access() === "open";
+  return ALL_COURSE_LINKS.filter((c) => c.id !== "algebra-2" || SHOW_ALGEBRA_2 || a2);
+}
 
 /** The course a page belongs to, or null for a page outside both (games, house). */
 function courseOfPath(pathname: string | null): CourseId | null {
@@ -34,6 +38,7 @@ export function useCurrentCourse(): CourseId {
   const pathname = usePathname();
   const here = courseOfPath(pathname);
   const [last, setLast] = useState<CourseId>("algebra-1");
+  const a2 = useAlgebra2Access() === "open";
 
   useEffect(() => {
     try {
@@ -45,8 +50,8 @@ export function useCurrentCourse(): CourseId {
   }, [here]);
 
   const course = here ?? last;
-  // A remembered Algebra 2 falls back to Algebra 1 while Algebra 2 is hidden.
-  return course === "algebra-2" && !SHOW_ALGEBRA_2 ? "algebra-1" : course;
+  // A remembered Algebra 2 falls back to Algebra 1 while Algebra 2 is hidden, except for Ivan.
+  return course === "algebra-2" && !SHOW_ALGEBRA_2 && !a2 ? "algebra-1" : course;
 }
 
 /**
@@ -55,6 +60,7 @@ export function useCurrentCourse(): CourseId {
  */
 export function CourseSwitch({ size = "base", className = "" }: { size?: "base" | "lg"; className?: string }) {
   const current = useCurrentCourse();
+  const COURSE_LINKS = useCourseLinks();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
