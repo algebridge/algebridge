@@ -58,7 +58,7 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["dimensional-analysis"],
         generatorKey: "unit-conversion",
         problems: [
-          { id: "u1-p4", type: "numeric", prompt: "A movie marathon lasts 2.5 hours. How many seconds is that?", hint: "1 hour = 3600 seconds.", answer: 9000, explanation: "2.5 h × 60 min/h = 150 min → 150 min × 60 s/min = 9000 seconds" },
+          { id: "u1-p4", type: "numeric", prompt: "A movie marathon lasts 2.5 hours. How many seconds is that?", hint: "1 hour = 60 minutes, and 1 minute = 60 seconds, so 1 hour = 3,600 seconds.", answer: 9000, explanation: "2.5 h × 60 min/h = 150 min → 150 min × 60 s/min = 9000 seconds" },
           { id: "u1-p5", type: "error-analysis", prompt: "A student changed a 5 km race to centimeters. Find the error in the work.", hint: "Check each conversion factor: is it right side up?", wrongStepIndex: 2, steps: ["Start with 5 km.", "5 km × 1000 m/km = 5000 m", "5000 m × 1 m/100 cm = 50 cm"], explanation: "Step 3 has the factor upside down: meters must be on the bottom to cancel. 5000 m × 100 cm/m = 500,000 cm." },
         ],
       },
@@ -70,7 +70,7 @@ export const units: Unit[] = [
         keyIdea: "Identify what units you start with and what units you need.",
         video: SKILL_VIDEOS["unit-word-problems"],
         problems: [
-          { id: "u1-p6", type: "numeric", prompt: "A recipe needs 750 mL of milk. How many liters is that?", hint: "1000 mL = 1 L", answer: 0.75, explanation: "1000 mL = 1 L, so divide the milliliters by 1000 → 750 ÷ 1000 = 0.75 liters" },
+          { id: "u1-p6", type: "numeric", prompt: "A recipe needs 750 mL of milk. How many liters of milk does it need?", hint: "1,000 mL = 1 L, so divide the milliliters by 1,000.", answer: 0.75, explanation: "1000 mL = 1 L, so divide the milliliters by 1000 → 750 ÷ 1000 = 0.75 liters" },
           { id: "u1-p7", type: "multiple-choice", prompt: "You drive 150 miles using 5 gallons of gas. What is your fuel efficiency, in miles per gallon?", hint: "miles per gallon = miles ÷ gallons", answer: "30 mpg", choices: ["30 mpg", "750 mpg", "0.033 mpg", "155 mpg"], explanation: "miles per gallon means miles ÷ gallons → 150 ÷ 5 = 30 mpg" },
         ],
       },
@@ -106,7 +106,7 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["two-step-equations"],
         generatorKey: "two-step",
         problems: [
-          { id: "e2-p1", type: "numeric", prompt: "Solve for x: 3x + 5 = 20", hint: "Subtract 5, then divide by 3.", answer: 5, explanation: "3x = 20 − 5 = 15 → x = 15 ÷ 3 = 5" },
+          { id: "e2-p1", type: "numeric", prompt: "Solve for x: 3x + 5 = 20", hint: "Undo the + 5 by subtracting 5 from both sides. Then undo the × 3 by dividing both sides by 3.", answer: 5, explanation: "3x = 20 − 5 = 15 → x = 15 ÷ 3 = 5" },
           { id: "e2-p2", type: "step-order", prompt: "Put these steps in the correct order to solve 2x − 8 = 14:", hint: "Undo subtraction before division.", correctOrder: [0, 1, 2], steps: ["Add 8 to both sides: 2x = 22", "Divide both sides by 2: x = 11", "Check: 2(11) − 8 = 14 ✓"], explanation: "Add/subtract first, then multiply/divide." },
           { id: "e2-p3", type: "numeric", prompt: "Solve for x: −2x + 10 = 4", hint: "Subtract 10, then divide by −2.", answer: 3, explanation: "−2x = 4 − 10 = −6 → x = −6 ÷ (−2) = 3" },
         ],
@@ -119,7 +119,7 @@ export const units: Unit[] = [
         keyIdea: "Simplify each side first (distribute, combine like terms), then solve.",
         video: SKILL_VIDEOS["multi-step-equations"],
         problems: [
-          { id: "e3-p1", type: "numeric", prompt: "Solve for x: 2(x + 3) = 16", hint: "Divide by 2 first, or distribute.", answer: 5, explanation: "x + 3 = 16 ÷ 2 = 8 → x = 8 − 3 = 5" },
+          { id: "e3-p1", type: "numeric", prompt: "Solve for x: 2(x + 3) = 16", hint: "Divide both sides by 2 first, or distribute the 2.", answer: 5, explanation: "x + 3 = 16 ÷ 2 = 8 → x = 8 − 3 = 5" },
           { id: "e3-p2", type: "numeric", prompt: "Solve for x: 3x + 2 = x + 10", hint: "Get all x terms on one side.", answer: 4, explanation: "subtract x from both sides: 2x + 2 = 10 → 2x = 10 − 2 = 8 → x = 8 ÷ 2 = 4" },
           { id: "e3-p3", type: "error-analysis", prompt: "Find the error in this solution of 2(x + 4) = 18.", hint: "Check the distribution step.", wrongStepIndex: 0, steps: ["2x + 4 = 18", "2x = 14", "x = 7"], explanation: "Distribute: 2x + 8 = 18, not 2x + 4." },
         ],
@@ -303,7 +303,7 @@ export const units: Unit[] = [
         keyIdea: "Add or subtract equations so one variable cancels out.",
         video: SKILL_VIDEOS["elimination"],
         problems: [
-          { id: "s3-p1", type: "numeric", prompt: "Solve: x + y = 10 and x − y = 4. What is x?", hint: "Add the two equations.", answer: 7, explanation: "add the equations, so y cancels: (x + y) + (x − y) = 10 + 4 → 2x = 14 → x = 14 ÷ 2 = 7" },
+          { id: "s3-p1", type: "numeric", prompt: "Solve: x + y = 10 and x − y = 4. What is x?", hint: "Add the two equations so y cancels.", answer: 7, explanation: "add the equations, so y cancels: (x + y) + (x − y) = 10 + 4 → 2x = 14 → x = 14 ÷ 2 = 7" },
           { id: "s3-p2", type: "step-order", prompt: "Order the steps to solve: 2x + 3y = 12 and 4x − 3y = 6", hint: "Add to eliminate y.", correctOrder: [0, 1, 2, 3], steps: ["Add equations: 6x = 18", "Solve: x = 3", "Substitute x = 3 into first equation", "Solve for y: y = 2"], explanation: "Adding eliminates y immediately." },
         ],
       },

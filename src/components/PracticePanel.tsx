@@ -974,9 +974,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         !revealed &&
         problem?.type === "multiple-choice" &&
         problem.choices &&
-        /^[1-9]$/.test(e.key)
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        /^[1-9a-i]$/i.test(e.key)
       ) {
-        const choice = problem.choices[Number(e.key) - 1];
+        // Choices are labeled A, B, C, D (Nov 2026 tutor review: that is how class and tests label them); 1-4 still work.
+        const k = e.key.toLowerCase();
+        const choice = problem.choices[/\d/.test(k) ? Number(k) - 1 : k.charCodeAt(0) - 97];
         if (choice && !eliminated.includes(choice)) setSelectedChoice(choice);
       }
     }
@@ -1463,7 +1468,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
                             : "border border-slate-300 text-slate-400"
                     }`}
                   >
-                    {isAnswer ? <Icon name="check" size={12} /> : out ? <Icon name="close" size={11} /> : i + 1}
+                    {isAnswer ? <Icon name="check" size={12} /> : out ? <Icon name="close" size={11} /> : String.fromCharCode(65 + i)}
                   </span>
                   <span className={out ? "line-through decoration-red-300" : ""}>
                     <MathText text={choice} />
@@ -1472,7 +1477,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               );
             })}
             {/* Keyboard tips only where there is a keyboard: not on phones or touch screens. */}
-            <p className="hidden text-xs text-slate-400 sm:block [@media(hover:none)]:hidden">Tip: press 1-{problem.choices.length} to pick an answer.</p>
+            <p className="hidden text-xs text-slate-400 sm:block [@media(hover:none)]:hidden">Tip: press A-{String.fromCharCode(64 + problem.choices.length)} to pick an answer.</p>
           </div>
         )}
 

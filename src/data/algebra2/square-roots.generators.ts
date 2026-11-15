@@ -172,7 +172,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const k = randInt(2, 15);
         const n = k * k;
         return mcCard(
-          `What is √(−${n}) in the real numbers?`,
+          `Is √(−${n}) a real number? If it is, pick its value. If it is not, pick "Not a real number".`,
           `Look for a real number whose square is −${n}. Try ${k} and -${k}.`,
           "Not a real number",
           [

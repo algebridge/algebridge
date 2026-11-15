@@ -116,7 +116,7 @@ export type Picture =
   | (Base & { kind: "tape"; rows: TapeRow[] })
   | (Base & { kind: "area"; cols: string[]; rows: string[]; cells: (string | null)[][] })
   | (Base & { kind: "table"; corner: string; cols: string[]; rows: string[]; cells: (string | null)[][]; totals?: boolean })
-  | (Base & { kind: "dots"; values: number[] })
+  | (Base & { kind: "dots"; values: number[]; box?: { q1: number; median: number; q3: number } })
   | (Base & { kind: "terms"; terms: { label: string; value: string | null }[]; steps: (string | null)[] })
   | (Base & { kind: "rect"; width: string; height: string; inside: string })
   | (Base & { kind: "chain"; start: string; startBottom?: string; factors: { top: string; bottom: string }[]; result: string })
@@ -880,6 +880,78 @@ function tableFor(prompt: string): Picture | null {
   };
 }
 
+/**
+ * x and y readings as an x | y table, the way class teaches these (Nov 2026 tutor review), with the asked
+ * x as a blank column: "When x is 0, 1, 2, 3, y is ..." or "y is a when x = 0 and b when x = 2".
+ */
+function xyTableFor(prompt: string): Picture | null {
+  const p = plain(prompt);
+  const at = p.match(/what is y when x = (-?\d+)/i);
+  const xs = listAfter(prompt, /When x is/);
+  const ys = listAfter(prompt, /y is/);
+  let cols: number[];
+  let vals: (number | null)[];
+  if (xs && ys && xs.length === ys.length && xs.length >= 2) {
+    cols = [...xs];
+    vals = [...ys];
+  } else {
+    const two = p.match(/y is (-?\d+) when x = (-?\d+) and (-?\d+) when x = (-?\d+)/);
+    if (!two) return null;
+    const [y0, x0, y1, x1] = two.slice(1).map(Number);
+    if (!(x1 > x0) || x1 - x0 > 6) return null;
+    cols = Array.from({ length: x1 - x0 + 1 }, (_, k) => x0 + k);
+    vals = cols.map((x) => (x === x0 ? y0 : x === x1 ? y1 : null));
+  }
+  if (at) {
+    const x = Number(at[1]);
+    if (!cols.includes(x)) {
+      // Fill the steps up to a near x so the pattern can be carried there; a far x gets one column after a gap.
+      if (x > cols[cols.length - 1] && x - cols[cols.length - 1] <= 3) {
+        for (let k = cols[cols.length - 1] + 1; k <= x; k++) {
+          cols.push(k);
+          vals.push(null);
+        }
+      } else {
+        // NaN marks the gap, drawn as "...".
+        if (x > cols[cols.length - 1]) {
+          cols.push(NaN);
+          vals.push(NaN);
+        }
+        cols.push(x);
+        vals.push(null);
+      }
+    }
+  }
+  if (cols.length > 9) return null;
+  return {
+    kind: "table",
+    title: vals.some((v) => v === null)
+      ? "The readings as a table. Find the step from one x to the next, then carry it to the blank."
+      : "The readings as a table. Compare the steps from one x to the next: the same amount added, or the same number multiplied?",
+    reveals: false,
+    corner: "",
+    cols: cols.map(() => ""),
+    rows: ["x", "y"],
+    cells: [cols.map((x) => (Number.isNaN(x) ? "..." : fmt(x))), vals.map((v) => (v === null ? null : Number.isNaN(v) ? "..." : fmt(v)))],
+    totals: false,
+  };
+}
+
+/** Quartiles with the middle value left out of both halves, as the practice problems teach. */
+function quartiles(values: number[]): { q1: number; median: number; q3: number } {
+  const s = [...values].sort((a, b) => a - b);
+  const mid = (xs: number[]) => (xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2);
+  const half = Math.floor(s.length / 2);
+  return { q1: mid(s.slice(0, half)), median: mid(s), q3: mid(s.slice(s.length - half)) };
+}
+
+/** A data set as a box plot over its dots, for quartile, IQR and fence questions (Nov 2026 tutor review). */
+function boxPlotFor(prompt: string): Picture | null {
+  const dots = dotsFor(prompt);
+  if (!dots || dots.kind !== "dots" || dots.values.length < 5) return null;
+  return { ...dots, title: "The data as dots, with the box plot above: the box runs from Q1 to Q3, the line inside is the median.", reveals: true, box: quartiles(dots.values) };
+}
+
 /** A data set as a dot plot. */
 function dotsFor(prompt: string): Picture | null {
   const values =
@@ -1415,19 +1487,37 @@ function buildBase(skillId: string, prompt: string): Picture | null {
     case "factoring-special":
       return areaFor(skillId, prompt) ?? rectFor(prompt);
     case "completing-square":
+      // Solving "by completing the square" gets the box model too, the way it is taught (Nov 2026 tutor review);
+      // the parabola gave the roots away.
+      if (/completing the square/i.test(prompt)) {
+        const tiles = tilesFor(prompt);
+        if (!tiles) return graphRelations(prompt, "The parabola.") ?? parabolaOfEquation(prompt);
+        // A side of the box (b/2) can be a root itself, as in x² − 2x − 3 = 0; then it waits for a first try.
+        const eq = plain(prompt).replace(/²/g, "^2").match(/x\^2 ([+-]) (\d+)x(?: ([+-]) (\d+))? = 0/);
+        if (eq && tiles.kind === "area") {
+          const b = (eq[1] === "-" ? -1 : 1) * Number(eq[2]);
+          const c = eq[4] ? (eq[3] === "-" ? -1 : 1) * Number(eq[4]) : 0;
+          const disc = b * b - 4 * c;
+          const roots = disc >= 0 ? [(-b - Math.sqrt(disc)) / 2, (-b + Math.sqrt(disc)) / 2] : [];
+          const shown = [...tiles.cols, ...tiles.rows].map(Number).filter(Number.isFinite);
+          if (roots.some((r) => shown.some((v) => Math.abs(v - r) < 1e-9 || Math.abs(v + r) < 1e-9))) return { ...tiles, reveals: true };
+        }
+        return tiles;
+      }
       return /Complete the square|Write x|vertex form/i.test(prompt) ? tilesFor(prompt) : graphRelations(prompt, "The parabola.") ?? parabolaOfEquation(prompt) ?? tilesFor(prompt);
     case "center-spread":
-      return dotsFor(prompt);
+      return /IQR|interquartile|quartile|Q1|Q3|fence/i.test(prompt) ? boxPlotFor(prompt) : dotsFor(prompt);
     case "two-way-tables":
       return tableFor(prompt);
     case "function-transformations":
       return transformFor(prompt);
     case "linear-vs-exponential": {
       const t = tablesIn(prompt)[0];
-      const xs = t ? t[0].cells.map(Number) : listAfter(prompt, /When x is/);
-      const ys = t ? t[1]?.cells.map(Number) : listAfter(prompt, /y is/);
-      if (xs?.some((v) => !Number.isFinite(v)) || ys?.some((v) => !Number.isFinite(v))) return null;
-      if (xs && ys && xs.length === ys.length) return plane("The table's points.", false, { points: xs.map((x, i) => ({ x, y: ys[i], tone: 0 as Tone })) }, { xs, ys });
+      if (!t) return xyTableFor(prompt);
+      const xs = t[0].cells.map(Number);
+      const ys = t[1]?.cells.map(Number);
+      if (xs.some((v) => !Number.isFinite(v)) || ys?.some((v) => !Number.isFinite(v))) return null;
+      if (ys && xs.length === ys.length) return plane("The table's points.", false, { points: xs.map((x, i) => ({ x, y: ys[i], tone: 0 as Tone })) }, { xs, ys });
       return null;
     }
     default:
@@ -1456,7 +1546,8 @@ export function pictureFor(skillId: string, prompt: string): Picture | null {
   try {
     const pic = build(skillId, prompt);
     if (!pic) return null;
-    if (!EXPLAINS.has(pic.kind)) return null;
+    // A dot plot only repeats the list, but one with its box plot shows the quartiles' structure.
+    if (!EXPLAINS.has(pic.kind) && !(pic.kind === "dots" && pic.box)) return null;
     if (pic.kind === "plane") {
       const ok = [...pic.x, ...pic.y].every(Number.isFinite) && pic.x[1] > pic.x[0] && pic.y[1] > pic.y[0];
       if (!ok || (!pic.curves.length && !pic.points.length && !pic.vlines.length)) return null;

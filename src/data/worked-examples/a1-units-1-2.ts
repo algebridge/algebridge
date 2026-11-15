@@ -67,7 +67,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A speed in new units",
       plan: "We have a speed in miles per hour and want feet per minute. Both units change, so we multiply by two fractions equal to 1: one turns miles into feet, one turns hours into minutes.",
-      card: { type: "numeric", prompt: "A cyclist rides at 15 miles per hour. How many feet per minute is that? (1 mile = 5,280 ft)", answer: 1320 },
+      card: { type: "numeric", prompt: "A cyclist rides at 15 miles per hour. How fast is that in feet per minute? (1 mile = 5,280 ft)", answer: 1320 },
       steps: [
         { work: "15 mi/h × 5,280 ft / 1 mi", why: "1 mile is 5,280 feet, so this fraction equals 1. Miles on top cancel the miles on the bottom of the fraction, leaving feet per hour." },
         { work: "15 × 5,280 = 79,200 ft/h", why: "10 × 5,280 is 52,800 and 5 × 5,280 is 26,400, which add to 79,200. The cyclist covers 79,200 feet each hour." },
@@ -93,7 +93,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Each lap is 400 meters and there are 9 laps. We find the total in meters, then change meters to kilometers, where 1 km = 1,000 m.",
       card: {
         type: "numeric",
-        prompt: "One lap of a running track is 400 meters. You run 9 laps. How many kilometers is that? Write your answer as a decimal.",
+        prompt: "One lap of a running track is 400 meters. You run 9 laps. How many kilometers did you run? Write your answer as a decimal.",
         answer: 3.6,
       },
       steps: [
@@ -146,7 +146,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Kilometers per hour to meters per second",
       plan: "We have a speed in kilometers per hour and want meters per second. We change kilometers to meters on top, then hours to seconds on the bottom.",
-      card: { type: "numeric", prompt: "A cyclist rides at 36 kilometers per hour. How many meters per second is that?", answer: 10 },
+      card: { type: "numeric", prompt: "A cyclist rides at 36 kilometers per hour. How fast is that in meters per second?", answer: 10 },
       steps: [
         { work: "36 km/h × 1,000 m / 1 km = 36,000 m/h", why: "1 kilometer is 1,000 meters, so this fraction equals 1. Kilometers cancel, so the cyclist goes 36,000 meters each hour." },
         { work: "36,000 m/h × 1 h / 3,600 s", why: "1 hour is 60 × 60 = 3,600 seconds, so this fraction equals 1. The hour on the bottom of the speed cancels, leaving meters per second." },
@@ -158,7 +158,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Changing both units of a rate",
       plan: "Both units change: centimeters to meters and seconds to minutes. We multiply by one fraction equal to 1 for each change.",
-      card: { type: "numeric", prompt: "A toy car rolls 25 centimeters per second. How many meters per minute is that?", answer: 15 },
+      card: { type: "numeric", prompt: "A toy car rolls 25 centimeters per second. How fast is that in meters per minute?", answer: 15 },
       steps: [
         { work: "25 cm/s × 60 s / 1 min", why: "1 minute is 60 seconds, so this fraction equals 1. Seconds cancel, leaving centimeters per minute." },
         { work: "25 × 60 = 1,500 cm/min", why: "In one minute the car rolls for 60 seconds at 25 cm each, so 1,500 cm." },
@@ -210,7 +210,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Liters per hour to milliliters per minute",
       plan: "Both units change: liters to milliliters on top and hours to minutes on the bottom. We multiply by a fraction equal to 1 for each.",
-      card: { type: "numeric", prompt: "A water tank leaks 6 liters per hour. How many milliliters per minute is that?", answer: 100 },
+      card: { type: "numeric", prompt: "A water tank leaks 6 liters per hour. How many milliliters leak per minute?", answer: 100 },
       steps: [
         { work: "6 L/h × 1,000 mL / 1 L = 6,000 mL/h", why: "1 liter is 1,000 milliliters, so this fraction equals 1. Liters cancel: the tank loses 6,000 mL each hour." },
         { work: "6,000 mL/h × 1 h / 60 min", why: "1 hour is 60 minutes, so this fraction equals 1. The hour on the bottom of the rate cancels, leaving milliliters per minute." },
@@ -249,7 +249,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Scaling a recipe",
       plan: "The recipe uses 3 cups for every 10 cookies, and we want 30 cookies. We find how many batches 30 cookies is, then use 3 cups for each batch.",
-      card: { type: "numeric", prompt: "A recipe makes 10 cookies with 3 cups of flour. How many cups of flour do you need for 30 cookies?", answer: 9 },
+      card: { type: "numeric", prompt: "A recipe makes 10 cookies with 3 cups of flour. How many cups of flour does the recipe need for 30 cookies?", answer: 9 },
       steps: [
         { work: "30 cookies ÷ 10 cookies per batch = 3 batches", why: "One batch makes 10 cookies, so dividing 30 by 10 tells how many batches we need. Cookies cancel, leaving batches." },
         { work: "3 batches × 3 cups per batch = 9 cups", why: "Every batch uses the full 3 cups again, so 3 batches use 3 groups of 3 cups. Batches cancel, leaving cups." },

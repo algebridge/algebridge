@@ -30,8 +30,8 @@ export const checks: Record<string, Check> = {
     let m;
     if ((m = p.prompt.match(/^A hiking trail is ([\d.]+) miles long\. You have walked ([\d,]+) feet of it\. How many feet are left\? \(1 mile = 5,280 ft\)$/))) return expectAnswer(p, +m[1] * 5280 - +m[2].replace(/,/g, ""));
     if ((m = p.prompt.match(/^A rug is (\d+) feet long and (\d+) feet wide\. What is its area in square yards\? \(1 yard = 3 feet\)$/))) return expectAnswer(p, (+m[1] * +m[2]) / 9);
-    if ((m = p.prompt.match(/^One lap of a running track is 400 meters\. You run (\d+) laps\. How many kilometers is that\? Write your answer as a decimal\.$/))) return expectAnswer(p, (+m[1] * 400) / 1000);
-    if ((m = p.prompt.match(/^A cyclist rides at (\d+) miles per hour\. How many feet per minute is that\? \(1 mile = 5,280 ft\)$/))) return expectAnswer(p, (+m[1] * 5280) / 60);
+    if ((m = p.prompt.match(/^One lap of a running track is 400 meters\. You run (\d+) laps\. How many kilometers did you run\? Write your answer as a decimal\.$/))) return expectAnswer(p, (+m[1] * 400) / 1000);
+    if ((m = p.prompt.match(/^A cyclist rides at (\d+) miles per hour\. How fast is that in feet per minute\? \(1 mile = 5,280 ft\)$/))) return expectAnswer(p, (+m[1] * 5280) / 60);
     if ((m = p.prompt.match(/^A cooler holds (\d+) liters of water\. How many (\d+)-milliliter bottles can you fill from it\? \(1 L = 1,000 mL\)$/))) {
       const n = (+m[1] * 1000) / +m[2];
       return Number.isInteger(n) ? expectAnswer(p, n) : "the bottles do not come out whole";
@@ -66,7 +66,7 @@ export const checks: Record<string, Check> = {
       if (!Number.isInteger(kg) && !m[3]) return "a decimal answer with no instruction";
       return expectAnswer(p, kg);
     }
-    if ((m = p.prompt.match(/^A toy car rolls (\d+) centimeters per second\. How many meters per minute is that\?$/))) return expectAnswer(p, (+m[1] * 60) / 100);
+    if ((m = p.prompt.match(/^A toy car rolls (\d+) centimeters per second\. How fast is that in meters per minute\?$/))) return expectAnswer(p, (+m[1] * 60) / 100);
     if ((m = p.prompt.match(/^Every song on a playlist is (\d+) seconds long\. How many songs fit in (\d+) hours?\?$/))) {
       const n = (+m[2] * 3600) / +m[1];
       return Number.isInteger(n) ? expectAnswer(p, n) : "the songs do not come out whole";
@@ -79,12 +79,12 @@ export const checks: Record<string, Check> = {
       return expectAnswer(p, kg);
     }
     if ((m = p.prompt.match(/ (\d+) weeks\. How many hours is that\?$/))) return expectAnswer(p, +m[1] * 7 * 24);
-    if ((m = p.prompt.match(/^A cyclist rides at (\d+) kilometers per hour\. How many meters per second/))) {
+    if ((m = p.prompt.match(/^A cyclist rides at (\d+) kilometers per hour\. How fast is that in meters per second\?$/))) {
       const v = (+m[1] * 1000) / 3600;
       return Number.isInteger(v) ? expectAnswer(p, v) : "meters per second is not whole";
     }
     if ((m = p.prompt.match(/^Convert (\d+) meters to millimeters/))) return expectAnswer(p, +m[1] * 1000);
-    if ((m = p.prompt.match(/^A water tank leaks (\d+) liters per hour\. How many milliliters per minute/))) {
+    if ((m = p.prompt.match(/^A water tank leaks (\d+) liters per hour\. How many milliliters leak per minute\?$/))) {
       const v = (+m[1] * 1000) / 60;
       return Number.isInteger(v) ? expectAnswer(p, v) : "milliliters per minute is not whole";
     }
@@ -102,7 +102,7 @@ export const checks: Record<string, Check> = {
   },
   "unit-word-problems": (p) => {
     let m;
-    if ((m = p.prompt.match(/^A recipe makes (\d+) cookies with (\d+) cups of flour\. How many cups of flour do you need for (\d+) cookies\?$/))) return expectAnswer(p, (+m[2] * +m[3]) / +m[1]);
+    if ((m = p.prompt.match(/^A recipe makes (\d+) cookies with (\d+) cups of flour\. How many cups of flour does the recipe need for (\d+) cookies\?$/))) return expectAnswer(p, (+m[2] * +m[3]) / +m[1]);
     if ((m = p.prompt.match(/^You drive (\d+) miles in a car that gets (\d+) miles per gallon\. Gas costs \$([\d.]+) a gallon\. How much does the gas for the trip cost\? \(round to the nearest cent\)$/))) return expectAnswer(p, (+m[1] / +m[2]) * +m[3]);
     if ((m = p.prompt.match(/^A train travels at (\d+) miles per hour\. How many minutes does it take to go (\d+) miles\?$/))) return expectAnswer(p, (+m[2] / +m[1]) * 60);
     if ((m = p.prompt.match(/^A runner finishes (\d+) kilometers in (\d+) minutes\. At the same pace, how many minutes would (\d+) kilometers take\?$/))) return expectAnswer(p, (+m[2] / +m[1]) * +m[3]);

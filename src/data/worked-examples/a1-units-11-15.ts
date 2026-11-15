@@ -216,7 +216,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We want 47 × 53 with no calculator. Both numbers sit 3 away from 50, one below and one above, so we can write them as (50 − 3)(50 + 3) and use a² − b².",
       card: {
         type: "numeric",
-        prompt: "Use (a − b)(a + b) = a² − b² to work out 47 × 53 without a calculator.",
+        prompt: "Use (a − b)(a + b) = a² − b² to work out 47 × 53. Write it as a difference of two squares first.",
         answer: 2491,
       },
       steps: [
@@ -234,7 +234,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We want 62² with no calculator. Splitting 62 into 60 + 2 turns it into the square of a sum, so a² + 2ab + b² gives three easy pieces to add.",
       card: {
         type: "numeric",
-        prompt: "Use (a + b)² = a² + 2ab + b² to work out 62² without a calculator.",
+        prompt: "Use (a + b)² = a² + 2ab + b² to work out 62².",
         answer: 3844,
       },
       steps: [

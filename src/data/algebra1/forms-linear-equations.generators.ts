@@ -128,7 +128,9 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "multiple-choice",
           prompt: `${sc.lead} The points (${sx1}, ${sy1}) and (${sx2}, ${sy2}) are on its graph ${axes}. Which equation is it?`,
-          hint: "Find the slope from the two points first. Then put one point into y = mx + b to find b.",
+          hint: x1 === 0
+            ? `Find the slope from the two points first. Then look at (0, ${y1}): its x is 0, so it is the y-intercept, b = ${y1}.`
+            : "Find the slope from the two points first. Then put one point into y = mx + b to find b. If a point has x = 0, its y is already b.",
           answer: eq,
           choices: mcChoices(eq, cands.map(([pm, pb]) => `y = ${lin(pm, pb)}`)),
           traps: trapsFor(eq, [
@@ -209,7 +211,9 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "multiple-choice",
           prompt: `A line passes through (${x1}, ${y1}) and (${x2}, ${y2}). Which equation is it?`,
-          hint: "Find the slope from the two points first. Then put one point into y = mx + b to find b.",
+          hint: x1 === 0
+            ? `Find the slope from the two points first. Then look at (0, ${y1}): its x is 0, so it is the y-intercept, b = ${y1}.`
+            : "Find the slope from the two points first. Then put one point into y = mx + b to find b. If a point has x = 0, its y is already b.",
           answer: eq,
           choices: mcChoices(eq, wrong),
           traps: trapsFor(eq, [
@@ -221,7 +225,7 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: [
             `m = (${y2} − ${par(y1)}) ÷ (${x2} − ${par(x1)}) = ${y2 - y1} ÷ ${run} = ${m}`,
             `put (${x1}, ${y1}) into y = mx + b: ${y1} = ${m}(${x1}) + b`,
-            x1 === 0 ? `${m}(0) is 0, so b = ${b}` : `${y1} = ${m * x1} + b, so b = ${y1} − ${par(m * x1)} = ${b}`,
+            x1 === 0 ? `x is 0 at (0, ${y1}), so that point is the y-intercept: b = ${b}` : `${y1} = ${m * x1} + b, so b = ${y1} − ${par(m * x1)} = ${b}`,
             `${eq}`,
           ].join(" → "),
         };
@@ -262,7 +266,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "multiple-choice",
           prompt: `A pool holds ${usNum(start)} gallons of water and drains ${rate} gallons each minute. Which equation gives g, the gallons left after t minutes?`,
-          hint: "Start with what is there at t = 0. Each minute takes the same amount away.",
+          hint: "Start with what is there at t = 0. Each minute takes the same amount away, so the slope is negative.",
           answer: eq,
           choices: mcChoices(eq, wrong),
           traps: trapsFor(eq, [
@@ -585,7 +589,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `What is the slope of the line ${twoVar(a2, b2)} = ${c2}? Give it as a whole number or a fraction.`,
-          hint: "Get y by itself: move the x term across, then divide every term by the number on y.",
+          hint: "Solve for y: move the x term across, then divide every term by the number on y. The number multiplying x is the slope.",
           answer: slope,
           traps: trapsFor(slope, [
             trap(a2 / b2, "Moving the x term across the equals sign changes its sign.", 0),

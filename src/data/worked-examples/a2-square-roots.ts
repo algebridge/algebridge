@@ -59,7 +59,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A negative under the root",
       plan: "√(−36) asks for a number whose square is −36. The plan: try the real numbers that could work, 6 and −6, and see what their squares are.",
-      card: { type: "multiple-choice", prompt: "What is √(−36) in the real numbers?", answer: "Not a real number", choices: ["Not a real number", "-6", "6", "±6"] },
+      card: { type: "multiple-choice", prompt: "Is √(−36) a real number? If it is, pick its value. If it is not, pick \"Not a real number\".", answer: "Not a real number", choices: ["Not a real number", "-6", "6", "±6"] },
       steps: [
         { work: "6² = 36", why: "A positive times a positive is positive, so 6 squares to 36, the wrong sign." },
         { work: "(−6)² = 36", why: "A negative times a negative is also positive, so −6 squares to 36 as well." },

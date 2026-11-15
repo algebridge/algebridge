@@ -592,7 +592,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `You have ${coins} coins, all quarters and dimes, worth $${money(cents / 100)}. How many quarters?`,
-          hint: "Work in cents: a quarter is 25 and a dime is 10.",
+          hint: `Work in cents: a quarter is 25 and a dime is 10. Write q + d = ${coins} and 25q + 10d = ${cents}, then solve for q.`,
           answer: quarters,
           traps: trapsFor(quarters, [
             trap(dimes, "That is the number of dimes. The question asks for the quarters.", 1),

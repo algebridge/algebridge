@@ -31,7 +31,7 @@ export const unit: Unit = {
         {
           id: "a2-as-p2",
           type: "numeric",
-          prompt: "Find the sum 3 + 7 + 11 + ... + 43.",
+          prompt: "Find the sum 3 + 7 + 11 + ... + 43. The \"...\" stands for the terms in between, which keep going up by 4.",
           hint: "Count the terms first: n = (43 − 3)/4 + 1. Then S = n(first + last)/2.",
           answer: 253,
           traps: [

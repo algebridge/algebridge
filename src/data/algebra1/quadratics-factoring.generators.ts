@@ -333,7 +333,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Use (a − b)(a + b) = a² − b² to work out ${lo} × ${hi} without a calculator.`,
+          prompt: `Use (a − b)(a + b) = a² − b² to work out ${lo} × ${hi}. Write it as a difference of two squares first.`,
           hint: `${lo} = ${10 * k} − ${d} and ${hi} = ${10 * k} + ${d}. So the product is ${10 * k}² − ${d}².`,
           answer: lo * hi,
           traps: trapsFor(lo * hi, [
@@ -357,7 +357,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `Use (a ${plus ? "+" : "−"} b)² = a² ${plus ? "+" : "−"} 2ab + b² to work out ${v}² without a calculator.`,
+        prompt: `Use (a ${plus ? "+" : "−"} b)² = a² ${plus ? "+" : "−"} 2ab + b² to work out ${v}².`,
         hint: `${v} = ${10 * k} ${plus ? "+" : "−"} ${d}. Square ${10 * k}, ${plus ? "add" : "take away"} 2 × ${10 * k} × ${d}, and add ${d}².`,
         answer: v * v,
         traps: trapsFor(v * v, [

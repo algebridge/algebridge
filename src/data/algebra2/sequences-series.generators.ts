@@ -79,7 +79,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `Find the sum ${listedSum(terms)}.`,
+          prompt: `Find the sum ${listedSum(terms)}.${n > 4 ? ` The "..." stands for the terms in between, which keep going up by ${d}.` : ""}`,
           hint: `The terms go up by ${d}. Count them with n = (last − first)/${d} + 1, then use S = n(first + last)/2.`,
           answer: S,
           traps: trapsFor(S, [

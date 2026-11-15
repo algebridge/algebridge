@@ -61,7 +61,7 @@ export default function checks(h: CheckHelpers): Checks {
     "negative-square-roots": (p) => {
       let m;
       if ((m = p.prompt.match(/^Simplify −√(\d+)\.$/))) return expectAnswer(p, -Math.sqrt(Number(m[1])));
-      if ((m = p.prompt.match(/^What is √\(−(\d+)\) in the real numbers\?$/))) return onlyRight(p, (c) => c === "Not a real number");
+      if ((m = p.prompt.match(/^Is √\(−(\d+)\) a real number\? If it is, pick its value\. If it is not, pick "Not a real number"\.$/))) return onlyRight(p, (c) => c === "Not a real number");
       if ((m = p.prompt.match(/^Evaluate −(\d+)²\.$/))) return expectAnswer(p, -(Number(m[1]) ** 2));
       if ((m = p.prompt.match(/^Evaluate \(−(\d+)\)²\.$/))) return expectAnswer(p, (-Number(m[1])) ** 2);
       if ((m = p.prompt.match(/^How many real solutions does x² = (−?)(\d+) have\?$/))) {

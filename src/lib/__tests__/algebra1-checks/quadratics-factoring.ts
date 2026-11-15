@@ -43,8 +43,8 @@ export const checks: Record<string, Check> = {
   },
   "special-products": (p) => {
     let m;
-    if ((m = p.prompt.match(/^Use \(a − b\)\(a \+ b\) = a² − b² to work out (\d+) × (\d+) without a calculator\.$/))) return expectAnswer(p, +m[1] * +m[2]);
-    if ((m = p.prompt.match(/^Use \(a [+−] b\)² = a² [+−] 2ab \+ b² to work out (\d+)² without a calculator\.$/))) return expectAnswer(p, +m[1] * +m[1]);
+    if ((m = p.prompt.match(/^Use \(a − b\)\(a \+ b\) = a² − b² to work out (\d+) × (\d+)\. Write it as a difference of two squares first\.$/))) return expectAnswer(p, +m[1] * +m[2]);
+    if ((m = p.prompt.match(/^Use \(a [+−] b\)² = a² [+−] 2ab \+ b² to work out (\d+)²\.$/))) return expectAnswer(p, +m[1] * +m[1]);
     return expandCheck(stripAsk(p));
   },
   "factoring-trinomials": (p) => {

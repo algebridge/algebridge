@@ -64,7 +64,7 @@ export const unit: Unit = {
         {
           id: "a2-sr-p4",
           type: "multiple-choice",
-          prompt: "What is √(−49) in the real numbers?",
+          prompt: "Is √(−49) a real number? If it is, pick its value. If it is not, pick \"Not a real number\".",
           hint: "Look for a real number whose square is −49. Try 7 and -7.",
           answer: "Not a real number",
           choices: ["Not a real number", "-7", "7", "±7"],

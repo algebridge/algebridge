@@ -490,11 +490,36 @@ function Dots({ p }: { p: Extract<Picture, { kind: "dots" }> }) {
     return k;
   });
   const tallest = Math.max(...counts.values());
-  const Y = 26 + tallest * 15;
+  // A box plot, when there is one, sits above the dots: labels, then the box and whiskers.
+  const BOX = p.box ? 52 : 0;
+  const Y = 26 + BOX + tallest * 15;
   const H = Y + 30;
   const step = tickStep(max - min);
+  const lo = Math.min(...p.values);
+  const hi = Math.max(...p.values);
+  const by = 24; // top of the box
+  const bh = 20;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-[460px]" role="img" aria-label={p.title} style={{ fontFamily: FONT }}>
+      {p.box && (
+        <g>
+          <line x1={sx(lo)} y1={by + bh / 2} x2={sx(p.box.q1)} y2={by + bh / 2} stroke={INK[0]} strokeWidth="1.6" />
+          <line x1={sx(p.box.q3)} y1={by + bh / 2} x2={sx(hi)} y2={by + bh / 2} stroke={INK[0]} strokeWidth="1.6" />
+          <line x1={sx(lo)} y1={by + 4} x2={sx(lo)} y2={by + bh - 4} stroke={INK[0]} strokeWidth="1.6" />
+          <line x1={sx(hi)} y1={by + 4} x2={sx(hi)} y2={by + bh - 4} stroke={INK[0]} strokeWidth="1.6" />
+          <rect x={sx(p.box.q1)} y={by} width={Math.max(1, sx(p.box.q3) - sx(p.box.q1))} height={bh} fill="rgba(37, 99, 235, 0.1)" stroke={INK[0]} strokeWidth="1.6" rx="2" />
+          <line x1={sx(p.box.median)} y1={by} x2={sx(p.box.median)} y2={by + bh} stroke={INK[0]} strokeWidth="2.2" />
+          {[
+            { x: p.box.q1, label: `Q1 = ${fmt(p.box.q1)}`, anchor: "end" as const },
+            { x: p.box.median, label: `median ${fmt(p.box.median)}`, anchor: "middle" as const },
+            { x: p.box.q3, label: `Q3 = ${fmt(p.box.q3)}`, anchor: "start" as const },
+          ].map((t) => (
+            <text key={t.label} x={sx(t.x) + (t.anchor === "end" ? 2 : t.anchor === "start" ? -2 : 0)} y={t.anchor === "middle" ? by + bh + 13 : by - 7} fontSize="10.5" fontWeight="600" fill={TEXT} textAnchor={t.anchor}>
+              {t.label}
+            </text>
+          ))}
+        </g>
+      )}
       <line x1={PAD - 6} y1={Y} x2={W - PAD + 6} y2={Y} stroke={AXIS} strokeWidth="1.4" />
       {ticks(min, max, step).map((t) => (
         <g key={t}>

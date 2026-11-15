@@ -42,7 +42,7 @@ export default function checks(h: CheckHelpers): Checks {
         const [a1, d, n] = [num(m[1]), num(m[2]), +m[3]];
         return expectAnswer(p, (n * (2 * a1 + (n - 1) * d)) / 2);
       }
-      if ((m = p.prompt.match(/^Find the sum (\d+) \+ (\d+) \+ (\d+)(?: \+ (\d+))?(?: \+ \.\.\. \+ (\d+))?\.$/))) {
+      if ((m = p.prompt.match(/^Find the sum (\d+) \+ (\d+) \+ (\d+)(?: \+ (\d+))?(?: \+ \.\.\. \+ (\d+))?\.(?: The "\.\.\." stands for the terms in between, which keep going up by (\d+)\.)?$/))) {
         const a1 = +m[1];
         const d = +m[2] - a1;
         if (+m[3] - +m[2] !== d) return "the terms are not arithmetic";

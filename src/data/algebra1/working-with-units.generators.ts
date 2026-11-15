@@ -101,14 +101,14 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `A rug is ${a} feet long and ${b} feet wide. What is its area in square yards? (1 yard = 3 feet)`,
-          hint: "Change each side to yards first, then multiply. Or find the area in square feet and remember a square yard is 3 ft by 3 ft.",
+          hint: "Change each side to yards first, then multiply. Or find the area in square feet first, then divide by 9, since a square yard is 3 ft by 3 ft.",
           answer: p * q,
           traps: trapsFor(p * q, [
             trap(a * b, "That is the area in square feet. Each square yard holds 3 × 3 = 9 of them.", 0),
             trap((a * b) / 3, "A square yard is 3 feet by 3 feet, so it holds 9 square feet, not 3.", 0),
             trap((a + b) / 3, "Area multiplies the length by the width. Adding them gives half the distance around the rug.", 2),
           ]),
-          explanation: `length: ${a} ft ÷ 3 = ${p} yd → width: ${b} ft ÷ 3 = ${q} yd → area: ${p} × ${q} = ${p * q} square yards`,
+          explanation: `length: ${a} ft ÷ 3 = ${p} yd → width: ${b} ft ÷ 3 = ${q} yd → area: ${p} × ${q} = ${p * q} square yards (or: ${a} × ${b} = ${a * b} square feet, and ${a * b} ÷ 9 = ${p * q} square yards)`,
         };
       }
       if (kind === 3) {
@@ -117,8 +117,8 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `One lap of a running track is 400 meters. You run ${laps} laps. How many kilometers is that? Write your answer as a decimal.`,
-          hint: "Find the meters first, then change meters to kilometers: 1 km = 1,000 m.",
+          prompt: `One lap of a running track is 400 meters. You run ${laps} laps. How many kilometers did you run? Write your answer as a decimal.`,
+          hint: "Multiply the laps by 400 to get meters. Then divide by 1,000 to get kilometers, since 1 km = 1,000 m.",
           answer: km,
           traps: trapsFor(km, [
             trap(laps * 400, "That is the distance in meters. A kilometer is 1,000 meters, so divide by 1,000.", 1),
@@ -133,8 +133,8 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `A cyclist rides at ${mph} miles per hour. How many feet per minute is that? (1 mile = 5,280 ft)`,
-          hint: "Two factors: miles to feet on top, then hours to minutes. Multiply by 5,280, then divide by 60.",
+          prompt: `A cyclist rides at ${mph} miles per hour. How fast is that in feet per minute? (1 mile = 5,280 ft)`,
+          hint: "Multiply by 5,280 to get feet per hour. Then divide by 60, since an hour has 60 minutes.",
           answer: mph * 88,
           traps: trapsFor(mph * 88, [
             trap(mph * 5280, "That is feet per hour. An hour has 60 minutes, so divide by 60 as well.", 1),
@@ -153,7 +153,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `A cooler holds ${liters} liters of water. How many ${ml}-milliliter bottles can you fill from it? (1 L = 1,000 mL)`,
-          hint: "Change the cooler to milliliters first, so both amounts are in the same unit. Then divide by one bottle.",
+          hint: `Change the cooler to milliliters first, so both amounts are in the same unit. Then divide by ${ml}, the size of one bottle.`,
           answer: bottles,
           traps: trapsFor(bottles, [
             trap(liters * 1000, "That is the whole cooler in milliliters. Divide it by the size of one bottle.", 1),
@@ -221,7 +221,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `${pick(["A movie marathon lasts", "A road trip takes", "A video game stream runs for", "A long flight takes"])} ${total} hours. How many seconds is that?`,
-          hint: "1 hour = 3600 seconds.",
+          hint: "1 hour = 60 minutes, and 1 minute = 60 seconds, so 1 hour = 3,600 seconds.",
           answer: total * 3600,
           traps: trapsFor(total * 3600, [
             trap(total * 60, "Multiplying by 60 turns hours into minutes. Seconds take another 60: 1 hour = 60 × 60 = 3600 seconds.", 1),
@@ -274,7 +274,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `A ${kg}-kilogram sack of rice is split evenly into ${bags} bags. How many grams go in each bag?`,
-          hint: "Change the sack to grams first (1 kg = 1,000 g), then share it out.",
+          hint: "Change the sack to grams first (1 kg = 1,000 g). Then divide by the number of bags.",
           answer: each,
           traps: trapsFor(each, [
             trap(kg / bags, "That is kilograms per bag. Multiply by 1,000 to get grams.", 0),
@@ -293,7 +293,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `A box holds ${cans} cans of beans, and each can weighs ${grams} grams. How many kilograms of beans are in the box?${whole ? "" : " Write your answer as a decimal."}`,
-          hint: "Find the grams in the whole box first, then change grams to kilograms: 1,000 g = 1 kg.",
+          hint: "Multiply to find the grams in the whole box. Then divide by 1,000 to change grams to kilograms (1 kg = 1,000 g).",
           answer: kg,
           traps: trapsFor(kg, [
             trap(cans * grams, "That is the box in grams. Divide by 1,000 to get kilograms.", 1),
@@ -324,8 +324,8 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `A cyclist rides at ${kmh} kilometers per hour. How many meters per second is that?`,
-          hint: "Two factors: 1 km = 1000 m, and 1 hour = 3600 seconds. Multiply by 1000, then divide by 3600.",
+          prompt: `A cyclist rides at ${kmh} kilometers per hour. How fast is that in meters per second?`,
+          hint: "Multiply by 1,000 to get meters per hour (1 km = 1,000 m). Then divide by 3,600, since an hour has 3,600 seconds.",
           answer: 5 * k,
           traps: trapsFor(5 * k, [
             trap(kmh * 1000, "That is meters per hour. An hour is 3600 seconds, so divide by 3600 as well.", 1),
@@ -340,8 +340,8 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `A toy car rolls ${cm} centimeters per second. How many meters per minute is that?`,
-          hint: "Two factors: 60 seconds in a minute, and 100 centimeters in a meter.",
+          prompt: `A toy car rolls ${cm} centimeters per second. How fast is that in meters per minute?`,
+          hint: "Multiply by 60 to get centimeters per minute. Then divide by 100, since 100 centimeters make a meter.",
           answer: perMinute,
           traps: trapsFor(perMinute, [
             trap(cm * 60, "That is centimeters per minute. Divide by 100 to get meters.", 1),
@@ -357,8 +357,8 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `A water tank leaks ${liters} liters per hour. How many milliliters per minute is that?`,
-          hint: "Two factors: 1 L = 1000 mL, and 1 hour = 60 minutes. Multiply by 1000, then divide by 60.",
+          prompt: `A water tank leaks ${liters} liters per hour. How many milliliters leak per minute?`,
+          hint: "Multiply by 1,000 to get milliliters per hour (1 L = 1,000 mL). Then divide by 60, since an hour has 60 minutes.",
           answer: 50 * step,
           traps: trapsFor(50 * step, [
             trap(liters * 1000, "That is milliliters per hour. An hour is 60 minutes, so divide by 60 as well.", 1),
@@ -428,7 +428,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `A recipe makes ${batch} cookies with ${cups} cups of flour. How many cups of flour do you need for ${cookies} cookies?`,
+          prompt: `A recipe makes ${batch} cookies with ${cups} cups of flour. How many cups of flour does the recipe need for ${cookies} cookies?`,
           hint: `How many batches is ${cookies} cookies? Each batch takes ${cups} cups.`,
           answer: cups * times,
           traps: trapsFor(cups * times, [

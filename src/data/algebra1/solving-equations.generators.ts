@@ -175,7 +175,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `${n} friends split a dinner bill evenly. Each of them paid $${each}. How many dollars was the whole bill?`,
-          hint: `Call the bill x. Then x/${n} = ${each}: undo dividing by multiplying both sides by ${n}.`,
+          hint: `${n} people each paid $${each}, so multiply to find the whole bill. As an equation: x/${n} = ${each}, so multiply both sides by ${n}.`,
           answer: n * each,
           traps: trapsFor(n * each, [
             trap(each / n, `x/${n} = ${each} means the bill divided by ${n} is ${each}, so the bill is bigger: multiply.`, 1),

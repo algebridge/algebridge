@@ -731,7 +731,7 @@ function ratesFor(prompt: string): Picture | null {
   if ((m = p.match(/You drive (\d+) miles using (\d+) gallons of gas/))) {
     return ratio("Miles and gallons scale together. Bring the gallons down to 1.", ["Miles", "Gallons"], [[m[1], null], [m[2], "1"]]);
   }
-  if ((m = p.match(/A recipe makes (\d+) cookies with (\d+) cups of flour\. How many cups of flour do you need for (\d+) cookies/))) {
+  if ((m = p.match(/A recipe makes (\d+) cookies with (\d+) cups of flour\. How many cups of flour (?:do you|does the recipe) need for (\d+) cookies/))) {
     return ratio("Cookies and cups scale together.", ["Cookies", "Cups of flour"], [[m[1], m[3]], [m[2], null]]);
   }
   if ((m = p.match(/A train travels at (\d+) miles per hour\. How many minutes does it take to go (\d+) miles/))) {
@@ -998,7 +998,7 @@ function linesStoryFor(prompt: string): Picture | null {
       axes: ["years", "people"],
     };
   }
-  if ((m = p.match(/y is (-?\d+) when x = 0 and (-?\d+) when x = 2\. If y grows (linearly|exponentially), what is y when x = (\d+)/))) {
+  if ((m = p.match(/y is (-?\d+) when x = 0 and (-?\d+) when x = 2\. If y grows (linearly|exponentially)(?: \([^)]*\))?, what is y when x = (\d+)/))) {
     const a = Number(m[1]);
     const b = Number(m[2]);
     const c = Number(m[4]);

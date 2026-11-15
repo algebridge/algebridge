@@ -269,7 +269,7 @@ export const generators: Record<string, SkillGenerator> = {
             id: "",
             type: "numeric",
             prompt: story ? `Three corners of a rectangular garden are ${listOf(given)} on a map where 1 unit is 1 meter. What is the garden's area in square meters?` : `Three corners of a rectangle are ${listOf(given)}. What is the rectangle's area?`,
-            hint: "Find the width by counting across from the smaller x to the bigger x, and the height the same way with y. Then multiply.",
+            hint: "Subtract the smaller x from the bigger x to get the width. Do the same with the y-values to get the height. Then multiply.",
             answer: area,
             traps: trapsFor(area, [
               trap(2 * (right - left + top - bottom), "That is the perimeter, the distance around. Area is width × height.", 2),
@@ -289,7 +289,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "multiple-choice",
           prompt: story ? `Three corners of a rectangular garden are ${listOf(given)} on a map where 1 unit is 1 meter. Where is the fourth corner?` : `Three corners of a rectangle are ${listOf(given)}. What is the fourth corner?`,
-          hint: "A rectangle's sides here run along the grid: the missing corner shares its x with one corner and its y with another.",
+          hint: "The missing corner takes the x-value that shows up only once and the y-value that shows up only once.",
           answer,
           choices: mcChoices(answer, [`(${my}, ${mx})`, `(${left + right - mx}, ${top + bottom - my})`, `(${mx}, ${top + bottom - my})`, `(${left + right - mx}, ${my})`]),
           traps: trapsFor(answer, [
@@ -429,7 +429,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `The line through (${x1}, ${y1}) and (${x2}, k) has slope ${m}. What is k?`,
-          hint: `From x = ${x1} to x = ${x2} is a run of ${run}. The rise is the slope times the run.`,
+          hint: `Slope = rise ÷ run. From x = ${x1} to x = ${x2} is a run of ${run}, so the rise is ${m} × ${run}. Add the rise to the starting y-value, ${y1}, to get k.`,
           answer: k,
           traps: trapsFor(k, [
             trap((top * run) / bottom, `That is the rise. Add it to the starting y-value, ${y1}.`, 2),
@@ -715,7 +715,7 @@ export const generators: Record<string, SkillGenerator> = {
           traps: trapsFor(answer, off.map(([px, py, why, step]) => trap(`(${px}, ${py})`, why, step))),
           explanation: [
             `put x = ${x} into the equation: y = ${evalLin(m, b, x)}`,
-            `the point on the line with x = ${x} has y = ${y}, so it is ${answer}`,
+            `the y that comes out matches the point's y, so ${answer} is on the line`,
           ].join(" → "),
         };
       }
