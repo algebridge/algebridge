@@ -2,7 +2,7 @@
 
 import { allUnits, getUnit } from "@/data/curriculum";
 import { GAME_CARDS } from "@/lib/games";
-import { MOODS } from "@/lib/insights";
+import { MOODS, MOOD_REASONS } from "@/lib/insights";
 import type { AdminInsights, AdminInsightsResult } from "@/lib/admin";
 import { Bars } from "./TrafficPanel";
 
@@ -407,6 +407,21 @@ export function InsightsPanel({ data, loading }: { data: AdminInsightsResult | n
                 </li>
               ))}
             </ul>
+            {t.mood.reasons.length > 0 && (
+              <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+                {([1, 2] as const).map((mood) => (
+                  <div key={mood}>
+                    <h3 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 6px" }}>Why {mood === 1 ? "frustrated" : "bored"}</h3>
+                    <Bars
+                      label={`Why ${mood === 1 ? "frustrated" : "bored"}`}
+                      rows={t.mood.reasons
+                        .filter((r) => r.mood === mood)
+                        .map((r) => ({ key: r.reason, text: MOOD_REASONS[mood].find((x) => x.key === r.reason)?.word ?? r.reason, n: r.n }))}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
             {t.mood.byContext.length > 0 && (
               <div className="sbc-table-wrap">
                 <table className="sbc-table">

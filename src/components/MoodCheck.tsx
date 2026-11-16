@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { MOODS, MOOD_KEY, moodAllowedOn, moodContext, moodDueAfter } from "@/lib/insights";
+import { MOODS, MOOD_KEY, MOOD_REASONS, moodAllowedOn, moodContext, moodDueAfter } from "@/lib/insights";
 import { trackInsight } from "@/lib/insights-client";
 
 const TICK_MS = 5000;
@@ -40,6 +40,10 @@ export function MoodCheck() {
   const isAdmin = profile?.isAdmin ?? false;
   const [show, setShow] = useState(false);
   const [thanks, setThanks] = useState(false);
+  // After Frustrated (1) or Bored (2), the card asks why before it closes.
+  const [why, setWhy] = useState<1 | 2 | null>(null);
+  // The mood is already counted once the why is up, so closing then is never a dismissal.
+  const moodSent = useRef(false);
   const active = useRef(0);
   const due = useRef<number | null | undefined>(undefined);
   const lingerTimer = useRef<number | null>(null);
@@ -50,7 +54,10 @@ export function MoodCheck() {
     if (lingerTimer.current) window.clearTimeout(lingerTimer.current);
     lingerTimer.current = null;
     setShow(false);
-    if (!answered) trackInsight({ name: "mood_dismiss", label: contextRef.current });
+    setWhy(null);
+    const sent = moodSent.current;
+    moodSent.current = false;
+    if (!answered && !sent) trackInsight({ name: "mood_dismiss", label: contextRef.current });
   }, []);
 
   // Count active time, and open the card once it is due.
@@ -79,11 +86,28 @@ export function MoodCheck() {
     if (show && !moodAllowedOn(pathname)) close(false);
   }, [pathname, show, close]);
 
-  function answer(value: number) {
-    trackInsight({ name: "mood", label: contextRef.current, value });
+  function thank() {
     close(true);
     setThanks(true);
     window.setTimeout(() => setThanks(false), 2500);
+  }
+
+  function answer(value: number) {
+    trackInsight({ name: "mood", label: contextRef.current, value });
+    if (value === 1 || value === 2) {
+      moodSent.current = true;
+      // Keep the card up for the why, with a fresh linger clock.
+      if (lingerTimer.current) window.clearTimeout(lingerTimer.current);
+      lingerTimer.current = window.setTimeout(() => close(true), LINGER_MS);
+      setWhy(value);
+      return;
+    }
+    thank();
+  }
+
+  function answerWhy(key: string) {
+    if (why) trackInsight({ name: "mood_why", label: key, value: why });
+    thank();
   }
 
   if (thanks) {
@@ -94,6 +118,42 @@ export function MoodCheck() {
     );
   }
   if (!show) return null;
+
+  if (why) {
+    return (
+      <section
+        role="dialog"
+        aria-labelledby={headingId}
+        className="fixed left-3 right-3 top-[4.25rem] z-[190] rounded-2xl bg-surface p-4 shadow-raised ring-1 ring-slate-900/10 sm:left-auto sm:right-4 sm:w-[21rem]"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <h2 id={headingId} className="text-[15px] font-bold leading-snug text-slate-900">
+            {why === 1 ? "Sorry it's frustrating. What's making it that way?" : "What's making it boring?"}
+          </h2>
+          <button
+            type="button"
+            onClick={thank}
+            className="-mr-1 -mt-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+          >
+            Skip
+          </button>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Pick one">
+          {MOOD_REASONS[why].map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => answerWhy(r.key)}
+              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              {r.word}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] leading-snug text-slate-500">One tap. It helps us fix it, and stays anonymous.</p>
+      </section>
+    );
+  }
 
   return (
     <section

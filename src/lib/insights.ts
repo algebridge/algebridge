@@ -25,6 +25,7 @@ export const INSIGHT_NAMES = [
   "game_end",
   "mood",
   "mood_dismiss",
+  "mood_why",
 ] as const;
 
 export type InsightName = (typeof INSIGHT_NAMES)[number];
@@ -99,6 +100,8 @@ export function parseInsightBeacon(raw: unknown): InsightBeacon | null {
   const first = bool(o.first);
   if ([course, unit, skill, label, value, n, ok, first].some((x) => x === undefined)) return null;
   if (name === "mood" && (value == null || value < 1 || value > 5 || !Number.isInteger(value))) return null;
+  // The why after Frustrated or Bored: the mood as the value, one of its fixed reasons as the label.
+  if (name === "mood_why" && (value == null || !label || !isMoodReason(value, label))) return null;
 
   return {
     visitor,
@@ -140,6 +143,34 @@ export const MOODS: { value: number; word: string }[] = [
   { value: 4, word: "Good" },
   { value: 5, word: "Great" },
 ];
+
+/**
+ * Why, asked right after Frustrated (1) or Bored (2) (Ivan, Nov 15 2026: "ask why"). Fixed choices, so the
+ * answer is a count like the mood itself and no free text from a student is ever stored.
+ */
+export const MOOD_REASONS: Record<1 | 2, { key: string; word: string }[]> = {
+  1: [
+    { key: "too-hard", word: "The problems are too hard" },
+    { key: "marked-wrong", word: "It marked my answer wrong" },
+    { key: "hint-unclear", word: "The hint was unclear" },
+    { key: "too-many", word: "Too many problems" },
+    { key: "app-broken", word: "Something seems broken" },
+    { key: "other", word: "Something else" },
+  ],
+  2: [
+    { key: "too-easy", word: "It's too easy" },
+    { key: "repetitive", word: "Same thing over and over" },
+    { key: "too-long", word: "It takes too long" },
+    { key: "why-it-matters", word: "I want to know why it matters" },
+    { key: "for-class", word: "It's assigned for class" },
+    { key: "other", word: "Something else" },
+  ],
+};
+
+/** Whether a reason key belongs to that mood. */
+export function isMoodReason(mood: number, key: string): boolean {
+  return (mood === 1 || mood === 2) && MOOD_REASONS[mood].some((r) => r.key === key);
+}
 
 /** What a student was doing when a mood was asked, from the page they were on. */
 export function moodContext(pathname: string): string {

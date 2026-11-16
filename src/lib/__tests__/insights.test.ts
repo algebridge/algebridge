@@ -24,6 +24,10 @@ ok("ok must be boolean", parseInsightBeacon({ v, name: "problem_attempt", ok: "y
 ok("mood needs 1 to 5", parseInsightBeacon({ v, name: "mood", value: 6 }) === null && parseInsightBeacon({ v, name: "mood", value: 0 }) === null && parseInsightBeacon({ v, name: "mood", value: 2.5 }) === null);
 ok("mood needs a value", parseInsightBeacon({ v, name: "mood" }) === null);
 ok("mood 4 passes", parseInsightBeacon({ v, name: "mood", value: 4, label: "practice" })?.value === 4);
+ok("why after frustrated passes", parseInsightBeacon({ v, name: "mood_why", value: 1, label: "too-hard" })?.label === "too-hard");
+ok("why after bored passes", parseInsightBeacon({ v, name: "mood_why", value: 2, label: "repetitive" })?.value === 2);
+ok("why needs the matching mood", parseInsightBeacon({ v, name: "mood_why", value: 2, label: "too-hard" }) === null && parseInsightBeacon({ v, name: "mood_why", value: 4, label: "other" }) === null);
+ok("why takes only its fixed reasons", parseInsightBeacon({ v, name: "mood_why", value: 1, label: "my-teacher" }) === null && parseInsightBeacon({ v, name: "mood_why", value: 1 }) === null);
 ok("array is not a beacon", parseInsightBeacon([1]) === null && parseInsightBeacon("x") === null && parseInsightBeacon(null) === null);
 
 // --- role falls back to guest ------------------------------------------------

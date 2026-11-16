@@ -556,6 +556,8 @@ export interface AdminInsights {
     counts: { mood: number; n: number }[];
     byContext: { context: string; n: number; mean: number | null }[];
     byHour: { hour: number; n: number; mean: number | null }[];
+    /** Why, after Frustrated (1) or Bored (2), from admin_mood_reasons(); empty until that migration runs. */
+    reasons: { mood: number; reason: string; n: number }[];
   };
   roles: { role: string; activeDays: number }[];
 }
@@ -591,7 +593,15 @@ export async function fetchAdminInsights(
       message: error.message || "The insights could not be read.",
     };
   }
-  return { status: "ok", data: parseAdminInsights(data) };
+  const parsed = parseAdminInsights(data);
+  // The reasons live in their own function (schema-2026-11-15-mood-why.sql); before it runs there are none.
+  const why = await supabase.rpc("admin_mood_reasons", { p_days: days });
+  if (!why.error && Array.isArray(why.data)) {
+    parsed.mood.reasons = (why.data as Record<string, unknown>[])
+      .map((r) => ({ mood: num(r.mood), reason: String(r.reason ?? ""), n: num(r.n) }))
+      .filter((r) => r.reason);
+  }
+  return { status: "ok", data: parsed };
 }
 
 /** The admin_insights() JSON as the panel reads it. */
@@ -719,6 +729,7 @@ export function parseAdminInsights(data: unknown): AdminInsights {
         n: num(r.n),
         mean: maybe(r.mean),
       })),
+      reasons: [],
     },
     roles: list(d.roles).map((r) => ({
       role: String(r.role ?? ""),

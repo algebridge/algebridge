@@ -1156,6 +1156,7 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
       ok("route: lost or frustrated slows down", /slow way down/.test(sys));
       ok("route: explanations stay true and grounded", /Keep every math statement exactly true/.test(sys) && /Base each why on the key idea and the worked solution/.test(sys));
       ok("route: boredom gets a reason, not an adult", /boring or pointless, that is not a worry/.test(sys));
+      ok("route: bored or frustrated, Archie asks why first", /boring or pointless[^\n]*Ask why first/.test(sys) && /frustrated, say something kind about it first, then ask why/.test(sys));
       await post({ mode: "tutor", context: { problemPrompt: "Find the slope of the line through (2, 3) and (6, 11).", explanation: "Change in y: 11 - 3 = 8. Change in x: 6 - 2 = 4. Slope = 8 / 4 = 2.", answer: "2" }, messages: [{ role: "user", content: "what is slope" }], ...student });
       ok("route: made-up examples stay off the answer the problem prints", /never any of these: 8, 4, 2\./.test(sys), sys.match(/make up a quick example[^\n]*/)?.[0] ?? "");
       ok("route: the prompt keeps the absolute rule and the solution private", /never state the final answer/.test(sys) && /never to be revealed/.test(sys));
