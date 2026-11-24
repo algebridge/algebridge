@@ -15,6 +15,7 @@ export const LESSON_VIDEOS: Record<string, Video[]> = {
     { id: "standard-form-v2", title: "Converting from slope-intercept to standard form", channel: "Khan Academy", duration: "5:08", youtubeId: "XOIhNVeLfWs", covers: "Rewriting a slope-intercept equation in standard form with whole numbers." },
   ],
   "parallel-perpendicular": [
-    { id: "parallel-perpendicular-v1", title: "Finding Slopes of Parallel and Perpendicular Lines (and Graphing)!", channel: "Mashup Math", duration: "5:07", youtubeId: "acsR7w0I__w", covers: "How slopes of parallel lines match and slopes of perpendicular lines are negative reciprocals." },
+    { id: "parallel-perpendicular-v1", title: "Finding Slopes of Parallel and Perpendicular Lines (and Graphing)!", channel: "Mashup Math", duration: "5:07", youtubeId: "acsR7w0I__w", covers: "Parallel lines share a slope and perpendicular slopes are negative reciprocals, with a line built through a point." },
+    { id: "parallel-perpendicular-v2", title: "Equations of parallel and perpendicular lines", channel: "Khan Academy", duration: "9:13", youtubeId: "9hryH94KFJA", covers: "Telling parallel, perpendicular or neither from slopes and writing the line perpendicular through a point like (2, 8)." },
   ],
 };

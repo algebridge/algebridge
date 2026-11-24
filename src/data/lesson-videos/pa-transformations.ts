@@ -15,5 +15,6 @@ export const LESSON_VIDEOS: Record<string, Video[]> = {
   "pa-triangle-angles": [
     { id: "pa-triangle-angles-v1", title: "Triangle angle example 1", channel: "Khan Academy", duration: "6:03", youtubeId: "hmj3_zbz2eg", covers: "Using the three angles of a triangle adding to 180 degrees to find a missing angle." },
     { id: "pa-triangle-angles-v2", title: "Exterior Angle Theorem For Triangles, Practice Problems", channel: "The Organic Chemistry Tutor", duration: "12:40", youtubeId: "ndqxxAUDF5Y", covers: "The exterior angle equals the two far inside angles added, with equation practice." },
+    { id: "pa-triangle-angles-v3", title: "Given a ratio of angles for a triangle find the actual measurement", channel: "Brian McLogan", duration: "4:09", youtubeId: "evL9lI0QDbw", covers: "Writing triangle angles in a ratio as multiples of x, adding to 180 and solving for the actual angles." },
   ],
 };

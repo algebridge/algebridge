@@ -53,12 +53,12 @@ import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
 /** One everyday sentence before each conversion-factor card, so the factor is for something. */
 const FACTOR_SCENES: Record<string, string> = {
   "pounds-ounces": "A recipe calls for 5 pounds of flour, but the kitchen scale shows ounces.",
-  "feet-inches": "A shelf board is 6 feet long, and the building plan is in inches.",
+  "feet-inches": "A shelf board is 6 feet long, and your tape measure is marked in inches.",
   "hours-minutes": "A movie is 2 hours long, and the timer on your phone counts minutes.",
-  "minutes-hours": "A school bus ride lasts 90 minutes, and the schedule lists hours.",
+  "minutes-hours": "A school bus ride lasts 90 minutes, and you want to tell a friend how many hours that is.",
   "meters-centimeters": "A swimming pool is 25 meters long, and the tape measure shows centimeters.",
   "kilograms-grams": "A sack of rice weighs 2 kilograms, and the scale label is in grams.",
-  "yards-feet": "A football field is 100 yards long, and the sign on the fence is in feet.",
+  "yards-feet": "A football field is 100 yards long, and you are pacing it out one foot at a time.",
   "gallons-quarts": "A water jug holds 3 gallons, and the recipe counts quarts.",
 };
 

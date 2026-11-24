@@ -1816,7 +1816,7 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   // Units copied from Algebra 1 keep the Algebra 1 lesson video.
   const copies = a2All.filter((s) => s.id.startsWith(COPY_PREFIX));
   const a2Skills = a2All.filter((s) => !s.id.startsWith(COPY_PREFIX));
-  ok("Algebra 1 units in Algebra 2 keep their Algebra 1 videos", copies.length > 0 && copies.every((s) => s.video === V.SKILL_VIDEOS[sourceId(s.id)] && V.getVideoForSkill(s.id) === s.video));
+  ok("Algebra 1 units in Algebra 2 keep their Algebra 1 videos", copies.length > 0 && copies.every((s) => s.video === V.SKILL_VIDEOS[sourceId(s.id)] && V.getVideoForSkill(s.id) === V.getVideoForSkill(sourceId(s.id)) && V.lessonVideosFor(s.id, s.video)[0] === V.lessonVideosFor(sourceId(s.id))[0]));
   const a2Videos = Object.values(A2.A2_VIDEOS);
   ok("every Algebra 2 skill has a sourced video", a2Skills.every((s) => A2.A2_VIDEOS[s.id] && s.video === A2.A2_VIDEOS[s.id]), a2Skills.filter((s) => !A2.A2_VIDEOS[s.id]).map((s) => s.id).join(", "));
   ok("Algebra 2 videos have YouTube's 11-character shape and unique ids", a2Videos.every((v) => /^[A-Za-z0-9_-]{11}$/.test(v.youtubeId)) && new Set(a2Videos.map((v) => v.youtubeId)).size === a2Videos.length);
@@ -1851,6 +1851,12 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok("lesson videos: no video serves two skills", dup.length === 0, dup.join(", "));
   ok("lesson videos: the lesson's main video is the list's first", lists.every(([id, l]) => V.getVideoForSkill(id) === l[0] && V.lessonVideosFor(id)[0] === l[0]));
   console.log(`  lesson videos: ${lists.length} of ${ids.length} skills have a picked list, ${all.length} videos`);
+  // As a student sees them: every lesson's videos (picked list, else its one video), no video in two lessons.
+  const servedBy = new Map<string, string[]>();
+  for (const id of ids) for (const v of V.lessonVideosFor(id)) servedBy.set(v.youtubeId, [...(servedBy.get(v.youtubeId) ?? []), id]);
+  const shared = [...servedBy].filter(([, by]) => by.length > 1).map(([y, by]) => `${y}: ${by.join(" + ")}`);
+  ok("lesson videos: no video plays in two lessons, as served", shared.length === 0, shared.join(" | "));
+
   const T = await import("../prompt-table.ts");
   const tok = T.promptTable([{ label: "Hours", cells: [4, 5, 8] }, { label: "Pay ($)", cells: [12, 15, 24] }]);
   ok("prompt tables: written, read back and spelled out as text", JSON.stringify(T.tablesIn(`Look. ${tok} How much?`)) === JSON.stringify([[{ label: "Hours", cells: ["4", "5", "8"] }, { label: "Pay ($)", cells: ["12", "15", "24"] }]]) && T.promptAsText(`A ${tok} B`) === "A Hours: 4, 5, 8; Pay ($): 12, 15, 24. B");

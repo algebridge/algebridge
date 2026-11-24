@@ -45,7 +45,7 @@ export const units: Unit[] = [
         generatorKey: "unit-conversion",
         problems: [
           { id: "u1-p1", type: "numeric", prompt: "A hiking trail is 3 miles long. How many feet is that? (1 mile = 5280 ft)", hint: "Multiply 3 × 5280.", answer: 15840, explanation: "1 mile = 5280 ft, so multiply the miles by 5280 → 3 × 5280 = 15,840 feet" },
-          { id: "u1-p2", type: "multiple-choice", prompt: "A wooden plank is 48 inches long, and the plan lists feet. Which conversion factor converts inches to feet? (1 ft = 12 in)", hint: "12 inches = 1 foot, divide inches by 12.", answer: "1 ft / 12 in", choices: ["12 in / 1 ft", "1 ft / 12 in", "12 ft / 1 in", "1 in / 12 ft"], explanation: "12 in = 1 ft → inches go on the bottom so they cancel, feet go on top → multiply by 1 ft / 12 in" },
+          { id: "u1-p2", type: "multiple-choice", prompt: "At a lumber yard that prices wood by the foot, a plank is 48 inches long. Which conversion factor converts inches to feet? (1 ft = 12 in)", hint: "12 inches = 1 foot, divide inches by 12.", answer: "1 ft / 12 in", choices: ["12 in / 1 ft", "1 ft / 12 in", "12 ft / 1 in", "1 in / 12 ft"], explanation: "12 in = 1 ft → inches go on the bottom so they cancel, feet go on top → multiply by 1 ft / 12 in" },
           { id: "u1-p3", type: "numeric", prompt: "A car travels 60 miles in 1 hour. How many feet per second is that?", hint: "Convert miles→feet, hours→seconds.", answer: 88, explanation: "60 mi/hr × 5280 ft/mi = 316,800 ft/hr → 316,800 ft/hr ÷ 3600 sec/hr = 88 ft/sec" },
         ],
       },
