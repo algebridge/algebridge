@@ -178,8 +178,10 @@ const VARIABLE = /[xy]|[fgh]\(/;
  * neither is "= 5280" in a unit fact, which the number check already covers.
  */
 export function mathSpans(prompt: string): string[] {
-  const tokens = prompt.split(/\s+/);
-  const spans: string[] = [];
+  // A table (see prompt-table.ts) is copied whole, exactly as written.
+  const tables = prompt.match(/\[\[[^\[\]]+\]\]/g) ?? [];
+  const tokens = prompt.replace(/\[\[[^\[\]]+\]\]/g, " ").split(/\s+/);
+  const spans: string[] = [...tables];
   let run: string[] = [];
 
   const flush = () => {

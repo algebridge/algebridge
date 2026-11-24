@@ -2,6 +2,7 @@
 
 import { Fragment, useMemo, type ReactNode } from "react";
 import { mathSpans } from "@/lib/personalize";
+import { promptAsText, splitPrompt, type PromptTableRow } from "@/lib/prompt-table";
 
 /**
  * A power written with a caret ("x^3", "10^5", "x^(1/3)", "2^(−3)"), found so
@@ -15,7 +16,9 @@ const POWER = /\^(\([^()]{1,12}\)|[-−]?\d+(?:\.\d+)?|[a-z])/g;
  * calculator, but nobody writes it on paper, and "x^(1/3)" on a problem card
  * reads as code rather than algebra.
  */
-export function MathText({ text }: { text: string }): ReactNode {
+export function MathText({ text: raw }: { text: string }): ReactNode {
+  // A table marker reads as plain rows wherever only text is drawn.
+  const text = promptAsText(raw);
   const out: ReactNode[] = [];
   let cursor = 0;
   let key = 0;
@@ -49,6 +52,43 @@ export function PromptText({
   /** Size and color of the sentence; the math inside keeps its own weight. */
   className?: string;
 }) {
+  const parts = useMemo(() => splitPrompt(text), [text]);
+  // Most prompts have no table: one paragraph, as before.
+  if (parts.length <= 1 && (!parts[0] || "text" in parts[0])) return <Sentence text={text} className={className} />;
+  return (
+    <div className={className}>
+      {parts.map((part, i) =>
+        "table" in part ? <PromptTable key={i} rows={part.table} /> : <Sentence key={i} text={part.text} className="mt-2 first:mt-0" />
+      )}
+    </div>
+  );
+}
+
+/** A table from a prompt: labels down the left, values across, numbers easy to scan. */
+function PromptTable({ rows }: { rows: PromptTableRow[] }) {
+  return (
+    <div className="my-3 overflow-x-auto">
+      <table className="border-collapse text-sm">
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className={i === 0 ? "bg-slate-50" : ""}>
+              <th scope="row" className="border border-slate-200 px-3 py-1.5 text-left font-semibold text-slate-800">
+                {r.label}
+              </th>
+              {r.cells.map((c, j) => (
+                <td key={j} className="border border-slate-200 px-3 py-1.5 text-center font-mono tabular-nums text-slate-900">
+                  <MathText text={c} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Sentence({ text, className }: { text: string; className?: string }) {
   const parts = useMemo(() => {
     const out: { text: string; math: boolean }[] = [];
     let cursor = 0;

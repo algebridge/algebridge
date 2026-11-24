@@ -1,5 +1,6 @@
 import type { Video } from "@/types";
 import { sourceId } from "@/data/skill-source";
+import { LESSON_VIDEOS } from "@/data/lesson-videos";
 
 /**
  * One lesson video per skill, each chosen because it teaches that skill's
@@ -460,7 +461,19 @@ export const BACKUP_VIDEOS: Record<string, Video> = {
 };
 
 export function getVideoForSkill(skillId: string, fallback?: Video): Video {
-  return SKILL_VIDEOS[sourceId(skillId)] ?? fallback!;
+  return LESSON_VIDEOS[sourceId(skillId)]?.[0] ?? SKILL_VIDEOS[sourceId(skillId)] ?? fallback!;
+}
+
+/**
+ * Every video a lesson shows, main one first: the picked list when the skill
+ * has one (src/data/lesson-videos/), else its single video. Empty when the
+ * skill has no video at all.
+ */
+export function lessonVideosFor(skillId: string, fallback?: Video): Video[] {
+  const list = LESSON_VIDEOS[sourceId(skillId)];
+  if (list?.length) return list;
+  const one = getVideoForSkill(skillId, fallback);
+  return one?.youtubeId ? [one] : [];
 }
 
 export function getBackupVideoForSkill(skillId: string): Video | undefined {

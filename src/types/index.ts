@@ -14,6 +14,8 @@ export interface Video {
   channel: string;
   duration: string;
   youtubeId: string;
+  /** What this video explains, in plain words, written from its transcript (one sentence). */
+  covers?: string;
 }
 
 export interface PracticeProblem {

@@ -1834,6 +1834,31 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   console.log(`  videos: ${cVideos.length} of ${courseSkills.length} Pre-Algebra and Geometry lessons have one`);
 }
 
+// --- Lesson videos (src/data/lesson-videos/) and prompt tables --------------
+{
+  const V = await import("../../data/videos.ts");
+  const { LESSON_VIDEOS } = await import("../../data/lesson-videos/index.ts");
+  const { COURSES } = await import("../../data/curriculum.ts");
+  const ids = COURSES.filter((c) => c.id !== "algebra-2").flatMap((c) => c.units.flatMap((u) => u.skills.map((s) => s.id)));
+  const lists = Object.entries(LESSON_VIDEOS);
+  const all = lists.flatMap(([, l]) => l);
+  ok("lesson videos: every list is for a real skill and has a video", lists.every(([id, l]) => ids.includes(id) && l.length >= 1 && l.length <= 4));
+  ok("lesson videos: each says what it covers, in a sentence with no dash", all.every((v) => !!v.covers && v.covers.length >= 20 && v.covers.length <= 220 && !/[—–]/.test(v.covers + v.title)), all.filter((v) => !v.covers).map((v) => v.youtubeId).join());
+  ok("lesson videos: YouTube's id shape, 1 to 15 minutes, titles clean", all.every((v) => /^[A-Za-z0-9_-]{11}$/.test(v.youtubeId) && V.parseDurationToSeconds(v.duration) >= 60 && V.parseDurationToSeconds(v.duration) <= 15 * 60 && !v.title.includes(v.channel)));
+  const seen = new Map<string, string>();
+  const dup: string[] = [];
+  for (const [id, l] of lists) for (const v of l) { if (seen.has(v.youtubeId) && seen.get(v.youtubeId) !== id) dup.push(`${v.youtubeId} ${seen.get(v.youtubeId)}/${id}`); seen.set(v.youtubeId, id); }
+  ok("lesson videos: no video serves two skills", dup.length === 0, dup.join(", "));
+  ok("lesson videos: the lesson's main video is the list's first", lists.every(([id, l]) => V.getVideoForSkill(id) === l[0] && V.lessonVideosFor(id)[0] === l[0]));
+  console.log(`  lesson videos: ${lists.length} of ${ids.length} skills have a picked list, ${all.length} videos`);
+  const T = await import("../prompt-table.ts");
+  const tok = T.promptTable([{ label: "Hours", cells: [4, 5, 8] }, { label: "Pay ($)", cells: [12, 15, 24] }]);
+  ok("prompt tables: written, read back and spelled out as text", JSON.stringify(T.tablesIn(`Look. ${tok} How much?`)) === JSON.stringify([[{ label: "Hours", cells: ["4", "5", "8"] }, { label: "Pay ($)", cells: ["12", "15", "24"] }]]) && T.promptAsText(`A ${tok} B`) === "A Hours: 4, 5, 8; Pay ($): 12, 15, 24. B");
+  ok("prompt tables: a ragged table is not a table", T.tablesIn("[[a: 1, 2 | b: 3]]").length === 0);
+  const P = await import("../personalize.ts");
+  ok("prompt tables: a story must copy the table whole", P.mathSpans(`Look. ${tok} How much?`).includes(tok));
+}
+
 // --- Standards alignment (src/data/standards.ts) ---------------------------
 // Owned by the "For schools" page work. Every skill cites a real CCSS-M code
 // in the official shape, and nothing points at a skill that is not there.
