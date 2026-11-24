@@ -30,6 +30,8 @@ interface AuthGateProps {
   quiet?: boolean;
 }
 
+const OPEN_LOCALLY = process.env.NODE_ENV === "development";
+
 const DEFAULT_NAME_BLURB =
   "AlgeBridge uses real names, so your teacher can find you on their roster and tutors join calls with you by name. Add yours to continue.";
 
@@ -52,8 +54,10 @@ export function AuthGate({
   const pathname = usePathname();
 
   // With no cloud backend there are no accounts to require, a local-only
-  // deployment stays fully usable.
-  if (!configured) return <>{children}</>;
+  // deployment stays fully usable. On a development server (localhost) the
+  // wall is skipped too, so every page can be reviewed signed out; signing in
+  // still works there. Production builds keep the wall.
+  if (!configured || (OPEN_LOCALLY && !loading && !user)) return <>{children}</>;
 
   if (quiet && (loading || !user || needsRealName)) return null;
 
