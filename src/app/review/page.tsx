@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { COURSES } from "@/data/curriculum";
+import { COURSES, getCourse } from "@/data/curriculum";
 import { useCurrentCourse } from "@/components/CourseSwitch";
 import { getProgress, PROGRESS_UPDATED_EVENT } from "@/lib/progress";
 import { getSkillsDueForReview, type ReviewItem } from "@/lib/spaced-repetition";
@@ -78,7 +78,7 @@ function ReviewQueue() {
             <Icon name="arrow-right" size={16} />
           </Link>
         ) : (
-          <Link href={course === "algebra-2" ? "/algebra-2" : "/"} className="btn-primary mt-5 inline-flex">
+          <Link href={getCourse(course).href} className="btn-primary mt-5 inline-flex">
             Continue the course
           </Link>
         )}

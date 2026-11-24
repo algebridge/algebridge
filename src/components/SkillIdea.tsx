@@ -1,6 +1,6 @@
 "use client";
 
-import type { Curve, Pan, Picture, SkillIdea as Idea } from "@/data/skill-ideas/types";
+import type { Curve, Figure, Pan, Picture, SkillIdea as Idea } from "@/data/skill-ideas/types";
 
 /**
  * "Get the idea": what a skill means, before any steps. The idea in plain
@@ -108,7 +108,116 @@ export function IdeaPicture({ picture }: { picture: Picture }) {
       return <ComplexPlane p={picture} />;
     case "unitCircle":
       return <UnitCircle angles={picture.angles} />;
+    case "figure":
+      return <FigureView p={picture} />;
   }
+}
+
+/* ── Geometry figure ─────────────────────────────────────────── */
+
+function FigureView({ p }: { p: Figure }) {
+  // Fit the figure's box into a 320-wide drawing, keeping its shape.
+  const PAD = 26;
+  const W = 320;
+  const k = Math.min((W - 2 * PAD) / p.width, (240 - 2 * PAD) / p.height);
+  const H = p.height * k + 2 * PAD;
+  const X = (x: number) => PAD + x * k + (W - 2 * PAD - p.width * k) / 2;
+  const Y = (y: number) => H - PAD - y * k;
+  const pts = (list: [number, number][]) => list.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
+  const label = (x: number, y: number, text: string, key: string, anchor: "middle" | "start" | "end" = "middle") => (
+    <text key={key} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontSize="12" fontWeight="700" fill="#0f172a" stroke="#fff" strokeWidth="3" paintOrder="stroke">
+      {text}
+    </text>
+  );
+  const centroid = (list: [number, number][]) => [list.reduce((a, q) => a + q[0], 0) / list.length, list.reduce((a, q) => a + q[1], 0) / list.length];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto w-full max-w-[22rem]" role="img" aria-label="A geometry figure">
+      {p.circles?.map((c, i) => (
+        <circle key={`c${i}`} cx={X(c.center[0])} cy={Y(c.center[1])} r={c.r * k} fill={c.fill ? "#dbeafe" : "none"} stroke={BLUE} strokeWidth="2" strokeDasharray={c.dashed ? "5 4" : undefined} />
+      ))}
+      {p.polygons?.map((g, i) => {
+        const [cx, cy] = centroid(g.points);
+        return (
+          <g key={`p${i}`}>
+            <polygon points={pts(g.points)} fill={g.fill ? (i ? "#ffedd5" : "#dbeafe") : "none"} stroke={PALETTE[i % PALETTE.length]} strokeWidth="2" strokeLinejoin="round" strokeDasharray={g.dashed ? "5 4" : undefined} />
+            {g.sides?.map((t, j) => {
+              if (!t) return null;
+              const a = g.points[j];
+              const b = g.points[(j + 1) % g.points.length];
+              const mx = (a[0] + b[0]) / 2;
+              const my = (a[1] + b[1]) / 2;
+              // Push the label away from the shape's middle.
+              const dx = X(mx) - X(cx);
+              const dy = Y(my) - Y(cy);
+              const d = Math.hypot(dx, dy) || 1;
+              return label(X(mx) + (dx / d) * 13, Y(my) + (dy / d) * 13, t, `s${i}-${j}`);
+            })}
+            {g.vertices?.map((t, j) => {
+              const [x, y] = g.points[j];
+              const dx = X(x) - X(cx);
+              const dy = Y(y) - Y(cy);
+              const d = Math.hypot(dx, dy) || 1;
+              return label(X(x) + (dx / d) * 12, Y(y) + (dy / d) * 12, t, `v${i}-${j}`);
+            })}
+          </g>
+        );
+      })}
+      {p.segments?.map((sg, i) => {
+        const mx = (X(sg.from[0]) + X(sg.to[0])) / 2;
+        const my = (Y(sg.from[1]) + Y(sg.to[1])) / 2;
+        const dx = X(sg.to[0]) - X(sg.from[0]);
+        const dy = Y(sg.to[1]) - Y(sg.from[1]);
+        const d = Math.hypot(dx, dy) || 1;
+        return (
+          <g key={`g${i}`}>
+            <line x1={X(sg.from[0])} y1={Y(sg.from[1])} x2={X(sg.to[0])} y2={Y(sg.to[1])} stroke={INK} strokeWidth="1.8" strokeDasharray={sg.dashed ? "5 4" : undefined} markerEnd={sg.arrow ? "url(#fig-arrow)" : undefined} />
+            {sg.label && label(mx - (dy / d) * 11, my + (dx / d) * 11, sg.label, `gl${i}`)}
+          </g>
+        );
+      })}
+      {p.angles?.map((a, i) => {
+        const ax = X(a.at[0]);
+        const ay = Y(a.at[1]);
+        const u = [X(a.from[0]) - ax, Y(a.from[1]) - ay];
+        const v = [X(a.to[0]) - ax, Y(a.to[1]) - ay];
+        const lu = Math.hypot(u[0], u[1]) || 1;
+        const lv = Math.hypot(v[0], v[1]) || 1;
+        const r = 16;
+        const p1 = [ax + (u[0] / lu) * r, ay + (u[1] / lu) * r];
+        const p2 = [ax + (v[0] / lv) * r, ay + (v[1] / lv) * r];
+        const bis = [u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv];
+        const lb = Math.hypot(bis[0], bis[1]) || 1;
+        const cross = u[0] * v[1] - u[1] * v[0];
+        const mark = a.right ? (
+          <path d={`M${ax + (u[0] / lu) * 10},${ay + (u[1] / lu) * 10} L${ax + (u[0] / lu) * 10 + (v[0] / lv) * 10},${ay + (u[1] / lu) * 10 + (v[1] / lv) * 10} L${ax + (v[0] / lv) * 10},${ay + (v[1] / lv) * 10}`} fill="none" stroke={RED} strokeWidth="1.6" />
+        ) : (
+          <path d={`M${p1[0]},${p1[1]} A${r},${r} 0 0 ${cross > 0 ? 1 : 0} ${p2[0]},${p2[1]}`} fill="none" stroke={RED} strokeWidth="1.8" />
+        );
+        return (
+          <g key={`a${i}`}>
+            {mark}
+            {a.label && label(ax + (bis[0] / lb) * 30, ay + (bis[1] / lb) * 30, a.label, `al${i}`)}
+          </g>
+        );
+      })}
+      {p.points?.map((pt, i) => (
+        <g key={`d${i}`}>
+          <circle cx={X(pt.at[0])} cy={Y(pt.at[1])} r="3.5" fill={INK} />
+          {pt.label && label(X(pt.at[0]) + 7, Y(pt.at[1]) - 9, pt.label, `dl${i}`, "start")}
+        </g>
+      ))}
+      {p.notes?.map((n, i) => (
+        <text key={`n${i}`} x={X(n.at[0])} y={Y(n.at[1])} textAnchor="middle" fontSize="11" fill="#475569">
+          {n.text}
+        </text>
+      ))}
+      <defs>
+        <marker id="fig-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill={INK} />
+        </marker>
+      </defs>
+    </svg>
+  );
 }
 
 /* ── Balance ─────────────────────────────────────────────────── */

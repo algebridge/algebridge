@@ -1,5 +1,5 @@
 import type { IconName } from "@/components/Icon";
-import { courseOfUnit, type CourseId } from "@/data/curriculum";
+import { courseOfHref, courseOfUnit, getCourse, type CourseId } from "@/data/curriculum";
 import type { UserRole } from "@/types";
 
 export interface NavItem {
@@ -49,7 +49,7 @@ export function buildNav({
   // (the admin console's busiest pages, Oct 2026), so they lead; the pages
   // few people open come last, under More.
   const learn: NavItem[] = [
-    { href: course === "algebra-2" ? "/algebra-2" : "/", label: "Course", icon: "course" },
+    { href: getCourse(course).href, label: "Course", icon: "course" },
     { href: "/games", label: "Games", icon: "play" },
     ...(arcadeTester ? [] : [{ href: "/arena", label: "Live Arena", icon: "versus" } as NavItem]),
     { href: "/review", label: "Review", icon: "review", badge: reviewCount },
@@ -107,11 +107,11 @@ export function buildNav({
 export function isActivePath(pathname: string | null, href: string): boolean {
   if (!pathname) return false;
   // A unit or lesson page lights up its own course's entry.
-  if (href === "/" || href === "/algebra-2") {
+  const home = courseOfHref(href);
+  if (home) {
     const page = pathname.match(/^\/(?:unit|learn)\/([^/]+)/);
     const course = page ? courseOfUnit(page[1])?.id : null;
-    if (href === "/") return pathname === "/" || course === "algebra-1";
-    return pathname === "/algebra-2" || course === "algebra-2";
+    return pathname === href || course === home.id;
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

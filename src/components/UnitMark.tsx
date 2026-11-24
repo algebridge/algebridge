@@ -190,6 +190,135 @@ const MARKS: Record<string, React.ReactNode> = {
       <path d="M16 12a4 4 0 0 0-1.2-2.8" />
     </>
   ),
+
+  // ===== Pre-Algebra =====
+  // A triangle and its copy slid along an arrow.
+  "pa-transformations": (
+    <>
+      <path d="M3 18l4-7 4 7z" />
+      <path d="M13 13l4-7 4 7z" />
+      <path d="M8 20h8M14 18l2 2-2 2" />
+    </>
+  ),
+  // A small triangle inside a big one, from the same corner.
+  "pa-dilations-slope": (
+    <>
+      <path d="M3 20h18L3 5z" />
+      <path d="M3 20h9L3 12.5" />
+    </>
+  ),
+  // A line through the origin, on axes.
+  "pa-linear-relationships": (
+    <>
+      <path d="M4 4v16h16" />
+      <path d="M4 20L19 7" />
+    </>
+  ),
+  // Two lines crossing at one point.
+  "pa-linear-systems": (
+    <>
+      <path d="M3 18L21 6M3 7l18 10" />
+      <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" />
+    </>
+  ),
+  // A cylinder.
+  "pa-functions-volume": (
+    <>
+      <ellipse cx="12" cy="6" rx="6" ry="2.5" />
+      <path d="M6 6v12a6 2.5 0 0 0 12 0V6" />
+    </>
+  ),
+  // Scattered dots and a line of fit.
+  "pa-data": (
+    <>
+      <path d="M4 4v16h16" />
+      <path d="M6 17L19 7" strokeDasharray="2 2" />
+      <circle cx="8" cy="14" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="11" cy="13.5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="13" cy="10" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="16.5" cy="9.5" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  // Squares that grow by powers.
+  "pa-exponents": (
+    <>
+      <rect x="3" y="17" width="3" height="3" />
+      <rect x="8" y="14" width="6" height="6" />
+      <path d="M16 20V8h5M16 14h5" />
+    </>
+  ),
+  // A right triangle with a square on its hypotenuse.
+  "pa-pythagorean": (
+    <>
+      <path d="M4 20V11h7z" />
+      <path d="M11 11l8.5 3.5-3.5 8.5z" />
+      <path d="M4 17.5h2.5V20" />
+    </>
+  ),
+
+  // ===== Geometry =====
+  // A triangle and its reflection across a dashed line.
+  "geo-transformations": (
+    <>
+      <path d="M12 3v18" strokeDasharray="2 2" />
+      <path d="M10 7L4 17h6z" />
+      <path d="M14 7l6 10h-6z" />
+    </>
+  ),
+  // Two matching triangles with matching tick marks.
+  "geo-congruence": (
+    <>
+      <path d="M2 19l4-11 4 11z" />
+      <path d="M14 19l4-11 4 11z" />
+      <path d="M3.2 13.2l1.6.6M15.2 13.2l1.6.6" />
+    </>
+  ),
+  // Nested triangles from one corner, the scale picture.
+  "geo-similarity": (
+    <>
+      <path d="M3 20l9-15 9 15z" />
+      <path d="M8.5 20l3.5-6 3.5 6" />
+    </>
+  ),
+  // A right triangle with its angle marked.
+  "geo-right-triangle-trig": (
+    <>
+      <path d="M3 20h17V6z" />
+      <path d="M8 20a5 5 0 0 0-.9-2.9" />
+      <path d="M17.5 20v-2.5H20" />
+    </>
+  ),
+  // A cube.
+  "geo-solid-geometry": (
+    <>
+      <path d="M4 8h11v12H4z" />
+      <path d="M4 8l4-4h11l-4 4M19 4v12l-4 4" />
+    </>
+  ),
+  // A segment on a grid with its midpoint.
+  "geo-coordinate-geometry": (
+    <>
+      <path d="M4 4v16h16" />
+      <path d="M7 16L18 7" />
+      <circle cx="12.5" cy="11.5" r="1.8" fill="currentColor" stroke="none" />
+    </>
+  ),
+  // A circle with an inscribed angle.
+  "geo-circles": (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M6 18L12 3.5 18 18" />
+    </>
+  ),
+  // A die.
+  "geo-probability": (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
 };
 
 /** A unit's mark as bare paths on the 24-grid, to draw inside a larger SVG (a certificate's seal). */

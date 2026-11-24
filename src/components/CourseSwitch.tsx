@@ -4,23 +4,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { COURSES, SHOW_ALGEBRA_2, courseOfUnit, type CourseId } from "@/data/curriculum";
+import { COURSES, courseOfHref, courseOfUnit, visibleCourses, type CourseId } from "@/data/curriculum";
 import { Icon } from "@/components/Icon";
 
 const KEY = "algebridge:course";
 
-const ALL_COURSE_LINKS: { id: CourseId; name: string; subject: string; href: string }[] = [
-  { id: "algebra-1", name: "AlgeBridge 1", subject: "Algebra 1", href: "/" },
-  { id: "algebra-2", name: "AlgeBridge 2", subject: "Algebra 2", href: "/algebra-2" },
-];
-/** The courses the menu offers: Algebra 1 only while SHOW_ALGEBRA_2 is off. */
-const COURSE_LINKS = ALL_COURSE_LINKS.filter((c) => c.id !== "algebra-2" || SHOW_ALGEBRA_2);
+/** The courses the menu offers, in learning order (Algebra 2 only while SHOW_ALGEBRA_2 is on). */
+const COURSE_LINKS = visibleCourses().map((c) => ({ id: c.id, name: c.name, subject: c.subject, href: c.href }));
+const VISIBLE = new Set<CourseId>(COURSE_LINKS.map((c) => c.id));
 
 /** The course a page belongs to, or null for a page outside both (games, house). */
 function courseOfPath(pathname: string | null): CourseId | null {
   if (!pathname) return null;
-  if (pathname === "/") return "algebra-1";
-  if (pathname === "/algebra-2") return "algebra-2";
+  const home = courseOfHref(pathname);
+  if (home) return home.id;
   const page = pathname.match(/^\/(?:unit|learn)\/([^/]+)/);
   return page ? courseOfUnit(page[1])?.id ?? null : null;
 }
@@ -38,15 +35,18 @@ export function useCurrentCourse(): CourseId {
   useEffect(() => {
     try {
       if (here) localStorage.setItem(KEY, here);
-      else setLast(localStorage.getItem(KEY) === "algebra-2" ? "algebra-2" : "algebra-1");
+      else {
+        const saved = localStorage.getItem(KEY) as CourseId | null;
+        setLast(saved && VISIBLE.has(saved) ? saved : "algebra-1");
+      }
     } catch {
       // Storage blocked: the menu still works, it just forgets.
     }
   }, [here]);
 
   const course = here ?? last;
-  // A remembered Algebra 2 falls back to Algebra 1 while Algebra 2 is hidden.
-  return course === "algebra-2" && !SHOW_ALGEBRA_2 ? "algebra-1" : course;
+  // A hidden course (Algebra 2 for now) falls back to Algebra 1.
+  return VISIBLE.has(course) ? course : "algebra-1";
 }
 
 /**

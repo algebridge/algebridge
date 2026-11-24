@@ -1,4 +1,5 @@
 import { sourceId } from "@/data/skill-source";
+import { COURSE_STANDARD_DEFS, COURSE_STANDARDS } from "@/data/courses";
 
 /**
  * Which Common Core State Standards for Mathematics (CCSS-M) each AlgeBridge
@@ -89,6 +90,18 @@ const DOMAINS: Record<string, string> = {
   "8.F": "Functions",
   "HSS-ID": "Interpreting Categorical and Quantitative Data",
   "6.SP": "Statistics and Probability",
+  "7.G": "Geometry",
+  "7.RP": "Ratios and Proportional Relationships",
+  "7.SP": "Statistics and Probability",
+  "8.NS": "The Number System",
+  "8.G": "Geometry",
+  "8.SP": "Statistics and Probability",
+  "HSG-CO": "Congruence",
+  "HSG-SRT": "Similarity, Right Triangles, and Trigonometry",
+  "HSG-C": "Circles",
+  "HSG-GMD": "Geometric Measurement and Dimension",
+  "HSG-MG": "Modeling with Geometry",
+  "HSS-CP": "Conditional Probability and the Rules of Probability",
 };
 
 function domainPrefix(code: string): string {
@@ -188,6 +201,11 @@ const STANDARD_LIST: Standard[] = [
   std("HSF-TF.A.3", "Use special triangles to determine geometrically the values of sine, cosine and tangent for π/3, π/4 and π/6, and the unit circle to express their values for π − x, π + x and 2π − x in terms of their values for x."),
   std("HSF-TF.C.8", "Prove the Pythagorean identity sin²(θ) + cos²(θ) = 1 and use it to find sin(θ), cos(θ) or tan(θ) given one of them and the quadrant of the angle."),
 ];
+
+// Pre-Algebra and Geometry codes, defined in their unit files under src/data/courses/.
+for (const [code, summary] of COURSE_STANDARD_DEFS) {
+  if (!STANDARD_LIST.some((s) => s.code === code)) STANDARD_LIST.push(std(code, summary));
+}
 
 export const STANDARDS: Record<string, Standard> = Object.fromEntries(
   STANDARD_LIST.map((s) => [s.code, s])
@@ -400,6 +418,8 @@ export const SKILL_STANDARDS: Record<string, string[]> = {
   "radians-degrees": ["HSF-TF.A.1"],
   "unit-circle-values": ["HSF-TF.A.2", "HSF-TF.A.3"],
   "reference-angles": ["HSF-TF.A.2", "HSF-TF.C.8"],
+  // ======== Pre-Algebra and Geometry (src/data/courses/) ========
+  ...COURSE_STANDARDS,
 };
 
 export interface NotClaimed {

@@ -3,6 +3,7 @@ import { SKILL_VIDEOS } from "@/data/videos";
 import { algebra2Units } from "@/data/algebra2";
 import { COPY_PREFIX } from "@/data/skill-source";
 import { unit as a2Radicals } from "@/data/algebra2/radicals-rational-exponents";
+import { GEOMETRY_UNITS, PRE_ALGEBRA_UNITS } from "@/data/courses";
 
 /**
  * Whether students and visitors can see Algebra 2. Off for now: its pages
@@ -787,11 +788,19 @@ export const units: Unit[] = [
   },
 ];
 
-export type CourseId = "algebra-1" | "algebra-2";
+export type CourseId = "pre-algebra" | "algebra-1" | "algebra-2" | "geometry";
 export interface Course {
   id: CourseId;
   title: string;
+  /** The name the course menu and breadcrumbs show. */
+  name: string;
+  /** The subject, under the name in the course menu. */
+  subject: string;
+  /** The course's home page. */
+  href: string;
   units: Unit[];
+  /** Where the course's unit order comes from, credited on its home page. */
+  source?: { name: string; url: string };
 }
 
 /**
@@ -800,9 +809,31 @@ export interface Course {
  * lookups below search every course so a unit or skill page works for both.
  */
 export const COURSES: Course[] = [
-  { id: "algebra-1", title: "Algebra 1", units },
-  { id: "algebra-2", title: "AlgeBridge 2", units: algebra2Course() },
+  {
+    id: "pre-algebra",
+    title: "Pre-Algebra",
+    name: "Pre-Algebra",
+    subject: "Grade 8 math",
+    href: "/pre-algebra",
+    units: PRE_ALGEBRA_UNITS,
+    source: { name: "Illustrative Mathematics Grade 8", url: "https://illustrativemathematics.org/math-curriculum/6-8-math/" },
+  },
+  { id: "algebra-1", title: "Algebra 1", name: "AlgeBridge 1", subject: "Algebra 1", href: "/", units },
+  { id: "algebra-2", title: "AlgeBridge 2", name: "AlgeBridge 2", subject: "Algebra 2", href: "/algebra-2", units: algebra2Course() },
+  {
+    id: "geometry",
+    title: "Geometry",
+    name: "Geometry",
+    subject: "High school",
+    href: "/geometry",
+    units: GEOMETRY_UNITS,
+    source: { name: "Illustrative Mathematics Geometry", url: "https://illustrativemathematics.org/math-curriculum/high-school-math/" },
+  },
 ];
+
+export function getCourse(id: CourseId): Course {
+  return COURSES.find((c) => c.id === id)!;
+}
 
 /**
  * Algebra 1 lessons taught again in Algebra 2, under their own ids (see
@@ -873,6 +904,11 @@ export function visibleUnits(): Unit[] {
 
 export function allUnits(): Unit[] {
   return COURSES.flatMap((c) => c.units);
+}
+
+/** The course whose home page is this path, if any. */
+export function courseOfHref(pathname: string): Course | undefined {
+  return COURSES.find((c) => c.href === pathname);
 }
 
 export function courseOfUnit(unitId: string): Course | undefined {

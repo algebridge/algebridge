@@ -138,6 +138,24 @@ const UNIT_HUES: Record<string, HueName> = {
   "exponential-logarithmic": "indigo",
   "sequences-series": "orange",
   "trigonometry": "cyan",
+  // Pre-Algebra
+  "pa-transformations": "sky",
+  "pa-dilations-slope": "violet",
+  "pa-linear-relationships": "emerald",
+  "pa-linear-systems": "amber",
+  "pa-functions-volume": "rose",
+  "pa-data": "cyan",
+  "pa-exponents": "indigo",
+  "pa-pythagorean": "orange",
+  // Geometry
+  "geo-transformations": "teal",
+  "geo-congruence": "fuchsia",
+  "geo-similarity": "lime",
+  "geo-right-triangle-trig": "blue",
+  "geo-solid-geometry": "pink",
+  "geo-coordinate-geometry": "emerald",
+  "geo-circles": "violet",
+  "geo-probability": "red",
 };
 
 export function unitHue(unitId: string): Hue {

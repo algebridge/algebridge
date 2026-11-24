@@ -19,6 +19,7 @@ import {
   withUniqueChoices,
 } from "@/lib/problem-utils";
 import { ALGEBRA2_GENERATORS } from "@/data/algebra2-generators";
+import { COURSE_GENERATORS } from "@/data/courses";
 import { sourceId } from "@/data/skill-source";
 
 /*
@@ -233,6 +234,7 @@ const NAMES = PROBLEM_NAMES;
 
 const generators: Record<string, SkillGenerator> = {
   ...ALGEBRA2_GENERATORS,
+  ...COURSE_GENERATORS,
   "unit-basics": (seeds) =>
     fillToCount("unit-basics", seeds.map(withSpeedTraps), PROBLEMS_PER_SKILL, (i) => {
       // Seven kinds. A quick card on which way a factor goes, a plain

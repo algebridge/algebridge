@@ -24,6 +24,7 @@ Object.assign(globalThis, {
 const { COURSES } = await import("../../data/curriculum.ts");
 const { sourceId } = await import("../../data/skill-source.ts");
 const { algebra2Checks } = await import("./algebra2-checks.ts");
+const { courseChecks } = await import("./course-checks.ts");
 // COURSE=algebra-2 npm run test:problems reads one course; the default reads every course.
 const only = process.env.COURSE;
 // SKILLS=id1,id2 reads only those skills (fast, for work on a few skills).
@@ -262,6 +263,7 @@ const UNITS_ABBR: Record<string, string> = { pounds: "lb", ounces: "oz", feet: "
 
 const checks: Record<string, Check> = {
   ...algebra2Checks({ expectAnswer, onlyRight, close, evaluate, answerIsRight }),
+  ...courseChecks({ expectAnswer, onlyRight, close, evaluate, answerIsRight }),
   "unit-basics": (p) => {
     let m;
     if ((m = p.prompt.match(/^A hiking trail is ([\d.]+) miles long\. You have walked ([\d,]+) feet of it\. How many feet are left\? \(1 mile = 5,280 ft\)$/))) return expectAnswer(p, +m[1] * 5280 - +m[2].replace(/,/g, ""));

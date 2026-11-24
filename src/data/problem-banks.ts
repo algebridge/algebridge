@@ -3,6 +3,7 @@ import { canonicalPrompt, shuffleArray, withUniqueChoices } from "@/lib/problem-
 import { interleaveByShape, shapeKey } from "@/lib/problem-order";
 import { generateProblemBank } from "@/data/skill-problem-generators";
 import { problemAllowsCalculator } from "@/lib/calculator-access";
+import { COURSE_CALCULATOR_OFFERED, COURSE_CALCULATOR_WITHHELD } from "@/data/courses";
 import { sourceId } from "@/data/skill-source";
 
 const problemBanks = new Map<string, PracticeProblem[]>();
@@ -129,6 +130,8 @@ export const CALCULATOR_WITHHELD: ReadonlySet<string> = new Set([
   "sigma-notation",
   "unit-circle-values",
   "reference-angles",
+  // Pre-Algebra and Geometry: listed in each unit file under src/data/courses/.
+  ...COURSE_CALCULATOR_WITHHELD,
 ]);
 
 /**
@@ -149,6 +152,7 @@ export const CALCULATOR_OFFERED: ReadonlySet<string> = new Set([
   "center-spread",
   "two-way-tables",
   "exponential-functions",
+  ...COURSE_CALCULATOR_OFFERED,
 ]);
 
 const calculatorBySkill = new Map<string, boolean>();

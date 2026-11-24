@@ -19,6 +19,18 @@ const COPY: Record<CourseId, { kicker: string; title: string; pitch: string }> =
     pitch:
       "Watch a short lesson, read the key idea, then practice until it sticks. Teachers can run their classes here, and students can ask a tutor for help. Free, with no ads.",
   },
+  "pre-algebra": {
+    kicker: "Pre-Algebra · Grade 8",
+    title: "Get ready for Algebra\u00a01, one skill at a time.",
+    pitch:
+      "Transformations, slope, linear equations, functions, exponents and the Pythagorean theorem, in the unit order of Illustrative Mathematics Grade 8. Same lessons, same practice, same path. Free, with no ads.",
+  },
+  geometry: {
+    kicker: "Geometry · High school",
+    title: "Core Geometry skills, one at a time.",
+    pitch:
+      "Rigid motions, congruence, similarity, trigonometry, solids, coordinates, circles and probability, in the unit order of Illustrative Mathematics Geometry. Same lessons, same practice, same path. Free, with no ads.",
+  },
   "algebra-2": {
     kicker: "Algebra 2",
     title: "Core Algebra\u00a02 skills, one at a time.",

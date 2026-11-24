@@ -7,11 +7,12 @@ import { IDEAS as a2a } from "./a2-units-1-4";
 import { IDEAS as a2b } from "./a2-units-5-8";
 import { IDEAS as a2r } from "./a2-square-roots";
 import { sourceId } from "@/data/skill-source";
+import { COURSE_IDEAS } from "@/data/courses";
 
-export type { SkillIdea, Picture, Curve, Pan } from "./types";
+export type { SkillIdea, Picture, Curve, Pan, Figure } from "./types";
 
 /** Every skill's "Get the idea", both courses. */
-export const SKILL_IDEAS: Record<string, SkillIdea> = { ...a1a, ...a1b, ...a1c, ...a1d, ...a2r, ...a2a, ...a2b };
+export const SKILL_IDEAS: Record<string, SkillIdea> = { ...a1a, ...a1b, ...a1c, ...a1d, ...a2r, ...a2a, ...a2b, ...COURSE_IDEAS };
 
 export function ideaFor(skillId: string): SkillIdea | null {
   return SKILL_IDEAS[sourceId(skillId)] ?? null;

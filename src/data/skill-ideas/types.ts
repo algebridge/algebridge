@@ -60,7 +60,32 @@ export type Picture =
   /** Points on the complex plane: real across, imaginary up. */
   | { kind: "complexPlane"; points: { re: number; im: number; label: string }[]; max: number }
   /** The unit circle with some angles marked (degrees) and their (cos, sin) points. */
-  | { kind: "unitCircle"; angles: number[] };
+  | { kind: "unitCircle"; angles: number[] }
+  /** A geometry figure drawn to scale in its own coordinates (y up), see Figure. */
+  | Figure;
+
+type Pt = [number, number];
+
+/**
+ * A geometry figure: shapes drawn to scale on a box from (0, 0) to
+ * (width, height), y pointing up. Every length and angle label must match the
+ * drawing (checked by the practice tests), so a picture never lies.
+ */
+export interface Figure {
+  kind: "figure";
+  width: number;
+  height: number;
+  /** Closed shapes. `vertices` names each corner (e.g. "A"); `sides[i]` labels the side from point i to i + 1. */
+  polygons?: { points: Pt[]; vertices?: string[]; sides?: (string | null)[]; fill?: boolean; dashed?: boolean }[];
+  circles?: { center: Pt; r: number; dashed?: boolean; fill?: boolean }[];
+  /** Lines and segments: a radius, a height, a diagonal, an axis of symmetry. */
+  segments?: { from: Pt; to: Pt; label?: string; dashed?: boolean; arrow?: boolean }[];
+  /** An angle at `at`, between the rays toward `from` and `to`; `right` draws the square mark. */
+  angles?: { at: Pt; from: Pt; to: Pt; label?: string; right?: boolean }[];
+  points?: { at: Pt; label?: string }[];
+  /** Free text placed at a point (a name like "image", a note). */
+  notes?: { at: Pt; text: string }[];
+}
 
 export interface SkillIdea {
   /** What the skill is really about, in plain words: two to four short sentences, the kind a friend would say. */

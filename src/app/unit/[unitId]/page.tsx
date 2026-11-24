@@ -34,12 +34,12 @@ export default async function UnitPage({
   if (!isUnitVisible(unitId)) redirect("/");
   const course = courseOfUnit(unitId);
   const units = course?.units ?? [];
-  const home = course?.id === "algebra-2" ? "/algebra-2" : "/";
+  const home = course?.href ?? "/";
 
   return (
     <div className="space-y-6" style={hueVars(unitHue(unit.id))}>
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-        <Link href={home} className="-my-1 inline-block rounded px-0.5 py-1 hover:text-bridge-600">{course?.id === "algebra-2" ? "AlgeBridge 2" : "Home"}</Link>
+        <Link href={home} className="-my-1 inline-block rounded px-0.5 py-1 hover:text-bridge-600">{course && course.id !== "algebra-1" ? course.name : "Home"}</Link>
         <span aria-hidden className="mx-2">/</span>
         <span aria-current="page" className="text-slate-800">Unit {unit.number}</span>
       </nav>

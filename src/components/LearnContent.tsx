@@ -272,9 +272,9 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
   const videoStepSatisfied = videoWatched || isSkillComplete;
 
   // The crumb leads back to the course this unit belongs to.
-  const inAlgebra2 = courseOfUnit(unitId)?.id === "algebra-2";
-  const courseHome = inAlgebra2 ? "/algebra-2" : "/";
-  const courseName = inAlgebra2 ? "AlgeBridge 2" : "Home";
+  const unitCourse = courseOfUnit(unitId);
+  const courseHome = unitCourse?.href ?? "/";
+  const courseName = unitCourse && unitCourse.id !== "algebra-1" ? unitCourse.name : "Home";
 
   return (
     // One column, as wide as a lesson reads well: the practice card is the page.

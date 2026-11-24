@@ -123,6 +123,50 @@ export function checkIdea(id: string, s: SkillIdea): string[] {
       for (const a of p.angles) if (!EXACT_ANGLES.has(((a % 360) + 360) % 360)) bad(`angle ${a} has no exact point (use multiples of 30 or 45)`);
       break;
     }
+    case "figure": {
+      if (!(p.width > 0 && p.height > 0 && p.width <= 100 && p.height <= 100)) bad("figure box must be 0 to 100 wide and high");
+      const inside = ([x, y]: [number, number]) => Number.isFinite(x) && Number.isFinite(y) && x >= -0.001 && y >= -0.001 && x <= p.width + 0.001 && y <= p.height + 0.001;
+      const shapes = (p.polygons?.length ?? 0) + (p.circles?.length ?? 0) + (p.segments?.length ?? 0) + (p.points?.length ?? 0);
+      if (!shapes) bad("figure draws nothing");
+      for (const g of p.polygons ?? []) {
+        if (g.points.length < 3) bad("a polygon needs three points");
+        if (!g.points.every(inside)) bad("a polygon corner is off the figure");
+        if (g.vertices && g.vertices.length !== g.points.length) bad("polygon vertices must name every corner");
+        if (g.sides && g.sides.length !== g.points.length) bad("polygon sides must have one entry per side (null for none)");
+      }
+      for (const c of p.circles ?? []) {
+        const [x, y] = c.center;
+        if (!(c.r > 0) || !inside([x - c.r, y - c.r]) || !inside([x + c.r, y + c.r])) bad("a circle runs off the figure");
+      }
+      for (const s of p.segments ?? []) if (!inside(s.from) || !inside(s.to)) bad("a segment runs off the figure");
+      for (const pt of p.points ?? []) if (!inside(pt.at)) bad(`point ${pt.label ?? ""} is off the figure`);
+      for (const a of p.angles ?? []) {
+        if (!inside(a.at)) bad("an angle mark is off the figure");
+        const u = [a.from[0] - a.at[0], a.from[1] - a.at[1]];
+        const v = [a.to[0] - a.at[0], a.to[1] - a.at[1]];
+        const deg = (Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(u[0], u[1]) / Math.hypot(v[0], v[1])) * 180) / Math.PI;
+        if (!Number.isFinite(deg)) bad("an angle has a zero-length ray");
+        if (a.right && Math.abs(deg - 90) > 0.5) bad(`a right-angle mark sits on a ${deg.toFixed(1)}° angle`);
+        // A label that is a plain number of degrees must match the drawing.
+        const m = a.label?.match(/^(\d+(?:\.\d+)?)°$/);
+        if (m && Math.abs(Number(m[1]) - deg) > 1) bad(`angle labelled ${a.label} is drawn ${deg.toFixed(1)}°`);
+      }
+      // A side labelled with a plain number must be drawn that long, in the figure's own units,
+      // unless every numeric side shares one scale (a figure drawn smaller than life).
+      const ratios: number[] = [];
+      for (const g of p.polygons ?? []) g.sides?.forEach((label, i) => {
+        const n = label?.match(/^(\d+(?:\.\d+)?)(?:\s*[a-z]{1,3})?$/)?.[1];
+        if (!n) return;
+        const a = g.points[i], b = g.points[(i + 1) % g.points.length];
+        ratios.push(Math.hypot(b[0] - a[0], b[1] - a[1]) / Number(n));
+      });
+      for (const s of p.segments ?? []) {
+        const n = s.label?.match(/^(\d+(?:\.\d+)?)(?:\s*[a-z]{1,3})?$/)?.[1];
+        if (n) ratios.push(Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]) / Number(n));
+      }
+      if (ratios.length && ratios.some((r) => Math.abs(r / ratios[0] - 1) > 0.03)) bad("numbered lengths are not drawn to one scale");
+      break;
+    }
   }
   return out;
 }

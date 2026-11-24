@@ -1,4 +1,5 @@
 import { sourceId } from "@/data/skill-source";
+import { COURSE_RULES } from "@/data/courses";
 
 /**
  * The golden rules and patterns of each skill, shown beside the problem as
@@ -396,6 +397,8 @@ export const SKILL_RULES: Record<string, SkillRule[]> = {
     { rule: "The size comes from the reference angle; the sign comes from the quadrant.", example: "sin 210° = −sin 30° = −1/2" },
     { rule: "sin²θ + cos²θ = 1 finds one from the other.", example: "sin θ = 3/5 → cos θ = ±4/5, sign by quadrant" },
   ],
+  // Pre-Algebra and Geometry: one file per unit under src/data/courses/.
+  ...COURSE_RULES,
 };
 
 export function rulesForSkill(skillId: string): SkillRule[] {
