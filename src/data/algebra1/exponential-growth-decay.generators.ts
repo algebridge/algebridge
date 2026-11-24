@@ -50,6 +50,17 @@ import {
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
 
+/** Made-up but plain scenes where an amount is multiplied by the same number each step. */
+const EXP_SCENES = [
+  { unit: "day", yUnit: "thousand views", things: "the views", at: (a: number) => `a video has ${a} thousand views`, def: (f: string) => `A video has y thousand views x days after it is posted, where y = ${f}.` },
+  { unit: "hour", yUnit: "thousand cells", things: "the cells", at: (a: number) => `a bacteria culture has ${a} thousand cells`, def: (f: string) => `A bacteria culture has y thousand cells x hours after it is set up, where y = ${f}.` },
+  { unit: "week", yUnit: "hundred ants", things: "the ants", at: (a: number) => `an ant colony has ${a} hundred ants`, def: (f: string) => `An ant colony has y hundred ants x weeks after the first count, where y = ${f}.` },
+];
+const DECAY_SCENES = [
+  { def: (f: string) => `A patient has y mg of medicine in the blood x hours after a dose, where y = ${f}.` },
+  { def: (f: string) => `A used car is worth y thousand dollars x years after it is bought, where y = ${f}.` },
+];
+
 /** Algebra 1, unit exponential-growth-decay: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
 
@@ -59,31 +70,34 @@ export const generators: Record<string, SkillGenerator> = {
       const a = randInt(2, 6);
       let b = randInt(2, 5);
       if (b === a) b = a === 5 ? 3 : a + 1;
+      const scene = EXP_SCENES[randInt(0, EXP_SCENES.length - 1)];
+      const U = scene.unit;
       if (kind === 0) {
         const answer = `y = ${a}(${b})^x`;
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which function starts at ${a} and multiplies by ${b} each time x goes up by 1?`,
-          hint: "In y = a(b)^x, a is the starting value and b is what you multiply by.",
+          prompt: `At ${U} 0, ${scene.at(a)}, and ${scene.things} are multiplied by ${b} each ${U}. Which exponential function gives y, the ${scene.yUnit} after x ${U}s?`,
+          hint: "In y = a(b)^x, a is the starting amount and b is what it is multiplied by each step.",
           answer,
           choices: mcChoices(answer, [`y = ${b}(${a})^x`, `y = ${lin(a, b)}`, `y = ${lin(b, a)}`, `y = ${a}x^${b}`]),
           traps: trapsFor(answer, [
-            trap(`y = ${b}(${a})^x`, "The starting value and the multiplier traded places. In y = a(b)^x, a is where it starts and b is what it multiplies by.", 0),
-            trap(`y = ${lin(a, b)}`, "That is a line: it adds the same amount each step. This function multiplies each step, so x belongs in the exponent.", 2),
-            trap(`y = ${lin(b, a)}`, "That is a line: it adds the same amount each step. This function multiplies each step, so x belongs in the exponent.", 2),
-            trap(`y = ${a}x^${b}`, `Multiplying by ${b} each time x goes up by 1 is ${b}^x: x is the exponent, not the base.`, 2),
+            trap(`y = ${b}(${a})^x`, "The starting amount and the multiplier traded places. In y = a(b)^x, a is where it starts and b is what it multiplies by.", 0),
+            trap(`y = ${lin(a, b)}`, `That is a line: it adds the same amount each ${U}. Here the amount is multiplied each ${U}, so x belongs in the exponent.`, 2),
+            trap(`y = ${lin(b, a)}`, `That is a line: it adds the same amount each ${U}. Here the amount is multiplied each ${U}, so x belongs in the exponent.`, 2),
+            trap(`y = ${a}x^${b}`, `Multiplying by ${b} each ${U} is ${b}^x: x is the exponent, not the base.`, 2),
           ]),
-          explanation: `the starting value is a = ${a} → the number it multiplies by is b = ${b} → put them in y = a(b)^x: ${answer}`,
+          explanation: `the starting amount is a = ${a} → the number it is multiplied by each ${U} is b = ${b} → put them in y = a(b)^x: ${answer}`,
         };
       }
       if (kind === 1) {
         const decay = randInt(0, 1) === 1;
         const base = decay ? pick(["0.5", "0.8", "0.25", "0.9"]) : pick(["1.5", "2", "3", "1.2"]);
+        const dscene = decay ? DECAY_SCENES[randInt(0, DECAY_SCENES.length - 1)] : scene;
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Is y = ${a}(${base})^x exponential growth or decay?`,
+          prompt: `${dscene.def(`${a}(${base})^x`)} Is this exponential growth (it keeps getting bigger) or decay (it keeps getting smaller)?`,
           hint: "Look at the base: more than 1 grows, between 0 and 1 decays.",
           answer: decay ? "Decay" : "Growth",
           choices: mcChoices(decay ? "Decay" : "Growth", ["Growth", "Decay", "Neither"]),
@@ -91,7 +105,7 @@ export const generators: Record<string, SkillGenerator> = {
             trap(decay ? "Growth" : "Decay", `Look at the base, ${base}: a base more than 1 grows, a base between 0 and 1 decays.`, 1),
             trap("Neither", "A base other than 1 always does one or the other: more than 1 grows, between 0 and 1 decays.", 1),
           ]),
-          explanation: `the base, the number raised to x, is ${base} → ${base} is ${decay ? "between 0 and 1, so it decays" : "more than 1, so it grows"}.`,
+          explanation: `the base, the number raised to x, is ${base} → ${base} is ${decay ? "between 0 and 1, so each step keeps only part of the amount and it decays" : "more than 1, so each step makes the amount bigger and it grows"}.`,
         };
       }
       if (kind === 3) {
@@ -101,7 +115,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which exponential function passes through (0, ${a}) and (1, ${a * b})?`,
+          prompt: `At ${U} 0, ${scene.at(a)}. At ${U} 1 it has ${a * b} ${scene.yUnit}. So its graph passes through (0, ${a}) and (1, ${a * b}). Which exponential function gives y, the ${scene.yUnit} after x ${U}s?`,
           hint: "At x = 0 an exponential is its starting value. From x = 0 to x = 1 it multiplies once by the base.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -110,7 +124,7 @@ export const generators: Record<string, SkillGenerator> = {
             trap(wrong[1], `${a * b} is the value at x = 1, not the multiplier. Divide: ${a * b} ÷ ${a}.`, 1),
             trap(wrong[2], `The value at x = 0 is the starting value, so the number in front is ${a}.`, 0),
           ]),
-          explanation: `At x = 0, y = ${a}, so a = ${a} → ${a * b} ÷ ${a} = ${b}, so b = ${b} → ${answer}`,
+          explanation: `At x = 0, y = ${a}, so a = ${a} → from ${U} 0 to ${U} 1 it goes from ${a} to ${a * b}: ${a * b} ÷ ${a} = ${b}, so b = ${b} → ${answer}`,
         };
       }
       if (kind === 4) {
@@ -120,15 +134,15 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `For y = ${a}(${b})^x, what value of x gives y = ${usNum(y)}?`,
+          prompt: `${scene.def(`${a}(${b})^x`)} After how many ${U}s does it have ${usNum(y)} ${scene.yUnit}?`,
           hint: `Divide by ${a} first, then ask how many ${b}s multiply to what is left.`,
           answer: x,
           traps: trapsFor(x, [
-            trap(y / a, `${usNum(y / a)} is ${b}^x. The question asks for the exponent x.`, 2),
+            trap(y / a, `${usNum(y / a)} is ${b}^x. The question asks for the exponent x, the number of ${U}s.`, 2),
             trap(Math.round((y / (a * b)) * 100) / 100, `${b}^x is ${b} multiplied by itself x times, not ${b} times x.`, 2),
             trap(x + 1, `Count the ${b}s in ${usNum(y / a)} again.`, 2),
           ]),
-          explanation: `${a}(${b})^x = ${usNum(y)} → divide both sides by ${a}: ${b}^x = ${usNum(y / a)} → count the ${b}s: ${b}^${x} = ${usNum(y / a)}, so x = ${x}`,
+          explanation: `${a}(${b})^x = ${usNum(y)} → divide both sides by ${a}: ${b}^x = ${usNum(y / a)} → count the ${b}s: ${b}^${x} = ${usNum(y / a)}, so x = ${x} ${U}s`,
         };
       }
       if (kind === 5) {
@@ -139,22 +153,22 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `f(x) = ${a}(${b})^x. How many times bigger is f(${x2}) than f(${x1})?`,
-          hint: `From x = ${x1} to x = ${x2}, the function multiplies by ${b} once for each step.`,
+          prompt: `${scene.def(`${a}(${b})^x`)} How many times as big is y at ${U} ${x2} as at ${U} ${x1}?`,
+          hint: `From ${U} ${x1} to ${U} ${x2}, the amount is multiplied by ${b} once for each step.`,
           answer: b ** gap,
           traps: trapsFor(b ** gap, [
-            trap(b * gap, `It multiplies by ${b} ${gap} times over: ${b}^${gap}, not ${b} × ${gap}.`, 2),
-            trap(a * b ** gap, `The starting value ${a} cancels when you compare the two.`, 0),
-            trap(a * b ** x2 - a * b ** x1, "That is how much bigger, as a difference. Times bigger means divide.", 0),
+            trap(b * gap, `It is multiplied by ${b} ${gap} times over: ${b}^${gap}, not ${b} × ${gap}.`, 2),
+            trap(a * b ** gap, `The starting amount ${a} cancels when you compare the two.`, 0),
+            trap(a * b ** x2 - a * b ** x1, "That is how much bigger, as a difference. Times as big means divide.", 0),
           ]),
-          explanation: `times bigger means divide, and the ${a}s cancel: f(${x2}) ÷ f(${x1}) = ${b}^${x2} ÷ ${b}^${x1} → dividing subtracts the exponents: ${b}^${gap} → ${b}^${gap} = ${b ** gap}`,
+          explanation: `times as big means divide, and the ${a}s cancel: y at ${U} ${x2} ÷ y at ${U} ${x1} = ${b}^${x2} ÷ ${b}^${x1} → dividing subtracts the exponents: ${b}^${gap} → ${b}^${gap} = ${b ** gap}`,
         };
       }
       const x = randInt(1, 4);
       return {
         id: "",
         type: "numeric",
-        prompt: `Evaluate f(x) = ${a}(${b})^x at x = ${x}.`,
+        prompt: `${scene.def(`${a}(${b})^x`)} How many ${scene.yUnit} are there after ${x} ${x === 1 ? U : `${U}s`}?`,
         hint: `Work out ${b}^${x} first, then multiply by ${a}.`,
         answer: a * b ** x,
         traps: trapsFor(a * b ** x, [
@@ -162,7 +176,7 @@ export const generators: Record<string, SkillGenerator> = {
           trap(a * b * x, `${b}^${x} is ${b} multiplied by itself ${x} times, not ${b} × ${x}.`, 1),
           trap(a + b ** x, `The ${a} multiplies ${b}^${x}; it is not added on.`, 2),
         ]),
-        explanation: `put ${x} in for x: f(${x}) = ${a}(${b})^${x} → do the power first: ${b}^${x} = ${b ** x} → then multiply: ${a} × ${b ** x} = ${a * b ** x}`,
+        explanation: `put ${x} in for x: y = ${a}(${b})^${x} → do the power first: ${b}^${x} = ${b ** x} → then multiply: ${a} × ${b ** x} = ${a * b ** x} ${scene.yUnit}`,
       };
     }),
 

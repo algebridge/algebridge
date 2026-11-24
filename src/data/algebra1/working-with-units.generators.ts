@@ -50,6 +50,18 @@ import {
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
 
+/** One everyday sentence before each conversion-factor card, so the factor is for something. */
+const FACTOR_SCENES: Record<string, string> = {
+  "pounds-ounces": "A recipe calls for 5 pounds of flour, but the kitchen scale shows ounces.",
+  "feet-inches": "A shelf board is 6 feet long, and the building plan is in inches.",
+  "hours-minutes": "A movie is 2 hours long, and the timer on your phone counts minutes.",
+  "minutes-hours": "A school bus ride lasts 90 minutes, and the schedule lists hours.",
+  "meters-centimeters": "A swimming pool is 25 meters long, and the tape measure shows centimeters.",
+  "kilograms-grams": "A sack of rice weighs 2 kilograms, and the scale label is in grams.",
+  "yards-feet": "A football field is 100 yards long, and the sign on the fence is in feet.",
+  "gallons-quarts": "A water jug holds 3 gallons, and the recipe counts quarts.",
+};
+
 /** Algebra 1, unit working-with-units: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
   "unit-basics": (seeds) =>
@@ -162,9 +174,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: even
-            ? `Convert ${inches} inches to feet.`
-            : `Convert ${inches} inches to feet. (round to the hundredths place)`,
+          prompt: `${pick(["A shelf board is", "A curtain rod is", "A wooden fence panel is", "A skate park ramp is"])} ${inches} inches long. How many feet long is it?${even ? "" : " (round to the hundredths place)"}`,
           hint: "Divide by 12, since 12 inches make 1 foot.",
           answer: even ? feet : rounded,
           decimalPlaces: even ? undefined : 2,
@@ -185,7 +195,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `Which conversion factor converts ${f.from} to ${f.to}? (${f.fact})`,
+        prompt: `${FACTOR_SCENES[f.from + "-" + f.to] ?? ""} Which conversion factor converts ${f.from} to ${f.to}? (${f.fact})`.trim(),
         hint: `Put ${f.from} on the bottom so they cancel, and ${f.to} on top.`,
         answer: f.right,
         choices: mcChoices(f.right, [...f.wrong]),
@@ -210,7 +220,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Convert ${total} hours to seconds.`,
+          prompt: `${pick(["A movie marathon lasts", "A road trip takes", "A video game stream runs for", "A long flight takes"])} ${total} hours. How many seconds is that?`,
           hint: "1 hour = 3600 seconds.",
           answer: total * 3600,
           traps: trapsFor(total * 3600, [
@@ -225,7 +235,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Convert ${days} days to minutes.`,
+          prompt: `${pick(["A camping trip lasts", "A school break lasts", "A band tour lasts", "A science fair project takes"])} ${days} days. How many minutes is that?`,
           hint: "Two factors: 1 day = 24 hours, and 1 hour = 60 minutes.",
           answer: days * 1440,
           traps: trapsFor(days * 1440, [
@@ -249,7 +259,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "error-analysis",
-          prompt: `Find the error in this conversion of ${km} km to centimeters.`,
+          prompt: `A student changed a ${km} km race to centimeters. Find the error in the work.`,
           hint: "Check each conversion factor: is it right side up, and is its number right?",
           wrongStepIndex: 2,
           steps: [`Start with ${km} km.`, `${km} km × 1000 m/km = ${usNum(m)} m`, mistake.step],
@@ -298,7 +308,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Convert ${weeks} weeks to hours.`,
+          prompt: `${pick(["A summer camp lasts", "A drama rehearsal period lasts", "A volunteer program lasts"])} ${weeks} weeks. How many hours is that?`,
           hint: "Two steps: 1 week = 7 days, and 1 day = 24 hours.",
           answer: weeks * 168,
           traps: trapsFor(weeks * 168, [
@@ -362,7 +372,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Convert ${yards} yards to inches.`,
+          prompt: `${pick(["A roll of ribbon is", "A climbing rope is", "A roll of fabric is"])} ${yards} yards long. How many inches long is it?`,
           hint: "Two steps: 1 yard = 3 feet, and 1 foot = 12 inches.",
           answer: yards * 36,
           traps: trapsFor(yards * 36, [
@@ -394,7 +404,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `Convert ${minutes} minutes to milliseconds.`,
+        prompt: `${pick(["A science experiment runs for", "A race timer is set for", "A stopwatch app records a run of"])} ${minutes} minutes. How many milliseconds is that?`,
         hint: "1 minute = 60 seconds = 60,000 milliseconds.",
         answer: minutes * 60000,
         traps: trapsFor(minutes * 60000, [

@@ -1,4 +1,5 @@
 import type { PracticeProblem, Trap } from "@/types";
+import { promptTable } from "@/lib/prompt-table";
 import { PROBLEMS_PER_SKILL, fillToCount, fmtNum, lin, mcChoices, randInt, trapsFor } from "@/lib/problem-utils";
 
 /* IM Grade 8 Unit 6, Associations in Data. Every data set here is made up
@@ -126,29 +127,41 @@ const listText = (pts: Pt[]) => pts.map(ptText).join(", ");
 interface ScatterCtx {
   intro: string;
   xName: string;
+  xUnit?: string;
   yName: string;
+  yUnit?: string;
   X: (x: number) => number;
   Y: (y: number) => number;
 }
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const labelOf = (name: string, unit?: string) => (unit ? `${cap(name)} (${unit})` : cap(name));
+
+/** The data as a table: the x row first, then the y row. */
+const dataTable = (c: { xName: string; xUnit?: string; yName: string; yUnit?: string }, pts: Pt[]) =>
+  promptTable([
+    { label: labelOf(c.xName, c.xUnit), cells: pts.map((p) => fmtNum(p.x)) },
+    { label: labelOf(c.yName, c.yUnit), cells: pts.map((p) => fmtNum(p.y)) },
+  ]);
+
 const POS: ScatterCtx[] = [
-  { intro: "A student recorded how many hours each of 8 classmates studied (x) and their quiz score out of 100 (y)", xName: "hours studied", yName: "quiz score", X: (x) => x, Y: (y) => 40 + y },
-  { intro: "A made-up lemonade stand recorded the temperature in °F (x) and the cups of lemonade sold (y) on 8 days", xName: "temperature", yName: "number of cups sold", X: (x) => 58 + 3 * x, Y: (y) => y },
-  { intro: "A coach recorded how many minutes each of 8 players practiced (x) and how many of 50 free throws each made (y)", xName: "practice time", yName: "number of free throws made", X: (x) => 10 * x, Y: (y) => y },
-  { intro: "A student timed 8 made-up trips, recording the distance in miles (x) and the minutes each trip took (y)", xName: "distance", yName: "trip time", X: (x) => x, Y: (y) => 5 + y },
+  { intro: "A student made up quiz data for 8 classmates.", xName: "hours studied", yName: "quiz score", X: (x) => x, Y: (y) => 40 + y },
+  { intro: "A made-up lemonade stand's sales on 8 days.", xName: "temperature", xUnit: "°F", yName: "cups sold", X: (x) => 58 + 3 * x, Y: (y) => y },
+  { intro: "A coach counted free throws (50 tries each) for 8 players.", xName: "practice time", xUnit: "min", yName: "free throws made", X: (x) => 10 * x, Y: (y) => y },
+  { intro: "A student timed 8 made-up trips.", xName: "distance", xUnit: "miles", yName: "trip time", yUnit: "min", X: (x) => x, Y: (y) => 5 + y },
 ];
 
 const NEG: ScatterCtx[] = [
-  { intro: "A student made up a list of 8 used bikes, with each bike's age in years (x) and its price in dollars (y)", xName: "age of the bike", yName: "price", X: (x) => x, Y: (y) => 5 * y },
-  { intro: "A teacher made up data on the number of days absent (x) and the final grade (y) for 8 students", xName: "number of days absent", yName: "final grade", X: (x) => x, Y: (y) => 40 + y },
-  { intro: "A made-up café recorded the outside temperature in °F (x) and the hot drinks sold (y) on 8 days", xName: "temperature", yName: "number of hot drinks sold", X: (x) => 30 + 5 * x, Y: (y) => y },
-  { intro: "A student tested 8 made-up phone batteries, recording hours of use (x) and the percent of charge left (y)", xName: "hours of use", yName: "charge left", X: (x) => x, Y: (y) => 2 * y },
+  { intro: "A student made up the prices of 8 used bikes.", xName: "bike age", xUnit: "years", yName: "price", yUnit: "$", X: (x) => x, Y: (y) => 5 * y },
+  { intro: "A teacher made up data for 8 students.", xName: "days absent", yName: "final grade", X: (x) => x, Y: (y) => 40 + y },
+  { intro: "A made-up café's sales on 8 days.", xName: "temperature", xUnit: "°F", yName: "hot drinks sold", X: (x) => 30 + 5 * x, Y: (y) => y },
+  { intro: "A student tested 8 made-up phone batteries.", xName: "hours of use", yName: "charge left", yUnit: "%", X: (x) => x, Y: (y) => 2 * y },
 ];
 
 const NONE: (ScatterCtx & { lo: number; hi: number })[] = [
-  { intro: "A made-up class survey recorded the shoe size (x) and the quiz score (y) of 8 students", xName: "shoe size", yName: "quiz score", X: (x) => 3 + x, Y: (y) => y, lo: 55, hi: 98 },
-  { intro: "A student made up the day of the month each of 8 friends was born (x) and their height in inches (y)", xName: "birth day of the month", yName: "height", X: (x) => 3 * x, Y: (y) => y, lo: 56, hi: 70 },
-  { intro: "A made-up survey recorded how many letters are in each of 8 students' first names (x) and their time in seconds to run 100 meters (y)", xName: "number of letters", yName: "running time", X: (x) => 2 + x, Y: (y) => y, lo: 13, hi: 21 },
+  { intro: "A made-up class survey of 8 students.", xName: "shoe size", yName: "quiz score", X: (x) => 3 + x, Y: (y) => y, lo: 55, hi: 98 },
+  { intro: "A student made up data for 8 friends.", xName: "birth day of the month", yName: "height", yUnit: "in", X: (x) => 3 * x, Y: (y) => y, lo: 56, hi: 70 },
+  { intro: "A made-up survey of 8 students' first names and 100 meter times.", xName: "number of letters", yName: "running time", yUnit: "s", X: (x) => 2 + x, Y: (y) => y, lo: 13, hi: 21 },
 ];
 
 /** A linear cloud in base units: 8 distinct x from 1..hiX, y = c ± m·x with noise, y from 1 to 49. */
@@ -197,22 +210,25 @@ function directionCard(words: boolean): PracticeProblem {
         : `y jumps up and down with no trend as x goes up, so there is no association`,
   ];
   if (!words) {
-    const answer = dir === "pos" ? "positive association" : dir === "neg" ? "negative association" : "no association";
+    const UP = `Higher ${ctx.xName} goes with higher ${ctx.yName} (positive association)`;
+    const DOWN = `Higher ${ctx.xName} goes with lower ${ctx.yName} (negative association)`;
+    const FLAT = `No clear link between ${ctx.xName} and ${ctx.yName} (no association)`;
+    const answer = dir === "pos" ? UP : dir === "neg" ? DOWN : FLAT;
     return mcCard(
-      `${ctx.intro}: ${listText(pts)}. What kind of association does the data show?`,
+      `${ctx.intro} ${dataTable(ctx, pts)} What kind of association does the data show?`,
       "Read the points from the smallest x to the largest. Does y tend to go up, go down, or show no trend?",
       answer,
       [
-        { value: "positive association", why: "Positive means y tends to go up as x goes up. Compare the y-values at the small-x end with those at the large-x end.", step: 1 },
-        { value: "negative association", why: "Negative means y tends to go down as x goes up. Compare the y-values at the small-x end with those at the large-x end.", step: 1 },
-        { value: "no association", why: "No association means y shows no trend as x grows. Check whether the y-values at the two ends are clearly different.", step: 2 },
+        { value: UP, why: "Positive means y tends to go up as x goes up. Compare the y-values at the small-x end with those at the large-x end.", step: 1 },
+        { value: DOWN, why: "Negative means y tends to go down as x goes up. Compare the y-values at the small-x end with those at the large-x end.", step: 1 },
+        { value: FLAT, why: "No association means y shows no trend as x grows. Check whether the y-values at the two ends are clearly different.", step: 2 },
       ],
       steps.join(" → ")
     );
   }
   const answer = dir === "pos" ? "It tends to go up." : dir === "neg" ? "It tends to go down." : "It shows no clear trend.";
   return mcCard(
-    `${ctx.intro}: ${listText(pts)}. As the ${ctx.xName} goes up, what happens to the ${ctx.yName}?`,
+    `${ctx.intro} ${dataTable(ctx, pts)} As the ${ctx.xName} goes up, what happens to the ${ctx.yName}?`,
     `Compare the ${ctx.yName} for the few smallest x-values with the ${ctx.yName} for the few largest.`,
     answer,
     [
@@ -225,32 +241,41 @@ function directionCard(words: boolean): PracticeProblem {
 }
 
 /* Curved data: each one made up, with x = 1 to 8. */
-const CURVES: { intro: (k: number) => string; ys: (k: number) => number[]; ks: number[]; shape: string }[] = [
+const CURVES: { intro: (k: number) => string; xName: string; xUnit?: string; yName: string; yUnit?: string; ys: (k: number) => number[]; ks: number[]; shape: string }[] = [
   {
-    intro: () => "A made-up club page counted its followers (y) at the end of each of its first 8 weeks (x)",
+    intro: () => "A made-up club page counted its followers each week.",
+    xName: "week",
+    yName: "followers",
     ys: (k) => [1, 2, 3, 4, 5, 6, 7, 8].map((x) => k * 2 ** x),
     ks: [2, 3, 5],
     shape: "the jumps keep getting bigger, so the points bend upward",
   },
   {
-    intro: () => "A student recorded the height in feet (y) of a made-up model rocket each second (x) after launch",
+    intro: () => "A student recorded a made-up model rocket's height each second.",
+    xName: "seconds after launch",
+    yName: "height",
+    yUnit: "ft",
     ys: (k) => [1, 2, 3, 4, 5, 6, 7, 8].map((x) => k * x * (9 - x)),
     ks: [2, 3, 4, 5],
     shape: "y goes up and then comes back down, so the points form a curve",
   },
   {
-    intro: (k) => `A made-up group of x friends split a $${k} bill, and y is what each one paid, to the nearest dollar`,
+    intro: (k) => `A made-up group splits a $${k} bill, each share rounded to the nearest dollar.`,
+    xName: "friends",
+    yName: "each one paid",
+    yUnit: "$",
     ys: (k) => [1, 2, 3, 4, 5, 6, 7, 8].map((x) => Math.round(k / x)),
     ks: [96, 120, 144, 180],
     shape: "y drops fast at first and then levels off, so the points bend",
   },
 ];
 
-const FORM = ["positive linear association", "negative linear association", "nonlinear association", "no association"] as const;
+const FORM = ["The points sit near a line going up (positive linear association)", "The points sit near a line going down (negative linear association)", "The points follow a curve (nonlinear association)", "The points show no pattern (no association)"] as const;
 
 function formCard(): PracticeProblem {
   const curved = randInt(0, 1) === 0;
   let intro: string;
+  let nm: ScatterCtx | (typeof CURVES)[number] = POS[0];
   let pts: Pt[] = [];
   let shape: string;
   let answer: string;
@@ -258,9 +283,10 @@ function formCard(): PracticeProblem {
     const c = pick(CURVES);
     const k = pick(c.ks);
     intro = c.intro(k);
+    nm = c;
     pts = c.ys(k).map((y, i) => ({ x: i + 1, y }));
     shape = c.shape;
-    answer = "nonlinear association";
+    answer = FORM[2];
   } else {
     const dir = randInt(0, 1) === 0 ? "pos" : "neg";
     let ctx = pick(dir === "pos" ? POS : NEG);
@@ -270,6 +296,7 @@ function formCard(): PracticeProblem {
       if (bend(pts) <= 0.02 && Math.abs(corr(pts)) >= 0.95) break;
     }
     intro = ctx.intro;
+    nm = ctx;
     shape = `the jumps stay about the same size, so the points lie close to a straight line going ${dir === "pos" ? "up" : "down"}`;
     answer = dir === "pos" ? FORM[0] : FORM[1];
   }
@@ -282,7 +309,7 @@ function formCard(): PracticeProblem {
   ];
   const up = pts[7].y > pts[0].y;
   return mcCard(
-    `${intro}: ${listText(pts)}. Which best describes the association?`,
+    `${intro} ${dataTable(nm, pts)} Which best describes the association?`,
     "List how much y changes each time x goes up by the same step. Jumps that stay about the same size mean a line; jumps that grow, shrink or switch sign mean a curve.",
     answer,
     curved
@@ -339,7 +366,7 @@ function outlierCard(): PracticeProblem {
   const extreme = dir === "pos" ? others[others.length - 1] : others[0];
   const why = "This point sits in line with its neighbors. Look for the point whose y-value jumps away from the steady pattern.";
   return mcCard(
-    `${ctx.intro}: ${listText(pts)}. Which point is an outlier, far from the pattern of the others?`,
+    `${ctx.intro} ${dataTable(ctx, pts)} Which pair is an outlier, far from the pattern of the others?`,
     "Read the points in order of x and watch how y changes. The outlier is the one whose y-value jumps away from that steady change.",
     answer,
     [
@@ -363,7 +390,7 @@ function outlierValueCard(): PracticeProblem {
   return {
     id: "",
     type: "numeric",
-    prompt: `${ctx.intro}: ${listText(pts)}. One point is an outlier, far from the pattern of the others. What is its ${askY ? "y" : "x"}-value?`,
+    prompt: `${ctx.intro} ${dataTable(ctx, pts)} One pair is an outlier, far from the pattern of the others. What is the outlier's ${askY ? ctx.yName : ctx.xName}?`,
     hint: "Read the points in order of x and find the one whose y-value jumps away from the steady pattern. Then read the coordinate asked for.",
     answer,
     traps: trapsFor(answer, [
@@ -380,6 +407,8 @@ function outlierValueCard(): PracticeProblem {
 
 interface FitCtx {
   intro: string;
+  xLabel: string;
+  yLabel: string;
   xS: string;
   xP: string;
   yS: string;
@@ -400,12 +429,12 @@ const range = (lo: number, hi: number, step = 1) => {
 };
 
 const FIT: FitCtx[] = [
-  { intro: "A teacher made up data on hours of study and quiz scores, then fit a line", xS: "hour", xP: "hours", yS: "point", yP: "points", ms: [2, 2.5, 3, 4, 5], bs: [40, 45, 50, 55], xs: range(2, 8), res: range(1, 9), interceptOk: true },
-  { intro: "A student collected made-up prices of used cars of different ages and fit a line", xS: "year", xP: "years", yS: "dollar", yP: "dollars", ms: [-500, -750, -800, -1000, -1200], bs: [14000, 15000, 16000, 18000, 20000], xs: range(2, 10), res: range(200, 1500, 100), interceptOk: true },
-  { intro: "A student made up times for reading different numbers of pages and fit a line", xS: "page", xP: "pages", yS: "minute", yP: "minutes", ms: [1.5, 2, 2.5, 3], bs: [2, 3, 4, 5], xs: range(4, 30, 2), res: range(1, 8), interceptOk: true },
-  { intro: "A runner made up mile times over weeks of training and fit a line", xS: "week", xP: "weeks", yS: "second", yP: "seconds", ms: [-2, -3, -4, -5], bs: [420, 450, 480], xs: range(1, 12), res: range(2, 15), interceptOk: true },
-  { intro: "A class recorded made-up heights of bean plants over several days and fit a line", xS: "day", xP: "days", yS: "centimeter", yP: "centimeters", ms: [0.5, 1.5, 2], bs: [2, 3, 4, 5], xs: range(2, 20, 2), res: range(1, 4), interceptOk: true },
-  { intro: "A made-up lemonade stand compared the temperature with the cups sold and fit a line", xS: "degree", xP: "degrees", yS: "cup", yP: "cups", ms: [2, 3, 4], bs: [-100, -120, -150], xs: range(70, 90, 2), res: range(2, 12), interceptOk: false },
+  { intro: "A teacher made up study and quiz data.", xLabel: "Study time (hours)", yLabel: "Quiz score (points)", xS: "hour", xP: "hours", yS: "point", yP: "points", ms: [2, 2.5, 3, 4, 5], bs: [40, 45, 50, 55], xs: range(2, 8), res: range(1, 9), interceptOk: true },
+  { intro: "A student made up used car prices by age.", xLabel: "Car age (years)", yLabel: "Price ($)", xS: "year", xP: "years", yS: "dollar", yP: "dollars", ms: [-500, -750, -800, -1000, -1200], bs: [14000, 15000, 16000, 18000, 20000], xs: range(2, 10), res: range(200, 1500, 100), interceptOk: true },
+  { intro: "A student made up reading times.", xLabel: "Pages read", yLabel: "Time (minutes)", xS: "page", xP: "pages", yS: "minute", yP: "minutes", ms: [1.5, 2, 2.5, 3], bs: [2, 3, 4, 5], xs: range(4, 30, 2), res: range(1, 8), interceptOk: true },
+  { intro: "A runner made up mile times in training.", xLabel: "Weeks of training", yLabel: "Mile time (seconds)", xS: "week", xP: "weeks", yS: "second", yP: "seconds", ms: [-2, -3, -4, -5], bs: [420, 450, 480], xs: range(1, 12), res: range(2, 15), interceptOk: true },
+  { intro: "A class made up bean plant heights.", xLabel: "Days", yLabel: "Plant height (cm)", xS: "day", xP: "days", yS: "centimeter", yP: "centimeters", ms: [0.5, 1.5, 2], bs: [2, 3, 4, 5], xs: range(2, 20, 2), res: range(1, 4), interceptOk: true },
+  { intro: "A lemonade stand made up sales by temperature.", xLabel: "Temperature (degrees)", yLabel: "Cups sold", xS: "degree", xP: "degrees", yS: "cup", yP: "cups", ms: [2, 3, 4], bs: [-100, -120, -150], xs: range(70, 90, 2), res: range(2, 12), interceptOk: false },
 ];
 
 const absTxt = (v: number) => fmtNum(Math.abs(v));
@@ -415,7 +444,7 @@ const onTxt = (b: number) => `${b < 0 ? " − " : " + "}${absTxt(b)}`;
 function fitSetup(ctx: FitCtx): { m: number; b: number; head: string } {
   const m = pick(ctx.ms);
   const b = pick(ctx.bs);
-  return { m, b, head: `${ctx.intro}. A line of fit for the data is y = ${lin(m, b)}, where x is measured in ${ctx.xP} and y in ${ctx.yP}.` };
+  return { m, b, head: `${ctx.intro} Its line of fit (a line through the pattern) is y = ${lin(m, b)}, with x in ${ctx.xP} and y in ${ctx.yP}.` };
 }
 
 /** An x from the context's list that keeps every prediction whole and positive. */
@@ -427,12 +456,12 @@ function goodX(ctx: FitCtx, m: number, b: number): number {
 /* Two yes-or-no questions per made-up survey. Row labels follow "students
    who"; column labels also follow "more likely to", so they start with a verb. */
 const TABLES: { rows: [string, string]; cols: [string, string]; topics: [string, string] }[] = [
-  { rows: ["play a sport", "do not play a sport"], cols: ["have a pet", "do not have a pet"], topics: ["playing a sport", "having a pet"] },
-  { rows: ["are in 7th grade", "are in 8th grade"], cols: ["have a curfew", "do not have a curfew"], topics: ["grade", "having a curfew"] },
-  { rows: ["walk to school", "ride to school"], cols: ["eat breakfast every day", "do not eat breakfast every day"], topics: ["how students get to school", "eating breakfast"] },
-  { rows: ["play an instrument", "do not play an instrument"], cols: ["like math class", "do not like math class"], topics: ["playing an instrument", "liking math class"] },
-  { rows: ["have a phone", "do not have a phone"], cols: ["go to bed before 10", "go to bed at 10 or later"], topics: ["having a phone", "bedtime"] },
-  { rows: ["read for fun", "do not read for fun"], cols: ["watch a movie each week", "do not watch a movie each week"], topics: ["reading for fun", "watching movies"] },
+  { rows: ["play a sport", "do not play a sport"], cols: ["have a pet", "have no pet"], topics: ["playing a sport", "having a pet"] },
+  { rows: ["are in 7th grade", "are in 8th grade"], cols: ["have a curfew", "have no curfew"], topics: ["grade", "having a curfew"] },
+  { rows: ["walk to school", "ride to school"], cols: ["eat breakfast", "skip breakfast"], topics: ["how students get to school", "eating breakfast"] },
+  { rows: ["play an instrument", "play no instrument"], cols: ["like math class", "dislike math class"], topics: ["playing an instrument", "liking math class"] },
+  { rows: ["have a phone", "have no phone"], cols: ["go to bed by 10", "go to bed after 10"], topics: ["having a phone", "bedtime"] },
+  { rows: ["read for fun", "do not read for fun"], cols: ["watch a movie weekly", "watch no movie weekly"], topics: ["reading for fun", "watching movies"] },
 ];
 
 export const generators: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = {
@@ -486,7 +515,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `${head} One data point is ${x} ${ctx.xP} and ${fmtNum(actual)} ${ctx.yP}. What is the residual for this point (actual minus predicted)?`,
+          prompt: `${head} One data point is ${x} ${ctx.xP} and ${fmtNum(actual)} ${ctx.yP}. What is its residual (actual minus predicted)?`,
           hint: `First use the line to predict y for x = ${x}. Then subtract: the actual ${ctx.yP} minus the predicted ${ctx.yP}.`,
           answer: r,
           traps: trapsFor(r, [
@@ -585,7 +614,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       return {
         id: "",
         type: "numeric",
-        prompt: `${ctx.intro.replace(/,? (and|then) fit a line$/, "")}. A student drew a line of fit through the points (${x1}, ${fmtNum(y1)}) and (${x2}, ${fmtNum(y2)}), where x is in ${ctx.xP} and y is in ${ctx.yP}. What is the slope of this line?${whole ? "" : " Write it as a decimal."}`,
+        prompt: `${ctx.intro} A student drew a line through two of the points: ${promptTable([{ label: ctx.xLabel, cells: [x1, x2] }, { label: ctx.yLabel, cells: [fmtNum(y1), fmtNum(y2)] }])} What is the slope of the line, in ${ctx.yP} per ${ctx.xS}?${whole ? "" : " Write it as a decimal."}`,
         hint: "Slope = change in y ÷ change in x. Subtract the y-values and the x-values in the same order.",
         answer: m,
         traps: trapsFor(m, [
@@ -618,8 +647,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const c = Math.round(p1 * R1);
       const d = R1 - c;
       const N = R0 + R1;
-      const row = (r: string, x: number, y: number) => `Of the students who ${r}, ${x} ${cols[0]} and ${y} ${cols[1]}.`;
-      const head = `In a made-up class survey, students answered two yes-or-no questions. ${row(rows[0], a, b)} ${row(rows[1], c, d)}`;
+      const surveyTable = (second: (string | number)[]) =>
+        promptTable([
+          { label: "Students", cells: [cap(cols[0]), cap(cols[1])] },
+          { label: cap(rows[0]), cells: [a, b] },
+          { label: cap(rows[1]), cells: second },
+        ]);
+      const head = `A made-up survey. ${surveyTable([c, d])}`;
       const pct = (n: number, dd: number) => (100 * n) / dd;
       const pctTxt = (n: number, dd: number) => {
         const v = pct(n, dd);
@@ -652,7 +686,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `${head} How many students in the survey ${label}?`,
+          prompt: `${head} How many students ${label}?`,
           hint: isRow ? `Find the sentence about students who ${label} and add its two counts.` : `Students who ${label} show up in both sentences. Add the count from each.`,
           answer,
           traps: trapsFor(answer, [
@@ -693,7 +727,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const card: PracticeProblem = {
           id: "",
           type: "numeric",
-          prompt: `${head} What percent of the students who ${group} ${trait}?${whole ? "" : " Round to the nearest whole percent."}`,
+          prompt: `${head} What percent of the students who ${group} ${trait}?${whole ? "" : " Round to a whole percent."}`,
           hint: `Only the students who ${group} count here. Divide the number of them who ${trait} by the total number who ${group}, then write it as a percent.`,
           answer,
           traps: trapsFor(answer, [
@@ -726,7 +760,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         ];
         const countsWhy = "Compare percents, not counts: the two groups have different sizes, so the raw counts can mislead.";
         return mcCard(
-          `${head} Is there an association between ${t.topics[0]} and ${t.topics[1]}?`,
+          `${head} Is there an association (a clear difference) between ${t.topics[0]} and ${t.topics[1]}?`,
           `Find the percent of each group who ${yes}. Close percents mean no association; a big gap means there is one.`,
           answer,
           gap === 0
@@ -746,7 +780,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       return {
         id: "",
         type: "numeric",
-        prompt: `In a made-up survey of ${N} students, everyone answered two yes-or-no questions. ${row(rows[0], a, b)} Of the students who ${rows[1]}, ${c} ${cols[0]}. How many of the students who ${rows[1]} ${cols[1]}?`,
+        prompt: `A made-up survey of ${N} students. ${surveyTable([c, "?"])} How many students who ${rows[1]} ${cols[1]}?`,
         hint: `First find how many students ${rows[1]}: the survey total minus the other group. Then take away the ${c} who ${cols[0]}.`,
         answer: d,
         traps: trapsFor(d, [

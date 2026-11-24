@@ -8,7 +8,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The problem gives y ≥ 2x − 3 and asks how to draw it. Two choices decide the picture: whether points on the line count (solid or dashed), and which side of the line holds the solutions.",
       card: {
         type: "multiple-choice",
-        prompt: "How do you graph y ≥ 2x − 3?",
+        prompt: "Graph y ≥ 2x − 3. The boundary is the line y = 2x − 3. How is it drawn, and which side is shaded?",
         choices: ["Solid line, shade above", "Solid line, shade below", "Dashed line, shade above", "Dashed line, shade below"],
         answer: "Solid line, shade above",
       },
@@ -26,7 +26,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We get four points and the inequality y < -x + 4. A point is a solution when its numbers make the inequality true, so we test the points one at a time, starting with (1, 1).",
       card: {
         type: "multiple-choice",
-        prompt: "Which point is a solution of y < -x + 4?",
+        prompt: "Which point is a solution of y < -x + 4? A solution is a point whose x and y make the inequality true.",
         choices: ["(1, 1)", "(1, 5)", "(2, 2)", "(-1, 6)"],
         answer: "(1, 1)",
       },
@@ -94,6 +94,24 @@ export const EXAMPLES: WorkedExamples = {
       ],
       answer: "12",
       check: "5 bags and 12 drinks cost 15 + 24 = $39, which fits. 13 drinks would cost 15 + 26 = $41, which is over $40.",
+    },
+    {
+      kind: "A purchase that fits the budget",
+      plan: "Each choice is a pair of numbers, bags of chips and drinks. A pair is a solution when its total cost is at most the budget, so we add up the cost of the first plan.",
+      card: {
+        type: "multiple-choice",
+        prompt: "Maya can spend at most $40 on snacks. Chips cost $3 a bag and drinks cost $2 each. Which purchase stays within the budget?",
+        choices: ["4 bags of chips and 12 drinks", "4 bags of chips and 15 drinks", "5 bags of chips and 15 drinks", "7 bags of chips and 15 drinks"],
+        answer: "4 bags of chips and 12 drinks",
+      },
+      steps: [
+        { work: "chips: 3 × 4 = 12", why: "Each bag costs $3 and the plan has 4 bags." },
+        { work: "drinks: 2 × 12 = 24", why: "Each drink costs $2 and the plan has 12 drinks." },
+        { work: "total: 12 + 24 = 36", why: "The cost is the chips plus the drinks." },
+        { work: "36 ≤ 40, so this plan fits", why: "At most $40 means the total can be $40 or less. $36 is under the budget." },
+      ],
+      answer: "4 bags of chips and 12 drinks",
+      check: "The second plan costs 3(4) + 2(15) = 42, which is over $40, so it does not fit. Only the first plan stays within the budget.",
     },
   ],
 
@@ -174,21 +192,21 @@ export const EXAMPLES: WorkedExamples = {
       check: "A 66 gives (84 + 90 + 66)/3 = 240/3 = 80, a B just barely. A 96 gives 270/3 = 90, which is an A, so 96 is left out.",
     },
     {
-      kind: "Writing between, inclusive",
-      plan: "We need a statement that says x is between -3 and 5, with the two ends included. A three-part inequality with x in the middle does exactly that.",
+      kind: "A cost that has to stay between two limits",
+      plan: "A taxi ride costs 3 + 2x dollars, and the cost has to stay between $9 and $21. That is a three-part inequality with 3 + 2x in the middle, and we get x alone by undoing the + 3 and then the × 2 on all three parts.",
       card: {
         type: "multiple-choice",
-        prompt: "Which compound inequality matches: x is between -3 and 5, inclusive?",
-        choices: ["-3 ≤ x ≤ 5", "-3 < x < 5", "x ≤ -3", "x ≥ 5"],
-        answer: "-3 ≤ x ≤ 5",
+        prompt: "A taxi ride costs 3 + 2x dollars for x miles. You want to spend at least $9 and at most $21, so 9 ≤ 3 + 2x ≤ 21. Which miles x work?",
+        choices: ["3 ≤ x ≤ 9", "9 ≤ x ≤ 21", "6 ≤ x ≤ 18", "x ≤ 9"],
+        answer: "3 ≤ x ≤ 9",
       },
       steps: [
-        { work: "-3, then x, then 5", why: "Between means x is bigger than the left end and smaller than the right end, so x goes in the middle with -3 on the left." },
-        { work: "inclusive: use ≤ on both sides", why: "Inclusive means -3 and 5 themselves count, and ≤ is the sign that lets x equal an end." },
-        { work: "-3 ≤ x ≤ 5", why: "Putting the two together gives every x from -3 up to 5, ends included." },
+        { work: "9 − 3 ≤ 2x ≤ 21 − 3", why: "Subtracting 3 from all three parts cancels the $3 pickup fee in the middle." },
+        { work: "6 ≤ 2x ≤ 18", why: "9 − 3 = 6 and 21 − 3 = 18. This is the money for the miles alone." },
+        { work: "3 ≤ x ≤ 9", why: "Dividing all three parts by 2 turns dollars into miles. 2 is positive, so the signs keep their direction." },
       ],
-      answer: "-3 ≤ x ≤ 5",
-      check: "x = -3 gives -3 ≤ -3 ≤ 5, true. x = 5 gives -3 ≤ 5 ≤ 5, true. x = 6 fails because 6 ≤ 5 is false. So the ends count and numbers past them are left out.",
+      answer: "3 ≤ x ≤ 9",
+      check: "A 3 mile ride costs 3 + 2(3) = 9, the smallest budget, and a 9 mile ride costs 3 + 2(9) = 21, the largest. Both ends count, so both signs are ≤.",
     },
   ],
 
@@ -198,7 +216,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The point has to make both inequalities true at the same time. We test (1, 3) in x + y < 6, then in y ≥ 2x − 1.",
       card: {
         type: "multiple-choice",
-        prompt: "Which point satisfies x + y < 6 AND y ≥ 2x − 1?",
+        prompt: "Which point satisfies x + y < 6 AND y ≥ 2x − 1? A point has to make both inequalities true.",
         choices: ["(1, 3)", "(1, 6)", "(1, 0)", "(-1, -4)"],
         answer: "(1, 3)",
       },
@@ -236,7 +254,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The point must be on or under the line y = 2x + 1 and above the flat line y = -3. We test (2, 4) in each one.",
       card: {
         type: "multiple-choice",
-        prompt: "Which point satisfies y ≤ 2x + 1 AND y > -3?",
+        prompt: "Which point satisfies y ≤ 2x + 1 AND y > -3? A point has to make both inequalities true.",
         choices: ["(2, 4)", "(2, 7)", "(4, -3)", "(0, -5)"],
         answer: "(2, 4)",
       },
@@ -249,13 +267,31 @@ export const EXAMPLES: WorkedExamples = {
       answer: "(2, 4)",
       check: "The others fail one test: (2, 7) has 7 above 5, (4, -3) has y = -3, which sits on the dashed floor and is left out, and (0, -5) has -5 below -3.",
     },
+    {
+      kind: "A fruit buy with a budget and a minimum count",
+      plan: "Each purchase has to pass two limits: the money spent is at most $30, and the number of pieces is at least 12. We test the first purchase against both.",
+      card: {
+        type: "multiple-choice",
+        prompt: "Sam has at most $30 for fruit: apples cost $2, oranges $3. Sam wants at least 12 pieces. With x apples and y oranges: 2x + 3y ≤ 30 and x + y ≥ 12. Which purchase works?",
+        choices: ["9 apples and 3 oranges", "12 apples and 6 oranges", "4 apples and 3 oranges", "15 apples and 3 oranges"],
+        answer: "9 apples and 3 oranges",
+      },
+      steps: [
+        { work: "money: 2(9) + 3(3) = 18 + 9 = 27", why: "Apples cost $2 each and oranges $3 each. The total is the cost of the apples plus the cost of the oranges." },
+        { work: "27 ≤ 30, so the money limit holds", why: "At most $30 means the total can be $30 or less." },
+        { work: "pieces: 9 + 3 = 12", why: "Count every piece of fruit in the purchase." },
+        { work: "12 ≥ 12, so the count limit holds", why: "At least 12 pieces means 12 or more, and 12 counts." },
+      ],
+      answer: "9 apples and 3 oranges",
+      check: "The second purchase costs 2(12) + 3(6) = 42, which is over $30. The third has only 4 + 3 = 7 pieces, under 12. Only the first passes both limits.",
+    },
   ],
 
   "function-notation": [
     {
       kind: "Evaluating a linear function",
       plan: "f(x) = 3x − 5 is a rule: take the input, triple it, then subtract 5. f(4) asks for the output when the input is 4.",
-      card: { type: "numeric", prompt: "If f(x) = 3x − 5, find f(4).", answer: 7 },
+      card: { type: "numeric", prompt: "f(x) = 3x − 5 gives an output for every input x. Find the output when the input is 4, written f(4).", answer: 7 },
       steps: [
         { work: "f(4) = 3(4) − 5", why: "The 4 inside f( ) is the input, so every x in the rule becomes 4. Brackets make it clear that 3 multiplies 4." },
         { work: "3(4) = 12", why: "Order of operations: multiply before subtracting. Three 4s make 12." },
@@ -268,7 +304,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A squared term at a negative input",
       plan: "g(x) = 2x² + 3 squares the input, doubles it, and adds 3. We need the output when the input is -3, keeping the negative sign safe in brackets.",
-      card: { type: "numeric", prompt: "If g(x) = 2x² + 3, find g(-3).", answer: 21 },
+      card: { type: "numeric", prompt: "g(x) = 2x² + 3 gives an output for every input x. Find the output when the input is -3, written g(-3).", answer: 21 },
       steps: [
         { work: "g(-3) = 2(-3)² + 3", why: "Every x becomes -3. The brackets matter: the whole -3 gets squared, sign and all." },
         { work: "(-3)² = (-3)(-3) = 9", why: "Powers come first. A negative times a negative is positive, so the square is 9." },
@@ -281,7 +317,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A whole quadratic at a negative input",
       plan: "h(x) = x² − 4x + 1 has two places where x appears. We put -2 into both, work out each piece, then add the pieces.",
-      card: { type: "numeric", prompt: "If h(x) = x² − 4x + 1, find h(-2).", answer: 13 },
+      card: { type: "numeric", prompt: "h(x) = x² − 4x + 1 gives an output for every input x. Find the output when the input is -2, written h(-2).", answer: 13 },
       steps: [
         { work: "h(-2) = (-2)² − 4(-2) + 1", why: "Replace every x with -2 in brackets, so the signs stay attached to the number." },
         { work: "(-2)² = 4", why: "(-2)(-2) = 4: two negatives multiply to a positive." },
@@ -295,7 +331,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Adding two outputs",
       plan: "We need two outputs of f(x) = 2x + 3, one for input 1 and one for input 4, and then their sum. Each output gets worked out on its own first.",
-      card: { type: "numeric", prompt: "If f(x) = 2x + 3, find f(1) + f(4).", answer: 16 },
+      card: { type: "numeric", prompt: "f(x) = 2x + 3 gives an output for every input x. Find f(1) + f(4), the sum of two outputs.", answer: 16 },
       steps: [
         { work: "f(1) = 2(1) + 3", why: "Put 1 in for x to get the first output." },
         { work: "f(1) = 2 + 3 = 5", why: "Double 1 is 2, plus 3 is 5." },
@@ -308,7 +344,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Finding the input for an output",
       plan: "This time the output is given, 13, and we need the input. We set the rule equal to 13 and undo its moves: put back the 7, then undo the × 4.",
-      card: { type: "numeric", prompt: "If f(x) = 4x − 7, for what value of x is f(x) = 13?", answer: 5 },
+      card: { type: "numeric", prompt: "f(x) = 4x − 7 gives an output for every input x. For what value of x is f(x) = 13?", answer: 5 },
       steps: [
         { work: "4x − 7 = 13", why: "f(x) = 13 means the rule's output is 13, so 4x − 7 equals 13." },
         { work: "4x − 7 + 7 = 13 + 7", why: "Adding 7 cancels the minus 7. We add 7 on both sides to keep them equal." },
@@ -320,11 +356,27 @@ export const EXAMPLES: WorkedExamples = {
       check: "f(5) = 4(5) − 7 = 20 − 7 = 13, the output we wanted.",
     },
     {
+      kind: "A rule from a real situation, run forward",
+      plan: "The rule C(m) = 3m + 4 gives a taxi ride's cost for m miles: $3 for each mile plus a $4 pickup fee. We want the cost of a 6 mile ride, so we put 6 in for m.",
+      card: {
+        type: "numeric",
+        prompt: "A taxi charges a $4 pickup fee plus $3 per mile, so C(m) = 3m + 4. Find C(6): the cost, in dollars, of a 6 mile ride.",
+        answer: 22,
+      },
+      steps: [
+        { work: "C(6) = 3(6) + 4", why: "C(6) means put 6 in for m, the number of miles." },
+        { work: "3 × 6 = 18", why: "Each mile costs $3 and the ride is 6 miles, so the miles cost $18." },
+        { work: "18 + 4 = 22", why: "Add the one-time $4 pickup fee. The ride costs $22." },
+      ],
+      answer: "$22",
+      check: "Count it by hand: 6 miles at $3 is $18, plus the $4 fee is $22. That matches C(6).",
+    },
+    {
       kind: "Running a cost function backward",
       plan: "C(n) is the total cost for n tickets: $25 each plus one $8 fee. The total was $108, so we set 25n + 8 = 108 and solve for n.",
       card: {
         type: "numeric",
-        prompt: "Concert tickets cost $25 each, plus a $8 fee for the whole order, so C(n) = 25n + 8. For how many tickets is C(n) = 108?",
+        prompt: "Concert tickets cost $25 each, plus a $8 fee for the whole order, so C(n) = 25n + 8. For how many tickets is C(n) = 108, a total of $108?",
         answer: 4,
       },
       steps: [
@@ -345,7 +397,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The domain is every input the rule can take. A fraction breaks when its bottom is 0, so we find the x that makes x − 4 equal 0 and leave it out.",
       card: {
         type: "multiple-choice",
-        prompt: "What is the domain of f(x) = 1/(x − 4)?",
+        prompt: "The domain is the set of inputs x a function allows. What is the domain of f(x) = 1/(x − 4)?",
         choices: ["All real numbers except 4", "All real numbers except -4", "All real numbers", "x ≠ 0"],
         answer: "All real numbers except 4",
       },
@@ -363,7 +415,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The square root of a negative number has no real answer, so the part under the root has to be 0 or more. We write that as an inequality and solve it.",
       card: {
         type: "multiple-choice",
-        prompt: "What is the domain of f(x) = √(x − 6)?",
+        prompt: "The domain is the set of inputs x a function allows. What is the domain of f(x) = √(x − 6)?",
         choices: ["x ≥ 6", "x ≤ 6", "x > 6", "All real numbers"],
         answer: "x ≥ 6",
       },
@@ -380,7 +432,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The bottom is a product of two factors. A product is 0 when either factor is 0, so we find both of those x-values and leave them out.",
       card: {
         type: "multiple-choice",
-        prompt: "What is the domain of f(x) = 1/((x − 3)(x − 7))?",
+        prompt: "The domain is the set of inputs x a function allows. What is the domain of f(x) = 1/((x − 3)(x − 7))?",
         choices: ["All real numbers except 3 and 7", "All real numbers except 3", "All real numbers except 7", "All real numbers"],
         answer: "All real numbers except 3 and 7",
       },
@@ -398,7 +450,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The inputs run from -1 to 3. A line's outputs run straight between its outputs at the two ends, so we find f(-1) and f(3) and fill in everything between.",
       card: {
         type: "multiple-choice",
-        prompt: "f(x) = -2x + 1 for -1 ≤ x ≤ 3. What is the range?",
+        prompt: "f(x) = -2x + 1 for -1 ≤ x ≤ 3. The range is the set of outputs f(x) gives. What is the range?",
         choices: ["-5 ≤ y ≤ 3", "-1 ≤ y ≤ 3", "-6 ≤ y ≤ 2", "-5 < y < 3"],
         answer: "-5 ≤ y ≤ 3",
       },
@@ -416,7 +468,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The domain is just five inputs. The range is the list of outputs they make, so we put each input into x² − 3 and list the results once each.",
       card: {
         type: "multiple-choice",
-        prompt: "f(x) = x² − 3 has the domain {-2, -1, 0, 1, 2}. What is its range?",
+        prompt: "f(x) = x² − 3 only takes the inputs -2, -1, 0, 1 and 2, its domain. What is its range, the set of outputs?",
         choices: ["{-3, -2, 1}", "{-5, -4, -3, -2, -1}", "{-2, -1, 0, 1, 2}", "{-7, -5, -3, -1, 1}"],
         answer: "{-3, -2, 1}",
       },
@@ -435,7 +487,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "B(t) = 100 − 8t gives the battery percent after t hours. The model stops making sense when the battery hits 0%, so we find the t that makes B(t) = 0.",
       card: {
         type: "numeric",
-        prompt: "A phone's battery starts at 100% and drops 8% each hour, so B(t) = 100 − 8t. The model makes sense until the battery is empty. What is the greatest t in its domain, in hours? Write it as a decimal.",
+        prompt: "A phone's battery starts at 100% and drops 8% each hour, so B(t) = 100 − 8t. The model works until the battery is empty. How many hours is that, the end of its domain? Write it as a decimal.",
         answer: 12.5,
       },
       steps: [
@@ -448,13 +500,47 @@ export const EXAMPLES: WorkedExamples = {
       answer: "12.5 hours",
       check: "B(12.5) = 100 − 8(12.5) = 100 − 100 = 0. One hour later, B(13.5) = 100 − 108 = -8%, which is impossible for a battery.",
     },
+    {
+      kind: "The range of a real quantity",
+      plan: "A candle burns down for 8 hours. The outputs of H(t) are the possible heights, and a line steadily falls, so the range runs between the height at t = 0 and the height at t = 8.",
+      card: {
+        type: "multiple-choice",
+        prompt: "A candle is 24 cm tall and burns down 3 cm each hour, so H(t) = 24 − 3t for 0 ≤ t ≤ 8. What are the possible heights, in cm? That set of outputs is the range.",
+        choices: ["0 ≤ y ≤ 24", "0 ≤ y ≤ 8", "0 < y < 24", "y ≥ 0"],
+        answer: "0 ≤ y ≤ 24",
+      },
+      steps: [
+        { work: "H(0) = 24 − 3(0) = 24", why: "At the start the candle is 24 cm tall, the tallest it gets." },
+        { work: "H(8) = 24 − 3(8) = 0", why: "After 8 hours the candle has burned all the way down, the shortest it gets." },
+        { work: "0 ≤ y ≤ 24", why: "A line fills in every height between these two, ends included, smallest first." },
+      ],
+      answer: "0 ≤ y ≤ 24",
+      check: "At t = 4: H(4) = 24 − 12 = 12, which sits between 0 and 24. 0 to 8 is the time, the domain, not the heights.",
+    },
+    {
+      kind: "A sensible domain",
+      plan: "n is the number of tickets sold for one show. The domain is the set of values of n that make sense: you cannot sell fewer than 0 tickets or more tickets than seats.",
+      card: {
+        type: "multiple-choice",
+        prompt: "Tickets cost $9 each, so the money taken in is M(n) = 9n. A theater has 120 seats. What is a sensible domain for n, the tickets sold? (The domain is the set of inputs that make sense.)",
+        choices: ["0 ≤ n ≤ 120", "0 ≤ n ≤ 1080", "n ≥ 0", "9 ≤ n ≤ 120"],
+        answer: "0 ≤ n ≤ 120",
+      },
+      steps: [
+        { work: "smallest n: 0", why: "n counts tickets, so it cannot be negative. Selling none is allowed." },
+        { work: "largest n: 120", why: "Each ticket needs a seat, and there are only 120 seats." },
+        { work: "0 ≤ n ≤ 120", why: "Every whole number from 0 up to 120 makes sense." },
+      ],
+      answer: "0 ≤ n ≤ 120",
+      check: "1080 is 120 × $9, the most money the show can bring in. That is an amount of dollars, not a number of tickets.",
+    },
   ],
 
   "function-graphs": [
     {
       kind: "Average rate of change from a rule",
       plan: "Average rate of change is how much the output changes for each 1 the input goes up, on average. We find f at both ends, then divide the change in f by the change in x.",
-      card: { type: "numeric", prompt: "f(x) = x² + 2x − 3. What is the average rate of change of f from x = 1 to x = 4?", answer: 7 },
+      card: { type: "numeric", prompt: "f(x) = x² + 2x − 3. The average rate of change from x = 1 to x = 4 is the change in f divided by the change in x. What is it?", answer: 7 },
       steps: [
         { work: "f(4) = 4² + 2(4) − 3", why: "Put the right end, x = 4, into the rule." },
         { work: "= 16 + 8 − 3 = 21", why: "4² = 16 and 2(4) = 8, then 24 − 3 = 21." },
@@ -470,7 +556,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "h(t) gives the ball's height in feet after t seconds. The average rate from t = 1 to t = 2 is the height it gains per second over that stretch, so we find both heights and divide.",
       card: {
         type: "numeric",
-        prompt: "A ball's height is h(t) = -16t² + 64t + 4 feet after t seconds. What is its average rate of change from t = 1 to t = 2, in feet per second?",
+        prompt: "A ball's height is h(t) = -16t² + 64t + 4 feet after t seconds. What is its average rate of change from t = 1 to t = 2, in feet per second? (Change in height divided by change in time.)",
         answer: 16,
       },
       steps: [
@@ -488,7 +574,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We compare how fast each function changes from x = 1 to x = 3. For each one, find the outputs at both ends and divide the change in output by the change in x, which is 2.",
       card: {
         type: "multiple-choice",
-        prompt: "Which function has the greater average rate of change from x = 1 to x = 3: f(x) = 5x − 2 or g(x) = x²?",
+        prompt: "Average rate of change is the change in output divided by the change in input. From x = 1 to x = 3, which is greater: f(x) = 5x − 2 or g(x) = x²?",
         choices: ["f", "g", "They are equal"],
         answer: "f",
       },
@@ -503,21 +589,38 @@ export const EXAMPLES: WorkedExamples = {
       check: "Over the whole stretch f grows by 10 and g grows by 8. Over the same 2 steps, 10 > 8, so f is ahead, as found.",
     },
     {
-      kind: "Rate of change from two points",
-      plan: "We have two points on the graph, (-1, 2) and (3, 10). The average rate of change is the rise over the run between them.",
+      kind: "Rate of change from two measurements",
+      plan: "A hiker's distance is written down twice. The average rate of change is how many miles she walks per hour: the change in distance divided by the change in time.",
       card: {
         type: "multiple-choice",
-        prompt: "The graph of a function passes through (-1, 2) and (3, 10). What is its average rate of change from x = -1 to x = 3?",
-        choices: ["2", "1/2", "10/3", "8"],
+        prompt: "A hiker writes down how far she has walked. [[Time (hours): 1, 5 | Distance walked (miles): 4, 20]] What is the average rate of change between (1, 4) and (5, 20), in miles per hour? (Change in distance divided by change in time.)",
+        choices: ["4", "1/4", "5", "16"],
+        answer: "4",
+      },
+      steps: [
+        { work: "change in distance: 20 − 4 = 16", why: "Subtract the distances, the later one minus the earlier one. She walked 16 more miles." },
+        { work: "change in time: 5 − 1 = 4", why: "Subtract the times in the same order. 4 hours passed." },
+        { work: "16 ÷ 4 = 4", why: "16 miles in 4 hours is 4 miles each hour, on average. The unit is miles per hour." },
+      ],
+      answer: "4 miles per hour",
+      check: "Walk 4 miles each hour for 4 hours and you cover 16 miles, which is exactly the change in distance.",
+    },
+    {
+      kind: "Rate of change from the first to the last of three measurements",
+      plan: "A plant is measured three times. The question asks for the first to the last entry, so we use only those two columns and ignore the middle one.",
+      card: {
+        type: "multiple-choice",
+        prompt: "A plant's height is measured three times. [[Week: 0, 2, 4 | Plant height (cm): 6, 12, 14]] What is the average rate of change from the first point (0, 6) to the last point (4, 14), in cm per week?",
+        choices: ["2", "3", "1", "8"],
         answer: "2",
       },
       steps: [
-        { work: "change in y: 10 − 2 = 8", why: "Subtract the y-values, the later point minus the earlier one. The graph rose 8." },
-        { work: "change in x: 3 − (-1) = 3 + 1 = 4", why: "Subtract the x-values in the same order. Minus a negative is plus, so the run is 4." },
-        { work: "8 ÷ 4 = 2", why: "Rise over run: 8 up for 4 across is 2 up for each 1 across." },
+        { work: "change in height: 14 − 6 = 8", why: "Use the first and last heights. The plant grew 8 cm in all." },
+        { work: "change in time: 4 − 0 = 4", why: "Use the first and last weeks. 4 weeks passed." },
+        { work: "8 ÷ 4 = 2", why: "8 cm over 4 weeks is 2 cm per week, on average." },
       ],
-      answer: "2",
-      check: "Start at (-1, 2) and go up 2 for each step right: after 4 steps, 2 + 4 × 2 = 10 at x = 3. That is the second point ✓.",
+      answer: "2 cm per week",
+      check: "The rate between the first two entries is (12 − 6) ÷ 2 = 3. That only covers part of the time, so it is not the answer for the whole stretch.",
     },
   ],
 
@@ -525,7 +628,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A term past the ones shown",
       plan: "The terms go up by the same amount each time. We find that step, d, then count how many steps the 10th term is past the 1st and add them on.",
-      card: { type: "numeric", prompt: "Sequence: 3, 7, 11, 15, ... What is the 10th term?", answer: 39 },
+      card: { type: "numeric", prompt: "Each term of 3, 7, 11, 15, ... is the one before it plus the same number. What is the 10th term?", answer: 39 },
       steps: [
         { work: "d = 7 − 3 = 4", why: "Subtract a term from the one after it to see the step. 11 − 7 and 15 − 11 are also 4, so the step is steady." },
         { work: "a₁₀ = a₁ + (10 − 1)d", why: "Getting from term 1 to term 10 takes 9 steps, the way going from floor 1 to floor 10 takes 9 flights of stairs." },
@@ -539,7 +642,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A term far down the line from a₁ and d",
       plan: "We start at 6 and each step adds -3, so the terms go down by 3. The 20th term is 19 steps after the first, so we add 19 steps of -3 to 6.",
-      card: { type: "numeric", prompt: "An arithmetic sequence has a₁ = 6 and d = -3. What is a₂₀?", answer: -51 },
+      card: { type: "numeric", prompt: "An arithmetic sequence starts at a₁ = 6 and changes by d = -3 each step. What is the 20th term, a₂₀?", answer: -51 },
       steps: [
         { work: "a₂₀ = a₁ + (20 − 1)d", why: "Use aₙ = a₁ + (n − 1)d. From term 1 to term 20 there are 19 steps." },
         { work: "a₂₀ = 6 + 19(-3)", why: "Put in a₁ = 6 and d = -3." },
@@ -554,56 +657,56 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We know two terms and their positions. The sequence climbs from 14 to 39 in some number of equal steps, so we count the steps and split the climb evenly.",
       card: {
         type: "numeric",
-        prompt: "In an arithmetic sequence, the 3rd term is 14 and the 8th term is 39. What is the common difference?",
+        prompt: "On day 3 Sam runs 14 minutes, and on day 8 Sam runs 39 minutes. How many more minutes does Sam run each day? (That number is the common difference, d.)",
         answer: 5,
       },
       steps: [
-        { work: "39 − 14 = 25", why: "The sequence went up 25 in all between the 3rd and 8th terms." },
-        { work: "8 − 3 = 5 steps", why: "Going from position 3 to position 8 takes 5 steps." },
+        { work: "39 − 14 = 25", why: "The sequence went up 25 in all between day 3 and day 8." },
+        { work: "8 − 3 = 5 steps", why: "Going from day 3 to day 8 takes 5 steps." },
         { work: "d = 25 ÷ 5 = 5", why: "Each step is the same size, so 25 split into 5 equal steps is 5 each." },
       ],
       answer: "5",
-      check: "From 14, add 5 five times: 19, 24, 29, 34, 39. The 8th term is 39 ✓.",
+      check: "From 14, add 5 five times: 19, 24, 29, 34, 39. Day 8 is 39 minutes ✓.",
     },
     {
       kind: "The first term from two terms",
-      plan: "We find the step first using the 4th and 9th terms, then walk back from the 4th term to the 1st.",
+      plan: "We find the change per day first using day 4 and day 9, then walk back from day 4 to the first day.",
       card: {
         type: "numeric",
-        prompt: "In an arithmetic sequence, the 4th term is 5 and the 9th term is -15. What is the first term?",
-        answer: 17,
+        prompt: "On day 4 the tank holds 68 gallons, and on day 9 the tank holds 48 gallons. How many gallons were in the tank on the first day?",
+        answer: 80,
       },
       steps: [
-        { work: "change: -15 − 5 = -20", why: "From the 4th term to the 9th, the sequence fell 20." },
-        { work: "steps: 9 − 4 = 5", why: "Position 4 to position 9 is 5 steps." },
-        { work: "d = -20 ÷ 5 = -4", why: "Split the change evenly: each step is -4, so the terms drop by 4." },
-        { work: "a₁ = a₄ − 3d", why: "The 1st term is 3 steps before the 4th, so we take 3 steps away instead of adding them." },
-        { work: "a₁ = 5 − 3(-4) = 5 + 12 = 17", why: "Taking away steps of -4 adds 4 each time, so the 1st term is 3 × 4 = 12 more than 5." },
+        { work: "change: 48 − 68 = -20", why: "From day 4 to day 9, the tank lost 20 gallons." },
+        { work: "steps: 9 − 4 = 5", why: "Day 4 to day 9 is 5 days." },
+        { work: "d = -20 ÷ 5 = -4", why: "Split the change evenly: each day the amount changes by -4, so the tank loses 4 gallons a day." },
+        { work: "a₁ = a₄ − 3d", why: "The first day is 3 days before day 4, so we take 3 steps away instead of adding them." },
+        { work: "a₁ = 68 − 3(-4) = 68 + 12 = 80", why: "Taking away steps of -4 adds 4 each time, so the first day had 3 × 4 = 12 more gallons than day 4." },
       ],
-      answer: "17",
-      check: "From 17, step by -4: 13, 9, 5 is the 4th term ✓. Keep going: 1, -3, -7, -11, -15 is the 9th term ✓.",
+      answer: "80 gallons",
+      check: "From 80, lose 4 a day: 76, 72, 68 is day 4 ✓. Keep going: 64, 60, 56, 52, 48 is day 9 ✓.",
     },
     {
       kind: "Which position a number is in",
-      plan: "The sequence starts at 2 and adds 3 each time. We want the position n where it reaches 62, so we set the term formula equal to 62 and solve for n.",
-      card: { type: "numeric", prompt: "Which term of 2, 5, 8, 11, ... is 62? Type its position n.", answer: 21 },
+      plan: "The jar starts at $20 and gets $4 more each week. We want the week n when it holds $52, so we set the term formula equal to 52 and solve for n.",
+      card: { type: "numeric", prompt: "A jar holds $20 in the first week, and $4 more is added each week. In which week does the jar hold $52? Type the week number.", answer: 9 },
       steps: [
-        { work: "a₁ = 2 and d = 5 − 2 = 3", why: "The first term is 2, and each term is 3 more than the one before." },
-        { work: "2 + (n − 1)(3) = 62", why: "The nth term is the first term plus n − 1 steps of 3. Set that equal to 62." },
-        { work: "2 + (n − 1)(3) − 2 = 62 − 2", why: "Subtracting 2 on both sides takes off the starting value." },
-        { work: "(n − 1)(3) = 60", why: "So the steps add up to 60." },
-        { work: "n − 1 = 60 ÷ 3 = 20", why: "Each step is 3, so dividing 60 by 3 counts 20 steps." },
-        { work: "n = 20 + 1 = 21", why: "20 steps after position 1 is position 21, since the first term itself sits at position 1." },
+        { work: "a₁ = 20 and d = 4", why: "The first week has $20, and each week adds $4." },
+        { work: "20 + (n − 1)(4) = 52", why: "The amount in week n is the first amount plus n − 1 steps of 4. Set that equal to 52." },
+        { work: "20 + (n − 1)(4) − 20 = 52 − 20", why: "Subtracting 20 on both sides takes off the starting amount." },
+        { work: "(n − 1)(4) = 32", why: "So the weekly additions add up to $32." },
+        { work: "n − 1 = 32 ÷ 4 = 8", why: "Each week adds 4, so dividing 32 by 4 counts 8 weeks of adding." },
+        { work: "n = 8 + 1 = 9", why: "8 weeks after week 1 is week 9, since the first week itself is number 1." },
       ],
-      answer: "21",
-      check: "a₂₁ = 2 + 20 × 3 = 2 + 60 = 62 ✓. One position earlier, a₂₀ = 59, which is short of 62.",
+      answer: "week 9",
+      check: "In week 9 the jar holds 20 + 8 × 4 = 20 + 32 = 52 ✓. One week earlier it holds 48, which is short of 52.",
     },
     {
       kind: "A word problem: seats row by row",
       plan: "Row 1 has 20 seats and each row adds 3. That is an arithmetic sequence with a₁ = 20 and d = 3, and we want the 15th term.",
       card: {
         type: "numeric",
-        prompt: "Row 1 of a theater has 20 seats, and each row has 3 more seats than the row in front of it. How many seats are in row 15?",
+        prompt: "The first row of a theater has 20 seats, and each row has 3 more seats than the row in front of it. How many seats are in row 15?",
         answer: 62,
       },
       steps: [
@@ -618,7 +721,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "The common difference",
       plan: "The common difference is the amount added to get from one term to the next. We subtract each term from the one after it and make sure the result is the same each time.",
-      card: { type: "numeric", prompt: "What is the common difference in 12, 8, 4, 0, ...?", answer: -4 },
+      card: { type: "numeric", prompt: "What is the common difference, the number added each time, in 12, 8, 4, 0, ...?", answer: -4 },
       steps: [
         { work: "8 − 12 = -4", why: "Later term minus earlier term: going from 12 to 8 adds -4." },
         { work: "4 − 8 = -4", why: "The next pair gives -4 too." },
@@ -634,7 +737,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "The common ratio",
       plan: "In a geometric sequence each term is the one before times the same number r. We divide a term by the one before it to find r, then check with another pair.",
-      card: { type: "numeric", prompt: "Sequence: 3, 6, 12, ... What is the common ratio?", answer: 2 },
+      card: { type: "numeric", prompt: "A bacteria colony is counted each hour. [[Hour: 1, 2, 3, 4 | Bacteria: 3, 6, 12, 24]] By what number is each count multiplied to get the next? (That number is the common ratio.)", answer: 2 },
       steps: [
         { work: "6 ÷ 3 = 2", why: "Later term over earlier term shows what 3 was multiplied by to get 6." },
         { work: "12 ÷ 6 = 2", why: "The next pair gives 2 too, so the multiplier is the same every time." },
@@ -648,7 +751,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The terms get smaller, each one half the one before. We find the ratio by dividing a term by the one before it.",
       card: {
         type: "numeric",
-        prompt: "Sequence: 64, 32, 16, 8, ... What is the common ratio? Give it as a fraction or a decimal.",
+        prompt: "A ball's bounce heights are measured. [[Bounce: 1, 2, 3, 4 | Height (feet): 64, 32, 16, 8]] By what number is each height multiplied to get the next? (The common ratio.) Give it as a fraction or a decimal.",
         answer: 0.5,
       },
       steps: [
@@ -662,7 +765,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A term past the ones shown",
       plan: "Each term is 3 times the one before. The 6th term is 5 multiplications after the first, so we multiply 2 by 3 five times.",
-      card: { type: "numeric", prompt: "What is the 6th term of 2, 6, 18, 54, ...?", answer: 486 },
+      card: { type: "numeric", prompt: "Each term of 2, 6, 18, 54, ... is the one before it times the same number. What is the 6th term?", answer: 486 },
       steps: [
         { work: "r = 6 ÷ 2 = 3", why: "Divide a term by the one before. 18 ÷ 6 = 3 too." },
         { work: "a₆ = a₁ × r^(6 − 1) = 2 × 3^5", why: "Getting from term 1 to term 6 takes 5 multiplications by 3, written 3^5." },
@@ -675,7 +778,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "A negative ratio",
       plan: "The signs flip each time, so the ratio is negative. We find r, then multiply the first term by r five times to reach the 6th term.",
-      card: { type: "numeric", prompt: "Sequence: 3, -6, 12, -24, ... What is the 6th term?", answer: -96 },
+      card: { type: "numeric", prompt: "Each term of 3, -6, 12, -24, ... is the one before it times the same number r. What is the 6th term?", answer: -96 },
       steps: [
         { work: "r = -6 ÷ 3 = -2", why: "Divide a term by the one before. 12 ÷ (-6) = -2 as well." },
         { work: "a₆ = 3 × (-2)^5", why: "The 6th term is 5 multiplications by -2 after the first." },
@@ -688,7 +791,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Which position a number is in",
       plan: "The sequence starts at 5 and doubles each time. We find how many doublings take 5 to 320, and the position is one more than that.",
-      card: { type: "numeric", prompt: "A geometric sequence has a₁ = 5 and r = 2. Which term is 320? Type its position n.", answer: 7 },
+      card: { type: "numeric", prompt: "A colony has 5 bacteria in the first hour, and each hour has 2 times as many as the hour before. In which hour are there 320 bacteria? Type the hour number.", answer: 7 },
       steps: [
         { work: "5 × 2^(n − 1) = 320", why: "The nth term is the first term times n − 1 doublings." },
         { work: "2^(n − 1) = 320 ÷ 5 = 64", why: "Dividing both sides by 5 leaves just the doubling part." },
@@ -714,6 +817,40 @@ export const EXAMPLES: WorkedExamples = {
       ],
       answer: "27 feet",
       check: "Bounce by bounce: 64 × 3/4 = 48, then 48 × 3/4 = 36, then 36 × 3/4 = 27 ✓.",
+    },
+    {
+      kind: "A word problem: a rumor spreading",
+      plan: "Each day the number of students who know the rumor is multiplied by 2. That is a geometric sequence with a₁ = 3 and r = 2, and we want day 6.",
+      card: {
+        type: "numeric",
+        prompt: "A rumor is known by 3 students on the first day. Each day, 2 times as many students know it as the day before. How many know it on day 6?",
+        answer: 96,
+      },
+      steps: [
+        { work: "a₁ = 3, r = 2", why: "The first day is the first term, and each day multiplies by 2." },
+        { work: "day 6 is 6 − 1 = 5 multiplications after day 1", why: "Going from day 1 to day 6 multiplies by 2 once for each new day, 5 times." },
+        { work: "2⁵ = 32", why: "Multiplying by 2 five times is the same as multiplying by 32." },
+        { work: "3 × 32 = 96", why: "Start from the 3 students on day 1 and multiply by the growth." },
+      ],
+      answer: "96 students",
+      check: "Double day by day: 3, 6, 12, 24, 48, 96. Day 6 is 96 ✓.",
+    },
+    {
+      kind: "A word problem: a medicine dose",
+      plan: "Half of the medicine leaves each hour, so the amount is multiplied by 1/2 every hour. After 4 hours it has been multiplied by 1/2 four times.",
+      card: {
+        type: "numeric",
+        prompt: "A patient takes a 160 mg dose. Each hour, half of the medicine in the body leaves. How many mg are left after 4 hours?",
+        answer: 10,
+      },
+      steps: [
+        { work: "r = 1/2", why: "Each hour the body keeps half of the medicine, so the amount is multiplied by 1/2." },
+        { work: "160 × (1/2)⁴", why: "After 4 hours the amount has been multiplied by 1/2 four times." },
+        { work: "(1/2)⁴ = 1/16", why: "1/2 × 1/2 × 1/2 × 1/2 = 1/16." },
+        { work: "160 × 1/16 = 10", why: "Taking 1/16 of 160 is 160 ÷ 16 = 10." },
+      ],
+      answer: "10 mg",
+      check: "Halve it hour by hour: 160, 80, 40, 20, 10. After 4 hours 10 mg are left ✓.",
     },
   ],
 
@@ -1143,27 +1280,27 @@ export const EXAMPLES: WorkedExamples = {
   "exponential-functions": [
     {
       kind: "Writing the function from a description",
-      plan: "An exponential function has the form y = a(b)^x: a is where it starts, and b is what it multiplies by each time x goes up 1. We read a and b from the description.",
+      plan: "An exponential function is one where the amount is multiplied by the same number each step. It has the form y = a(b)^x: a is where it starts, and b is what it is multiplied by each day. We read a and b from the story.",
       card: {
         type: "multiple-choice",
-        prompt: "Which function starts at 3 and multiplies by 2 each time x goes up by 1?",
+        prompt: "At day 0, a video has 3 thousand views, and the views are multiplied by 2 each day. Which exponential function gives y, the thousand views after x days?",
         choices: ["y = 3(2)^x", "y = 2(3)^x", "y = 3x + 2", "y = 3x^2"],
         answer: "y = 3(2)^x",
       },
       steps: [
-        { work: "a = 3", why: "At x = 0, b^0 = 1, so y = a. The starting value 3 is a." },
-        { work: "b = 2", why: "Multiplying by 2 each time x goes up by 1 means the base is 2." },
-        { work: "y = 3(2)^x", why: "The start goes in front and the multiplier is the base, with x up top, since x counts how many times we multiply." },
+        { work: "a = 3", why: "At x = 0, b^0 = 1, so y = a. The video starts at 3 thousand views, so a = 3." },
+        { work: "b = 2", why: "The views are multiplied by 2 each day, so the base is 2." },
+        { work: "y = 3(2)^x", why: "The start goes in front and the multiplier is the base, with x up top, since x counts how many days we multiply." },
       ],
       answer: "y = 3(2)^x",
-      check: "Test it: x = 0 gives 3(1) = 3, x = 1 gives 3(2) = 6, and x = 2 gives 3(4) = 12. It starts at 3 and doubles each step ✓.",
+      check: "Test it: x = 0 gives 3(1) = 3, x = 1 gives 3(2) = 6, and x = 2 gives 3(4) = 12. It starts at 3 thousand and doubles each day ✓.",
     },
     {
       kind: "Growth or decay from the base",
-      plan: "In y = a(b)^x, the base b decides growth or decay. Here b = 0.8, so we ask whether multiplying by 0.8 makes a number bigger or smaller.",
+      plan: "In y = a(b)^x, the base b decides growth or decay. Here b = 0.8, so we ask whether multiplying the medicine by 0.8 each hour makes it bigger or smaller.",
       card: {
         type: "multiple-choice",
-        prompt: "Is y = 5(0.8)^x exponential growth or decay?",
+        prompt: "A patient has y mg of medicine in the blood x hours after a dose, where y = 5(0.8)^x. Is this exponential growth (it keeps getting bigger) or decay (it keeps getting smaller)?",
         choices: ["Growth", "Decay", "Neither"],
         answer: "Decay",
       },
@@ -1180,14 +1317,14 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We want y = a(b)^x through two points. The point with x = 0 gives the start a, and comparing it with the next point gives the multiplier b.",
       card: {
         type: "multiple-choice",
-        prompt: "Which exponential function passes through (0, 4) and (1, 12)?",
+        prompt: "At hour 0, a bacteria culture has 4 thousand cells. At hour 1 it has 12 thousand cells. So its graph passes through (0, 4) and (1, 12). Which exponential function gives y, the thousand cells after x hours?",
         choices: ["y = 4(3)^x", "y = 3(4)^x", "y = 4(12)^x", "y = 12(3)^x"],
         answer: "y = 4(3)^x",
       },
       steps: [
         { work: "at x = 0: y = a(b)^0 = a", why: "Any base to the 0 power is 1, so at x = 0 the function equals a." },
-        { work: "(0, 4) gives a = 4", why: "The point says y is 4 when x is 0." },
-        { work: "at x = 1: 4 × b = 12", why: "From x = 0 to x = 1, the function multiplies by b once." },
+        { work: "(0, 4) gives a = 4", why: "The point says the culture has 4 thousand cells at hour 0." },
+        { work: "at x = 1: 4 × b = 12", why: "From hour 0 to hour 1, the cells are multiplied by b once." },
         { work: "b = 12 ÷ 4 = 3", why: "Divide both sides by 4 to find the multiplier." },
         { work: "y = 4(3)^x", why: "Put a = 4 in front and b = 3 as the base." },
       ],
@@ -1196,42 +1333,42 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "Which x gives this y",
-      plan: "We know the output, 162, and want x. We undo the 2 out front first, then count how many 3s multiply to what is left.",
-      card: { type: "numeric", prompt: "For y = 2(3)^x, what value of x gives y = 162?", answer: 4 },
+      plan: "We know the views, 162 thousand, and want the number of days x. We undo the 2 out front first, then count how many 3s multiply to what is left.",
+      card: { type: "numeric", prompt: "A video has y thousand views x days after it is posted, where y = 2(3)^x. After how many days does it have 162 thousand views?", answer: 4 },
       steps: [
         { work: "2(3)^x = 162", why: "Set the function equal to the y-value we want." },
         { work: "2(3)^x ÷ 2 = 162 ÷ 2", why: "Dividing both sides by 2 undoes the 2 in front, and both sides stay equal." },
         { work: "3^x = 81", why: "162 ÷ 2 = 81, so the power of 3 alone must equal 81." },
         { work: "3, 9, 27, 81", why: "Multiply by 3 again and again: 3^1 = 3, 3^2 = 9, 3^3 = 27, 3^4 = 81." },
-        { work: "x = 4", why: "It took four 3s to make 81, so the exponent is 4." },
+        { work: "x = 4", why: "It took four 3s to make 81, so the exponent is 4: the video reaches 162 thousand views after 4 days." },
       ],
       answer: "4",
       check: "Put it back in: 2(3)^4 = 2 × 81 = 162 ✓.",
     },
     {
       kind: "How many times bigger",
-      plan: "How many times bigger means divide: f(6) ÷ f(2). Both outputs have the same starting 5, which cancels, so only the 2s are left to compare.",
-      card: { type: "numeric", prompt: "f(x) = 5(2)^x. How many times bigger is f(6) than f(2)?", answer: 16 },
+      plan: "How many times as big means divide: the colony at week 6 ÷ the colony at week 2. Both have the same starting 5, which cancels, so only the 2s are left to compare.",
+      card: { type: "numeric", prompt: "An ant colony has y hundred ants x weeks after the first count, where y = 5(2)^x. How many times as big is y at week 6 as at week 2?", answer: 16 },
       steps: [
-        { work: "f(6) ÷ f(2) = 5(2)^6 ÷ 5(2)^2", why: "Write out each output using the rule." },
+        { work: "y at week 6 ÷ y at week 2 = 5(2)^6 ÷ 5(2)^2", why: "Write out each size using the rule." },
         { work: "= 2^6 ÷ 2^2", why: "The 5 on top and the 5 on the bottom cancel, since 5 ÷ 5 = 1." },
-        { work: "= 2^(6 − 2) = 2^4", why: "Dividing powers of the same base subtracts the exponents. Going from x = 2 to x = 6 is four more doublings." },
+        { work: "= 2^(6 − 2) = 2^4", why: "Dividing powers of the same base subtracts the exponents. Going from week 2 to week 6 is four more doublings." },
         { work: "2^4 = 16", why: "Four 2s multiplied: 2 × 2 × 2 × 2 = 16." },
       ],
       answer: "16",
-      check: "With the full outputs: f(6) = 5 × 64 = 320 and f(2) = 5 × 4 = 20, and 320 ÷ 20 = 16 ✓.",
+      check: "With the full sizes: week 6 is 5 × 64 = 320 and week 2 is 5 × 4 = 20, and 320 ÷ 20 = 16 ✓.",
     },
     {
       kind: "Evaluating an exponential function",
-      plan: "f(x) = 4(3)^x starts at 4 and triples each step. To find f(2), we put 2 in for x, do the power, then multiply by the 4.",
-      card: { type: "numeric", prompt: "Evaluate f(x) = 4(3)^x at x = 2.", answer: 36 },
+      plan: "y = 4(3)^x starts at 4 thousand and triples each hour. To find y after 2 hours, we put 2 in for x, do the power, then multiply by the 4.",
+      card: { type: "numeric", prompt: "A bacteria culture has y thousand cells x hours after it is set up, where y = 4(3)^x. How many thousand cells are there after 2 hours?", answer: 36 },
       steps: [
-        { work: "f(2) = 4(3)^2", why: "Replace x with 2. The exponent 2 means two triplings." },
+        { work: "y = 4(3)^2", why: "Replace x with 2. The exponent 2 means two triplings." },
         { work: "3^2 = 3 × 3 = 9", why: "Order of operations: the power comes before multiplying by 4." },
         { work: "4 × 9 = 36", why: "Multiply the starting value by that growth." },
       ],
       answer: "36",
-      check: "Step through it: start at 4, triple to 12, triple again to 36. Two steps give 36 ✓.",
+      check: "Step through it: start at 4 thousand, triple to 12, triple again to 36. Two hours give 36 thousand ✓.",
     },
   ],
 

@@ -28,9 +28,15 @@ import type { Check } from "./harness.ts";
 export const checks: Record<string, Check> = {
   "one-step-equations": (p) => wordOrLinear(p),
   "two-step-equations": (p) => wordOrLinear(p),
-  "multi-step-equations": (p) => wordOrLinear(p),
+  // The prompt explains "consecutive integers" in brackets; the harness reads the plain wording.
+  "multi-step-equations": (p) => wordOrLinear({ ...p, prompt: p.prompt.replace(" (whole numbers in a row, like 7, 8, 9)", "") }),
   "equations-with-fractions": (p) => {
-    const m = p.prompt.match(/^What is the least common denominator of (.*)\?$/);
+    const w = p.prompt.match(/^A wallet held some money\. \w+ spent (\d+)\/(\d+) of it on [\w ]+, and \$(\d+) was left\. How many dollars were in the wallet at first\?$/);
+    if (w) {
+      const start = (+w[3] * +w[2]) / (+w[2] - +w[1]);
+      return Number.isInteger(start) ? expectAnswer(p, start) : "the wallet does not come out whole";
+    }
+    const m = p.prompt.match(/^What is the least common denominator of (.*?)\?(?: \(It is the smallest number every denominator divides into\.\))?$/);
     if (m) {
       const ds = [...m[1].matchAll(/1\/(\d+)/g)].map((d) => +d[1]);
       const g = (a: number, b: number): number => (b ? g(b, a % b) : a);

@@ -105,12 +105,24 @@ export const extras: CourseExtras = {
         answer: "15",
         check: "Put the pieces back: 6 × 1 = 6 and 3 × 3 = 9, and 6 + 9 = 15. If 9^0 were 0 we would get only 9.",
       },
+      {
+        kind: "The rules in a counting story",
+        plan: "Total marbles is bags times marbles in each bag, so two powers of the same base are multiplied. The plan: keep the base and add the exponents.",
+        card: { type: "numeric", prompt: "A box holds 3^2 bags. Each bag holds 3^4 marbles. The box holds 3^k marbles in all. What is k?", answer: 6 },
+        steps: [
+          { work: "total marbles = bags × marbles in each bag = 3^2 × 3^4", why: "Each of the 3^2 bags holds 3^4 marbles, so we multiply to count them all." },
+          { work: "same base 3, so add the exponents: k = 2 + 4", why: "3^2 is two factors of 3 and 3^4 is four factors of 3. Together that is six factors of 3." },
+          { work: "k = 6", why: "The box holds 3^6 marbles, which is 729." },
+        ],
+        answer: "6",
+        check: "3^2 = 9 bags and 3^4 = 81 marbles each, and 9 × 81 = 729 = 3^6.",
+      },
     ],
     "pa-scientific-notation": [
       {
         kind: "A big number into scientific notation",
         plan: "We need a number from 1 to just under 10 in front, times a power of 10. The plan: place the decimal point after the first digit and count the moves.",
-        card: { type: "multiple-choice", prompt: "Which is 38,000,000 written in scientific notation?", answer: "3.8 × 10^7", choices: ["3.8 × 10^7", "3.8 × 10^6", "3.8 × 10^-7", "3.8 × 10^8"] },
+        card: { type: "multiple-choice", prompt: "A made-up app has been opened 38,000,000 times. Which is that number written in scientific notation (a number from 1 up to 10, times a power of 10)?", answer: "3.8 × 10^7", choices: ["3.8 × 10^7", "3.8 × 10^6", "3.8 × 10^-7", "3.8 × 10^8"] },
         steps: [
           { work: "the number in front must be at least 1 and less than 10: 3.8", why: "That is the rule for scientific notation, so the point goes after the 3." },
           { work: "the decimal point moves 7 places to the left to get from 38,000,000 to 3.8", why: "Each place is one factor of 10 we took out, so we must multiply by 10 that many times to get back." },
@@ -122,7 +134,7 @@ export const extras: CourseExtras = {
       {
         kind: "A small number into scientific notation",
         plan: "The number is less than 1, so the power will be negative. The plan: place the point after the first nonzero digit and count the moves.",
-        card: { type: "multiple-choice", prompt: "Which is 0.00061 written in scientific notation?", answer: "6.1 × 10^-4", choices: ["6.1 × 10^-4", "6.1 × 10^4", "6.1 × 10^-3", "6.1 × 10^-5"] },
+        card: { type: "multiple-choice", prompt: "A speck of dust is 0.00061 m wide. Which is that number written in scientific notation (a number from 1 up to 10, times a power of 10)?", answer: "6.1 × 10^-4", choices: ["6.1 × 10^-4", "6.1 × 10^4", "6.1 × 10^-3", "6.1 × 10^-5"] },
         steps: [
           { work: "the number in front must be at least 1 and less than 10: 6.1", why: "The first nonzero digit is 6, so the point goes right after it." },
           { work: "the decimal point moves 4 places to the right to get from 0.00061 to 6.1", why: "Each place made the number 10 times bigger, so we must divide by 10 four times to get back." },
@@ -134,7 +146,7 @@ export const extras: CourseExtras = {
       {
         kind: "Scientific notation back to an ordinary number",
         plan: "The power is negative, so the answer is less than 1. The plan: move the decimal point left as many places as the power says.",
-        card: { type: "multiple-choice", prompt: "Which is 7.3 × 10^-3 written as an ordinary number?", answer: "0.0073", choices: ["0.0073", "0.00073", "0.073", "7,300"] },
+        card: { type: "multiple-choice", prompt: "A beetle is 7.3 × 10^-3 m long. Which is that number written as an ordinary number?", answer: "0.0073", choices: ["0.0073", "0.00073", "0.073", "7,300"] },
         steps: [
           { work: "the power -3 is negative, so the number is less than 1", why: "10^-3 means dividing by 10 three times, which shrinks the number." },
           { work: "starting from 7.3, move the decimal point 3 places to the left", why: "Each division by 10 moves the point one place left. Fill the empty places with zeros." },
@@ -146,7 +158,7 @@ export const extras: CourseExtras = {
       {
         kind: "Comparing two numbers",
         plan: "We want the smaller number. The plan: compare the powers of 10 first, since they matter most.",
-        card: { type: "multiple-choice", prompt: "Which is less: 9.2 × 10^5 or 1.4 × 10^6?", answer: "9.2 × 10^5", choices: ["9.2 × 10^5", "1.4 × 10^6", "They are equal"] },
+        card: { type: "multiple-choice", prompt: "Two made-up space probes flew 9.2 × 10^5 km and 1.4 × 10^6 km. Which distance is less?", answer: "9.2 × 10^5", choices: ["9.2 × 10^5", "1.4 × 10^6", "They are equal"] },
         steps: [
           { work: "compare the powers of 10: 10^5 and 10^6", why: "The power of 10 sets the size of the number. 10^6 is ten times 10^5." },
           { work: "10^6 is bigger, and a number in front under 10 cannot make up a whole power of 10", why: "9.2 × 10^5 is 920,000, still less than 1 × 10^6, which is 1,000,000." },
@@ -158,7 +170,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding the power of 10",
         plan: "The number in front is given. The plan: count how far the point moves to turn 0.000507 into 5.07, and use a negative power since the number is less than 1.",
-        card: { type: "numeric", prompt: "0.000507 = 5.07 × 10^k. What is k?", answer: -4 },
+        card: { type: "numeric", prompt: "A made-up germ is 0.000507 m long. Written as 5.07 × 10^k, what is k?", answer: -4 },
         steps: [
           { work: "the decimal point moves 4 places to the right to turn 0.000507 into 5.07", why: "Count the hops: past three zeros and then past the 5." },
           { work: "the number is less than 1, so the power is negative: k = -4", why: "A number less than 1 is the front number divided by 10 a few times, which is a negative power." },
@@ -169,7 +181,7 @@ export const extras: CourseExtras = {
       {
         kind: "A power of 10",
         plan: "This number is a 1 with zeros after it. The plan: count the zeros, since each is one more factor of 10.",
-        card: { type: "numeric", prompt: "100,000,000 = 10^k. What is k?", answer: 8 },
+        card: { type: "numeric", prompt: "A made-up video has 100,000,000 views. That number is a power of 10, written 10^k. What is k?", answer: 8 },
         steps: [
           { work: "100,000,000 is 1 followed by 8 zeros, which is 8 factors of 10", why: "10 has one zero, 100 has two, and each new factor of 10 adds one more zero." },
           { work: "so 100,000,000 = 10^8, and k = 8", why: "The exponent counts the factors of 10." },
@@ -180,7 +192,7 @@ export const extras: CourseExtras = {
       {
         kind: "Spotting correct scientific notation",
         plan: "Several choices may have the right value. The plan: check that the front number is from 1 to just under 10, and that the power is right.",
-        card: { type: "multiple-choice", prompt: "Which shows 46,000 written correctly in scientific notation?", answer: "4.6 × 10^4", choices: ["4.6 × 10^4", "46 × 10^3", "0.46 × 10^5", "4.6 × 10^5"] },
+        card: { type: "multiple-choice", prompt: "A video has 46,000 views. Which shows that number written correctly in scientific notation (a number from 1 up to 10, times a power of 10)?", answer: "4.6 × 10^4", choices: ["4.6 × 10^4", "46 × 10^3", "0.46 × 10^5", "4.6 × 10^5"] },
         steps: [
           { work: "the number in front must be at least 1 and less than 10, so it is 4.6", why: "46 is too big and 0.46 is too small, even though 46 × 10^3 and 0.46 × 10^5 both equal 46,000." },
           { work: "the decimal point moves 4 places to get from 46,000 to 4.6, and the number is big, so the power is positive", why: "Four factors of 10 rebuild 46,000 from 4.6." },
@@ -220,7 +232,7 @@ export const extras: CourseExtras = {
       {
         kind: "Adding with different powers",
         plan: "The powers of 10 differ, so the front numbers are not the same size of unit yet. The plan: rewrite the second number with 10^5, then add.",
-        card: { type: "multiple-choice", prompt: "Add and write the answer in scientific notation: (6.4 × 10^5) + (8.1 × 10^4)", answer: "7.21 × 10^5", choices: ["7.21 × 10^5", "1.45 × 10^6", "7.21 × 10^6", "7.21 × 10^4"] },
+        card: { type: "multiple-choice", prompt: "A made-up website had 6.4 × 10^5 visits in May and 8.1 × 10^4 visits in June. How many visits is that in all? Write the answer in scientific notation.", answer: "7.21 × 10^5", choices: ["7.21 × 10^5", "1.45 × 10^6", "7.21 × 10^6", "7.21 × 10^4"] },
         steps: [
           { work: "write both with 10^5: 8.1 × 10^4 = 0.81 × 10^5", why: "Taking one factor of 10 into the power moves the point one place left in the front number. The value stays the same." },
           { work: "add the numbers in front: 6.4 + 0.81 = 7.21", why: "Now both count hundred-thousands, so they can be added like 6.4 apples plus 0.81 apples." },
@@ -244,9 +256,9 @@ export const extras: CourseExtras = {
         check: "As decimals: 0.0032 − 0.00045 = 0.00275 = 2.75 × 10^-3.",
       },
       {
-        kind: "How many times as large",
-        plan: "\"How many times as large\" means divide the bigger number by the smaller one. The plan: divide the front numbers and the powers separately.",
-        card: { type: "numeric", prompt: "How many times as large as 5 × 10^-3 is 2 × 10^4?", answer: 4000000 },
+        kind: "How many times as heavy",
+        plan: "\"How many times as heavy\" means divide the bigger mass by the smaller one. The plan: divide the front numbers and the powers separately.",
+        card: { type: "numeric", prompt: "Two made-up lab samples: A has a mass of 2 × 10^4 g and B has a mass of 5 × 10^-3 g. How many times as heavy as B is A?", answer: 4000000 },
         steps: [
           { work: "divide: (2 × 10^4) ÷ (5 × 10^-3)", why: "The bigger number goes on top, so the answer tells how many of the smaller fit in it." },
           { work: "2 ÷ 5 = 0.4", why: "Divide the front numbers." },

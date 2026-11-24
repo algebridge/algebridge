@@ -50,12 +50,101 @@ import {
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
 
+/** A line told as a story: b is the start, m the change per x. The last three fall. */
+interface FormScene {
+  lead: string;
+  ydesc: string;
+  xunit: string;
+  slopeMean: string;
+  intMean: string;
+  m: number[];
+  b: number[];
+  fall?: boolean;
+  full?: number;
+}
+const FORM_SCENES: FormScene[] = [
+  { lead: "A plumber charges a call-out fee plus an hourly rate.", ydesc: "bill in dollars", xunit: "hours", slopeMean: "the price per hour", intMean: "the call-out fee", m: [30, 35, 40, 45, 50], b: [20, 25, 30, 40, 50] },
+  { lead: "A gym charges a joining fee plus a monthly price.", ydesc: "total paid in dollars", xunit: "months", slopeMean: "the price per month", intMean: "the joining fee", m: [15, 20, 25, 30, 40], b: [20, 25, 30, 40, 50] },
+  { lead: "Leo has some money saved and adds the same amount each week.", ydesc: "savings in dollars", xunit: "weeks", slopeMean: "dollars added per week", intMean: "the savings now", m: [5, 8, 10, 12, 15], b: [10, 20, 30, 40, 50] },
+  { lead: "Snow is falling on a lawn that already has some snow on it.", ydesc: "snow depth in cm", xunit: "hours", slopeMean: "cm added per hour", intMean: "the depth at the start", m: [2, 3, 4], b: [3, 5, 8, 10] },
+  { lead: "A pool is draining at a steady rate.", ydesc: "gallons left", xunit: "minutes", slopeMean: "change in gallons per minute", intMean: "the gallons at the start", m: [-20, -25, -40], b: [], fall: true },
+  { lead: "A full phone battery drains steadily.", ydesc: "battery percent", xunit: "hours", slopeMean: "change in percent per hour", intMean: "the level at the start", m: [-4, -5, -10], b: [], fall: true, full: 100 },
+];
+
 /** Algebra 1, unit forms-linear-equations: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
 
   "slope-intercept": (seeds) =>
     fillToCount("slope-intercept", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 7;
+      // 7 in 10 cards are a real line (a fee plus a price, a drain, a pool, a ride-share); the plain symbol cards fill the rest.
+      const slot = ["S1", "S2", "S3", "pool", "P", "ride", "S1", "S2", "P", "P"][i % 10];
+      const plainAt = (Math.floor(i / 10) * 3 + (i % 10 === 4 ? 0 : i % 10 === 8 ? 1 : 2)) % 5;
+      const kind = slot === "pool" ? 4 : slot === "ride" ? 5 : slot === "P" ? [3, 0, 6, 1, 2][plainAt] : -1;
+      if (slot === "S1" || slot === "S2" || slot === "S3") {
+        const sc = pick(FORM_SCENES);
+        const sm = pick(sc.m);
+        const sb = sc.fall ? (sc.full ?? Math.abs(sm) * randInt(6, 16)) : pick(sc.b);
+        const sx1 = sc.fall ? randInt(1, 3) : randInt(1, 6);
+        const run = randInt(1, 3);
+        const sy1 = sm * sx1 + sb;
+        const sx2 = sx1 + run;
+        const sy2 = sm * sx2 + sb;
+        const eq = `y = ${lin(sm, sb)}`;
+        const axes = `(x = ${sc.xunit}, y = ${sc.ydesc})`;
+        if (slot === "S1") {
+          const pairs: [number, number][] = [[sb, sm], [-sm, sb], [sm, -sb], [sm, sb + 5]];
+          return {
+            id: "",
+            type: "multiple-choice",
+            prompt: `${sc.lead} Its graph ${axes} has slope ${sm} (${sc.slopeMean}) and y-intercept ${sb} (${sc.intMean}). Which equation is it?`,
+            hint: "Use y = mx + b: m, the number multiplying x, is the slope. b, added on its own, is the y-intercept.",
+            answer: eq,
+            choices: mcChoices(eq, pairs.map(([pm, pb]) => `y = ${lin(pm, pb)}`)),
+            traps: trapsFor(eq, [
+              trap(`y = ${lin(sb, sm)}`, `The two numbers traded places. ${sc.slopeMean} multiplies x; ${sc.intMean} stands on its own.`, 1),
+              trap(`y = ${lin(-sm, sb)}`, "The slope's sign is off. Keep m exactly as given.", 1),
+              trap(`y = ${lin(sm, -sb)}`, "The y-intercept's sign is off. Keep b exactly as given.", 2),
+            ]),
+            explanation: [`slope-intercept form is y = mx + b`, `the slope m = ${sm} multiplies x`, `the y-intercept b = ${sb} goes on the end: ${eq}`].join(" → "),
+          };
+        }
+        if (slot === "S2") {
+          return {
+            id: "",
+            type: "numeric",
+            prompt: `${sc.lead} Its graph ${axes} has slope ${sm} (${sc.slopeMean}) and passes through (${sx1}, ${sy1}). What is the y-intercept (${sc.intMean})?`,
+            hint: `Put the point and the slope into y = mx + b: ${sy1} = ${sm}(${sx1}) + b. Solve for b.`,
+            answer: sb,
+            traps: trapsFor(sb, [
+              trap(sy1 + sm * sx1, `${sm} times ${sx1} is ${sm * sx1}. Moving it across changes its sign: b = ${sy1} − (${sm * sx1}).`, 2),
+              trap(sy1, `${sy1} is the point's y-value. The y-intercept is the value where x = 0.`, 0),
+              trap(sy1 - sm, `Multiply the slope by the point's x, ${sx1}, before subtracting.`, 1),
+            ]),
+            explanation: `${sy1} = ${sm}(${sx1}) + b → ${sy1} = ${sm * sx1} + b → b = ${sy1} − ${par(sm * sx1)} = ${sb}`,
+          };
+        }
+        const cands: [number, number][] = [[sm, sy1], [-sm, sb], [sm, -sb], [sm, sb + sm]];
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: `${sc.lead} The points (${sx1}, ${sy1}) and (${sx2}, ${sy2}) are on its graph ${axes}. Which equation is it?`,
+          hint: "Find the slope from the two points first. Then put one point into y = mx + b to find b.",
+          answer: eq,
+          choices: mcChoices(eq, cands.map(([pm, pb]) => `y = ${lin(pm, pb)}`)),
+          traps: trapsFor(eq, [
+            trap(`y = ${lin(sm, sy1)}`, `${sy1} is a point's y-value, not the y-intercept (unless x = 0). Solve for b.`, 2),
+            trap(`y = ${lin(-sm, sb)}`, "The slope's sign is off: subtract in the same order on top and bottom.", 0),
+            trap(`y = ${lin(sm, -sb)}`, "The slope is right. Check the sign when you solve for b.", 2),
+            trap(`y = ${lin(sm, sb + sm)}`, "The slope is right. Put a point in and solve for b carefully.", 2),
+          ]),
+          explanation: [
+            `m = (${sy2} − ${par(sy1)}) ÷ (${sx2} − ${par(sx1)}) = ${sy2 - sy1} ÷ ${run} = ${sm}`,
+            `put (${sx1}, ${sy1}) into y = mx + b: ${sy1} = ${sm}(${sx1}) + b`,
+            `${sy1} = ${sm * sx1} + b, so b = ${sy1} − ${par(sm * sx1)} = ${sb}`,
+            eq,
+          ].join(" → "),
+        };
+      }
       const m = nonZero(-5, 5);
       const b = randInt(-6, 6);
       if (kind === 0) {
@@ -246,7 +335,67 @@ export const generators: Record<string, SkillGenerator> = {
 
   "point-slope": (seeds) =>
     fillToCount("point-slope", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 5;
+      // 7 in 10 cards are a real line told with one reading and its rate; the plain symbol cards fill the rest.
+      const slot = ["Q1", "Q3", "Q2", "Q1", "P", "Q3", "Q2", "Q1", "P", "P"][i % 10];
+      const kind = slot === "P" ? [1, 2, 3, 4, 0][(Math.floor(i / 10) * 3 + (i % 10 === 4 ? 0 : i % 10 === 8 ? 1 : 2)) % 5] : -1;
+      if (slot !== "P") {
+        const sc = slot === "Q2" ? pick(FORM_SCENES.filter((s) => s.fall)) : pick(FORM_SCENES);
+        const sm = pick(sc.m);
+        const sb = sc.fall ? (sc.full ?? Math.abs(sm) * randInt(6, 16)) : pick(sc.b);
+        const sx1 = randInt(1, 4);
+        const sy1 = sm * sx1 + sb;
+        const axes = `(x = ${sc.xunit}, y = ${sc.ydesc})`;
+        const psEq = (s: number, px: number, py: number) => `${shift("y", py)} = ${times(s, shift("x", px))}`;
+        const target = psEq(sm, sx1, sy1);
+        if (slot === "Q1") {
+          const wrong = [psEq(sm, -sx1, -sy1), `${shift("y", sx1)} = ${times(sm, shift("x", sy1))}`, psEq(-sm, sx1, sy1)];
+          return {
+            id: "",
+            type: "multiple-choice",
+            prompt: `${sc.lead} Its graph ${axes} has slope ${sm} (${sc.slopeMean}) and passes through (${sx1}, ${sy1}). Which equation is it, in point-slope form?`,
+            hint: "Point-slope form is y − y₁ = m(x − x₁): the point's y goes with y, the point's x goes with x.",
+            answer: target,
+            choices: mcChoices(target, wrong),
+            traps: trapsFor(target, [
+              trap(wrong[0], "Both signs are off: y − y₁ and x − x₁ subtract the point's coordinates as given.", 1),
+              trap(wrong[1], "The point's coordinates are swapped: its y goes with y, its x goes with x.", 1),
+              trap(wrong[2], "The slope's sign is off. Keep m exactly as given.", 0),
+            ]),
+            explanation: [`point-slope form is y − y₁ = m(x − x₁)`, `the point is (${sx1}, ${sy1}) and m = ${sm}`, `write them in, a minus of a negative turning into a plus: ${target}`].join(" → "),
+          };
+        }
+        if (slot === "Q2") {
+          const stop = Math.abs(sb / sm);
+          return {
+            id: "",
+            type: "numeric",
+            prompt: `${sc.lead} Its graph ${axes} has slope ${sm} (${sc.slopeMean}) and passes through (${sx1}, ${sy1}). After how many ${sc.xunit} does it reach 0? (That is the x-intercept.)`,
+            hint: "Reaching 0 means y = 0. Step from the known point: how many x-steps does the slope need to use up the y-value?",
+            answer: stop,
+            traps: trapsFor(stop, [
+              trap(sb, "That is the starting amount, where x = 0. The question asks where y = 0.", 1),
+              trap(Math.abs(sy1 / sm), `That is how many more ${sc.xunit} it takes from the point (${sx1}, ${sy1}). Add the ${sx1} already gone.`, 1),
+              trap(sx1 + sy1 * Math.abs(sm), "Divide the y-value by the slope, do not multiply.", 0),
+            ]),
+            explanation: [`from y = ${sy1}, the slope ${sm} uses it up in ${sy1} ÷ ${Math.abs(sm)} = ${Math.abs(sy1 / sm)} more ${sc.xunit}`, `add them to the ${sx1} already gone: ${sx1} + ${Math.abs(sy1 / sm)} = ${stop}`].join(" → "),
+          };
+        }
+        const xq = sx1 + randInt(1, 4);
+        const yq = sm * xq + sb;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `${sc.lead} Its graph ${axes} is ${target}. What is y, the ${sc.ydesc}, when x = ${xq}?`,
+          hint: "Put x into the equation, then add y₁ to both sides.",
+          answer: yq,
+          traps: trapsFor(yq, [
+            trap(sm * (xq - sx1), "That is how much y changes from the point. Add the point's y-value, " + sy1 + ".", 2),
+            trap(sy1 - sm * (xq - sx1), "The change in y is added to the point's y-value, not taken away.", 2),
+            trap(sm * xq - sy1 + sy1 * 2 > 0 ? sm * (xq + sx1) + sy1 : sy1, "The x in the bracket is x − x₁: take the point's x away from x first.", 0),
+          ]),
+          explanation: [`x − ${sx1} = ${xq} − ${sx1} = ${xq - sx1}`, `y − ${sy1} = ${sm} × ${xq - sx1} = ${sm * (xq - sx1)}`, `y = ${sy1} + ${par(sm * (xq - sx1))} = ${yq}`].join(" → "),
+        };
+      }
       const ps = (s: number, px: number, py: number) => `${shift("y", py)} = ${times(s, shift("x", px))}`;
       if (kind === 1) {
         // From two points: find the slope, then write the form.
@@ -400,7 +549,29 @@ export const generators: Record<string, SkillGenerator> = {
 
   "standard-form": (seeds) =>
     fillToCount("standard-form", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 5;
+      // 7 in 10 cards are a budget or ticket story (Ax + By = C with a meaning); the symbol cards fill the rest.
+      const slot = ["T", "T2", "P", "T", "T2", "T", "T", "P", "T2", "P"][i % 10];
+      const kind = slot === "T" ? 2 : slot === "P" ? [1, 3, 4, 0][(Math.floor(i / 10) * 3 + (i % 10 === 2 ? 0 : i % 10 === 7 ? 1 : 2)) % 4] : -1;
+      if (slot === "T2") {
+        const [xn, yn, pas, pbs] = pick<[string, string, number[], number[]]>([["muffins", "cookies", [3, 4, 5], [2, 3]], ["pizzas", "salads", [8, 9, 10, 12], [5, 6, 7]], ["notebooks", "pens", [3, 4, 5], [2, 1.5 * 2]], ["caps", "T-shirts", [8, 10, 12, 15], [10, 12, 16, 20]]]);
+        const pa = pick(pas);
+        const pb = pick(pbs.filter((v) => v !== pa));
+        const total = lcm(pa, pb) * randInt(2, 6);
+        const answer = -pa / pb;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `${xn.charAt(0).toUpperCase()}${xn.slice(1)} (x) cost $${pa} each and ${yn} (y) cost $${pb} each. Spending exactly $${total} gives ${pa}x + ${pb}y = ${total}. What is this line's slope (the change in ${yn} for each extra ${xn.replace(/s$/, "")})? Give it as a whole number or a fraction.`,
+          hint: "Solve for y to get slope-intercept form. The number multiplying x is the slope.",
+          answer,
+          traps: trapsFor(answer, [
+            trap(pa / pb, "Moving the x term across changes its sign: the slope is negative. Buying more of one means buying fewer of the other.", 1),
+            trap(-pb / pa, `That is upside down. Divide by the y-coefficient, ${pb}.`, 2),
+            trap(-pa, `Divide by ${pb} too: solving for y divides every term by ${pb}.`, 2),
+          ]),
+          explanation: [`${pb}y = ${-pa}x + ${total}`, `divide every term by ${pb}: y = ${frac(-pa, pb)}x + ${frac(total, pb)}`, `the slope is ${frac(-pa, pb)}`].join(" → "),
+        };
+      }
       if (kind === 1) {
         // The slope, read off by rearranging.
         const B = pick([2, 3, 4, 5, -2, -3]);
@@ -547,7 +718,9 @@ export const generators: Record<string, SkillGenerator> = {
 
   "parallel-perpendicular": (seeds) =>
     fillToCount("parallel-perpendicular", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 5;
+      const kind = [1, 2, 3, 1, 2, 0, 3, 4, 1, 2][i % 10];
+      // Three in four of the cards that can be a place on a map are one.
+      const story = i % 4 !== 0;
       if (kind === 0) {
         // A whole slope or a fraction; the answer is its negative reciprocal.
         let top: number;
@@ -599,7 +772,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which line is parallel to ${twoVar(a2, b2)} = ${c2} and passes through (${x0}, ${y0})?`,
+          prompt: story ? `On a city map, Pine Road is the line ${twoVar(a2, b2)} = ${c2}. A new street runs parallel to it through the fire station at (${x0}, ${y0}). Which equation is the new street?` : `Which line is parallel to ${twoVar(a2, b2)} = ${c2} and passes through (${x0}, ${y0})?`,
           hint: "Find the given line's slope by getting y by itself. A parallel line has the same slope; use the point to find its b.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -630,7 +803,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `A line passes through (${x0}, ${y0}) and is perpendicular to y = ${lin(m, b)}. What is its y-intercept?`,
+          prompt: story ? `On a city map, Oak Avenue is the line y = ${lin(m, b)}. A new street crosses it at a right angle through the school at (${x0}, ${y0}). Where does the new street cross the y-axis? Type the y-value.` : `A line passes through (${x0}, ${y0}) and is perpendicular to y = ${lin(m, b)}. What is its y-intercept?`,
           hint: `A perpendicular slope is the negative reciprocal of ${m}. Put it and the point into y = mx + b.`,
           answer: b2,
           traps: trapsFor(b2, [
@@ -666,7 +839,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Are the lines y = ${slope1}${plusTerm(b1)} and ${twoVar(A, B)} = ${C} parallel, perpendicular, or neither?`,
+          prompt: story ? `Two bike paths on a map are the lines y = ${slope1}${plusTerm(b1)} and ${twoVar(A, B)} = ${C}. Are the paths parallel, perpendicular, or neither?` : `Are the lines y = ${slope1}${plusTerm(b1)} and ${twoVar(A, B)} = ${C} parallel, perpendicular, or neither?`,
           hint: "Get both slopes. Equal slopes are parallel; slopes that multiply to -1 are perpendicular.",
           answer: relation,
           choices: mcChoices(relation, ["Parallel", "Perpendicular", "Neither", "The same line"]),

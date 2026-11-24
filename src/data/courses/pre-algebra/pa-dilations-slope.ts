@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "pa-dilations-slope-p1",
           type: "multiple-choice",
-          prompt: "Point A(3, -2) is dilated using the origin as the center and a scale factor of 4. What are the coordinates of its image A′?",
+          prompt: "Point A(3, -2) is dilated using the origin (0, 0) as the center and a scale factor of 4 (every distance from the center is multiplied by 4). What are the coordinates of its image A′ (the new point)?",
           hint: "With the origin as the center, multiply each coordinate by 4.",
           answer: "(12, -8)",
           choices: ["(12, -8)", "(7, 2)", "(12, -2)", "(-8, 12)"],
@@ -35,7 +35,7 @@ export const unit: Unit = {
         {
           id: "pa-dilations-slope-p2",
           type: "numeric",
-          prompt: "A rectangle has a side that is 8 cm long. After a dilation, the matching side of the image is 20 cm long. What is the scale factor of the dilation? Write it as a decimal.",
+          prompt: "A photo is 8 cm wide. It is resized (a dilation), and the new copy is 20 cm wide. What is the scale factor, the number every length is multiplied by? Write it as a decimal.",
           hint: "Divide the image's side by the original side: new ÷ old.",
           answer: 2.5,
           traps: [
@@ -70,7 +70,7 @@ export const unit: Unit = {
         {
           id: "pa-dilations-slope-p4",
           type: "multiple-choice",
-          prompt: "Triangle ABC has angles of 50° and 60°. Triangle DEF has angles of 70° and 50°. Are the two triangles similar?",
+          prompt: "Triangle ABC has angles of 50° and 60°. Triangle DEF has angles of 70° and 50°. Are the two triangles similar (the same shape, maybe a different size)?",
           hint: "The angles in a triangle add to 180°. Find each third angle, then compare the full sets of angles.",
           answer: "Yes, they are similar by angle-angle.",
           choices: ["Yes, they are similar by angle-angle.", "No, their angles do not all match.", "There is no way to tell without side lengths."],
@@ -93,7 +93,7 @@ export const unit: Unit = {
         {
           id: "pa-dilations-slope-p5",
           type: "numeric",
-          prompt: "What is the slope of the line through (1, 2) and (4, 11)?",
+          prompt: "A hiking trail, drawn on a grid in meters, passes through (1, 2) and (4, 11). What is its slope (meters up for each meter across, negative if it goes down)?",
           hint: "Slope is rise over run: the change in y divided by the change in x, subtracting in the same order both times.",
           answer: 3,
           traps: [
@@ -106,7 +106,7 @@ export const unit: Unit = {
         {
           id: "pa-dilations-slope-p6",
           type: "multiple-choice",
-          prompt: "What is the slope of the line through (-1, 3) and (5, -1)? Choose the fraction in lowest terms.",
+          prompt: "A zip line, drawn on a grid in meters, passes through (-1, 3) and (5, -1). What is its slope (meters up for each meter across, negative if it goes down)? Choose the fraction in lowest terms.",
           hint: "Slope is rise over run: the change in y divided by the change in x. Then simplify the fraction.",
           answer: "-2/3",
           choices: ["-2/3", "-3/2", "2/3", "1/2"],

@@ -29,11 +29,11 @@ export const checks: Record<string, Check> = {
   "graphing-inequalities": (p) => {
     let m;
     const test = (op: string, a: number, b: number) => (op === "<" ? a < b : op === ">" ? a > b : op === "≤" ? a <= b : a >= b);
-    if ((m = p.prompt.match(/^How do you graph y (<|>|≤|≥) (.*)\?$/))) {
+    if ((m = p.prompt.match(/^Graph y (<|>|≤|≥) (.*)\. The boundary is the line y = \2\. How is it drawn, and which side is shaded\?$/))) {
       const want = `${m[1] === "<" || m[1] === ">" ? "Dashed" : "Solid"} line, shade ${m[1] === ">" || m[1] === "≥" ? "above" : "below"}`;
       return onlyRight(p, (c) => c === want);
     }
-    if ((m = p.prompt.match(/^Which point is a solution of y (<|>|≤|≥) (.*)\?$/))) {
+    if ((m = p.prompt.match(/^Which point is a solution of y (<|>|≤|≥) (.*)\? A solution is a point whose x and y make the inequality true\.$/))) {
       const [op, e] = [m[1], m[2]];
       return onlyRight(p, (c) => {
         const q = point(c);
@@ -60,6 +60,13 @@ export const checks: Record<string, Check> = {
     if ((m = p.prompt.match(/^\w+ can spend at most \$(\d+) on snacks\. Chips cost \$(\d+) a bag and drinks cost \$(\d+) each\. \w+ buys (\d+) bags of chips\. What is the greatest number of drinks/))) {
       const [budget, chip, drink, bags] = m.slice(1, 5).map(Number);
       return expectAnswer(p, Math.floor((budget - chip * bags) / drink));
+    }
+    if ((m = p.prompt.match(/^\w+ can spend at most \$(\d+) on snacks\. Chips cost \$(\d+) a bag and drinks cost \$(\d+) each\. Which purchase stays within the budget\?$/))) {
+      const [budget, chip, drink] = m.slice(1, 4).map(Number);
+      return onlyRight(p, (c) => {
+        const f = c.match(/^(\d+) bags of chips and (\d+) drinks$/);
+        return !!f && chip * +f[1] + drink * +f[2] <= budget;
+      });
     }
     if ((m = p.prompt.match(/^y (<|>|≤|≥) .*: solid or dashed boundary line\?$/))) return onlyRight(p, (c) => c === (m[1] === "<" || m[1] === ">" ? "Dashed" : "Solid"));
     if ((m = p.prompt.match(/^To graph y (<|>|≤|≥) .*, which side of the line do you shade\?$/))) return onlyRight(p, (c) => c === (m[1] === ">" || m[1] === "≥" ? "Above the line" : "Below the line"));
@@ -94,15 +101,20 @@ export const checks: Record<string, Check> = {
       const [e1, a, e2, b] = [m[1], +m[2], m[3], +m[4]];
       return pick((x) => evaluate(e1, { x }) < a || evaluate(e2, { x }) > b);
     }
-    if ((m = p.prompt.match(/^Which compound inequality matches: x is between (-?\d+) and (-?\d+), inclusive\?$/))) {
-      const [lo, hi] = [+m[1], +m[2]];
-      return pick((x) => x >= lo && x <= hi);
+    if ((m = p.prompt.match(/(\d+) ≤ (\d+) \+ (\d+)x ≤ (\d+)\.? Which (?:miles )?(?:weeks )?x work\?$/))) {
+      const [lo, c, r, hi] = m.slice(1, 5).map(Number);
+      return onlyRight(p, (ch) => {
+        const f = setOf(ch);
+        if (!f) return false;
+        for (let x = 0; x <= 120; x += 0.25) if (f(x) !== (lo <= c + r * x && c + r * x <= hi)) return false;
+        return true;
+      });
     }
     return "unread";
   },
   "systems-inequalities": (p) => {
     let n;
-    if ((n = p.prompt.match(/^Which point satisfies x \+ y < (\d+) AND y ≥ (.*)\?$/))) {
+    if ((n = p.prompt.match(/^Which point satisfies x \+ y < (\d+) AND y ≥ (.*)\? A point has to make both inequalities true\.$/))) {
       const [s, e] = [+n[1], n[2]];
       return onlyRight(p, (c) => {
         const q = point(c);
@@ -116,7 +128,14 @@ export const checks: Record<string, Check> = {
         return !!f && +f[1] + +f[2] <= most && cookie * +f[1] + brownie * +f[2] >= goal;
       });
     }
-    const m = p.prompt.match(/^Which point satisfies y ≤ (.*) AND y > (-?\d+)\?$/);
+    if ((n = p.prompt.match(/^\w+ has at most \$(\d+) for fruit: apples cost \$(\d+), oranges \$(\d+)\. \w+ wants at least (\d+) pieces\. With x apples and y oranges: (\d*)x \+ (\d*)y ≤ \1 and x \+ y ≥ \4\. Which purchase works\?$/))) {
+      const [budget, apple, orange, need] = n.slice(1, 5).map(Number);
+      return onlyRight(p, (c) => {
+        const f = c.match(/^(\d+) apples and (\d+) oranges$/);
+        return !!f && apple * +f[1] + orange * +f[2] <= budget && +f[1] + +f[2] >= need;
+      });
+    }
+    const m = p.prompt.match(/^Which point satisfies y ≤ (.*) AND y > (-?\d+)\? A point has to make both inequalities true\.$/);
     if (!m) return "unread";
     return onlyRight(p, (c) => {
       const q = point(c);

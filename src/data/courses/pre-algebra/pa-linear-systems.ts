@@ -58,7 +58,7 @@ export const unit: Unit = {
         {
           id: "pa-linear-systems-p3",
           type: "multiple-choice",
-          prompt: "How many solutions does 3(x + 4) = 3x + 10 have?",
+          prompt: "How many solutions does 3(x + 4) = 3x + 10 have? (A solution is a value of x that makes the equation true.)",
           hint: "Distribute the 3. If the x-terms cancel, read the statement that is left.",
           answer: "No solution",
           choices: ["One solution", "No solution", "Infinitely many solutions"],
@@ -71,7 +71,7 @@ export const unit: Unit = {
         {
           id: "pa-linear-systems-p4",
           type: "numeric",
-          prompt: "What value of k makes 2(4x + k) = 8x − 6 have infinitely many solutions?",
+          prompt: "What value of k makes 2(4x + k) = 8x − 6 have infinitely many solutions? (A solution is a value of x that makes the equation true.)",
           hint: "Distribute the 2. For every x to work, both sides must be the same expression, so the numbers must match.",
           answer: -3,
           traps: [
@@ -93,7 +93,7 @@ export const unit: Unit = {
         {
           id: "pa-linear-systems-p5",
           type: "multiple-choice",
-          prompt: "Solve the system: y = 2x + 1 and y = -x + 10.",
+          prompt: "Solve the system: y = 2x + 1 and y = -x + 10. (The solution is the x and y that make both equations true.)",
           hint: "Both equations say what y equals, so set the two right sides equal and solve for x. Then put x back into either equation to find y.",
           answer: "(3, 7)",
           choices: ["(3, 7)", "(7, 3)", "(3, 1)", "(-3, -5)"],

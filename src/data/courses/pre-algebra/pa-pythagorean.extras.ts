@@ -80,7 +80,7 @@ export const extras: CourseExtras = {
         plan: "We sort each number in the list. A number is rational if it can be written as a fraction of integers, and irrational if its decimal never stops or repeats.",
         card: {
           type: "multiple-choice",
-          prompt: "Which of these numbers is irrational: -4, 0.3636..., 5/8, √12? (A decimal ending in ... repeats its pattern forever.)",
+          prompt: "Which of these numbers is irrational (it cannot be written as a fraction of two whole numbers): -4, 0.3636..., 5/8, √12? (A decimal ending in ... repeats its pattern forever.)",
           answer: "√12",
           choices: ["-4", "0.3636...", "5/8", "√12"],
         },
@@ -110,7 +110,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding the hypotenuse",
         plan: "We know both legs of a right triangle and want the hypotenuse, the side across from the right angle. We square the legs, add, and take the square root.",
-        card: { type: "numeric", prompt: "A right triangle has legs of 9 cm and 12 cm. How long is the hypotenuse?", answer: 15 },
+        card: { type: "numeric", prompt: "A right triangle has legs (the two sides that meet at the right angle) of 9 cm and 12 cm. How long is the hypotenuse (the longest side)?", answer: 15 },
         steps: [
           { work: "a² + b² = c², with c the hypotenuse", why: "The Pythagorean Theorem says the squares on the two legs add up to the square on the hypotenuse." },
           { work: "9² + 12² = 81 + 144 = 225", why: "Square each leg first, then add the two squares." },
@@ -122,7 +122,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding a leg, rounded",
         plan: "We know the hypotenuse and one leg and want the other leg. The hypotenuse's square is the biggest, so we subtract, then take the root and round.",
-        card: { type: "numeric", prompt: "A right triangle has a hypotenuse of 10 m and one leg of 4 m. How long is the other leg? Round to the nearest tenth.", answer: 9.2, decimalPlaces: 1 },
+        card: { type: "numeric", prompt: "A right triangle has a hypotenuse (the longest side) of 10 m and one leg (a side next to the right angle) of 4 m. How long is the other leg? Round to the nearest tenth.", answer: 9.2, decimalPlaces: 1 },
         steps: [
           { work: "a² + b² = c², and the hypotenuse c = 10", why: "The 10 m side is the hypotenuse, so its square goes alone on one side of the equation." },
           { work: "4² + b² = 10², so b² = 100 − 16 = 84", why: "Subtract 4² = 16 from both sides to get the missing leg's square by itself." },
@@ -173,7 +173,7 @@ export const extras: CourseExtras = {
       {
         kind: "An exact length as a square root",
         plan: "We want the exact hypotenuse, so we do not round. We add the squares of the legs, and if the sum is not a perfect square the answer stays a root.",
-        card: { type: "multiple-choice", prompt: "A right triangle has legs of length 2 and 7. What is the exact length of the hypotenuse?", answer: "√53", choices: ["√53", "9", "√45", "53"] },
+        card: { type: "multiple-choice", prompt: "A right triangle has legs of length 2 and 7. What is the exact length of the hypotenuse (the longest side)? Leave it as a square root.", answer: "√53", choices: ["√53", "9", "√45", "53"] },
         steps: [
           { work: "a² + b² = c²", why: "The squares of the legs add up to the square of the hypotenuse." },
           { work: "2² + 7² = 4 + 49 = 53", why: "Square each leg, then add the two squares." },
@@ -187,7 +187,7 @@ export const extras: CourseExtras = {
       {
         kind: "Distance between two points",
         plan: "The straight line between two points is the hypotenuse of a right triangle whose legs go straight across and straight up. We find the legs, then use the theorem.",
-        card: { type: "numeric", prompt: "What is the distance between (-2, 3) and (4, 11)?", answer: 10 },
+        card: { type: "numeric", prompt: "On a map grid where 1 unit is 1 km, a school is at (-2, 3) and a pool is at (4, 11). How far apart are they in a straight line, in km?", answer: 10 },
         steps: [
           { work: "draw a right triangle with a horizontal leg and a vertical leg", why: "Going across and then up meets at a right angle, so the straight path is a hypotenuse." },
           { work: "horizontal leg: from x = -2 to x = 4 is 6 units; vertical leg: from y = 3 to y = 11 is 8 units", why: "Count the gap between the x-coordinates and the gap between the y-coordinates." },
@@ -213,7 +213,7 @@ export const extras: CourseExtras = {
       {
         kind: "An exact distance",
         plan: "We want the exact distance, so the answer can stay a square root. We find the gaps in x and y, square, add, and keep the root.",
-        card: { type: "multiple-choice", prompt: "What is the exact distance between (1, 1) and (3, 6)?", answer: "√29", choices: ["√29", "7", "29", "√21"] },
+        card: { type: "multiple-choice", prompt: "On a map grid where 1 unit is 1 km, a cafe is at (1, 1) and a bus stop is at (3, 6). How far apart are they in a straight line? Give the exact distance in km, as a square root.", answer: "√29", choices: ["√29", "7", "29", "√21"] },
         steps: [
           { work: "draw a right triangle with a horizontal leg and a vertical leg", why: "The distance is the slanted side, the hypotenuse of that triangle." },
           { work: "horizontal leg: from x = 1 to x = 3 is 2 units; vertical leg: from y = 1 to y = 6 is 5 units", why: "Subtract the coordinates to get how far apart the points are each way." },
@@ -228,12 +228,12 @@ export const extras: CourseExtras = {
         plan: "The converse of the Pythagorean Theorem says a triangle is right exactly when the two shorter sides' squares add up to the longest side's square. We test that.",
         card: {
           type: "multiple-choice",
-          prompt: "A triangle has sides of 20, 29 and 21 units. Is it a right triangle?",
+          prompt: "A builder checks a corner of a frame. The two sides at the corner are 20 and 21 inches long, and the straight line between their far ends is 29 inches. Is the corner a right angle?",
           answer: "Yes, because 20² + 21² = 29²",
           choices: ["Yes, because 20² + 21² = 29²", "No, because 20² + 21² ≠ 29²", "Yes, because 20 + 21 > 29"],
         },
         steps: [
-          { work: "the longest side, 29, is the only side that could be the hypotenuse", why: "The hypotenuse is always the longest side, so it is 29 even though it was listed in the middle." },
+          { work: "the longest side, 29, is the only side that could be the hypotenuse", why: "The side across from the corner is the longest, so it is the hypotenuse." },
           { work: "20² + 21² = 400 + 441 = 841", why: "Square the two shorter sides and add them." },
           { work: "29² = 841", why: "Square the longest side to compare: 29 × 29 = 841." },
           { work: "841 = 841, so by the converse of the Pythagorean Theorem it is a right triangle", why: "The sums match, and only a right triangle makes them match." },

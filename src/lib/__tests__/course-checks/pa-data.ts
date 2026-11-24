@@ -1,4 +1,5 @@
 import type { CheckHelpers, Checks } from "../algebra2-checks.ts";
+import { tablesIn } from "../../prompt-table.ts";
 
 /* Independent solvers for Associations in Data. Each reads the data from
    the prompt text and works the answer out its own way. */
@@ -80,16 +81,18 @@ export default function checks(h: CheckHelpers): Checks {
   return {
     "pa-scatter-association": (p) => {
       const t = norm(p.prompt);
-      const q = t.slice(t.lastIndexOf(". ") + 2);
-      const data = t.slice(0, t.lastIndexOf(". "));
-      const pts = pointsIn(data);
-      if (pts.length < 6) return "unread";
+      const tabs = tablesIn(t);
+      if (tabs.length !== 1 || tabs[0].length !== 2) return "unread";
+      const [rx, ry] = tabs[0];
+      const pts = rx.cells.map((c, i) => ({ x: Number(c), y: Number(ry.cells[i]) }));
+      if (pts.length < 6 || pts.some((q) => !Number.isFinite(q.x) || !Number.isFinite(q.y))) return "unread";
+      const q = t.slice(t.lastIndexOf("]] ") + 3);
       const { r } = stats(pts);
       const trend = r >= 0.7 ? "up" : r <= -0.7 ? "down" : Math.abs(r) <= 0.3 ? "none" : null;
       if (/^What kind of association does the data show\?$/.test(q)) {
         if (!trend) return `the trend is unclear (r = ${r.toFixed(2)})`;
-        const want = { up: "positive association", down: "negative association", none: "no association" }[trend];
-        return onlyRight(p, (c) => c === want);
+        const want = { up: "(positive association)", down: "(negative association)", none: "(no association)" }[trend];
+        return onlyRight(p, (c) => c.endsWith(want) && (trend !== "up" || /goes with higher/.test(c)) && (trend !== "down" || /goes with lower/.test(c)));
       }
       if (/^As the .+ goes up, what happens to the .+\?$/.test(q)) {
         if (!trend) return `the trend is unclear (r = ${r.toFixed(2)})`;
@@ -99,14 +102,14 @@ export default function checks(h: CheckHelpers): Checks {
       if (/^Which best describes the association\?$/.test(q)) {
         const k = curvature(pts);
         let want: string;
-        if (k >= 0.06) want = "nonlinear association";
-        else if (k <= 0.03 && r >= 0.9) want = "positive linear association";
-        else if (k <= 0.03 && r <= -0.9) want = "negative linear association";
-        else if (k <= 0.03 && Math.abs(r) <= 0.3) want = "no association";
+        if (k >= 0.06) want = "(nonlinear association)";
+        else if (k <= 0.03 && r >= 0.9) want = "(positive linear association)";
+        else if (k <= 0.03 && r <= -0.9) want = "(negative linear association)";
+        else if (k <= 0.03 && Math.abs(r) <= 0.3) want = "(no association)";
         else return `the shape is unclear (curvature ${k.toFixed(3)}, r = ${r.toFixed(2)})`;
-        return onlyRight(p, (c) => c === want);
+        return onlyRight(p, (c) => c.endsWith(want));
       }
-      if (/^Which point is an outlier, far from the pattern of the others\?$/.test(q)) {
+      if (/^Which pair is an outlier, far from the pattern of the others\?$/.test(q)) {
         const i = outlierIndex(pts);
         if (i === null) return "no single point stands out";
         return onlyRight(p, (c) => {
@@ -114,13 +117,15 @@ export default function checks(h: CheckHelpers): Checks {
           return cp.length === 1 && cp[0].x === pts[i].x && cp[0].y === pts[i].y;
         });
       }
-      // The question here spans two sentences.
-      const m = t.match(/: (\(.*\))\. One point is an outlier, far from the pattern of the others\. What is its (x|y)-value\?$/);
+      const m = q.match(/^One pair is an outlier, far from the pattern of the others\. What is the outlier's (.+)\?$/);
       if (m) {
-        const all = pointsIn(m[1]);
-        const i = outlierIndex(all);
+        const i = outlierIndex(pts);
         if (i === null) return "no single point stands out";
-        return expectAnswer(p, m[2] === "x" ? all[i].x : all[i].y);
+        const name = m[1].toLowerCase();
+        const isX = rx.label.toLowerCase().startsWith(name);
+        const isY = ry.label.toLowerCase().startsWith(name);
+        if (isX === isY) return "the question does not name one row";
+        return expectAnswer(p, isX ? pts[i].x : pts[i].y);
       }
       return "unread";
     },
@@ -129,13 +134,16 @@ export default function checks(h: CheckHelpers): Checks {
       const t = norm(p.prompt);
       let m: RegExpMatchArray | null;
       // A line through two points.
-      if ((m = t.match(/through the points \((-?[\d.]+), (-?[\d.]+)\) and \((-?[\d.]+), (-?[\d.]+)\), where x is in \w+ and y is in \w+\. What is the slope of this line\?( Write it as a decimal\.)?$/))) {
-        const [x1, y1, x2, y2] = [1, 2, 3, 4].map((k) => Number(m![k]));
+      if ((m = t.match(/(\[\[[^\]]+\]\]) What is the slope of the line, in (\w+) per (\w+)\?( Write it as a decimal\.)?$/))) {
+        const tab = tablesIn(t)[0];
+        if (!tab || tab.length !== 2 || tab[0].cells.length !== 2) return "could not read the two points";
+        const [x1, x2] = tab[0].cells.map(Number);
+        const [y1, y2] = tab[1].cells.map(Number);
         const slope = (y2 - y1) / (x2 - x1);
-        if (!Number.isInteger(slope) && !m[5]) return "a decimal slope with no instruction for writing it";
+        if (!Number.isInteger(slope) && !m[4]) return "a decimal slope with no instruction for writing it";
         return expectAnswer(p, slope);
       }
-      const L = t.match(/A line of fit for the data is y = (-?[\d.]*)x(?: ([+-]) ([\d.]+))?, where x is measured in (\w+) and y in (\w+)\. (.*)$/);
+      const L = t.match(/Its line of fit \(a line through the pattern\) is y = (-?[\d.]*)x(?: ([+-]) ([\d.]+))?, with x in (\w+) and y in (\w+)\. (.*)$/);
       if (!L) return "unread";
       const slope = L[1] === "" ? 1 : L[1] === "-" ? -1 : Number(L[1]);
       const icept = L[2] ? (L[2] === "-" ? -1 : 1) * Number(L[3]) : 0;
@@ -150,7 +158,7 @@ export default function checks(h: CheckHelpers): Checks {
         if (m[1] !== xP || m[3] !== yP) return "the units do not match the line";
         return expectAnswer(p, (Number(m[2]) - icept) / slope);
       }
-      if ((m = q.match(/^One data point is ([\d.]+) (\w+) and (-?[\d.]+) (\w+)\. What is the residual for this point \(actual minus predicted\)\?$/))) {
+      if ((m = q.match(/^One data point is ([\d.]+) (\w+) and (-?[\d.]+) (\w+)\. What is its residual \(actual minus predicted\)\?$/))) {
         if (m[2] !== xP || m[4] !== yP) return "the units do not match the line";
         return expectAnswer(p, Number(m[3]) - f(Number(m[1])));
       }
@@ -176,40 +184,41 @@ export default function checks(h: CheckHelpers): Checks {
 
     "pa-two-way-tables": (p) => {
       const t = norm(p.prompt);
-      const full = [...t.matchAll(/Of the students who (.+?), (\d+) (.+?) and (\d+) (.+?)\./g)];
-      const q = t.slice(t.lastIndexOf(". ") + 2);
-      // A missing count: one full sentence, one with a single count, and the survey total.
-      const miss = t.match(/^In a made-up survey of (\d+) students, everyone answered two yes-or-no questions\. Of the students who (.+?), (\d+) (.+?) and (\d+) (.+?)\. Of the students who (.+?), (\d+) (.+?)\. How many of the students who (.+)\?$/);
+      const tab = tablesIn(t)[0];
+      if (!tab || tab.length !== 3 || tab[0].label !== "Students" || tab[0].cells.length !== 2) return "unread";
+      const low = (s: string) => s.toLowerCase();
+      const cols = tab[0].cells.map(low);
+      const rows = [low(tab[1].label), low(tab[2].label)];
+      const q = t.slice(t.lastIndexOf("]] ") + 3);
+      // A missing count: the survey total is given and one cell is "?".
+      const miss = t.match(/^A made-up survey of (\d+) students\. /);
       if (miss) {
-        const [N, a, b, c] = [1, 3, 5, 8].map((k) => Number(miss[k]));
-        const [r0, c0, c1, r1, cc] = [miss[2], miss[4], miss[6], miss[7], miss[9]];
-        if (cc !== c0 || miss[10] !== `${r1} ${c1}`) return "the question does not name the missing count";
-        void r0;
-        return expectAnswer(p, N - a - b - c);
+        const mq = q.match(/^How many students who (.+)\?$/);
+        if (!mq) return "unread";
+        const cells = [tab[1].cells, tab[2].cells];
+        const at: [number, number][] = [];
+        let known = 0;
+        cells.forEach((rw, i) => rw.forEach((c, j) => (c === "?" ? at.push([i, j]) : (known += Number(c)))));
+        if (at.length !== 1) return "not exactly one missing cell";
+        const [i, j] = at[0];
+        if (mq[1] !== `${rows[i]} ${cols[j]}`) return "the question does not name the missing cell";
+        return expectAnswer(p, Number(miss[1]) - known);
       }
-      if (full.length !== 2) return "unread";
-      const [s0, s1] = full;
-      if (s0[3] !== s1[3] || s0[5] !== s1[5]) return "the two sentences use different answers";
-      const rows = [s0[1], s1[1]];
-      const cols = [s0[3], s0[5]];
-      const cell = [
-        [Number(s0[2]), Number(s0[4])],
-        [Number(s1[2]), Number(s1[4])],
-      ];
+      const cell = [tab[1].cells.map(Number), tab[2].cells.map(Number)];
+      if (cell.some((rw) => rw.some((v) => !Number.isFinite(v)))) return "unread";
       const rowT = (i: number) => cell[i][0] + cell[i][1];
       const colT = (j: number) => cell[0][j] + cell[1][j];
       let m: RegExpMatchArray | null;
       if (q === "How many students took the survey?") return expectAnswer(p, rowT(0) + rowT(1));
-      if ((m = q.match(/^How many students in the survey (.+)\?$/))) {
+      if ((m = q.match(/^How many students (.+)\?$/))) {
         const ri = rows.indexOf(m[1]);
         const ci = cols.indexOf(m[1]);
         if (ri >= 0) return expectAnswer(p, rowT(ri));
         if (ci >= 0) return expectAnswer(p, colT(ci));
         return "unread";
       }
-      if ((m = q.match(/^What percent of the students who (.+?)\?( Round to the nearest whole percent\.)?$/))) {
+      if ((m = q.match(/^What percent of the students who (.+?)\?( Round to a whole percent\.)?$/))) {
         const rest = m[1];
-        // "who <group> <trait>": the group is one variable's answer, the trait the other's.
         for (let i = 0; i < 2; i++) {
           for (let j = 0; j < 2; j++) {
             let v: number | null = null;
@@ -223,9 +232,9 @@ export default function checks(h: CheckHelpers): Checks {
         }
         return "unread";
       }
-      // Note: "Is there an association" sits after the last ". ", so q is the whole question.
-      if (/^Is there an association between .+ and .+\?$/.test(q)) {
-        const share = [pctOf(cell[0][0], rowT(0)), pctOf(cell[1][0], rowT(1))];
+      if (/^Is there an association \(a clear difference\) between .+ and .+\?$/.test(q)) {
+        const j = 0; // the gap between the two groups is the same for either column
+        const share = [pctOf(cell[0][j], rowT(0)), pctOf(cell[1][j], rowT(1))];
         const gap = Math.abs(share[0] - share[1]);
         if (gap > 5 && gap < 20) return `a gap of ${gap} points is too close to call`;
         return onlyRight(p, (c) => {
@@ -233,10 +242,10 @@ export default function checks(h: CheckHelpers): Checks {
           const y = c.match(/^Yes: students who (.+) are (more|less) likely to (.+)\.$/);
           if (!y || gap <= 5) return false;
           const i = rows.indexOf(y[1]);
-          const j = cols.indexOf(y[3]);
-          if (i < 0 || j < 0) return false;
-          const mine = pctOf(cell[i][j], rowT(i));
-          const theirs = pctOf(cell[1 - i][j], rowT(1 - i));
+          const jj = cols.indexOf(y[3]);
+          if (i < 0 || jj < 0) return false;
+          const mine = pctOf(cell[i][jj], rowT(i));
+          const theirs = pctOf(cell[1 - i][jj], rowT(1 - i));
           return y[2] === "more" ? mine > theirs : mine < theirs;
         });
       }

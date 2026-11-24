@@ -55,7 +55,7 @@ export const generators: Record<string, SkillGenerator> = {
 
   "graphing-inequalities": (seeds) =>
     fillToCount("graphing-inequalities", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 5;
+      const kind = i % 6;
       const m = nonZero(-4, 4);
       const b = randInt(-6, 6);
       const sym = pick(["<", ">", "≤", "≥"] as const);
@@ -82,7 +82,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which point is a solution of ${ineq}?`,
+          prompt: `Which point is a solution of ${ineq}? A solution is a point whose x and y make the inequality true.`,
           hint: "Put each point's x into the right side. The point works when its y makes the inequality true.",
           answer,
           choices: mcChoices(answer, off.map(([x, y]) => `(${x}, ${y})`)),
@@ -123,13 +123,33 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `move the x term across: ${coef(-B, "y")} ${sym} ${lin(-A, C)} → divide every term by -${B} and flip the sign: ${answer}`,
         };
       }
-      if (kind === 3 || kind === 4) {
+      if (kind === 3 || kind === 4 || kind === 5) {
         // A snack budget as an inequality.
         const who = pick(NAMES);
         const chip = randInt(2, 4);
         let drink = randInt(2, 5);
         if (drink === chip) drink += 1;
         const budget = 5 * randInt(6, 12);
+        if (kind === 5) {
+          // Which purchase fits the budget: a point inside the shaded region, in context.
+          const a = randInt(2, Math.floor(budget / chip) - 4);
+          const most = Math.floor((budget - chip * a) / drink);
+          const good = randInt(Math.max(0, most - 3), most);
+          const plans: [number, number][] = [[a, good], [a, most + 1], [a + 1, most + 1], [a + 3, most + 2]];
+          const text = (pl: [number, number]) => `${pl[0]} bags of chips and ${pl[1]} drinks`;
+          const answer = text(plans[0]);
+          const wrongs = plans.slice(1);
+          return {
+            id: "",
+            type: "multiple-choice",
+            prompt: `${who} can spend at most $${budget} on snacks. Chips cost $${chip} a bag and drinks cost $${drink} each. Which purchase stays within the budget?`,
+            hint: `Find each plan's total cost: ${chip} times the bags plus ${drink} times the drinks. The cost has to be $${budget} or less.`,
+            answer,
+            choices: mcChoices(answer, wrongs.map(text)),
+            traps: trapsFor(answer, wrongs.map((pl) => trap(text(pl), `Add it up: ${chip} × ${pl[0]} + ${drink} × ${pl[1]} = ${chip * pl[0] + drink * pl[1]}, which is more than $${budget}.`, 1))),
+            explanation: `chips: ${chip} × ${a} = ${chip * a} → drinks: ${drink} × ${good} = ${drink * good} → total ${chip * a + drink * good}, and ${chip * a + drink * good} ≤ ${budget} → so ${answer} fits the budget`,
+          };
+        }
         if (kind === 3) {
           const answer = `${chip}x + ${drink}y ≤ ${budget}`;
           const wrong = [`${chip}x + ${drink}y ≥ ${budget}`, `${drink}x + ${chip}y ≤ ${budget}`, `x + y ≤ ${budget}`];
@@ -170,7 +190,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `How do you graph ${ineq}?`,
+        prompt: `Graph ${ineq}. The boundary is the line y = ${lin(m, b)}. How is it drawn, and which side is shaded?`,
         hint: "< and > leave the line out (dashed); ≤ and ≥ include it (solid). With y alone, > and ≥ shade above, < and ≤ below.",
         answer,
         choices: mcChoices(answer, all),
@@ -292,28 +312,73 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `${s1} + ${s2} = ${s1 + s2}, so ${lo} ≤ (${s1 + s2} + x)/3 < ${hi} → multiply all three parts by 3: ${3 * lo} ≤ ${s1 + s2} + x < ${3 * hi} → subtract ${s1 + s2} from all three: ${correct}`,
         };
       }
-      const left = randInt(-8, 0);
-      const right = left + randInt(3, 10);
-      const correct = `${left} ≤ x ≤ ${right}`;
+      // A real cost or size that has to stay between two limits.
+      const scenes = [
+        { text: (c: number, r: number, lo: number, hi: number) => `A taxi ride costs ${c} + ${r}x dollars for x miles. You want to spend at least $${lo} and at most $${hi}, so ${lo} ≤ ${c} + ${r}x ≤ ${hi}. Which miles x work?`, c: [3, 4, 5], r: [2, 3, 4] },
+        { text: (c: number, r: number, lo: number, hi: number) => `A gym charges $${c} to join plus $${r} per class, so ${c} + ${r}x dollars for x classes. You budget between $${lo} and $${hi}: ${lo} ≤ ${c} + ${r}x ≤ ${hi}. Which x work?`, c: [10, 15, 20], r: [4, 5, 6] },
+        { text: (c: number, r: number, lo: number, hi: number) => `A plant is ${c} + ${r}x cm tall after x weeks. It can go outside when it is between ${lo} and ${hi} cm tall: ${lo} ≤ ${c} + ${r}x ≤ ${hi}. Which weeks x work?`, c: [6, 8, 10, 12], r: [2, 3, 4] },
+      ];
+      const sc = pick(scenes);
+      const cc = pick(sc.c);
+      const rr = pick(sc.r);
+      const L = randInt(2, 6);
+      const U = L + randInt(3, 8);
+      const lo = cc + rr * L;
+      const hi = cc + rr * U;
+      const correct = `${L} ≤ x ≤ ${U}`;
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `Which compound inequality matches: x is between ${left} and ${right}, inclusive?`,
-        hint: "Inclusive means use ≤ on both sides.",
+        prompt: sc.text(cc, rr, lo, hi),
+        hint: `Subtract ${cc} from all three parts, then divide all three by ${rr}.`,
         answer: correct,
-        choices: mcChoices(correct, [`${left} < x < ${right}`, `x ≤ ${left}`, `x ≥ ${right}`]),
+        choices: mcChoices(correct, [`${lo} ≤ x ≤ ${hi}`, `${L} < x < ${U}`, `${lo - cc} ≤ x ≤ ${hi - cc}`, `x ≤ ${U}`]),
         traps: trapsFor(correct, [
-          trap(`${left} < x < ${right}`, "Inclusive means the ends themselves count: ≤, not <.", 0),
-          trap(`x ≤ ${left}`, "Between two numbers takes both ends: low ≤ x ≤ high.", 1),
-          trap(`x ≥ ${right}`, "Between two numbers takes both ends: low ≤ x ≤ high.", 1),
+          trap(`${lo} ≤ x ≤ ${hi}`, "Those are the limits for the cost or height, not for x. Solve for x.", 0),
+          trap(`${L} < x < ${U}`, "The limits themselves are allowed (at least, at most), so the signs are ≤.", 1),
+          trap(`${lo - cc} ≤ x ≤ ${hi - cc}`, `That is after subtracting ${cc}. Divide all three parts by ${rr} to finish.`, 1),
+          trap(`x ≤ ${U}`, "There is a low limit too: x has to stay between both.", 1),
         ]),
-        explanation: `inclusive means the ends count, so both signs are ≤ → x sits between ${left} and ${right}, low end first: ${correct}`,
+        explanation: `subtract ${cc} from all three parts: ${lo - cc} ≤ ${rr}x ≤ ${hi - cc} → divide all three parts by ${rr}: ${correct}`,
       };
     }),
 
   "systems-inequalities": (seeds) =>
     fillToCount("systems-inequalities", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 3;
+      const kind = i % 4;
+      if (kind === 3) {
+        // A fruit buy with a budget and a minimum count.
+        const who = pick(NAMES);
+        const apple = randInt(1, 3);
+        const orange = apple + randInt(1, 2);
+        const budget = 5 * randInt(4, 8);
+        const need = randInt(Math.floor(budget / orange) - 1, Math.floor(budget / apple) - 3);
+        const ok = (a: number, o: number) => apple * a + orange * o <= budget && a + o >= need;
+        const all: [number, number][] = [];
+        for (let a = 0; a <= budget; a += 1) for (let o = 0; o <= budget; o += 1) if (a + o <= budget) all.push([a, o]);
+        const goods = all.filter(([a, o]) => ok(a, o) && a >= 2 && o >= 1);
+        const [ga, go] = goods.length ? goods[randInt(0, goods.length - 1)] : [need, 0];
+        const bads: [number, number][] = [
+          [ga + 3, go + 3],
+          [Math.max(0, ga - 3), Math.max(0, go - 2)],
+          [ga + 5, go],
+          [Math.max(0, need - 4), 0],
+          [0, Math.max(0, need - 5)],
+        ];
+        const wrongPlans = bads.filter(([a, o]) => !ok(a, o));
+        const text = (a: number, o: number) => `${a} apples and ${o} oranges`;
+        const answer = text(ga, go);
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: `${who} has at most $${budget} for fruit: apples cost $${apple}, oranges $${orange}. ${who} wants at least ${need} pieces. With x apples and y oranges: ${coef(apple, "x")} + ${coef(orange, "y")} ≤ ${budget} and x + y ≥ ${need}. Which purchase works?`,
+          hint: `Check the money: ${apple} × apples + ${orange} × oranges has to be ${budget} or less. Then check the count: apples + oranges has to be at least ${need}.`,
+          answer,
+          choices: mcChoices(answer, wrongPlans.map(([a, o]) => text(a, o))),
+          traps: trapsFor(answer, wrongPlans.map(([a, o]) => trap(text(a, o), `Check both limits for that plan: the money against $${budget}, and the number of pieces against ${need}.`, apple * a + orange * o > budget ? 1 : 0))),
+          explanation: `check the money: ${apple}(${ga}) + ${orange}(${go}) = ${apple * ga + orange * go} ≤ ${budget} ✓ → check the count: ${ga} + ${go} = ${ga + go} ≥ ${need} ✓ → both limits hold, so ${answer} works`,
+        };
+      }
       if (kind === 1) {
         // One inequality in standard form, one with y alone.
         const s = randInt(2, 9);
@@ -337,7 +402,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which point satisfies x + y < ${s} AND y ≥ ${lin(m, b)}?`,
+          prompt: `Which point satisfies x + y < ${s} AND y ≥ ${lin(m, b)}? A point has to make both inequalities true.`,
           hint: "Test each point in both inequalities. It has to pass both.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -391,7 +456,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `Which point satisfies y ≤ ${lin(m, b)} AND y > ${floor}?`,
+        prompt: `Which point satisfies y ≤ ${lin(m, b)} AND y > ${floor}? A point has to make both inequalities true.`,
         hint: "Put each point's x and y into both inequalities; it has to pass both.",
         answer: valid,
         choices: mcChoices(valid, [over, onFloor, under]),

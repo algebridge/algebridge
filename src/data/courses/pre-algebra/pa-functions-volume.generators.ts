@@ -1,4 +1,5 @@
 import type { PracticeProblem, Trap } from "@/types";
+import { promptTable } from "@/lib/prompt-table";
 import { PROBLEMS_PER_SKILL, PROBLEM_NAMES, fillToCount, fmtNum, lin, mcChoices, randInt, trapsFor } from "@/lib/problem-utils";
 
 /* ── Small helpers ───────────────────────────────────────────────────── */
@@ -100,26 +101,35 @@ function twoNames(): [string, string] {
 
 /* ── pa-function-basics ──────────────────────────────────────────────── */
 
-/** Four pairs with four different inputs, two of them sharing an output. */
-function functionList(): Pair[] {
-  const xs = distinct(4, -3, 9);
-  const ys = xs.map(() => randInt(0, 12));
-  const [i, j] = distinct(2, 0, 3);
-  ys[j] = ys[i];
-  return xs.map((x, k) => [x, ys[k]] as Pair);
-}
+/** A small log with a number going in and a number coming out, for the "is it a function" cards. */
+type Log = { intro: string; inLabel: string; outLabel: string; inLo: number; inHi: number; outLo: number; outHi: number; isQ: string; whichQ: string };
+const LOGS: Log[] = [
+  { intro: "A shop's price list.", inLabel: "Item number", outLabel: "Price ($)", inLo: 1, inHi: 12, outLo: 2, outHi: 15, isQ: "Is the price a function of the item number?", whichQ: "Which item number is listed with two different prices?" },
+  { intro: "A vending machine log.", inLabel: "Button pressed", outLabel: "Price charged ($)", inLo: 1, inHi: 9, outLo: 1, outHi: 6, isQ: "Is the price charged a function of the button pressed?", whichQ: "Which button is listed with two different prices?" },
+  { intro: "A gradebook.", inLabel: "Seat number", outLabel: "Quiz score", inLo: 1, inHi: 15, outLo: 50, outHi: 100, isQ: "Is the quiz score a function of the seat number?", whichQ: "Which seat number is listed with two different scores?" },
+  { intro: "A pay log.", inLabel: "Hours worked", outLabel: "Pay ($)", inLo: 1, inHi: 10, outLo: 8, outHi: 120, isQ: "Is the pay a function of the hours worked?", whichQ: "Which number of hours is listed with two different pays?" },
+];
 
-/** Four pairs where one input shows up twice with two different outputs. */
-function brokenList(): { pairs: Pair[]; x: number; y1: number; y2: number } {
-  const xs = distinct(3, -3, 9);
-  const ys = xs.map(() => randInt(0, 12));
-  const k = randInt(0, 2);
-  let y2 = randInt(0, 12);
-  while (y2 === ys[k]) y2 = randInt(0, 12);
+/** Five rows. A function: all inputs differ, two outputs match. Broken: one input shows up twice with two outputs. */
+function logPairs(log: Log, broken: boolean): { pairs: Pair[]; x?: number; y1?: number; y2?: number; shared?: number } {
+  const xs = distinct(broken ? 4 : 5, log.inLo, log.inHi);
+  if (!broken) {
+    const ys = xs.map(() => randInt(log.outLo, log.outHi));
+    const [i, j] = distinct(2, 0, 4);
+    ys[j] = ys[i];
+    return { pairs: xs.map((x, k) => [x, ys[k]] as Pair), shared: ys[i] };
+  }
+  // Every output different, so "two inputs share an output" is never true of a broken table.
+  const all = distinct(5, log.outLo, log.outHi);
+  const ys = all.slice(0, 4);
+  const k = randInt(0, 3);
+  const y2 = all[4];
   const pairs: Pair[] = xs.map((x, n) => [x, ys[n]] as Pair);
-  pairs.splice(randInt(k + 1, 3), 0, [xs[k], y2]);
+  pairs.splice(randInt(k + 1, 4), 0, [xs[k], y2]);
   return { pairs, x: xs[k], y1: ys[k], y2 };
 }
+
+const logTable = (log: Log, pairs: Pair[]) => promptTable([{ label: log.inLabel, cells: pairs.map((p) => p[0]) }, { label: log.outLabel, cells: pairs.map((p) => p[1]) }]);
 
 /** One step of a rule said in words. */
 type Op = { words: string; apply: (v: number) => number; show: (v: number) => string };
@@ -131,100 +141,84 @@ const sq: Op = { words: "squares it", apply: (v) => v * v, show: (v) => `square 
 function functionBasics(i: number): PracticeProblem {
   const kind = i % 6;
   if (kind === 0) {
-    // Which lettered list is (or is not) a function?
-    const wantFunction = Math.floor(i / 6) % 2 === 0;
-    const right = randInt(0, 3);
-    const lists: Pair[][] = [];
-    const whys: { why: string; step: number }[] = [];
-    let rightNote = "";
-    for (let k = 0; k < 4; k++) {
-      const isFunction = (k === right) === wantFunction;
-      if (isFunction) {
-        lists.push(functionList());
-        if (k === right) rightNote = `list ${LETTERS[k]} never lists an input twice, so each input has one output`;
-        else whys.push({ why: `Look again at list ${LETTERS[k]}: some outputs repeat, and that is allowed. Every input in it appears only once, so it is a function.`, step: 1 });
-      } else {
-        const b = brokenList();
-        lists.push(b.pairs);
-        if (k === right) rightNote = `in list ${LETTERS[k]} the input ${b.x} has two outputs, ${b.y1} and ${b.y2}, so it is not a function`;
-        else whys.push({ why: `In list ${LETTERS[k]} the input ${b.x} is paired with both ${b.y1} and ${b.y2}. One input with two outputs is not a function.`, step: 1 });
-      }
-    }
-    return letterCard(
-      `Which list of (input, output) pairs is ${wantFunction ? "a function" : "NOT a function"}? ${lists.map((l, k) => `${LETTERS[k]}: ${pairText(l)}.`).join(" ")}`,
-      "A function gives each input exactly one output. Look for an input that appears twice with different outputs. Two inputs sharing an output is fine.",
-      right,
-      whys,
+    // Is the output a function of the input? A table decides.
+    const log = pick(LOGS);
+    const isFn = Math.floor(i / 6) % 2 === 0;
+    const b = logPairs(log, !isFn);
+    const YES = "Yes, each input has exactly one output";
+    const NO = "No, one input has two different outputs";
+    const SHARE = "No, two inputs share the same output";
+    return mcCard(
+      `${log.intro} ${logTable(log, b.pairs)} ${log.isQ} (A function gives each input exactly one output.)`,
+      "Look for an input that appears twice with different outputs. Two inputs sharing an output is fine.",
+      isFn ? YES : NO,
       [
-        "a function pairs each input with exactly one output",
-        "check each list for an input that appears twice with different outputs; outputs are allowed to repeat",
-        rightNote,
-        `so the answer is ${LETTERS[right]}`,
+        isFn
+          ? { value: NO, why: `No input in the top row appears twice. What breaks a function is one input with two different outputs, and nothing here does that.`, step: 1 }
+          : { value: YES, why: `Look at the input ${b.x}. It appears twice, with the outputs ${b.y1} and ${b.y2}. One input with two outputs is not a function.`, step: 1 },
+        { value: SHARE, why: isFn ? `The output ${b.shared} does repeat, but that is allowed: two inputs may share an output. What breaks a function is one input with two outputs.` : `Here no output repeats. The problem is the input ${b.x}, which has two outputs, ${b.y1} and ${b.y2}.`, step: 1 },
+      ],
+      [
+        "a function gives each input exactly one output",
+        "check each input in the top row: does it appear again with a different output? Outputs are allowed to repeat",
+        isFn ? `every input appears once (the output ${b.shared} repeats, which is fine), so it is a function` : `the input ${b.x} has two outputs, ${b.y1} and ${b.y2}, so it is not a function`,
       ].join(" → ")
     );
   }
   if (kind === 1) {
-    // Which input breaks the function rule?
-    const xs = distinct(4, -2, 12);
-    const ys = xs.map(() => randInt(1, 15));
-    const [a, b, k] = distinct(3, 0, 3);
-    ys[b] = ys[a];
-    let y2 = randInt(1, 15);
-    while (y2 === ys[k]) y2 = randInt(1, 15);
-    const pairs: Pair[] = xs.map((x, n) => [x, ys[n]] as Pair);
-    pairs.splice(randInt(1, 4), 0, [xs[k], y2]);
-    // The repeated input must come after its first appearance.
-    const firstAt = pairs.findIndex(([x]) => x === xs[k]);
-    if (pairs[firstAt][1] === y2) {
-      const other = pairs.findIndex(([x, y], n) => n !== firstAt && x === xs[k] && y === ys[k]);
-      [pairs[firstAt], pairs[other]] = [pairs[other], pairs[firstAt]];
-    }
-    const answer = xs[k];
-    const shared = ys[a];
+    // Which input is listed with two different outputs?
+    const log = pick(LOGS);
+    const b = logPairs(log, true);
+    const x = b.x!;
+    const shared = b.pairs.map((p) => p[1]).find((y, n, all) => all.indexOf(y) !== n) ?? null;
     return {
       id: "",
       type: "numeric",
-      prompt: `These (input, output) pairs were meant to make a function: ${pairText(pairs)}. One input breaks the rule. Which input is it?`,
-      hint: "In a function each input has only one output. Find the input that shows up twice with two different outputs.",
-      answer,
-      traps: trapsFor(answer, [
-        trap(shared, "Two inputs share that output, and that is allowed in a function. Look for one input with two different outputs.", 1),
-        trap(y2, "That number is an output. The question asks for the input that has two outputs.", 2),
-        trap(ys[k], "That number is an output. The question asks for the input that has two outputs.", 2),
+      prompt: `${log.intro} ${logTable(log, b.pairs)} One input is listed with two different outputs. ${log.whichQ}`,
+      hint: "In a function each input has only one output. Find the input in the top row that shows up twice with two different outputs.",
+      answer: x,
+      traps: trapsFor(x, [
+        shared === null ? null : trap(shared, "That number repeats, but it is an output. Look for the input that has two different outputs.", 1),
+        trap(b.y2!, "That number is an output. The question asks for the input that has two outputs.", 2),
+        trap(b.y1!, "That number is an output. The question asks for the input that has two outputs.", 2),
       ]),
       explanation: [
         "a function gives each input exactly one output",
-        `outputs may repeat: inputs ${xs[a]} and ${xs[b]} both give ${shared}, which is fine`,
-        `the input ${answer} appears twice, with outputs ${ys[k]} and ${y2}`,
-        `so the input ${answer} breaks the rule`,
+        `look in the top row for an input that appears twice: ${x} does, with the outputs ${b.y1} and ${b.y2}`,
+        `so the input ${x} breaks the rule`,
       ].join(" → "),
     };
   }
   if (kind === 2) {
-    // Evaluate a rule said in words.
+    // Evaluate a rule said in words, in a small real situation.
     const pattern = randInt(0, 4);
-    const a = randInt(2, 6);
-    const b = randInt(1, 12);
-    const x = randInt(0, 3) === 0 ? -randInt(1, 6) : randInt(1, 10);
-    const ops: Op[] = pattern === 0 ? [mul(a), add(b)] : pattern === 1 ? [mul(a), sub(b)] : pattern === 2 ? [add(b), mul(a)] : pattern === 3 ? [sub(b), mul(a)] : [sq, add(b)];
-    const mid = ops[0].apply(x);
-    const answer = ops[1].apply(mid);
-    const traps: Trap[] = [
-      trap(ops[0].apply(ops[1].apply(x)), "Do the steps in the order the rule says them. The first step happens to the input first.", 0),
-      trap(mid, "That is after the first step. The rule has a second step to do.", 1),
-    ];
-    if (pattern === 4) traps.push(trap(x * 2 + b, "Squaring means multiplying the number by itself, not by 2.", 0));
-    if (pattern === 1) traps.push(trap(x * a + b, "The rule subtracts, so take the number away.", 1));
-    if (pattern === 0) traps.push(trap(x * a - b, "The rule adds, so the number goes up.", 1));
-    return {
-      id: "",
-      type: "numeric",
-      prompt: `A function takes its input, ${ops[0].words}, then ${ops[1].words}. What is the output when the input is ${x}?`,
-      hint: "Start with the input and do the steps in the order the rule says them.",
-      answer,
-      traps: trapsFor(answer, traps),
-      explanation: [ops[0].show(x), ops[1].show(mid), `the output is ${answer}`].join(" → "),
-    };
+    const x = randInt(2, 10);
+    let a = randInt(2, 6);
+    let b = randInt(2, 12);
+    let story: string;
+    let ops: Op[];
+    if (pattern === 0) {
+      ops = [mul(a), add(b)];
+      story = `A taxi's fare is a function of the miles ridden (the input). The rule: multiply the miles by $${a}, then add a $${b} pickup fee. What is the fare, the output, for a ${x}-mile ride, in dollars?`;
+    } else if (pattern === 1) {
+      b = randInt(1, Math.min(15, a * x - 1));
+      ops = [mul(a), sub(b)];
+      story = `A store's total is a function of the items bought (the input). The rule: multiply the items by $${a}, then subtract a $${b} coupon. What is the total, the output, for ${x} items, in dollars?`;
+    } else if (pattern === 2) {
+      b = randInt(1, 8);
+      ops = [add(b), mul(a)];
+      story = `A party's pizza need is a function of the friends coming (the input). The rule: add ${b} extra guests, then multiply by ${a} slices each. How many slices, the output, are needed for ${x} friends?`;
+    } else if (pattern === 3) {
+      a = randInt(4, 12);
+      b = randInt(1, 5);
+      ops = [sub(b), mul(a)];
+      const trays = b + randInt(1, 8);
+      return fbStory(ops, trays, `A bakery's cookies for sale are a function of the trays baked (the input). The rule: set aside ${b} tray${b === 1 ? "" : "s"}, then multiply the rest by ${a} cookies each. How many cookies, the output, for ${trays} trays?`, 3);
+    } else {
+      ops = [sq, add(b)];
+      story = `A garden's land use is a function of its side length (the input). The rule: square the side in meters, then add ${b} square meters for a shed. How much land, the output, for a ${x} m side, in square meters?`;
+    }
+    return fbStory(ops, x, story, pattern);
   }
   if (kind === 3) {
     // Evaluate y = ax + b or y = x² + c for an input.
@@ -268,19 +262,21 @@ function functionBasics(i: number): PracticeProblem {
   if (kind === 4) {
     // Work backward from an output to the input.
     const a = randInt(2, 7);
-    const b = randInt(1, 20);
     const x = randInt(2, 15);
     const adds = randInt(0, 1) === 0;
+    const b = adds ? randInt(1, 20) : randInt(1, Math.min(20, a * x - 1));
     const y = adds ? a * x + b : a * x - b;
     const undone = adds ? y - b : y + b;
     return {
       id: "",
       type: "numeric",
-      prompt: `A function multiplies its input by ${a}, then ${adds ? "adds" : "subtracts"} ${b}. The output is ${y}. What was the input?`,
+      prompt: adds
+        ? `A taxi's fare is found by multiplying the miles by $${a}, then adding a $${b} pickup fee. One ride cost $${y}. How many miles was the ride?`
+        : `A store's total is found by multiplying the items by $${a}, then subtracting a $${b} coupon. One bill was $${y}. How many items were bought?`,
       hint: "Work backward. Undo the last step first, then undo the multiplying by dividing.",
       answer: x,
       traps: trapsFor(x, [
-        trap(adds ? a * y + b : a * y - b, "That runs the rule forward on the output. To find the input, undo the steps.", 0),
+        trap(adds ? a * y + b : a * y - b, "That runs the rule forward on the total. To find the input, undo the steps.", 0),
         trap(adds ? (y + b) / a : (y - b) / a, `To undo ${adds ? "adding" : "subtracting"} ${b}, do the opposite: ${adds ? "subtract" : "add"} it.`, 1),
         trap(adds ? y / a - b : y / a + b, "Undo the steps in reverse order: the last step the rule did comes off first.", 0),
       ]),
@@ -292,10 +288,27 @@ function functionBasics(i: number): PracticeProblem {
       ].join(" → "),
     };
   }
-  // Which rule fits all the pairs?
-  let m = randInt(-5, 6);
-  if (m === 0 || m === 1) m = randInt(2, 6);
-  const b = nz(9);
+  // Which rule fits all the pairs in the table?
+  const decline = randInt(0, 1) === 0;
+  let m: number;
+  let b: number;
+  let ctx: { x: string; y: string; ask: string };
+  if (decline) {
+    m = -randInt(2, 6);
+    b = randInt(40, 90);
+    ctx = pick([
+      { x: "Minutes draining (x)", y: "Water left in liters (y)", ask: "the water left y from the minutes x" },
+      { x: "Days since opening (x)", y: "Cookies left in the jar (y)", ask: "the cookies left y from the days x" },
+    ]);
+  } else {
+    m = randInt(2, 9);
+    b = randInt(1, 12);
+    ctx = pick([
+      { x: "Hours babysat (x)", y: "Pay in dollars (y)", ask: "the pay y from the hours x" },
+      { x: "Miles ridden (x)", y: "Fare in dollars (y)", ask: "the fare y from the miles x" },
+      { x: "Songs bought (x)", y: "Total cost in dollars (y)", ask: "the total cost y from the songs x" },
+    ]);
+  }
   const xs = distinct(3, 0, 6).sort((p, q) => p - q);
   const pairs: Pair[] = xs.map((x) => [x, m * x + b] as Pair);
   const fits = (mm: number, bb: number) => pairs.every(([x, y]) => mm * x + bb === y);
@@ -312,19 +325,41 @@ function functionBasics(i: number): PracticeProblem {
   for (const [mm, bb] of cands) {
     if (mm === 0 || fits(mm, bb)) continue;
     const [mx, my] = pairs.find(([x, y]) => mm * x + bb !== y)!;
-    wrong.push({ value: `y = ${lin(mm, bb)}`, why: `Test it on every pair. For the input ${mx} this rule gives ${mm * mx + bb}, not ${my}.`, step: 0 });
+    wrong.push({ value: `y = ${lin(mm, bb)}`, why: `Test it on every column of the table. For x = ${mx} this rule gives ${mm * mx + bb}, not ${my}.`, step: 0 });
   }
   return mcCard(
-    `Which rule gives all of these (input, output) pairs: ${pairText(pairs)}?`,
-    "Put each input into a rule and see whether the output matches. The right rule must work for every pair, not just the first.",
+    `${promptTable([{ label: ctx.x, cells: xs }, { label: ctx.y, cells: pairs.map((p) => p[1]) }])} Which rule gives ${ctx.ask}?`,
+    "Put each x from the table into a rule and see whether y matches. The right rule must work for every column, not just the first.",
     answer,
     wrong,
     [
-      "test each rule on every pair; one pair that fails rules it out",
+      "test each rule on every column of the table; one column that fails rules it out",
       `y = ${lin(m, b)}: ${pairs.map(([x]) => `${times(m, x)}${plus(b)} = ${m * x + b}`).join(", ")}`,
-      `every pair fits, so the rule is ${answer}`,
+      `every column fits, so the rule is ${answer}`,
     ].join(" → ")
   );
+}
+
+/** A rule in words in a small story: run the steps on the input. */
+function fbStory(ops: Op[], x: number, prompt: string, pattern: number): PracticeProblem {
+  const mid = ops[0].apply(x);
+  const answer = ops[1].apply(mid);
+  const traps: Trap[] = [
+    trap(ops[0].apply(ops[1].apply(x)), "Do the steps in the order the rule says them. The first step happens to the input first.", 0),
+    trap(mid, "That is after the first step. The rule has a second step to do.", 1),
+  ];
+  if (pattern === 4) traps.push(trap(x * 2 + ops[1].apply(0), "Squaring means multiplying the number by itself, not by 2.", 0));
+  if (pattern === 1) traps.push(trap(mid - ops[1].apply(0), "The rule subtracts, so take the number away.", 1));
+  if (pattern === 0) traps.push(trap(mid - ops[1].apply(0), "The rule adds, so the number goes up.", 1));
+  return {
+    id: "",
+    type: "numeric",
+    prompt,
+    hint: "Start with the input and do the steps in the order the rule says them.",
+    answer,
+    traps: trapsFor(answer, traps),
+    explanation: [ops[0].show(x), ops[1].show(mid), `the output is ${answer}`].join(" → "),
+  };
 }
 
 /* ── pa-comparing-functions ─────────────────────────────────────────── */
@@ -332,11 +367,11 @@ function functionBasics(i: number): PracticeProblem {
 /** n x-values starting at x0, s apart. */
 const xRun = (x0: number, s: number, n: number) => Array.from({ length: n }, (_, k) => x0 + s * k);
 
-/** y-values for x = xs that do not lie on a line. */
+/** y-values for x = xs that do not lie on a line and whose changes are uneven or growing. */
 function nonlinearTable(xs: number[]): number[] {
   const t = randInt(0, 3);
   if (t === 0) {
-    const c = randInt(-3, 6);
+    const c = randInt(0, 6);
     return xs.map((x) => x * x + c);
   }
   if (t === 1) {
@@ -349,13 +384,47 @@ function nonlinearTable(xs: number[]): number[] {
   }
   // A linear table with one value nudged off the line.
   const m = randInt(2, 5);
-  const b = randInt(0, 6);
+  const b = randInt(1, 6);
   const ys = xs.map((x) => m * x + b);
   ys[2] += pick([1, 2, -1]);
   return ys;
 }
 
 const diffs = (ys: number[]) => ys.slice(1).map((y, k) => y - ys[k]);
+
+/** A steady-rate situation: something measured against time or distance. */
+type Ctx = {
+  steady: string;
+  inLabel: string;
+  outLabel: string;
+  unit: string;
+  change: string;
+  neg: boolean;
+  mLo: number;
+  mHi: number;
+  bLo: number;
+  bHi: number;
+  initQ: string;
+  outUnit: string;
+  predQ: (x: number) => string;
+};
+const CTXS: Ctx[] = [
+  { steady: "The bill grows steadily.", inLabel: "Hours worked", outLabel: "Bill ($)", unit: "dollars per hour", change: "the bill changes each hour", neg: false, mLo: 20, mHi: 60, bLo: 10, bHi: 50, initQ: "the bill for 0 hours", outUnit: "dollars", predQ: (x) => `What will the bill be for ${x} hours, in dollars?` },
+  { steady: "The total grows steadily.", inLabel: "Months joined", outLabel: "Total paid ($)", unit: "dollars per month", change: "the total paid changes each month", neg: false, mLo: 10, mHi: 40, bLo: 15, bHi: 60, initQ: "the total paid at 0 months", outUnit: "dollars", predQ: (x) => `What will the total paid be after ${x} months, in dollars?` },
+  { steady: "The plant grows steadily.", inLabel: "Weeks", outLabel: "Height (cm)", unit: "cm per week", change: "the height changes each week", neg: false, mLo: 1, mHi: 5, bLo: 2, bHi: 20, initQ: "the height at 0 weeks", outUnit: "cm", predQ: (x) => `How tall will it be after ${x} weeks, in cm?` },
+  { steady: "The water drops steadily.", inLabel: "Minutes", outLabel: "Water left (liters)", unit: "liters per minute", change: "the water left changes each minute", neg: true, mLo: 2, mHi: 8, bLo: 80, bHi: 150, initQ: "the water left at 0 minutes", outUnit: "liters", predQ: (x) => `How many liters will be left after ${x} minutes?` },
+  { steady: "The charge drops steadily.", inLabel: "Hours of use", outLabel: "Charge left (%)", unit: "percent per hour", change: "the charge left changes each hour", neg: true, mLo: 2, mHi: 6, bLo: 85, bHi: 100, initQ: "the charge left at 0 hours", outUnit: "percent", predQ: (x) => `What percent of charge will be left after ${x} hours?` },
+];
+
+/** A line for a situation: a rate and an initial value that keep every output above 0 up to x = 15. */
+function ctxLine(c: Ctx): { m: number; b: number } {
+  for (let tries = 0; ; tries++) {
+    const mag = randInt(c.mLo, c.mHi);
+    const m = c.neg ? -mag : mag;
+    const b = randInt(c.bLo, c.bHi);
+    if (b + m * 15 > 0 || tries > 200) return { m, b };
+  }
+}
 
 type Story = { prompt: string; start: number; rate: number; t: number; answer: number; per: string };
 
@@ -365,118 +434,136 @@ function storyEval(): Story {
     const rate = randInt(1, 4);
     const t = randInt(2, 9);
     const start = rate * t + randInt(3, 20);
-    return { prompt: `A candle is ${start} cm tall and burns down ${rate} cm each hour. Its height is a linear function of time. How tall is it, in cm, after ${t} hours?`, start, rate: -rate, t, answer: start - rate * t, per: "hour" };
+    return { prompt: `A candle is ${start} cm tall and burns down ${rate} cm each hour. How tall is it, in cm, after ${t} hours?`, start, rate: -rate, t, answer: start - rate * t, per: "hour" };
   }
   if (ctx === 1) {
     const start = randInt(2, 9);
     const rate = randInt(2, 5);
     const t = randInt(3, 25);
-    return { prompt: `A taxi ride costs $${start} to start plus $${rate} for each mile. The cost is a linear function of distance. What does a ${t}-mile ride cost, in dollars?`, start, rate, t, answer: start + rate * t, per: "mile" };
+    return { prompt: `A taxi ride costs $${start} to start plus $${rate} for each mile. What does a ${t}-mile ride cost, in dollars?`, start, rate, t, answer: start + rate * t, per: "mile" };
   }
   if (ctx === 2) {
     const rate = pick([5, 10, 12, 15, 20, 25]);
     const t = randInt(2, 8);
     const start = rate * t + pick([20, 30, 40, 50, 60, 80, 100]);
-    return { prompt: `A water tank holds ${start} liters and drains ${rate} liters each minute. The amount left is a linear function of time. How many liters are left after ${t} minutes?`, start, rate: -rate, t, answer: start - rate * t, per: "minute" };
+    return { prompt: `A water tank holds ${start} liters and drains ${rate} liters each minute. How many liters are left after ${t} minutes?`, start, rate: -rate, t, answer: start - rate * t, per: "minute" };
   }
   const start = randInt(1, 6) * 10;
   const rate = randInt(2, 8);
   const t = randInt(3, 15);
-  return { prompt: `An elevator is ${start} feet above the ground and rises ${rate} feet each second. Its height is a linear function of time. How high is it, in feet, after ${t} seconds?`, start, rate, t, answer: start + rate * t, per: "second" };
+  return { prompt: `An elevator is ${start} feet above the ground and rises ${rate} feet each second. How high is it, in feet, after ${t} seconds?`, start, rate, t, answer: start + rate * t, per: "second" };
 }
+
+const ctxTable = (c: Ctx, pairs: Pair[]) => promptTable([{ label: c.inLabel, cells: pairs.map((p) => p[0]) }, { label: c.outLabel, cells: pairs.map((p) => p[1]) }]);
+
+/** Two things to compare: an equation for A, a table for B. */
+const DUELS = [
+  { name: "Gym", mLo: 10, mHi: 40, bLo: 15, bHi: 60, xw: "months", yw: "dollars", inLabel: "Months", outLabel: "Gym B cost ($)", rateQ: "Which gym costs more for each extra month?", initQ: "Which gym costs more to join, at 0 months?" },
+  { name: "Taxi", mLo: 2, mHi: 5, bLo: 2, bHi: 9, xw: "miles", yw: "dollars", inLabel: "Miles", outLabel: "Taxi B fare ($)", rateQ: "Which taxi charges more for each extra mile?", initQ: "Which taxi charges more at the start, at 0 miles?" },
+  { name: "Plant", mLo: 1, mHi: 5, bLo: 2, bHi: 20, xw: "weeks", yw: "height in cm", inLabel: "Weeks", outLabel: "Plant B height (cm)", rateQ: "Which plant grows more each week?", initQ: "Which plant is taller at 0 weeks?" },
+] as const;
+
+const GROWTH_LOGS = [
+  { intro: "A plant is measured each week.", inLabel: "Weeks", outLabel: "Height (cm)", step: "week" },
+  { intro: "A savings jar is counted each month.", inLabel: "Months", outLabel: "Savings ($)", step: "month" },
+  { intro: "A runner's distance is logged each hour.", inLabel: "Hours", outLabel: "Distance (km)", step: "hour" },
+] as const;
 
 function comparingFunctions(i: number): PracticeProblem {
   const kind = i % 7;
   if (kind === 0) {
     // Rate of change from a table.
+    const c = pick(CTXS);
     const s = pick([1, 2, 2, 3]);
-    const x0 = randInt(-2, 3);
-    const m = nz(6);
-    const b = nz(12);
+    const x0 = randInt(0, 3);
+    const { m, b } = ctxLine(c);
     const pairs: Pair[] = xRun(x0, s, 4).map((x) => [x, m * x + b] as Pair);
-    // Work with two neighbouring pairs that have no zero to subtract.
+    // Work with two neighbouring pairs.
     const k = [0, 1, 2].find((n) => pairs[n][0] !== 0 && pairs[n][1] !== 0) ?? 0;
     const [[xa, ya], [xb, yb]] = [pairs[k], pairs[k + 1]];
     return {
       id: "",
       type: "numeric",
-      prompt: `A linear function has these (x, y) pairs: ${pairText(pairs)}. What is its rate of change?`,
-      hint: "Rate of change = change in y ÷ change in x. Take two pairs and subtract in the same order.",
+      prompt: `${ctxTable(c, pairs)} ${c.steady} What is the rate of change, in ${c.unit}? (It is how much ${c.change}.${c.neg ? " A drop is negative." : ""})`,
+      hint: "Rate of change = change in the bottom row ÷ change in the top row. Take two columns and subtract in the same order.",
       answer: m,
       traps: trapsFor(m, [
-        s > 1 ? trap(m * s, `That is the change in y. Divide it by the change in x, which is ${s}.`, 2) : null,
-        trap(-m, "Subtract the y-values in the same order as the x-values, then check the sign: does y go up or down as x goes up?", 1),
-        Number.isInteger((100 * s) / m) ? trap(s / m, "The change in y goes on top and the change in x on the bottom.", 2) : null,
-        trap(b, "That is the initial value, the y when x is 0. The rate is how much y changes for each 1 that x goes up.", 0),
+        s > 1 ? trap(m * s, `That is the change in the bottom row. Divide it by the change in the top row, which is ${s}.`, 2) : null,
+        trap(-m, c.neg ? "The amount goes down as the top row goes up, so the rate of change is negative." : "Subtract in the same order for both rows, then check the sign: does the bottom row go up or down?", 1),
+        Number.isInteger((100 * s) / m) ? trap(s / m, "The change in the bottom row goes on top and the change in the top row on the bottom.", 2) : null,
+        trap(b, `That is the starting value, ${c.initQ}. The rate is how much it changes for each 1 step.`, 0),
       ]),
       explanation: [
-        `take two pairs: (${xa}, ${ya}) and (${xb}, ${yb})`,
-        `change in y: ${yb} − ${par(ya)} = ${yb - ya}; change in x: ${xb} − ${par(xa)} = ${s}`,
-        `rate of change = ${yb - ya} ÷ ${s} = ${m}`,
+        `take two columns: (${xa}, ${ya}) and (${xb}, ${yb})`,
+        `change in ${c.outLabel.split(" (")[0].toLowerCase()}: ${yb} − ${par(ya)} = ${yb - ya}; change in ${c.inLabel.toLowerCase()}: ${xb} − ${par(xa)} = ${s}`,
+        `rate of change = ${yb - ya} ÷ ${s} = ${m} ${c.unit}`,
       ].join(" → "),
     };
   }
   if (kind === 1) {
     // Initial value from a table without x = 0.
+    const c = pick(CTXS);
     const s = pick([1, 2, 3]);
     const x0 = randInt(1, 4);
-    const m = nz(6);
-    const b = nz(15);
+    const { m, b } = ctxLine(c);
     const pairs: Pair[] = xRun(x0, s, 3).map((x) => [x, m * x + b] as Pair);
     const [[xa, ya], [xb, yb]] = pairs;
     return {
       id: "",
       type: "numeric",
-      prompt: `A linear function has these (x, y) pairs: ${pairText(pairs)}. What is its initial value, the value of y when x = 0?`,
-      hint: "Find the rate of change first. Then work back from the first pair to x = 0.",
+      prompt: `${ctxTable(c, pairs)} ${c.steady} What is the initial value, which is ${c.initQ}, in ${c.outUnit}?`,
+      hint: "Find the rate of change first. Then work back from the first column to 0.",
       answer: b,
       traps: trapsFor(b, [
-        trap(ya, `That is the value of y when x is ${xa}. The initial value is y when x is 0.`, 1),
-        trap(m, "That is the rate of change. The initial value is the y-value when x is 0.", 2),
-        trap(ya + m * xa, "Going back to x = 0 moves y the opposite way from going forward. Subtract the change instead of adding it.", 2),
+        trap(ya, `That is the value when the top row says ${xa}. The initial value is the value at 0.`, 1),
+        trap(Math.abs(m), "That is the rate of change. The initial value is the value at 0.", 2),
+        trap(ya + m * xa, "Going back to 0 moves the value the opposite way from going forward. Undo the change instead of repeating it.", 2),
       ]),
       explanation: [
         `rate of change: (${yb} − ${par(ya)}) ÷ (${xb} − ${xa}) = ${m}`,
-        `so y = ${m === 1 ? "x" : m === -1 ? "-x" : `${m}x`} + b, and the pair (${xa}, ${ya}) gives ${ya} = ${m * xa} + b`,
+        `so y = ${m === 1 ? "x" : m === -1 ? "-x" : `${m}x`} + b, and the column (${xa}, ${ya}) gives ${ya} = ${m * xa} + b`,
         `b = ${ya} − ${par(m * xa)} = ${b}`,
       ].join(" → "),
     };
   }
   if (kind === 2) {
     // Compare an equation with a table: which has the greater rate or initial value?
+    const d = pick(DUELS);
     const askRate = Math.floor(i / 7) % 2 === 0;
     let mA = 0, mB = 0, bA = 0, bB = 0;
-    // The two functions differ in both numbers, and in opposite directions,
-    // so comparing the wrong number gives the wrong function.
+    // The two differ in both numbers, and in opposite directions,
+    // so comparing the wrong number gives the wrong one.
     do {
-      mA = nz(6);
-      mB = nz(6);
-      bA = nz(10);
-      bB = nz(10);
+      mA = randInt(d.mLo, d.mHi);
+      mB = randInt(d.mLo, d.mHi);
+      bA = randInt(d.bLo, d.bHi);
+      bB = randInt(d.bLo, d.bHi);
     } while (mA === mB || bA === bB || Math.sign(mA - mB) === Math.sign(bA - bB));
     const s = pick([1, 2]);
     const x0 = randInt(1, 3);
     const pairs: Pair[] = xRun(x0, s, 3).map((x) => [x, mB * x + bB] as Pair);
     const aWins = askRate ? mA > mB : bA > bB;
-    const answer = aWins ? "Function A" : "Function B";
+    const A = `${d.name} A`;
+    const B = `${d.name} B`;
+    const answer = aWins ? A : B;
     const what = askRate ? "rate of change" : "initial value";
     const [[xa, ya], [xb, yb]] = pairs;
     return {
       id: "",
       type: "multiple-choice",
-      prompt: `Function A is y = ${lin(mA, bA)}. Function B has the (x, y) pairs ${pairText(pairs)}. Which function has the greater ${what}?`,
+      prompt: `${A}: y = ${lin(mA, bA)}, where x is ${d.xw} and y is ${d.yw}. ${promptTable([{ label: d.inLabel, cells: pairs.map((p) => p[0]) }, { label: d.outLabel, cells: pairs.map((p) => p[1]) }])} ${askRate ? d.rateQ : d.initQ} (That is the ${what}.)`,
       hint: askRate
-        ? "In y = mx + b the rate of change is m. For the table, divide the change in y by the change in x."
-        : "In y = mx + b the initial value is b. For the table, find the rate, then work back to x = 0.",
+        ? "In y = mx + b the rate of change is m. For the table, divide the change in the bottom row by the change in the top row."
+        : "In y = mx + b the initial value is b. For the table, find the rate, then work back to 0.",
       answer,
-      choices: ["Function A", "Function B", "They are the same"],
+      choices: [A, B, "They are the same"],
       traps: trapsFor(answer, [
-        trap(aWins ? "Function B" : "Function A", askRate ? "That function has the greater initial value. The question asks about the rate of change, how fast y changes." : "That function has the greater rate of change. The question asks about the initial value, y when x is 0.", 2),
-        trap("They are the same", `Work out Function B's ${what} from the table and compare it with Function A's. They differ.`, 1),
+        trap(aWins ? B : A, askRate ? `That one has the greater initial value. The question asks about the rate of change, how fast it grows.` : `That one has the greater rate of change. The question asks about the initial value, the value at 0.`, 2),
+        trap("They are the same", `Work out ${B}'s ${what} from the table and compare it with ${A}'s. They differ.`, 1),
       ]),
       explanation: [
-        `Function A: y = ${lin(mA, bA)} has rate of change ${mA} and initial value ${bA}`,
-        `Function B: rate (${yb} − ${par(ya)}) ÷ (${xb} − ${xa}) = ${mB}, initial value ${ya} − ${par(mB * xa)} = ${bB}`,
+        `${A}: y = ${lin(mA, bA)} has rate of change ${mA} and initial value ${bA}`,
+        `${B}: rate (${yb} − ${par(ya)}) ÷ (${xb} − ${xa}) = ${mB}, initial value ${ya} − ${par(mB * xa)} = ${bB}`,
         `compare the ${askRate ? "rates of change" : "initial values"}, ${askRate ? `${mA} and ${mB}` : `${bA} and ${bB}`}: ${answer} has the greater ${what}`,
       ].join(" → "),
     };
@@ -500,13 +587,13 @@ function comparingFunctions(i: number): PracticeProblem {
     const [[xa, ya], [, yb]] = pairs;
     const per = tanks ? "minute" : "week";
     const prompt = tanks
-      ? `Tank A holds ${s1} liters and fills at ${r1} liters each minute. Tank B follows these (minute, liters) pairs: ${pairText(pairs)}. Both fill at a steady rate. After ${w} minutes, how many more liters are in the fuller tank?`
-      : `${n1} has $${s1} and saves $${r1} each week. ${n2}'s savings follow these (week, dollars) pairs: ${pairText(pairs)}. Both save at a steady rate. After ${w} weeks, how many more dollars does the one with more money have?`;
+      ? `Tank A holds ${s1} liters and fills at ${r1} liters each minute. Tank B also fills at a steady rate: ${promptTable([{ label: "Minutes", cells: pairs.map((p) => p[0]) }, { label: "Tank B (liters)", cells: pairs.map((p) => p[1]) }])} After ${w} minutes, how many more liters are in the fuller tank?`
+      : `${n1} has $${s1} and saves $${r1} each week. ${n2} also saves at a steady rate: ${promptTable([{ label: "Weeks", cells: pairs.map((p) => p[0]) }, { label: `${n2}'s savings ($)`, cells: pairs.map((p) => p[1]) }])} After ${w} weeks, how many more dollars does the one with more money have?`;
     return {
       id: "",
       type: "numeric",
       prompt,
-      hint: "Write each one as start + rate × time. For the table, the rate is the change from one row to the next and the start is the value at 0.",
+      hint: "Write each one as start + rate × time. For the table, the rate is the change from one column to the next and the start is the value at 0.",
       answer,
       traps: trapsFor(answer, [
         trap(Math.abs(r1 - r2) * w, "That compares only the rates. Each one also has a starting amount to add in.", 2),
@@ -522,30 +609,31 @@ function comparingFunctions(i: number): PracticeProblem {
     };
   }
   if (kind === 4) {
-    // Which lettered table is linear (or nonlinear)?
-    const wantLinear = Math.floor(i / 7) % 2 === 0;
+    // How does the output change from one step to the next? (steady = linear)
+    const g = pick(GROWTH_LOGS);
+    const linear = Math.floor(i / 7) % 2 === 0;
     const xs = randInt(0, 1) === 0 ? [0, 1, 2, 3] : [1, 2, 3, 4];
-    const right = randInt(0, 3);
-    const slopes = distinct(4, -4, 6).map((v) => (v === 0 ? 7 : v));
-    const whys: { why: string; step: number }[] = [];
-    const tables: number[][] = [];
-    let rightNote = "";
-    for (let k = 0; k < 4; k++) {
-      const linear = (k === right) === wantLinear;
-      const b = randInt(-5, 9);
-      const ys = linear ? xs.map((x) => slopes[k] * x + b) : nonlinearTable(xs);
-      tables.push(ys);
-      const d = diffs(ys).join(", ");
-      const L = LETTERS[k];
-      if (k === right) rightNote = linear ? `table ${L} changes by ${d}: the same each time, so it is linear` : `table ${L} changes by ${d}: not the same each time, so it is not linear`;
-      else whys.push(linear ? { why: `Table ${L} changes by ${d} as x goes up by 1. The change is the same every time, so it is linear.`, step: 1 } : { why: `Table ${L} changes by ${d} as x goes up by 1. The changes are not all equal, so it is not linear.`, step: 1 });
-    }
-    return letterCard(
-      `Which table shows a ${wantLinear ? "linear" : "nonlinear"} function? ${tables.map((ys, k) => `${LETTERS[k]}: ${pairText(xs.map((x, n) => [x, ys[n]] as Pair))}.`).join(" ")}`,
-      "x goes up by 1 each time. Find how much y changes each time. A linear function changes by the same amount every step.",
-      right,
-      whys,
-      ["a linear function changes y by the same amount each time x goes up by 1", rightNote, `so the answer is ${LETTERS[right]}`].join(" → ")
+    const m = randInt(2, 8);
+    const b = randInt(1, 15);
+    const ys = linear ? xs.map((x) => m * x + b) : nonlinearTable(xs);
+    const d = diffs(ys);
+    const steady = d.every((v) => v === d[0]);
+    const growing = d.every((v, k) => k === 0 || v > d[k - 1]);
+    const SAME = `It changes by the same amount each ${g.step} (linear)`;
+    const BIGGER = `It changes by a bigger amount each ${g.step} (not linear)`;
+    const UNEVEN = `It changes by uneven amounts (not linear)`;
+    const answer = steady ? SAME : growing ? BIGGER : UNEVEN;
+    const list = d.join(", ");
+    return mcCard(
+      `${g.intro} ${promptTable([{ label: g.inLabel, cells: xs }, { label: g.outLabel, cells: ys }])} How does it change from one ${g.step} to the next? (If the change is the same every time, the function is linear.)`,
+      `Subtract each value from the next one. A linear function gives the same answer every time.`,
+      answer,
+      [
+        { value: SAME, why: `The changes are ${list}. They are not all the same, so it is not linear.`, step: 1 },
+        { value: BIGGER, why: steady ? `The changes are ${list}, all the same. They do not grow.` : `The changes are ${list}. They do not keep getting bigger.`, step: 1 },
+        { value: UNEVEN, why: steady ? `The changes are ${list}, all the same, so they are not uneven.` : `The changes are ${list}. They keep getting bigger in a pattern.`, step: 1 },
+      ],
+      ["a linear function changes by the same amount each step", `the changes from one ${g.step} to the next are ${list}`, steady ? "all the same, so it is linear" : growing ? "each change is bigger than the last, so it is not linear" : "the changes are not the same, so it is not linear"].join(" → ")
     );
   }
   if (kind === 5) {
@@ -571,10 +659,10 @@ function comparingFunctions(i: number): PracticeProblem {
       ].join(" → "),
     };
   }
-  // A line through two points: predict y.
-  const m = nz(5);
-  const b = nz(10);
-  const [xa, xb] = distinct(2, -3, 6).sort((p, q) => p - q);
+  // Predict from two columns of a table.
+  const c = pick(CTXS);
+  const { m, b } = ctxLine(c);
+  const [xa, xb] = distinct(2, 1, 6).sort((p, q) => p - q);
   const xc = randInt(7, 15);
   const ya = m * xa + b;
   const yb = m * xb + b;
@@ -582,13 +670,13 @@ function comparingFunctions(i: number): PracticeProblem {
   return {
     id: "",
     type: "numeric",
-    prompt: `A linear function goes through (${xa}, ${ya}) and (${xb}, ${yb}). What is y when x = ${xc}?`,
-    hint: "Find the rate of change from the two points, then the initial value, then use y = mx + b.",
+    prompt: `${ctxTable(c, [[xa, ya], [xb, yb]])} ${c.steady} ${c.predQ(xc)}`,
+    hint: "Find the rate of change from the two columns, then the initial value, then use y = mx + b.",
     answer,
     traps: trapsFor(answer, [
       trap(m * xc, "That leaves out the initial value. Add b after multiplying.", 2),
-      trap(ya + m * xc, `Counting from (${xa}, ${ya}) only works if you count the steps from x = ${xa}, not from 0.`, 1),
-      trap(-m * xc + b, "Subtract the y-values in the same order as the x-values to get the sign of the rate right.", 0),
+      trap(ya + m * xc, `Counting from the column with ${xa} only works if you count the steps from ${xa}, not from 0.`, 1),
+      trap(-m * xc + b, "Subtract in the same order for both rows to get the sign of the rate right.", 0),
     ]),
     explanation: [
       `rate of change: (${yb} − ${par(ya)}) ÷ (${xb} − ${par(xa)}) = ${m}`,
@@ -600,19 +688,43 @@ function comparingFunctions(i: number): PracticeProblem {
 
 /* ── pa-volume ──────────────────────────────────────────────────────── */
 
-const UNITS = [
-  ["cm", "centimeters"],
-  ["in", "inches"],
-  ["ft", "feet"],
-  ["m", "meters"],
-] as const;
+/** A real object with believable sizes (radius r and height h, in whole units). */
+type Obj = { name: string; u: string; uw: string; r: [number, number]; h: [number, number]; exactR?: number[] };
+const CM = ["cm", "centimeters"] as const;
+const INCH = ["in", "inches"] as const;
+const FT = ["ft", "feet"] as const;
+const M = ["m", "meters"] as const;
+const CYL_OBJS: Obj[] = [
+  { name: "cylindrical can", u: CM[0], uw: CM[1], r: [3, 5], h: [8, 16] },
+  { name: "cylindrical candle", u: CM[0], uw: CM[1], r: [2, 4], h: [6, 15] },
+  { name: "cylindrical water tank", u: M[0], uw: M[1], r: [2, 5], h: [3, 8] },
+  { name: "cylindrical grain silo", u: FT[0], uw: FT[1], r: [5, 9], h: [20, 40] },
+];
+const CONE_OBJS: Obj[] = [
+  { name: "cone-shaped paper cup", u: CM[0], uw: CM[1], r: [3, 4], h: [6, 12] },
+  { name: "cone of sand", u: FT[0], uw: FT[1], r: [3, 8], h: [2, 6] },
+  { name: "ice cream cone", u: INCH[0], uw: INCH[1], r: [1, 2], h: [4, 6] },
+  { name: "cone-shaped funnel", u: CM[0], uw: CM[1], r: [3, 6], h: [8, 12] },
+];
+const SPHERE_OBJS: Obj[] = [
+  { name: "spherical gumball", u: CM[0], uw: CM[1], r: [1, 1], h: [0, 0] },
+  { name: "spherical water balloon", u: CM[0], uw: CM[1], r: [4, 6], h: [0, 0], exactR: [6] },
+  { name: "spherical globe", u: INCH[0], uw: INCH[1], r: [5, 8], h: [0, 0], exactR: [6] },
+  { name: "basketball", u: CM[0], uw: CM[1], r: [11, 12], h: [0, 0], exactR: [12] },
+  { name: "spherical water tank", u: M[0], uw: M[1], r: [2, 5], h: [0, 0], exactR: [3] },
+];
+const aAn = (name: string) => (/^[aeiou]/i.test(name) ? `An ${name}` : `A ${name}`);
+const SPHERE_EXACT = SPHERE_OBJS.filter((o) => o.exactR);
+
+/** A height for the object; a cone's volume stays a whole number of π when r² × h divides by 3. */
+function hFor(o: Obj, r: number, cone: boolean): number {
+  const all = Array.from({ length: o.h[1] - o.h[0] + 1 }, (_, k) => o.h[0] + k);
+  const ok = cone && r % 3 !== 0 ? all.filter((h) => h % 3 === 0) : all;
+  return pick(ok);
+}
 
 const PI314 = "Use 3.14 and round to the nearest tenth.";
-const PI_EXACT = "Leave your answer in terms of π.";
-
-const CYL_NAMES = ["cylinder", "cylindrical can", "cylindrical water tank", "cylindrical candle"] as const;
-const CONE_NAMES = ["cone", "cone-shaped paper cup", "cone of sand", "cone-shaped funnel"] as const;
-const SPHERE_NAMES = ["sphere", "spherical ball", "spherical gumball", "spherical globe"] as const;
+const PI_EXACT = "Leave your answer in terms of π (write π as a symbol, like 12π).";
 
 /** "a radius of 3 cm" or "a diameter of 6 cm", with the step that halves a diameter. */
 function sizeOf(r: number, u: string, allowDiameter: boolean): { text: string; diam: boolean; halve: string[] } {
@@ -626,13 +738,14 @@ const piWrong = (n: number, why: string, step: number): Wrong | null => (Number.
 
 function volume(i: number): PracticeProblem {
   const kind = i % 8;
-  const [u, unitWord] = pick(UNITS);
   if (kind === 0 || kind === 4) {
     // Cylinder (0) or cone (4), with 3.14, to the nearest tenth.
     const cone = kind === 4;
-    const r = randInt(2, 9);
-    const h = randInt(3, 15);
-    const size = sizeOf(r, u, true);
+    const o = pick(cone ? CONE_OBJS : CYL_OBJS);
+    const { u, uw: unitWord } = o;
+    const r = randInt(...o.r);
+    const h = randInt(...o.h);
+    const size = sizeOf(r, u, o.r[0] >= 2);
     const base = r * r * h;
     const raw = (3.14 * base) / (cone ? 3 : 1);
     const answer = tenth(raw);
@@ -640,7 +753,7 @@ function volume(i: number): PracticeProblem {
     return {
       id: "",
       type: "numeric",
-      prompt: `A ${pick(cone ? CONE_NAMES : CYL_NAMES)} has ${size.text} and a height of ${h} ${u}. What is its volume in cubic ${unitWord}? ${PI314}`,
+      prompt: `${aAn(o.name)} has ${size.text} and a height of ${h} ${u}. What is its volume in cubic ${unitWord}? ${PI314}`,
       hint: cone ? "V = (1/3)πr²h. Square the radius, multiply by the height and 3.14, then divide by 3." : "V = πr²h. Square the radius, multiply by the height, then by 3.14.",
       answer,
       decimalPlaces: 1,
@@ -662,16 +775,17 @@ function volume(i: number): PracticeProblem {
   if (kind === 1 || kind === 3) {
     // Cone (1) or cylinder (3), in terms of π.
     const cone = kind === 1;
-    const r = randInt(2, 9);
-    let h = randInt(2, 12);
-    if (cone && (r * r * h) % 3 !== 0) h = 3 * randInt(1, 5);
-    const size = sizeOf(r, u, true);
+    const o = pick(cone ? CONE_OBJS : CYL_OBJS);
+    const { u, uw: unitWord } = o;
+    const r = randInt(...o.r);
+    const h = hFor(o, r, cone);
+    const size = sizeOf(r, u, o.r[0] >= 2);
     const k = cone ? 3 : 1;
     const coef = (r * r * h) / k;
     const answer = piText(coef);
     const H = size.halve.length;
     return mcCard(
-      `A ${pick(cone ? CONE_NAMES : CYL_NAMES)} has ${size.text} and a height of ${h} ${u}. What is its volume in cubic ${unitWord}? ${PI_EXACT}`,
+      `${aAn(o.name)} has ${size.text} and a height of ${h} ${u}. What is its volume in cubic ${unitWord}? ${PI_EXACT}`,
       cone ? "V = (1/3)πr²h. Work out r² × h, divide by 3, and keep π as π." : "V = πr²h. Work out r² × h and keep π as π.",
       answer,
       [
@@ -692,7 +806,9 @@ function volume(i: number): PracticeProblem {
   }
   if (kind === 2) {
     // Sphere with 3.14, to the nearest tenth.
-    const r = randInt(1, 10);
+    const o = pick(SPHERE_OBJS);
+    const { u, uw: unitWord } = o;
+    const r = randInt(...o.r);
     const size = sizeOf(r, u, r >= 2);
     const raw = (4 / 3) * 3.14 * r ** 3;
     const answer = tenth(raw);
@@ -700,7 +816,7 @@ function volume(i: number): PracticeProblem {
     return {
       id: "",
       type: "numeric",
-      prompt: `A ${pick(SPHERE_NAMES)} has ${size.text}. What is its volume in cubic ${unitWord}? ${PI314}`,
+      prompt: `${aAn(o.name)} has ${size.text}. What is its volume in cubic ${unitWord}? ${PI314}`,
       hint: "V = (4/3)πr³. Cube the radius, multiply by 4 and 3.14, then divide by 3.",
       answer,
       decimalPlaces: 1,
@@ -716,15 +832,16 @@ function volume(i: number): PracticeProblem {
   if (kind === 5) {
     // Missing height of a cylinder or cone, volume given in terms of π.
     const cone = randInt(0, 1) === 1;
-    const r = randInt(2, 8);
-    let h = randInt(2, 15);
-    if (cone && (r * r * h) % 3 !== 0) h = 3 * randInt(1, 5);
+    const o = pick(cone ? CONE_OBJS : CYL_OBJS);
+    const { u, uw: unitWord } = o;
+    const r = randInt(...o.r);
+    const h = hFor(o, r, cone);
     const coef = (r * r * h) / (cone ? 3 : 1);
     const top = cone ? 3 * coef : coef;
     return {
       id: "",
       type: "numeric",
-      prompt: `A ${pick(cone ? CONE_NAMES : CYL_NAMES)} has a volume of ${coef}π cubic ${unitWord} and a radius of ${r} ${u}. What is its height in ${unitWord}?`,
+      prompt: `${aAn(o.name)} has a volume of ${coef}π cubic ${unitWord} and a radius of ${r} ${u}. What is its height in ${unitWord}?`,
       hint: cone ? "Put what you know into V = (1/3)πr²h. Cancel π, multiply by 3, then divide by r²." : "Put what you know into V = πr²h. Cancel π, then divide by r².",
       answer: h,
       traps: trapsFor(h, [
@@ -742,12 +859,14 @@ function volume(i: number): PracticeProblem {
     // Missing radius of a cylinder, cone or sphere.
     const shape = randInt(0, 2);
     if (shape === 2) {
-      const r = pick([3, 6, 9, 12]);
+      const o = pick(SPHERE_EXACT);
+      const unitWord = o.uw;
+      const r = pick(o.exactR!);
       const coef = (4 * r ** 3) / 3;
       return {
         id: "",
         type: "numeric",
-        prompt: `A ${pick(SPHERE_NAMES)} has a volume of ${coef}π cubic ${unitWord}. What is its radius in ${unitWord}?`,
+        prompt: `${aAn(o.name)} has a volume of ${coef}π cubic ${unitWord}. What is its radius in ${unitWord}?`,
         hint: "Put the volume into V = (4/3)πr³. Cancel π, multiply by 3, divide by 4, then find the number whose cube is left.",
         answer: r,
         traps: trapsFor(r, [
@@ -759,15 +878,16 @@ function volume(i: number): PracticeProblem {
       };
     }
     const cone = shape === 1;
-    const r = randInt(2, 10);
-    let h = randInt(2, 12);
-    if (cone && (r * r * h) % 3 !== 0) h = 3 * randInt(1, 4);
+    const o = pick(cone ? CONE_OBJS : CYL_OBJS);
+    const { u, uw: unitWord } = o;
+    const r = randInt(...o.r);
+    const h = hFor(o, r, cone);
     const coef = (r * r * h) / (cone ? 3 : 1);
     const rSq = r * r;
     return {
       id: "",
       type: "numeric",
-      prompt: `A ${pick(cone ? CONE_NAMES : CYL_NAMES)} has a volume of ${coef}π cubic ${unitWord} and a height of ${h} ${u}. What is its radius in ${unitWord}?`,
+      prompt: `${aAn(o.name)} has a volume of ${coef}π cubic ${unitWord} and a height of ${h} ${u}. What is its radius in ${unitWord}?`,
       hint: cone ? "Put what you know into V = (1/3)πr²h. Cancel π, multiply by 3, divide by the height, then take the square root." : "Put what you know into V = πr²h. Cancel π, divide by the height, then take the square root.",
       answer: r,
       traps: trapsFor(r, [
@@ -783,12 +903,14 @@ function volume(i: number): PracticeProblem {
   }
   // kind 7: a sphere in terms of π, or a cone and a cylinder with the same base and height.
   if (Math.floor(i / 8) % 2 === 0) {
-    const r = pick([3, 6, 9]);
+    const o = pick(SPHERE_EXACT);
+    const { u, uw: unitWord } = o;
+    const r = pick(o.exactR!);
     const size = sizeOf(r, u, true);
     const coef = (4 * r ** 3) / 3;
     const H = size.halve.length;
     return mcCard(
-      `A ${pick(SPHERE_NAMES)} has ${size.text}. What is its volume in cubic ${unitWord}? ${PI_EXACT}`,
+      `${aAn(o.name)} has ${size.text}. What is its volume in cubic ${unitWord}? ${PI_EXACT}`,
       "V = (4/3)πr³. Cube the radius, multiply by 4, divide by 3, and keep π as π.",
       piText(coef),
       [
@@ -809,8 +931,8 @@ function volume(i: number): PracticeProblem {
     id: "",
     type: "numeric",
     prompt: coneKnown
-      ? `A cone and a cylinder have the same radius and the same height. The cone holds ${cone} cubic ${unitWord}. How many cubic ${unitWord} does the cylinder hold?`
-      : `A cone and a cylinder have the same radius and the same height. The cylinder holds ${cyl} cubic ${unitWord}. How many cubic ${unitWord} does the cone hold?`,
+      ? `A cone-shaped paper cup and a cylindrical glass have the same radius and the same height. The cone-shaped cup holds ${cone} cubic centimeters. How many cubic centimeters does the cylindrical glass hold?`
+      : `A cone-shaped paper cup and a cylindrical glass have the same radius and the same height. The cylindrical glass holds ${cyl} cubic centimeters. How many cubic centimeters does the cone-shaped cup hold?`,
     hint: "With the same base and height, a cone holds one third of what the cylinder holds.",
     answer,
     traps: trapsFor(answer, [

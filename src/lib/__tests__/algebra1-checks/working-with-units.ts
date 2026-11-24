@@ -36,10 +36,10 @@ export const checks: Record<string, Check> = {
       const n = (+m[1] * 1000) / +m[2];
       return Number.isInteger(n) ? expectAnswer(p, n) : "the bottles do not come out whole";
     }
-    if ((m = p.prompt.match(/^Convert (\d+) miles to feet/))) return expectAnswer(p, +m[1] * 5280);
-    if ((m = p.prompt.match(/^Convert (\d+) inches to feet/))) return expectAnswer(p, +m[1] / 12);
+    if ((m = p.prompt.match(/^A hiking trail is (\d+) miles long\. How many feet is that\?/))) return expectAnswer(p, +m[1] * 5280);
+    if ((m = p.prompt.match(/ (\d+) inches long\. How many feet long is it\?/))) return expectAnswer(p, +m[1] / 12);
     if ((m = p.prompt.match(/^Convert (\d+) kilometers to meters/))) return expectAnswer(p, +m[1] * 1000);
-    if ((m = p.prompt.match(/^Which conversion factor converts (\w+) to (\w+)\? \(1 (\w+) = (\d+) (\w+)\)/))) {
+    if ((m = p.prompt.match(/Which conversion factor converts (\w+) to (\w+)\? \(1 (\w+) = (\d+) (\w+)\)/))) {
       const [from, to] = [UNITS_ABBR[m[1]], UNITS_ABBR[m[2]]];
       const [big, n, small] = [m[3], Number(m[4]), m[5]];
       return onlyRight(p, (c) => {
@@ -54,9 +54,9 @@ export const checks: Record<string, Check> = {
   },
   "dimensional-analysis": (p) => {
     let m;
-    if ((m = p.prompt.match(/^Convert ([\d.]+) hours to seconds/))) return expectAnswer(p, +m[1] * 3600);
+    if ((m = p.prompt.match(/ ([\d.]+) hours\. How many seconds is that\?$/))) return expectAnswer(p, +m[1] * 3600);
     if ((m = p.prompt.match(/^Convert (\d+) days to hours/))) return expectAnswer(p, +m[1] * 24);
-    if ((m = p.prompt.match(/^Convert (\d+) days to minutes\.$/))) return expectAnswer(p, +m[1] * 24 * 60);
+    if ((m = p.prompt.match(/ (\d+) days\. How many minutes is that\?$/))) return expectAnswer(p, +m[1] * 24 * 60);
     if ((m = p.prompt.match(/^A (\d+)-kilogram sack of rice is split evenly into (\d+) bags\. How many grams go in each bag\?$/))) {
       const g = (+m[1] * 1000) / +m[2];
       return Number.isInteger(g) ? expectAnswer(p, g) : "grams per bag are not whole";
@@ -72,13 +72,13 @@ export const checks: Record<string, Check> = {
       return Number.isInteger(n) ? expectAnswer(p, n) : "the songs do not come out whole";
     }
     if ((m = p.prompt.match(/^Convert (\d+) kilograms to grams/))) return expectAnswer(p, +m[1] * 1000);
-    if ((m = p.prompt.match(/^Convert (\d+) minutes to milliseconds/))) return expectAnswer(p, +m[1] * 60000);
+    if ((m = p.prompt.match(/ (\d+) minutes\. How many milliseconds is that\?$/))) return expectAnswer(p, +m[1] * 60000);
     if ((m = p.prompt.match(/^Convert ([\d,]+) grams to kilograms\.( Write your answer as a decimal\.)?$/))) {
       const kg = +m[1].replace(/,/g, "") / 1000;
       if (!Number.isInteger(kg) && !m[2]) return "a decimal answer with no instruction";
       return expectAnswer(p, kg);
     }
-    if ((m = p.prompt.match(/^Convert (\d+) weeks to hours/))) return expectAnswer(p, +m[1] * 7 * 24);
+    if ((m = p.prompt.match(/ (\d+) weeks\. How many hours is that\?$/))) return expectAnswer(p, +m[1] * 7 * 24);
     if ((m = p.prompt.match(/^A cyclist rides at (\d+) kilometers per hour\. How many meters per second/))) {
       const v = (+m[1] * 1000) / 3600;
       return Number.isInteger(v) ? expectAnswer(p, v) : "meters per second is not whole";
@@ -88,9 +88,9 @@ export const checks: Record<string, Check> = {
       const v = (+m[1] * 1000) / 60;
       return Number.isInteger(v) ? expectAnswer(p, v) : "milliliters per minute is not whole";
     }
-    if ((m = p.prompt.match(/^Convert (\d+) yards to inches/))) return expectAnswer(p, +m[1] * 3 * 12);
+    if ((m = p.prompt.match(/ (\d+) yards long\. How many inches long is it\?$/))) return expectAnswer(p, +m[1] * 3 * 12);
     if ((m = p.prompt.match(/^Convert ([\d,]+) seconds to minutes/))) return expectAnswer(p, +m[1].replace(/,/g, "") / 60);
-    if ((m = p.prompt.match(/^Find the error in this conversion of (\d+) km to centimeters/))) {
+    if ((m = p.prompt.match(/^A student changed a (\d+) km race to centimeters\. Find the error in the work\.$/))) {
       const km = +m[1];
       const s1 = p.steps[1].replace(/,/g, "").match(/^(\d+) km × 1000 m\/km = (\d+) m$/);
       const s2 = p.steps[2].replace(/,/g, "").match(/= (\d+(\.\d+)?) cm$/);

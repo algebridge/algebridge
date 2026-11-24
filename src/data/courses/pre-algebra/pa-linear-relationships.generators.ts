@@ -1,4 +1,5 @@
 import type { PracticeProblem, Trap } from "@/types";
+import { promptTable } from "@/lib/prompt-table";
 import { PROBLEMS_PER_SKILL, PROBLEM_NAMES, coef, fillToCount, fmtNum, frac, lin, mcChoices, randInt, trapsFor } from "@/lib/problem-utils";
 
 /* IM Grade 8 Unit 3, Linear Relationships: proportional relationships,
@@ -102,9 +103,45 @@ const EQ_STORY: { make: (n: string, a: number, b: number) => string; y: string; 
 
 const COMPARE: { thing: string; verb: string; base: string; unit: string; time: string; per: string; k: [number, number] }[] = [
   { thing: "Printer", verb: "prints", base: "print", unit: "pages", time: "minutes", per: "minute", k: [8, 30] },
-  { thing: "Pump", verb: "pumps", base: "pump", unit: "liters", time: "minutes", per: "minute", k: [5, 25] },
+  { thing: "Pump", verb: "moves", base: "move", unit: "liters", time: "minutes", per: "minute", k: [5, 25] },
   { thing: "Car", verb: "travels", base: "travel", unit: "miles", time: "hours", per: "hour", k: [35, 65] },
   { thing: "Runner", verb: "runs", base: "run", unit: "laps", time: "hours", per: "hour", k: [6, 16] },
+];
+
+/** A steady rate shown in a table: the labels, the question in plain words, and the unit rate range. */
+const TABLE_K: { intro: string; xl: string; yl: string; q: string; k: [number, number]; dec: boolean; step: number }[] = [
+  { intro: "A smoothie stand sells smoothies at one price.", xl: "Smoothies sold", yl: "Money taken in ($)", q: "How many dollars does one smoothie cost?", k: [2, 7], dec: true, step: 1 },
+  { intro: "A car drives at a steady speed.", xl: "Hours driven", yl: "Miles driven", q: "How many miles does the car drive in one hour?", k: [30, 65], dec: false, step: 1 },
+  { intro: "A faucet fills a bucket at a steady rate.", xl: "Minutes", yl: "Water (liters)", q: "How many liters flow out in one minute?", k: [2, 9], dec: true, step: 1 },
+  { intro: "A bakery puts the same number of cookies in every box.", xl: "Boxes", yl: "Cookies", q: "How many cookies are in one box?", k: [6, 12], dec: false, step: 1 },
+  { intro: "A tutor charges the same amount for every hour.", xl: "Hours", yl: "Cost ($)", q: "How many dollars is one hour of tutoring?", k: [10, 25], dec: true, step: 2 },
+  { intro: "A printer prints at a steady speed.", xl: "Minutes", yl: "Pages printed", q: "How many pages does it print in one minute?", k: [8, 30], dec: false, step: 1 },
+];
+
+/** A proportional rule for the "which table" card: the scene and what each pair holds. */
+const WHICH_TABLE: { scene: string; pair: string }[] = [
+  { scene: "A shop charges one price for every foot of ribbon.", pair: "(feet, cost in $)" },
+  { scene: "A car drives at one steady speed.", pair: "(hours, miles)" },
+  { scene: "A bakery puts the same number of muffins in every tray.", pair: "(trays, muffins)" },
+  { scene: "A worker is paid the same amount for every hour.", pair: "(hours, pay in $)" },
+  { scene: "A pump moves the same amount of water every minute.", pair: "(minutes, liters)" },
+];
+
+/** A proportional graph: what x and y are, and the one-unit question. */
+const GRAPH_K: { shows: string; q: string; k: [number, number]; dec: boolean }[] = [
+  { shows: "The graph shows the cost in dollars (y) of x pounds of apples.", q: "How many dollars does 1 pound cost?", k: [2, 9], dec: true },
+  { shows: "The graph shows the distance in miles (y) a cyclist rides in x hours.", q: "How many miles does the cyclist ride in 1 hour?", k: [8, 16], dec: true },
+  { shows: "The graph shows the liters of water (y) a hose sprays in x minutes.", q: "How many liters does it spray in 1 minute?", k: [3, 12], dec: true },
+  { shows: "The graph shows the pay in dollars (y) for x hours of work.", q: "How many dollars is 1 hour of work worth?", k: [9, 20], dec: true },
+];
+
+/** A missing value in a steady rate: totals for a first count, and a question for a second count. */
+const MISSING: { make: (n: string, x1: number, y1: number, x2: number) => string; k: [number, number]; x: [number, number]; each: string; top: string; dollars: boolean }[] = [
+  { make: (n, x1, y1, x2) => `${n} buys ${x1} tickets for $${y1}. Every ticket costs the same. How many dollars do ${x2} tickets cost?`, k: [3, 12], x: [2, 8], each: "ticket", top: "dollars", dollars: true },
+  { make: (n, x1, y1, x2) => `${n} buys ${x1} pens for $${y1}. Every pen costs the same. How many dollars do ${x2} pens cost?`, k: [2, 5], x: [3, 10], each: "pen", top: "dollars", dollars: true },
+  { make: (_n, x1, y1, x2) => `A hose fills ${y1} liters in ${x1} minutes at a steady rate. How many liters does it fill in ${x2} minutes?`, k: [4, 15], x: [2, 8], each: "minute", top: "liters", dollars: false },
+  { make: (_n, x1, y1, x2) => `A cyclist rides ${y1} miles in ${x1} hours at a steady speed. How many miles does the cyclist ride in ${x2} hours?`, k: [8, 16], x: [2, 6], each: "hour", top: "miles", dollars: false },
+  { make: (_n, x1, y1, x2) => `A recipe uses ${y1} cups of flour for ${x1} batches of muffins. How many cups of flour do ${x2} batches need?`, k: [2, 5], x: [2, 6], each: "batch", top: "cups", dollars: false },
 ];
 
 const ITEMS = ["tickets", "muffins", "pens", "plants", "posters"] as const;
@@ -139,12 +176,12 @@ const CHANGE: {
   b: [number, number];
   step?: number;
 }[] = [
-  { sign: 1, make: (_n, y1, x1, y2, x2) => `A plant grows at a constant rate. It is ${y1} centimeters tall after ${plural(x1, "week")} and ${y2} centimeters tall after ${plural(x2, "week")}.`, rateQ: "What is the rate of change, in centimeters per week?", startQ: () => "How tall was the plant, in centimeters, at the start?", yUnit: "centimeters", xUnit: "week", m: [1, 5], b: [2, 15] },
-  { sign: -1, make: (_n, y1, x1, y2, x2) => `A candle burns down at a constant rate. It is ${y1} centimeters tall after ${plural(x1, "hour")} and ${y2} centimeters tall after ${plural(x2, "hour")}.`, rateQ: "What is the rate of change, in centimeters per hour?", startQ: () => "How tall was the candle, in centimeters, when it was lit?", yUnit: "centimeters", xUnit: "hour", m: [1, 3], b: [24, 36] },
-  { sign: 1, make: (n, y1, x1, y2, x2) => `${n}'s savings grow at a steady rate. ${n} has $${y1} after ${plural(x1, "week")} and $${y2} after ${plural(x2, "week")}.`, rateQ: "What is the rate of change, in dollars per week?", startQ: (n) => `How many dollars did ${n} have at the start?`, yUnit: "dollars", xUnit: "week", m: [1, 5], b: [2, 12], step: 5 },
-  { sign: -1, make: (_n, y1, x1, y2, x2) => `A tank drains at a constant rate. It holds ${y1} liters after ${plural(x1, "minute")} and ${y2} liters after ${plural(x2, "minute")}.`, rateQ: "What is the rate of change, in liters per minute?", startQ: () => "How many liters did the tank hold at the start?", yUnit: "liters", xUnit: "minute", m: [1, 4], b: [20, 30], step: 5 },
-  { sign: -1, make: (_n, y1, x1, y2, x2) => `A phone battery runs down at a steady rate. It is at ${y1} percent after ${plural(x1, "hour")} and ${y2} percent after ${plural(x2, "hour")}.`, rateQ: "What is the rate of change, in percent per hour?", startQ: () => "What was the battery level, in percent, at the start?", yUnit: "percent", xUnit: "hour", m: [4, 9], b: [80, 100] },
-  { sign: 1, make: (_n, y1, x1, y2, x2) => `A taxi fare grows at a steady rate as the ride goes on. It is $${y1} after ${plural(x1, "mile")} and $${y2} after ${plural(x2, "mile")}.`, rateQ: "What is the rate of change, in dollars per mile?", startQ: () => "What was the fare, in dollars, at the start of the ride?", yUnit: "dollars", xUnit: "mile", m: [2, 3], b: [3, 6] },
+  { sign: 1, make: (_n, y1, x1, y2, x2) => `A plant grows at a constant rate. It is ${y1} centimeters tall after ${plural(x1, "week")} and ${y2} centimeters tall after ${plural(x2, "week")}.`, rateQ: "How many centimeters does it grow each week? (That is the rate of change.)", startQ: () => "How tall was the plant, in centimeters, at the start? (That is the initial value.)", yUnit: "centimeters", xUnit: "week", m: [1, 5], b: [2, 15] },
+  { sign: -1, make: (_n, y1, x1, y2, x2) => `A candle burns down steadily. It is ${y1} centimeters tall after ${plural(x1, "hour")} and ${y2} centimeters tall after ${plural(x2, "hour")}.`, rateQ: "How much does its height change each hour, in centimeters? A drop is negative. (That is the rate of change.)", startQ: () => "How tall was the candle, in centimeters, when it was lit? (That is the initial value.)", yUnit: "centimeters", xUnit: "hour", m: [1, 3], b: [24, 36] },
+  { sign: 1, make: (n, y1, x1, y2, x2) => `${n}'s savings grow at a steady rate. ${n} has $${y1} after ${plural(x1, "week")} and $${y2} after ${plural(x2, "week")}.`, rateQ: "How many dollars does the savings grow each week? (That is the rate of change.)", startQ: (n) => `How many dollars did ${n} have at the start? (That is the initial value.)`, yUnit: "dollars", xUnit: "week", m: [1, 5], b: [2, 12], step: 5 },
+  { sign: -1, make: (_n, y1, x1, y2, x2) => `A tank drains at a constant rate. It holds ${y1} liters after ${plural(x1, "minute")} and ${y2} liters after ${plural(x2, "minute")}.`, rateQ: "How much does the water change each minute, in liters? A drop is negative. (That is the rate of change.)", startQ: () => "How many liters did the tank hold at the start? (That is the initial value.)", yUnit: "liters", xUnit: "minute", m: [1, 4], b: [20, 30], step: 5 },
+  { sign: -1, make: (_n, y1, x1, y2, x2) => `A phone battery runs down at a steady rate. It is at ${y1} percent after ${plural(x1, "hour")} and ${y2} percent after ${plural(x2, "hour")}.`, rateQ: "How much does the level change each hour, in percent? A drop is negative. (That is the rate of change.)", startQ: () => "What was the battery level, in percent, at the start? (That is the initial value.)", yUnit: "percent", xUnit: "hour", m: [4, 9], b: [80, 100] },
+  { sign: 1, make: (_n, y1, x1, y2, x2) => `A taxi fare grows at a steady rate as the ride goes on. It is $${y1} after ${plural(x1, "mile")} and $${y2} after ${plural(x2, "mile")}.`, rateQ: "How many dollars does the fare grow each mile? (That is the rate of change.)", startQ: () => "What was the fare, in dollars, at the start of the ride? (That is the initial value.)", yUnit: "dollars", xUnit: "mile", m: [2, 3], b: [3, 6] },
 ];
 
 /** A story with two readings: the signed rate m, starting value b, and readings at x1 < x2. */
@@ -165,6 +202,60 @@ function changeStory() {
   const y2 = b + m * x2;
   return { c, m, b, x1, x2, y1, y2, n: name() };
 }
+
+/** A steady linear change shown in a table, for rate of change and for writing the equation. */
+const TABLE_LIN: { intro: string; xl: string; yl: string; yv: string; xv: string; eqQ: string; rateQ: string; startQ: string; sign: 1 | -1; m: [number, number]; b: [number, number] }[] = [
+  { intro: "A plant grows at a steady rate.", xl: "Weeks", yl: "Height (cm)", yv: "h", xv: "w", eqQ: "h, the plant's height in centimeters, after w weeks", rateQ: "How many centimeters does it grow each week?", startQ: "How tall was the plant at week 0, before it grew?", sign: 1, m: [1, 5], b: [2, 15] },
+  { intro: "A candle burns down at a steady rate.", xl: "Hours", yl: "Height (cm)", yv: "h", xv: "t", eqQ: "h, the candle's height in centimeters, after t hours", rateQ: "How much does its height change each hour, in centimeters? A drop is negative.", startQ: "How tall was the candle at hour 0, when it was lit?", sign: -1, m: [1, 3], b: [24, 36] },
+  { intro: "A savings jar fills at a steady rate.", xl: "Weeks", yl: "Savings ($)", yv: "s", xv: "w", eqQ: "s, the dollars in the jar, after w weeks", rateQ: "How many dollars go into the jar each week?", startQ: "How many dollars were in the jar at week 0?", sign: 1, m: [2, 10], b: [10, 40] },
+  { intro: "A tank drains at a steady rate.", xl: "Minutes", yl: "Water (liters)", yv: "v", xv: "t", eqQ: "v, the liters left in the tank, after t minutes", rateQ: "How much does the water change each minute, in liters? A drop is negative.", startQ: "How many liters were in the tank at minute 0?", sign: -1, m: [5, 20], b: [100, 200] },
+  { intro: "A phone battery runs down at a steady rate.", xl: "Hours", yl: "Battery (%)", yv: "p", xv: "t", eqQ: "p, the battery percent, after t hours", rateQ: "How much does the battery level change each hour, in percent? A drop is negative.", startQ: "What was the battery level, in percent, at hour 0?", sign: -1, m: [4, 9], b: [80, 100] },
+];
+
+/** A table from one TABLE_LIN context: the rows start at x0 and step by dx, and every y stays above zero. */
+function linTable(c: (typeof TABLE_LIN)[number], x0Min: number, x0Max: number) {
+  for (;;) {
+    const m = c.sign * randInt(c.m[0], c.m[1]);
+    const b = randInt(c.b[0], c.b[1]);
+    const dx = randInt(1, 2);
+    const x0 = randInt(x0Min, x0Max);
+    const x = [0, 1, 2, 3].map((j) => x0 + j * dx);
+    const y = x.map((v) => m * v + b);
+    if (y.every((v) => v > 0)) {
+      const table = promptTable([
+        { label: c.xl, cells: x },
+        { label: c.yl, cells: y },
+      ]);
+      return { m, b, dx, x0, x, y, table };
+    }
+  }
+}
+
+/** Two readings that may be below zero: a diver, an overnight chill, a morning warm-up. */
+const NEG: { lead: string; noun: string; unit: string; xUnit: string; ask: string; m: [number, number]; b: [number, number] }[] = [
+  { lead: "A diver swims down at a steady rate.", noun: "Her elevation", unit: "meters", xUnit: "minute", ask: "By how much does her elevation change each minute? A drop is negative.", m: [-8, -3], b: [0, 4] },
+  { lead: "The temperature drops at a steady rate overnight.", noun: "It", unit: "degrees", xUnit: "hour", ask: "By how much does the temperature change each hour? A drop is negative.", m: [-8, -3], b: [10, 25] },
+  { lead: "The temperature rises at a steady rate in the morning.", noun: "It", unit: "degrees", xUnit: "hour", ask: "By how much does the temperature change each hour?", m: [2, 6], b: [-15, -5] },
+];
+
+/** For each CHANGE context, in the same order: the equation question, and a question about a later time. */
+const EQ_INFO: { y: string; x: string; eqQ: string; at: (x: number) => string; xs: string }[] = [
+  { y: "h", x: "w", eqQ: "h, the plant's height in centimeters, after w weeks", at: (x) => `How tall is the plant, in centimeters, after ${x} weeks?`, xs: "week" },
+  { y: "h", x: "t", eqQ: "h, the candle's height in centimeters, after t hours", at: (x) => `How tall is the candle, in centimeters, after ${x} hours?`, xs: "hour" },
+  { y: "s", x: "w", eqQ: "s, the dollars saved, after w weeks", at: (x) => `How many dollars are saved after ${x} weeks?`, xs: "week" },
+  { y: "v", x: "t", eqQ: "v, the liters in the tank, after t minutes", at: (x) => `How many liters are in the tank after ${x} minutes?`, xs: "minute" },
+  { y: "p", x: "t", eqQ: "p, the battery percent, after t hours", at: (x) => `What is the battery level, in percent, after ${x} hours?`, xs: "hour" },
+  { y: "f", x: "d", eqQ: "f, the fare in dollars, for a ride of d miles", at: (x) => `What is the fare, in dollars, for a ride of ${x} miles?`, xs: "mile" },
+];
+
+/** A start-and-rate story told as one number to find, b: the sentence about the rate, the equation scene, and the unit asked for. */
+const FIND_START: { rate: (m: number) => string; after: (x: number, y: number) => string; eq: string; y: string; x: string; ask: string; sign: 1 | -1; m: [number, number]; b: [number, number]; x1: [number, number] }[] = [
+  { rate: (m) => `A plant grows ${m} centimeters every week.`, after: (x, y) => `After ${x} weeks, it is ${y} centimeters tall.`, eq: "its height is h = MW + b, where b is its height at the start.", y: "h", x: "w", ask: "What is b, in centimeters?", sign: 1, m: [2, 5], b: [3, 15], x1: [2, 6] },
+  { rate: (m) => `A candle burns down ${m} centimeters every hour.`, after: (x, y) => `After ${x} hours, it is ${y} centimeters tall.`, eq: "its height is h = MT + b, where b is its height when lit.", y: "h", x: "t", ask: "What is b, in centimeters?", sign: -1, m: [2, 3], b: [24, 36], x1: [2, 6] },
+  { rate: (m) => `A taxi charges ${m} dollars for every mile, plus a flat starting fee.`, after: (x, y) => `After ${x} miles, the fare is ${y} dollars.`, eq: "the fare is f = MD + b, where b is the starting fee.", y: "f", x: "d", ask: "What is b, in dollars?", sign: 1, m: [2, 4], b: [3, 6], x1: [2, 8] },
+  { rate: (m) => `A savings jar gets ${m} dollars added every week.`, after: (x, y) => `After ${x} weeks, it holds ${y} dollars.`, eq: "the money is s = MW + b, where b is the amount at the start.", y: "s", x: "w", ask: "What is b, in dollars?", sign: 1, m: [5, 15], b: [10, 60], x1: [2, 6] },
+  { rate: (m) => `A tank drains ${m} liters every minute.`, after: (x, y) => `After ${x} minutes, it holds ${y} liters.`, eq: "the water is v = MT + b, where b is the amount at the start.", y: "v", x: "t", ask: "What is b, in liters?", sign: -1, m: [5, 12], b: [120, 300], x1: [2, 8] },
+];
 
 const MEANING: { lead: string; y: string; x: string; where: string; subj: string; money: boolean; unit: string; per: string; startPhrase: string; sign: 1 | -1; m: [number, number]; b: [number, number] }[] = [
   { lead: "A phone plan costs", y: "C", x: "n", where: "C is the total cost in dollars after n months", subj: "The cost", money: true, unit: "", per: "month", startPhrase: "before any months", sign: 1, m: [10, 40], b: [20, 60] },
@@ -238,20 +329,25 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 1) {
         // The constant of proportionality from a table.
-        const half = randInt(0, 3) === 0;
-        const k = half ? pick([1.5, 2.5, 3.5, 0.5]) : randInt(2, 12);
-        const x = xs3([1, 4], half ? 2 : 1);
+        const c = pick(TABLE_K);
+        const half = c.dec && randInt(0, 3) === 0;
+        const k = half ? randInt(c.k[0], c.k[1]) + 0.5 : randInt(c.k[0], c.k[1]);
+        const x = xs3([1, 4], c.step);
         const y = x.map((v) => k * v);
+        const table = promptTable([
+          { label: c.xl, cells: x },
+          { label: c.yl, cells: y.map(fmtNum) },
+        ]);
         return numCard(
-          `The table shows a proportional relationship. x: ${list(x)}. y: ${list(y)}. What is the constant of proportionality k in y = kx?${half ? " Write it as a decimal." : ""}`,
-          "In a proportional table, y ÷ x is the same in every row. That number is k.",
+          `${c.intro} ${table} ${c.q} (That number is the constant of proportionality.)${half ? " Use a decimal." : ""}`,
+          "Divide the second row by the first row. The answer is the same in every column.",
           k,
           [
-            nice(x[0] / y[0]) && trap(x[0] / y[0], "That is x ÷ y. In y = kx, k is y divided by x.", 0),
-            trap(y[0] - x[0], "In a proportional table y is x times k, not x plus something. Divide instead of subtracting.", 0),
-            trap(y[1] - y[0], "That is how much y changes between two rows. Divide it by how much x changes, or divide y by x in one row.", 0),
+            nice(x[0] / y[0]) && trap(x[0] / y[0], "That divides the wrong way. Put the second row on top: amount ÷ count.", 0),
+            trap(y[0] - x[0], "Subtracting does not give the amount for one. Divide the amount by the count.", 0),
+            trap(y[1] - y[0], "That is how much the amount grows between two columns. Divide an amount by its count instead.", 0),
           ],
-          [`k = y ÷ x in any row: ${fmtNum(y[0])} ÷ ${x[0]} = ${fmtNum(k)}`, `check another row: ${fmtNum(y[2])} ÷ ${x[2]} = ${fmtNum(k)}`, `k = ${fmtNum(k)}, so y = ${coef(k)}`]
+          [`one column: ${fmtNum(y[0])} ÷ ${x[0]} = ${fmtNum(k)}`, `check another column: ${fmtNum(y[2])} ÷ ${x[2]} = ${fmtNum(k)}`, `the constant of proportionality is ${fmtNum(k)}`]
         );
       }
       if (kind === 2) {
@@ -263,16 +359,17 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const added = pairs(x, x.map((v) => v + c + k));
         const shifted = pairs(x, x.map((v) => k * v + c));
         const broken = pairs(x, [k * x[0], k * x[1], k * x[2] + randInt(1, 3)]);
+        const w = pick(WHICH_TABLE);
         return mcCard(
-          "Each choice lists the (x, y) pairs from a table. Which table shows a proportional relationship?",
-          "Divide y by x in every pair. A proportional table gives the same answer every time.",
+          `${w.scene} Each choice lists ${w.pair} pairs. Which one fits that rule?`,
+          "Divide the second number by the first in every pair. The right choice gives the same answer every time.",
           right,
           [
-            { value: added, why: "Here y is x plus the same number each time. Adding a fixed amount is not proportional, so check y ÷ x in each pair.", step: 2 },
-            { value: shifted, why: "y goes up by the same amount each step, which makes a line, but the line does not start at 0. Check y ÷ x in each pair.", step: 2 },
+            { value: added, why: "Here the second number is the first plus the same amount each time. That is not a steady rate, so check second ÷ first in each pair.", step: 2 },
+            { value: shifted, why: "It goes up by the same amount each step, but it does not start at 0. Check second ÷ first in each pair.", step: 2 },
             { value: broken, why: "The first two pairs share a ratio, but the last pair does not. Every pair has to match.", step: 1 },
           ],
-          ["a table is proportional when y ÷ x is the same number in every pair", `${right}: every y ÷ x is ${k}`, "in each other table y ÷ x changes from pair to pair, so it is not proportional"]
+          ["a steady rate means the second number ÷ the first is the same in every pair", `${right}: every pair gives ${k}`, "in each other choice the ratio changes from pair to pair"]
         );
       }
       if (kind === 3) {
@@ -338,26 +435,23 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 5) {
         // A missing value in a proportional relationship.
-        const k = randInt(2, 12);
-        const x1 = randInt(2, 8);
-        let x2 = randInt(3, 15);
-        while (x2 === x1) x2 = randInt(3, 15);
+        const c = pick(MISSING);
+        const k = randInt(c.k[0], c.k[1]);
+        const x1 = randInt(c.x[0], c.x[1]);
+        let x2 = randInt(c.x[0] + 1, c.x[1] + 6);
+        while (x2 === x1) x2 = randInt(c.x[0] + 1, c.x[1] + 6);
         const y1 = k * x1;
         const answer = k * x2;
-        const story = randInt(0, 1) === 0;
-        const item = pick(ITEMS);
         return numCard(
-          story
-            ? `${name()} buys ${x1} ${item} for $${y1}. Every one costs the same. How many dollars do ${x2} ${item} cost?`
-            : `y is proportional to x. When x is ${x1}, y is ${y1}. What is y when x is ${x2}?`,
-          story ? `Find the price of one first: ${y1} ÷ ${x1}. Then multiply by ${x2}.` : "Find k = y ÷ x from the pair you know, then multiply the new x by k.",
+          c.make(name(), x1, y1, x2),
+          `Find the amount for one ${c.each} first: ${y1} ÷ ${x1}. Then multiply by ${x2}.`,
           answer,
           [
-            trap(y1 + (x2 - x1), "Adding the change in x treats each step as worth 1. Each step is worth the unit rate.", 1),
+            trap(y1 + (x2 - x1), "Adding the change in count treats each step as worth 1. Each step is worth the amount for one.", 1),
             trap(k, "That is the amount for one. Multiply it by the new count.", 1),
             trap(y1 * x2, `Find the amount for one first. Multiplying ${y1} by ${x2} skips dividing by ${x1}.`, 0),
           ],
-          story ? [`price of one: ${y1} ÷ ${x1} = ${k} dollars`, `${x2} ${item}: ${x2} × ${k} = ${answer} dollars`] : [`k = ${y1} ÷ ${x1} = ${k}, so y = ${k}x`, `y = ${k} × ${x2} = ${answer}`]
+          [`amount for one ${c.each}: ${y1} ÷ ${x1} = ${k} ${c.top}`, `${x2} of them: ${x2} × ${k} = ${answer} ${c.top}`]
         );
       }
       if (kind === 6) {
@@ -379,19 +473,21 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         );
       }
       // The unit rate from a point on the graph.
-      const k = pick([2, 3, 4, 5, 6, 7, 8, 9, 1.5, 2.5, 0.5, 3.5]);
-      const x = Number.isInteger(k) ? randInt(2, 9) : 2 * randInt(1, 5);
+      const g = pick(GRAPH_K);
+      const half = g.dec && randInt(0, 2) === 0;
+      const k = half ? randInt(g.k[0], g.k[1]) + 0.5 : randInt(g.k[0], g.k[1]);
+      const x = half ? 2 * randInt(1, 4) : randInt(2, 6);
       const y = k * x;
       return numCard(
-        `The graph of a proportional relationship is a straight line through (0, 0) and (${x}, ${fmtNum(y)}). What is the unit rate, the value of y when x is 1?${Number.isInteger(k) ? "" : " Write it as a decimal."}`,
-        "On a line through (0, 0), y ÷ x is the same at every point. At x = 1 that ratio is y itself.",
+        `${g.shows} The line goes through (0, 0) and (${x}, ${fmtNum(y)}). ${g.q}${half ? " Write it as a decimal." : ""}`,
+        "On a line through (0, 0), y ÷ x is the same at every point. Divide y by x to get y for 1 of x.",
         k,
         [
-          nice(x / y) && trap(x / y, "That is x ÷ y. The unit rate is y for each 1 of x, so divide y by x.", 0),
-          trap(y - x, "The line multiplies x by the unit rate. Divide y by x instead of subtracting.", 0),
+          nice(x / y) && trap(x / y, "That divides the wrong way. Divide y by x.", 0),
+          trap(y - x, "The line multiplies x by the rate. Divide y by x instead of subtracting.", 0),
           trap(y, `That is y when x is ${x}. Shrink it down to x = 1.`, 1),
         ],
-        [`the unit rate is y ÷ x for any point on the line: ${fmtNum(y)} ÷ ${x}`, `${fmtNum(y)} ÷ ${x} = ${fmtNum(k)}, so the line also goes through (1, ${fmtNum(k)})`]
+        [`y for 1 of x is y ÷ x at any point on the line: ${fmtNum(y)} ÷ ${x}`, `${fmtNum(y)} ÷ ${x} = ${fmtNum(k)}, so the line also goes through (1, ${fmtNum(k)})`]
       );
     }),
 
@@ -399,39 +495,34 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
     fillToCount("pa-rate-of-change", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 7;
       if (kind === 0 || kind === 1) {
-        // A linear table: the rate of change, or the value at x = 0.
-        const m = nzInt(-6, 8);
-        const b = randInt(-8, 20);
-        const dx = randInt(1, 3);
-        const x0 = randInt(1, 4);
-        const x = [0, 1, 2, 3].map((j) => x0 + j * dx);
-        const y = x.map((v) => m * v + b);
+        // A table: the rate of change, or the value at x = 0.
+        const c = pick(TABLE_LIN);
+        const { m, b, dx, x0, x, y, table } = linTable(c, 1, 4);
         const dy = m * dx;
-        const table = `The table shows a linear relationship. x: ${list(x)}. y: ${list(y)}.`;
         if (kind === 0) {
           return numCard(
-            `${table} What is the rate of change?`,
-            "Rate of change = (change in y) ÷ (change in x) between two rows.",
+            `${c.intro} ${table} ${c.rateQ} (That is the rate of change.)`,
+            "Rate of change = (change in the bottom row) ÷ (change in the top row), between two columns.",
             m,
             [
-              dx !== 1 && trap(dy, `That is the change in y for a jump of ${dx} in x. Divide by ${dx} to get the change for each 1.`, 2),
-              trap(-m, "Check the sign: is y going up or down as x goes up?", 0),
-              trap(b, "That is the starting value, y when x is 0. The rate is how much y changes for each 1 that x goes up.", 2),
-              trap(y[0], "That is the first y in the table. The rate is how much y changes, not where it is.", 0),
+              dx !== 1 && trap(dy, `That is the change over ${dx} steps of the top row. Divide by ${dx} to get the change for each 1.`, 2),
+              trap(-m, c.sign < 0 ? "The amount goes down as the top row goes up, so the change is negative." : "The amount goes up as the top row goes up, so the change is positive.", 0),
+              trap(b, "That is the starting value. The rate is how much it changes for each 1 step.", 2),
+              trap(y[0], "That is the first number in the bottom row. The rate is how much it changes, not where it is.", 0),
             ],
-            [`change in y from one row to the next: ${change(y[1], y[0])}`, `change in x: ${x[1]} − ${x[0]} = ${dx}`, `rate of change = ${dy} ÷ ${dx} = ${m}`]
+            [`change in the bottom row: ${change(y[1], y[0])}`, `change in the top row: ${x[1]} − ${x[0]} = ${dx}`, `rate of change = ${dy} ÷ ${dx} = ${m}`]
           );
         }
         return numCard(
-          `${table} What is the initial value, the value of y when x is 0?`,
-          `Find the rate of change first. Then step back from x = ${x0} to x = 0, taking away the rate once for each step.`,
+          `${c.intro} ${table} ${c.startQ} (That is the initial value.)`,
+          `Find the rate of change first. Then step back from ${x0} to 0, taking away the rate once for each step.`,
           b,
           [
-            trap(y[0], `The table starts at x = ${x0}, not at 0. Step back to x = 0.`, 1),
-            trap(m, "That is the rate of change. The initial value is y when x is 0.", 2),
-            trap(y[0] + m * x0, "Going back toward x = 0 undoes the rate, so subtract it, do not add it.", 2),
+            trap(y[0], `The table starts at ${x0}, not at 0. Step back to 0.`, 1),
+            trap(m, "That is the rate of change. The initial value is the amount at 0.", 2),
+            trap(y[0] + m * x0, "Going back toward 0 undoes the rate, so subtract it, do not add it.", 2),
           ],
-          [`rate of change: ${dy} ÷ ${dx} = ${m}`, `from x = ${x0} back to x = 0 is ${plural(x0, "step")} of 1`, `y at x = 0: ${y[0]} − ${par(m)} × ${x0} = ${b}`]
+          [`rate of change: ${dy} ÷ ${dx} = ${m}`, `from ${x0} back to 0 is ${plural(x0, "step")} of 1`, `amount at 0: ${y[0]} − ${par(m)} × ${x0} = ${b}`]
         );
       }
       if (kind === 2 || kind === 3 || kind === 6) {
@@ -469,7 +560,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         }
         // Both numbers at once.
         return mcCard(
-          `${story} Which gives the rate of change, in ${c.yUnit} per ${c.xUnit}, and the initial value?`,
+          `${story} Which gives the rate of change (a drop is negative) and the initial value (the amount at the start)?`,
           "Rate = change in the amount ÷ change in time. Then work back to time 0 for the initial value.",
           `rate of change ${m}, initial value ${b}`,
           [
@@ -517,25 +608,26 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           ]
         );
       }
-      // kind 5: rate of change from two (x, y) values.
-      const m = nzInt(-7, 9);
-      const b = randInt(-10, 15);
-      const x1 = randInt(-3, 4);
-      const x2 = x1 + randInt(2, 6);
+      // kind 5: rate of change from two readings, some below zero.
+      const c = pick(NEG);
+      const m = randInt(c.m[0], c.m[1]);
+      const b = randInt(c.b[0], c.b[1]);
+      const x1 = randInt(1, 3);
+      const x2 = x1 + randInt(2, 4);
       const y1 = m * x1 + b;
       const y2 = m * x2 + b;
       const dy = y2 - y1;
       const dx = x2 - x1;
       return numCard(
-        `A linear relationship has y = ${y1} when x = ${x1}, and y = ${y2} when x = ${x2}. What is the rate of change?`,
-        "Rate of change = (change in y) ÷ (change in x). Subtract in the same order on top and bottom.",
+        `${c.lead} ${c.noun} is ${y1} ${Math.abs(y1) === 1 ? c.unit.replace(/s$/, "") : c.unit} after ${plural(x1, c.xUnit)} and ${y2} ${Math.abs(y2) === 1 ? c.unit.replace(/s$/, "") : c.unit} after ${plural(x2, c.xUnit)}. ${c.ask} (That is the rate of change.)`,
+        "Rate of change = (change in the amount) ÷ (change in time). Subtract in the same order on top and bottom.",
         m,
         [
-          trap(dy, `That is the change in y over ${dx} steps of x. Divide by the change in x.`, 2),
-          trap(-m, "Subtract in the same order on top and bottom, and check whether y goes up or down.", 0),
-          dx % dy === 0 && trap(dx / dy, "That is change in x ÷ change in y. Put the change in y on top.", 2),
+          trap(dy, `That is the change over ${dx} ${c.xUnit}s. Divide by ${dx}.`, 2),
+          trap(-m, "Subtract in the same order on top and bottom, and check whether the amount goes up or down.", 0),
+          dy !== 0 && dx % dy === 0 && trap(dx / dy, "That is the time change ÷ the amount change. Put the change in the amount on top.", 2),
         ],
-        [`change in y: ${change(y2, y1)}`, `change in x: ${change(x2, x1)}`, `rate of change = ${dy} ÷ ${dx} = ${m}`]
+        [`change in ${c.unit}: ${change(y2, y1)}`, `change in time: ${change(x2, x1)}`, `rate of change = ${dy} ÷ ${dx} = ${m} ${c.unit} per ${c.xUnit}`]
       );
     }),
 
@@ -599,84 +691,68 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 1) {
         // Equation from a table.
-        const [p, q] = slopePQ();
-        const b = nzInt(-6, 12);
-        const x0 = randInt(0, 3) * q;
-        const step = q * randInt(1, 2);
-        const x = [0, 1, 2, 3].map((j) => x0 + j * step);
-        const y = x.map((v) => (p * v) / q + b);
-        const dy = y[1] - y[0];
-        const answer = eqText(p, q, b);
-        const m = p / q;
+        const c = pick(TABLE_LIN);
+        const { m, b, dx, x0, x, y, table } = linTable(c, 0, 3);
+        const answer = eqText(m, 1, b, c.yv, c.xv);
+        const dy = m * dx;
         return mcCard(
-          `Which equation matches this table? x: ${list(x)}. y: ${list(y)}.`,
-          "Rate of change = change in y ÷ change in x. Then find y when x is 0, and write y = mx + b.",
+          `${c.intro} ${table} Which equation gives ${c.eqQ}?`,
+          "Rate of change = change in the bottom row ÷ change in the top row. Then find the amount at 0, and write it as rate × time + start.",
           answer,
           [
-            ...(x0 !== 0 ? [{ value: eqText(p, q, y[0]), why: `That uses the first y in the table, where x is ${x0}. The number added on is y when x is 0.`, step: 1 }] : []),
-            ...(step !== 1 ? [{ value: eqText(dy, 1, b), why: `That is the change in y for a jump of ${step} in x. Divide by ${step}.`, step: 0 }] : []),
-            { value: eqText(p, q, -b), why: "Check the sign of the starting value.", step: 1 },
-            ...(Number.isInteger(m) && m !== b ? [{ value: eqText(b, 1, m), why: "The rate goes in front of x and the starting value is added on, not the other way round.", step: 2 }] : []),
-            ...(Math.abs(p) !== q ? [{ value: eqText(q, p, b), why: "Rate of change is change in y ÷ change in x, not x over y.", step: 0 }] : []),
-            { value: eqText(-p, q, b), why: "Check the sign of the rate: does y go up or down as x goes up?", step: 0 },
+            ...(x0 !== 0 ? [{ value: eqText(m, 1, y[0], c.yv, c.xv), why: `That uses the first number in the bottom row, where the top row is ${x0}. The number added on is the amount at 0.`, step: 1 }] : []),
+            ...(dx !== 1 ? [{ value: eqText(dy, 1, b, c.yv, c.xv), why: `That is the change for a jump of ${dx} in the top row. Divide by ${dx}.`, step: 0 }] : []),
+            { value: eqText(m, 1, -b, c.yv, c.xv), why: "Check the sign of the starting amount.", step: 1 },
+            ...(m !== b ? [{ value: eqText(b, 1, m, c.yv, c.xv), why: "The rate goes in front of the letter and the starting amount is added on, not the other way round.", step: 2 }] : []),
+            { value: eqText(-m, 1, b, c.yv, c.xv), why: c.sign < 0 ? "The amount goes down as time goes on, so the rate is negative." : "The amount goes up as time goes on, so the rate is positive.", step: 0 },
           ],
           [
-            `rate of change: ${ratio(y[1], y[0], x[1], x[0])} = ${rateShow(p, q)}`,
-            x0 === 0 ? `when x is 0, y is ${b}, so b = ${b}` : `back to x = 0: ${y[0]} − ${rateText(p, q)} × ${x0} = ${b}, so b = ${b}`,
+            `rate of change: ${ratio(y[1], y[0], x[1], x[0])} = ${m}`,
+            x0 === 0 ? `at 0 the amount is ${b}, so the start is ${b}` : `back to 0: ${y[0]} − ${par(m)} × ${x0} = ${b}, so the start is ${b}`,
             answer,
           ]
         );
       }
       if (kind === 2) {
-        // Equation from two points.
-        const [p, q] = slopePQ();
-        const b = nzInt(-8, 10);
-        const x1 = q * randInt(-2, 3);
-        const x2 = x1 + q * randInt(1, 3);
-        const y1 = (p * x1) / q + b;
-        const y2 = (p * x2) / q + b;
+        // Equation from two readings.
+        const { c, m, b, x1, x2, y1, y2, n } = changeStory();
+        const info = EQ_INFO[CHANGE.indexOf(c)];
         const dy = y2 - y1;
         const dx = x2 - x1;
-        const answer = eqText(p, q, b);
-        const m = p / q;
+        const answer = eqText(m, 1, b, info.y, info.x);
         return mcCard(
-          `A line passes through (${x1}, ${y1}) and (${x2}, ${y2}). Which equation describes the line?`,
-          "Find the rate of change from the two points, then work back to the value of y when x is 0.",
+          `${c.make(n, y1, x1, y2, x2)} Which equation gives ${info.eqQ}?`,
+          "Find the rate of change from the two readings, then work back to the amount at 0.",
           answer,
           [
-            ...(x1 !== 0 ? [{ value: eqText(p, q, y1), why: `That uses y at the point where x is ${x1}. The number added on is y when x is 0.`, step: 1 }] : []),
-            { value: eqText(p, q, -b), why: "Check the sign of the starting value.", step: 1 },
-            ...(Math.abs(p) !== q ? [{ value: eqText(q, p, b), why: "Rate of change is change in y ÷ change in x, not x over y.", step: 0 }] : []),
-            ...(dx !== 1 ? [{ value: eqText(dy, 1, b), why: `That is the change in y over ${dx} steps of x. Divide by ${dx}.`, step: 0 }] : []),
-            ...(Number.isInteger(m) && m !== b ? [{ value: eqText(b, 1, m), why: "The rate goes in front of x and the starting value is added on.", step: 2 }] : []),
-            { value: eqText(-p, q, b), why: "Check the sign of the rate: does y go up or down as x goes up?", step: 0 },
+            { value: eqText(m, 1, y1, info.y, info.x), why: `That uses the reading after ${plural(x1, info.xs)}. The number added on is the amount at 0.`, step: 1 },
+            { value: eqText(m, 1, -b, info.y, info.x), why: "Check the sign of the starting amount.", step: 1 },
+            ...(dx !== 1 ? [{ value: eqText(dy, 1, b, info.y, info.x), why: `That is the change over ${dx} ${info.xs}s. Divide by ${dx}.`, step: 0 }] : []),
+            ...(m !== b ? [{ value: eqText(b, 1, m, info.y, info.x), why: "The rate goes in front of the letter and the starting amount is added on.", step: 2 }] : []),
+            { value: eqText(-m, 1, b, info.y, info.x), why: c.sign < 0 ? "The amount goes down as time goes on, so the rate is negative." : "The amount goes up as time goes on, so the rate is positive.", step: 0 },
           ],
-          [
-            `rate of change: ${ratio(y2, y1, x2, x1)} = ${rateShow(p, q)}`,
-            x1 === 0 ? `the line passes through (0, ${b}), so b = ${b}` : `b = ${y1} − ${rateText(p, q)} × ${par(x1)} = ${b}`,
-            answer,
-          ]
+          [`rate of change: ${ratio(y2, y1, x2, x1)} = ${m}`, `start: ${y1} − ${par(m)} × ${x1} = ${b}`, answer]
         );
       }
       if (kind === 3) {
-        // A missing value on a line.
-        const [p, q] = slopePQ();
-        const b = nzInt(-6, 12);
-        const x1 = q * randInt(0, 3);
-        const x2 = x1 + q * randInt(1, 3);
-        const x3 = x2 + q * randInt(1, 4);
-        const [y1, y2, y3] = [x1, x2, x3].map((v) => (p * v) / q + b);
+        // A later value from two readings.
+        const { c, m, b, x1, x2, y1, y2 } = changeStory();
+        const info = EQ_INFO[CHANGE.indexOf(c)];
+        let x3 = x2 + randInt(1, 4);
+        while (b + m * x3 <= 0 && x3 > x2 + 1) x3 -= 1;
+        if (b + m * x3 <= 0) x3 = x2 + 1;
+        const y3 = b + m * x3;
+        const n = name();
         return numCard(
-          `The points (${x1}, ${y1}), (${x2}, ${y2}) and (${x3}, y) all lie on one line. What is y?`,
-          "Find the rate of change from the first two points. Then move from the second point to the third.",
+          `${c.make(n, y1, x1, y2, x2)} ${info.at(x3)}`,
+          "Find the rate of change from the two readings. Then move from the second reading to the new time.",
           y3,
           [
-            trap(y2 + (y2 - y1), `That adds one more of the same jump in y, but x jumps by ${x3 - x2} this time, not ${x2 - x1}.`, 1),
-            trap(y2 + (x3 - x2), "That treats the rate of change as 1. Multiply the jump in x by the real rate.", 2),
-            trap((p * x3) / q, "That leaves out the starting value. Build up from a point you know.", 2),
-            x3 - x2 !== q && trap(y2 + p / q * q, `That moves only ${q} in x. From x = ${x2} to x = ${x3} is ${x3 - x2}.`, 1),
+            trap(y2 + (y2 - y1), `That adds one more of the same jump, but the time jumps by ${x3 - x2} this time, not ${x2 - x1}.`, 1),
+            trap(y2 + (x3 - x2), "That treats the rate of change as 1. Multiply the jump in time by the real rate.", 2),
+            trap(m * x3, "That leaves out the starting amount. Build up from a reading you know.", 2),
           ],
-          [`rate of change: ${ratio(y2, y1, x2, x1)} = ${rateShow(p, q)}`, `from x = ${x2} to x = ${x3} is ${x3 - x2} more`, `y = ${y2} + ${rateText(p, q)} × ${x3 - x2} = ${y3}`]
+          [`rate of change: ${ratio(y2, y1, x2, x1)} = ${m}`, `from ${x2} to ${x3} is ${x3 - x2} more`, `${y2} + ${par(m)} × ${x3 - x2} = ${y3}`]
         );
       }
       if (kind === 4) {
@@ -694,28 +770,34 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           [a, m * a + b + 1, "Work the right side out carefully: multiply, then add.", 1],
         ];
         return mcCard(
-          `Which point lies on the line y = ${lin(m, b)}?`,
+          `Which point lies on the line y = ${lin(m, b)}? (A point is on the line when its x and y make the equation true.)`,
           "Put each point's x into the equation. The point is on the line when the equation gives its y.",
           answer,
           cands.filter(([x, y]) => !on(x, y)).map(([x, y, why, step]) => ({ value: `(${x}, ${y})`, why, step })),
           [`test each point: put its x into y = ${lin(m, b)}`, `for x = ${a}: y = ${par(m)} × ${a}${b > 0 ? ` + ${b}` : ` − ${-b}`} = ${m * a + b}`, `${answer} matches, so it lies on the line`]
         );
       }
-      // kind 6: find b from the rate and one point.
-      const m = nzInt(-5, 7);
-      const b = randInt(-8, 15);
-      const x1 = randInt(1, 6);
-      const y1 = m * x1 + b;
+      // kind 6: find the starting amount b from the rate and one reading.
+      const c = pick(FIND_START);
+      let mm: number, m: number, b: number, x1: number, y1: number;
+      do {
+        mm = randInt(c.m[0], c.m[1]);
+        m = c.sign * mm;
+        b = randInt(c.b[0], c.b[1]);
+        x1 = randInt(c.x1[0], c.x1[1]);
+        y1 = m * x1 + b;
+      } while (y1 <= 0);
+      const eq = c.eq.replace(/M[WTD]/, coef(m, c.x));
       return numCard(
-        `A line has a rate of change of ${m} and passes through the point (${x1}, ${y1}). In the equation y = ${coef(m)} + b, what is b?`,
-        `Put the point in: ${y1} = ${par(m)} × ${x1} + b. Then solve for b.`,
+        `${c.rate(mm)} ${c.after(x1, y1)} In symbols, ${eq} ${c.ask}`,
+        `Put the reading in: ${y1} = ${par(m)} × ${x1} + b. Then solve for b.`,
         b,
         [
-          x1 !== 1 && trap(y1 - m, `x is ${x1}, so the rate is multiplied by ${x1} before you subtract.`, 1),
-          trap(y1 + m * x1, "To get b alone, subtract the rate times x. Do not add it.", 2),
-          trap(y1, "That is y at the point. b is the value of y when x is 0.", 0),
+          x1 !== 1 && trap(y1 - m, `The time is ${x1}, so the rate is multiplied by ${x1} before you subtract.`, 1),
+          trap(y1 + m * x1, "To get b alone, subtract the rate times the time. Do not add it.", 2),
+          trap(y1, "That is the amount after the time passed. b is the amount at the start.", 0),
         ],
-        [`put in x = ${x1} and y = ${y1}: ${y1} = ${par(m)} × ${x1} + b`, `${y1} = ${m * x1} + b`, `b = ${y1} − ${par(m * x1)} = ${b}`]
+        [`put in the time ${x1} and the amount ${y1}: ${y1} = ${par(m)} × ${x1} + b`, `${y1} = ${m * x1} + b`, `b = ${y1} − ${par(m * x1)} = ${b}`]
       );
     }),
 };

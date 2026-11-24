@@ -42,7 +42,9 @@ export default function checks(h: CheckHelpers): Checks {
   const wholeAnswer = (p: any, want: number) => (Number.isInteger(Math.round(want * 1e9) / 1e9) ? expectAnswer(p, want) : `the answer ${want} is not whole and the prompt gives no rounding`);
 
   return {
-    "pa-dilations": (p) => {
+    "pa-dilations": (raw) => {
+      // Plain-word glosses in brackets and "(0, 0)" after the origin come out before the strict patterns read it.
+      const p = { ...raw, prompt: norm(raw.prompt).replace(/ \(0, 0\)/g, "").replace(/ \([^()]*[a-z]{3}[^()]*\)(?=[ .,:?])/g, "") };
       let m;
       if ((m = p.prompt.match(/^Point ([A-Z])(\(.*?\)) is dilated using the origin as the center and a scale factor of (\S+)\. What are the coordinates of its image ([A-Z])′\?$/))) {
         const a = point(m[2]);
@@ -53,17 +55,17 @@ export default function checks(h: CheckHelpers): Checks {
           return !!b && close(b.x, a.x * k) && close(b.y, a.y * k);
         });
       }
-      if ((m = p.prompt.match(/^A ([a-z]+) has a side that is (\d+(?:\.\d+)?) ([a-z]+) long\. After a dilation, the matching side of the image is (\d+(?:\.\d+)?) ([a-z]+) long\. What is the scale factor of the dilation\?( Write it as a decimal\.)?$/))) {
-        if (m[3] !== m[5]) return "the two lengths use different units";
-        return decimalAnswer(p, Number(m[4]) / Number(m[2]), m[6]);
+      if ((m = p.prompt.match(/^A ([a-z ]+) is (\d+(?:\.\d+)?) ([a-z]+) (wide|tall|long)\. It is resized, and the new copy is (\d+(?:\.\d+)?) ([a-z]+) \4\. What is the scale factor, the number every length is multiplied by\?( Write it as a decimal\.)?$/))) {
+        if (m[3] !== m[6]) return "the two lengths use different units";
+        return decimalAnswer(p, Number(m[5]) / Number(m[2]), m[7]);
       }
-      if ((m = p.prompt.match(/^A ([a-z]+) has a side (\d+) ([a-z]+) long\. The ([a-z]+) is dilated with a scale factor of (\S+)\. How long is the matching side of the image, in ([a-z]+)\?$/))) {
-        if (m[1] !== m[4] || m[3] !== m[6]) return "the shape or unit changes in the prompt";
+      if ((m = p.prompt.match(/^A ([a-z ]+) is (\d+) ([a-z]+) (wide|tall|long)\. It is resized with a scale factor of (\S+)\. How \4 is the new copy, in ([a-z]+)\?$/))) {
+        if (m[3] !== m[6]) return "the unit changes in the prompt";
         return wholeAnswer(p, Number(m[2]) * val(m[5]));
       }
-      if ((m = p.prompt.match(/^A ([a-z]+) is dilated with a scale factor of (\S+)\. How does the image compare with the original ([a-z]+)\?$/))) {
+      if ((m = p.prompt.match(/^A ([a-z ]+) is resized with a scale factor of (\S+)\. How does the new copy compare with the original\?$/))) {
         const k = val(m[2]);
-        if (!Number.isFinite(k) || m[1] !== m[3]) return "could not read the scale factor";
+        if (!Number.isFinite(k)) return "could not read the scale factor";
         const want = k > 1 ? "larger" : k < 1 ? "smaller" : "same";
         return onlyRight(p, (c) => {
           const kind = /larger/.test(c) ? "larger" : /smaller/.test(c) ? "smaller" : /same size/.test(c) ? "same" : "";
@@ -90,7 +92,15 @@ export default function checks(h: CheckHelpers): Checks {
       return "unread";
     },
 
-    "pa-similar-triangles": (p) => {
+    "pa-similar-triangles": (raw) => {
+      // Glosses in brackets and the story lead come out, so a model sail reads as the triangle it is.
+      const p = {
+        ...raw,
+        prompt: norm(raw.prompt)
+          .replace(/ \([^()]*[a-z]{3}[^()]*\)(?=[ .,:?])/g, "")
+          .replace(/^A (?:model sail|small flag|toy roof) ([A-Z]{3}) and (?:real sail|big flag|real roof) ([A-Z]{3}) are similar\. ([A-Z]) matches ([A-Z]), ([A-Z]) matches ([A-Z]), ([A-Z]) matches ([A-Z])\./, "Triangle $1 is similar to triangle $2, with $3 matching $4, $5 matching $6 and $7 matching $8.")
+          .replace(/scale factor from ([A-Z]{3}) to ([A-Z]{3})/, "scale factor from triangle $1 to triangle $2"),
+      };
       let m;
       if ((m = p.prompt.match(/^Triangle ([A-Z]{3}) has angles of (\d+)° and (\d+)°\. Triangle ([A-Z]{3}) has angles of (\d+)° and (\d+)°\. Are the two triangles similar\?$/))) {
         const one = [Number(m[2]), Number(m[3])];
@@ -162,7 +172,17 @@ export default function checks(h: CheckHelpers): Checks {
       return "unread";
     },
 
-    "pa-slope-intro": (p) => {
+    "pa-slope-intro": (raw) => {
+      // Brackets and the trail or ramp story come out, so each card reads as the two-point or rise and run question it is.
+      const things = "hiking trail|zip line|ski run|bike path|wheelchair ramp|roof";
+      const p = {
+        ...raw,
+        prompt: norm(raw.prompt)
+          .replace(/ \([^()]*[a-z]{3}[^()]*\)(?=[ .,:?])/g, "")
+          .replace(new RegExp(`^A (?:${things}), drawn on a grid in meters, passes through (\\(.*?\\)) and (\\(.*?\\))\\. What is its slope\\?`), "What is the slope of the line through $1 and $2?")
+          .replace(new RegExp(`^A (?:${things}), drawn on a grid, passes through (\\(.*?\\)) and (\\(.*?\\))\\. Going from left to right, what does it do\\?$`), "A line passes through $1 and $2. Reading from left to right, what does the line do?")
+          .replace(new RegExp(`^A (?:${things}) goes (\\d+) meters? across and (rises|drops) (\\d+) meters?\\. What is its slope\\?`), (_w, r, v, h) => `Moving from one point on a line to another, you go ${r} units right and ${h} units ${v === "rises" ? "up" : "down"}. What is the slope of the line?`),
+      };
       let m;
       if ((m = p.prompt.match(/^What is the slope of the line through (\(.*?\)) and (\(.*?\))\?( Write it as a decimal\.| Choose the fraction in lowest terms\.)?$/))) {
         const a = point(m[1]);
@@ -176,7 +196,7 @@ export default function checks(h: CheckHelpers): Checks {
         if (m[3] === " Choose the fraction in lowest terms.") return "a typed card that asks to choose";
         return decimalAnswer(p, slope, m[3]);
       }
-      if ((m = p.prompt.match(/^Two slope triangles are drawn on the same straight line, which goes up from left to right\. The first has a vertical side of (\d+) and a horizontal side of (\d+)\. The second has a (horizontal|vertical) side of (\d+)\. How long is its (vertical|horizontal) side\?$/))) {
+      if ((m = p.prompt.match(/^Two slope triangles sit on one rising line\. The first has a vertical side of (\d+) and a horizontal side of (\d+)\. The second has a (horizontal|vertical) side of (\d+)\. How long is its (vertical|horizontal) side\?$/))) {
         if (m[3] === m[5]) return "asks for the side it gives";
         const slope = Number(m[1]) / Number(m[2]);
         return wholeAnswer(p, m[3] === "horizontal" ? Number(m[4]) * slope : Number(m[4]) / slope);

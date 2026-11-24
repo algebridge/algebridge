@@ -50,6 +50,101 @@ import {
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
 
+import { promptTable } from "@/lib/prompt-table";
+
+/**
+ * Everyday situations where something changes at a steady rate. Each one says
+ * what x and y are (with units), gives a table or two readings, and asks the
+ * question a person in that situation would ask: the answer is the slope.
+ */
+interface RateScene {
+  intro: string;
+  xl: string;
+  yl: string;
+  at: (x: number, y: number) => string;
+  ask: string;
+  /** "dollars per week": the thing that changes, then what it changes per. */
+  unit: string;
+  rates: number[];
+  /** Range for y at the start (a falling scene is lifted so y stays positive). */
+  base: [number, number];
+  dx: number[];
+  decimal?: boolean;
+}
+const RATE_SCENES: RateScene[] = [
+  { intro: "Maya is saving up for a bike.", xl: "Weeks", yl: "Savings ($)", at: (x, y) => `After ${x} weeks Maya has saved $${y}.`, ask: "How many dollars does Maya add each week?", unit: "dollars per week", rates: [5, 6, 8, 10, 12, 15, 20], base: [10, 60], dx: [1, 2, 3, 4] },
+  { intro: "A water tank is filling up.", xl: "Minutes", yl: "Water (gallons)", at: (x, y) => `After ${x} minutes the tank holds ${y} gallons.`, ask: "How many gallons does the tank gain each minute?", unit: "gallons per minute", rates: [3, 4, 5, 6, 8, 9, 12], base: [20, 80], dx: [2, 3, 4, 5] },
+  { intro: "A candle is burning down.", xl: "Hours burning", yl: "Height (cm)", at: (x, y) => `After ${x} hours the candle is ${y} cm tall.`, ask: "By how many cm does the candle's height change per hour? (It shrinks: negative.)", unit: "centimeters per hour", rates: [-2, -3, -4, -5, -6], base: [4, 12], dx: [1, 2] },
+  { intro: "A phone battery drains while a video plays.", xl: "Hours of video", yl: "Battery (%)", at: (x, y) => `After ${x} hours of video the battery is at ${y}%.`, ask: "What is the battery's rate of change, in percentage points per hour? (It drains: negative.)", unit: "percentage points per hour", rates: [-5, -6, -8, -10, -12], base: [10, 20], dx: [1, 2] },
+  { intro: "A taxi charges a starting fee plus a price for each mile.", xl: "Ride length (miles)", yl: "Fare ($)", at: (x, y) => `A ${x}-mile taxi ride costs $${y}.`, ask: "How many dollars does each extra mile cost?", unit: "dollars per mile", rates: [2, 3, 4, 5], base: [3, 6], dx: [2, 3, 4, 5] },
+  { intro: "A hiker climbs a steady trail.", xl: "Distance walked (km)", yl: "Height above sea level (m)", at: (x, y) => `After ${x} km the hiker is ${y} meters above sea level.`, ask: "How many meters does the hiker climb for each kilometer?", unit: "meters per kilometer", rates: [20, 30, 40, 50, 60, 80], base: [100, 400], dx: [1, 2, 3] },
+  { intro: "A lemonade stand started the day with some cash in the box.", xl: "Cups sold", yl: "Money in the box ($)", at: (x, y) => `After ${x} cups the stand has $${y} in its cash box.`, ask: "How many dollars does each cup add to the cash box?", unit: "dollars per cup", rates: [1, 2, 3, 4], base: [10, 30], dx: [4, 5, 6, 8, 10] },
+  { intro: "A file is downloading to a laptop.", xl: "Seconds", yl: "Downloaded (MB)", at: (x, y) => `After ${x} seconds, ${y} MB have downloaded.`, ask: "How many megabytes download each second?", unit: "megabytes per second", rates: [2, 3, 4, 5, 6, 8], base: [0, 20], dx: [2, 3, 4, 5] },
+  { intro: "A sunflower is growing in a garden.", xl: "Days", yl: "Height (cm)", at: (x, y) => `On day ${x} the sunflower is ${y} cm tall.`, ask: "How many centimeters does the sunflower grow per day?", unit: "centimeters per day", rates: [1.5, 2.5, 3.5, 4.5], base: [10, 30], dx: [2, 4, 6], decimal: true },
+];
+/** One scene with its numbers: the first x, the step dx, the rate, and the y readings. */
+function rateScene() {
+  const sc = pick(RATE_SCENES);
+  const rate = pick(sc.rates);
+  const dx = pick(sc.dx);
+  const x0 = sc.decimal ? 2 * randInt(1, 3) : randInt(2, 6);
+  // Rising: y = start + rate * x. Falling: the last of four readings is a low base value.
+  const y0 = randInt(sc.base[0], sc.base[1]) + (rate < 0 ? -rate * dx * 3 : rate * x0);
+  const yAt = (k: number) => y0 + rate * dx * k;
+  const xAt = (k: number) => x0 + dx * k;
+  return { sc, rate, dx, x0, y0, xAt, yAt };
+}
+/** A line y = mx + b told as a story: b is the starting amount, m the change per x. The last three fall. */
+interface LineScene {
+  lead: string;
+  ydesc: string;
+  ynoun: string;
+  xdesc: string;
+  xunit: string;
+  xone: string;
+  yfmt: (v: number) => string;
+  m: number[];
+  b: number[];
+  fall?: boolean;
+  full?: number;
+}
+const LINE_SCENES: LineScene[] = [
+  { lead: "A plumber charges a call-out fee plus an hourly rate.", ydesc: "bill in dollars", ynoun: "bill", xdesc: "hours worked", xunit: "hours", xone: "hour", yfmt: (v) => `$${v}`, m: [30, 35, 40, 45, 50, 60], b: [20, 25, 30, 40, 50] },
+  { lead: "A gym charges a joining fee plus a monthly price.", ydesc: "total paid in dollars", ynoun: "total paid", xdesc: "months joined", xunit: "months", xone: "month", yfmt: (v) => `$${v}`, m: [15, 20, 25, 30, 40], b: [20, 25, 30, 40, 50] },
+  { lead: "A phone plan is a flat fee plus a price per gigabyte.", ydesc: "monthly bill in dollars", ynoun: "monthly bill", xdesc: "gigabytes used", xunit: "gigabytes", xone: "gigabyte", yfmt: (v) => `$${v}`, m: [2, 3, 4, 5, 6, 8], b: [15, 20, 25, 30, 35] },
+  { lead: "Snow is falling on a lawn that already has some snow on it.", ydesc: "snow depth in centimeters", ynoun: "snow depth", xdesc: "hours of snowfall", xunit: "hours", xone: "hour", yfmt: (v) => `${v} cm`, m: [2, 3, 4], b: [3, 5, 8, 10, 12] },
+  { lead: "Leo has some money saved and adds the same amount each week.", ydesc: "savings in dollars", ynoun: "savings", xdesc: "weeks from now", xunit: "weeks", xone: "week", yfmt: (v) => `$${v}`, m: [5, 8, 10, 12, 15, 20], b: [10, 20, 30, 40, 50] },
+  { lead: "A pool is draining at a steady rate.", ydesc: "water left in gallons", ynoun: "water left", xdesc: "minutes since draining began", xunit: "minutes", xone: "minute", yfmt: (v) => `${v} gallons`, m: [-20, -25, -40, -50], b: [], fall: true },
+  { lead: "A phone battery starts full and drains at a steady rate.", ydesc: "battery level in percent", ynoun: "battery level", xdesc: "hours of use", xunit: "hours", xone: "hour", yfmt: (v) => `${v}%`, m: [-4, -5, -10, -20], b: [], fall: true, full: 100 },
+  { lead: "A bus card holds some money, and every ride costs the same.", ydesc: "money left in dollars", ynoun: "money left", xdesc: "rides taken", xunit: "rides", xone: "ride", yfmt: (v) => `$${v}`, m: [-2, -3, -4, -5], b: [], fall: true },
+];
+const withPoint = (s: string, x: number, y: number) => s.replace(/\.$/, ` (${x}, ${y}).`);
+/** A table card with the first two columns named as points (so the card can draw them), the intro dropped if it will not fit. */
+const tableAsk = (sc: RateScene, xs: number[], ys: number[], ask: string) => {
+  const table = promptTable([{ label: sc.xl, cells: xs }, { label: sc.yl, cells: ys }]);
+  const tail = `${ask} (The slope of the line through (${xs[0]}, ${ys[0]}) and (${xs[1]}, ${ys[1]}).)`;
+  return `${sc.intro} ${table} ${tail}`.length <= 219 ? `${sc.intro} ${table} ${tail}` : `${table} ${tail}`;
+};
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** What changes and what it changes per, from "dollars per week". */
+const unitParts = (unit: string) => unit.split(" per ") as [string, string];
+/** The three usual slips on a rate card: the whole change, upside down, and a flipped sign. */
+const rateTraps = (sc: RateScene, rate: number, dx: number, dy: number) => [
+  trap(dy, `That is the whole change over ${dx} ${unitParts(sc.unit)[1]}s, not the change for one. Divide it by ${dx}.`, 3),
+  trap(Math.round((dx / dy) * 1000) / 1000, `That is upside down. Put the change in ${unitParts(sc.unit)[0]} on top and the change in ${unitParts(sc.unit)[1]}s on the bottom.`, 3),
+  trap(-rate, "Check the sign: subtract the earlier reading from the later one, on top and on the bottom.", 1),
+];
+/** The shared four-step explanation of a rate card. */
+const rateSteps = (sc: RateScene, x1: number, y1: number, x2: number, y2: number, rate: number) => {
+  const [thing, per] = unitParts(sc.unit);
+  return [
+    `pick two readings: ${per} ${x1} and ${per} ${x2}`,
+    `change in ${thing} = ${y2} − ${y1} = ${y2 - y1}`,
+    `change in ${per}s = ${x2} − ${x1} = ${x2 - x1}`,
+    `${y2 - y1} ÷ ${x2 - x1} = ${fmtNum(rate)} ${sc.unit}`,
+  ].join(" → ");
+};
+
 /** Algebra 1, unit linear-equations-graphs: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
 
@@ -57,7 +152,10 @@ export const generators: Record<string, SkillGenerator> = {
     fillToCount("coordinate-plane", seeds, PROBLEMS_PER_SKILL, (i) => {
       // Points that get used: how far apart, the middle, a reflection, a
       // slide, a rectangle's missing corner and area. A quadrant card warms up.
-      const kind = i % 7;
+      const kind = [0, 1, 2, 3, 4, 5, 6, 1, 2, 4, 5, 6][i % 12];
+      // Four in five of the cards that can be a real place are one: a town map, a drone, a garden.
+      const story = i % 5 !== 0;
+      const [placeA, placeB] = pick([["the library", "the park"], ["Dani's house", "the school"], ["the pier", "the lighthouse"], ["the bakery", "the bus stop"]]);
       if (kind === 1) {
         // Two points on a horizontal or a vertical line: count across zero.
         const across = randInt(0, 1) === 0;
@@ -68,7 +166,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `How far apart are the points ${p} and ${q}?`,
+          prompt: story ? `On a town map, each grid square is 1 block. ${cap(placeA)} is at ${p} and ${placeB} is at ${q}. How many blocks apart are they?` : `How far apart are the points ${p} and ${q}?`,
           hint: `The ${across ? "y" : "x"}-values match, so count along the ${across ? "x" : "y"}-axis: from ${a} up to 0, then on to ${b}.`,
           answer: b - a,
           traps: trapsFor(b - a, [
@@ -93,7 +191,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `What is the midpoint of (${x1}, ${y1}) and (${x2}, ${y2})?`,
+          prompt: story ? `On a town map, each grid square is 1 block. ${cap(placeA)} is at (${x1}, ${y1}) and ${placeB} is at (${x2}, ${y2}). A food truck parks exactly halfway between them. Where is it?` : `What is the midpoint of (${x1}, ${y1}) and (${x2}, ${y2})?`,
           hint: "Average the x-values, and average the y-values: add each pair and divide by 2.",
           answer,
           choices: mcChoices(answer, [`(${my}, ${mx})`, `(${x2 - x1}, ${y2 - y1})`, `(${(x2 - x1) / 2}, ${(y2 - y1) / 2})`, `(${x1 + x2}, ${y1 + y2})`]),
@@ -143,7 +241,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Start at (${x}, ${y}). Move ${moves}. Where do you land?`,
+          prompt: story ? `A drone starts at (${x}, ${y}) on a map grid. It flies ${moves}. Where does it land?` : `Start at (${x}, ${y}). Move ${moves}. Where do you land?`,
           hint: "Right and left change x; up and down change y. Right and up add, left and down subtract.",
           answer,
           choices: mcChoices(answer, [`(${x + dy}, ${y + dx})`, `(${x - dx}, ${y + dy})`, `(${x + dx}, ${y - dy})`, `(${x - dx}, ${y - dy})`]),
@@ -170,7 +268,7 @@ export const generators: Record<string, SkillGenerator> = {
           return {
             id: "",
             type: "numeric",
-            prompt: `Three corners of a rectangle are ${listOf(given)}. What is the rectangle's area?`,
+            prompt: story ? `Three corners of a rectangular garden are ${listOf(given)} on a map where 1 unit is 1 meter. What is the garden's area in square meters?` : `Three corners of a rectangle are ${listOf(given)}. What is the rectangle's area?`,
             hint: "Find the width by counting across from the smaller x to the bigger x, and the height the same way with y. Then multiply.",
             answer: area,
             traps: trapsFor(area, [
@@ -190,7 +288,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Three corners of a rectangle are ${listOf(given)}. What is the fourth corner?`,
+          prompt: story ? `Three corners of a rectangular garden are ${listOf(given)} on a map where 1 unit is 1 meter. Where is the fourth corner?` : `Three corners of a rectangle are ${listOf(given)}. What is the fourth corner?`,
           hint: "A rectangle's sides here run along the grid: the missing corner shares its x with one corner and its y with another.",
           answer,
           choices: mcChoices(answer, [`(${my}, ${mx})`, `(${left + right - mx}, ${top + bottom - my})`, `(${mx}, ${top + bottom - my})`, `(${left + right - mx}, ${my})`]),
@@ -236,7 +334,8 @@ export const generators: Record<string, SkillGenerator> = {
 
   slope: (seeds) =>
     fillToCount("slope", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 7;
+      // 7 in 10 cards are set in a real situation (stories, tables, a ramp).
+      const kind = [0, 3, 2, 3, 1, 7, 3, 2, i % 20 < 10 ? 4 : 5, 3][i % 10];
       /** A subtraction worked out: (5, -2) → "5 − (-2) = 7", (5, 0) → "5". */
       const diff = (a: number, b: number) => (b === 0 ? `${a}` : `${a} − ${par(b)} = ${a - b}`);
       if (kind === 1) {
@@ -284,57 +383,37 @@ export const generators: Record<string, SkillGenerator> = {
         };
       }
       if (kind === 2) {
-        // A table of four points on a line.
-        const x0 = randInt(-4, 3);
-        const dx = randInt(1, 4);
-        const rise = nonZero(-7, 7);
-        const y0 = randInt(-8, 10);
-        const xs = [0, 1, 2, 3].map((k) => x0 + k * dx);
-        const ys = [0, 1, 2, 3].map((k) => y0 + k * rise);
-        const m = rise / dx;
+        // A table of readings from a steady change: the slope is the rate.
+        const { sc, rate, xAt, yAt, dx } = rateScene();
+        const xs = [0, 1, 2, 3].map(xAt);
+        const ys = [0, 1, 2, 3].map(yAt);
+        const ask = `${sc.ask}${sc.decimal ? " Write it as a decimal." : ""}`;
+        const base = `${sc.intro} ${promptTable([{ label: sc.xl, cells: xs }, { label: sc.yl, cells: ys }])} ${ask}`;
+        const [thing, per] = unitParts(sc.unit);
         return {
           id: "",
           type: "numeric",
-          prompt: `A table lists points on a line. When x is ${xs.join(", ")}, y is ${ys.join(", ")}. What is the slope? Give it as a whole number or a fraction.`,
-          hint: "Pick two points from the table. Slope = change in y ÷ change in x.",
-          answer: m,
-          traps: trapsFor(m, [
-            trap(rise, `That is how much y changes each time. x changes by ${dx} each time, so divide by ${dx}.`, 3),
-            trap(dx / rise, "That is run over rise. Slope is the change in y over the change in x.", 3),
-            trap(-m, "Subtract in the same order on top and bottom: later point minus earlier point, both times.", 1),
-          ]),
-          explanation: [
-            `take two points from the table: (${xs[0]}, ${ys[0]}) and (${xs[1]}, ${ys[1]})`,
-            `change in y = ${diff(ys[1], ys[0])}`,
-            `change in x = ${diff(xs[1], xs[0])}`,
-            `slope = ${rise}/${dx}${`${rise}/${dx}` === frac(rise, dx) ? "" : ` = ${frac(rise, dx)}`}`,
-          ].join(" → "),
+          prompt: tableAsk(sc, xs, ys, ask),
+          hint: `Pick two columns. Divide how much the ${thing} changed by how much the ${per}s changed.`,
+          answer: rate,
+          traps: trapsFor(rate, rateTraps(sc, rate, dx, ys[1] - ys[0])),
+          explanation: rateSteps(sc, xs[0], ys[0], xs[1], ys[1], rate),
         };
       }
       if (kind === 3) {
-        // A rate of change in a story.
-        const d1 = randInt(1, 6);
-        const days = pick([2, 4, 5, 6, 8, 10]);
-        const per2 = randInt(1, 9);
-        const h1 = randInt(2, 15);
-        const h2 = h1 + (per2 * days) / 2;
-        const rate = per2 / 2;
+        // Two readings in a story: how fast does it change?
+        const { sc, rate, xAt, yAt, dx } = rateScene();
+        const k = randInt(1, 3);
+        const ask = `${sc.ask}${sc.decimal ? " Write it as a decimal." : ""}`;
+        const [thing, per] = unitParts(sc.unit);
         return {
           id: "",
           type: "numeric",
-          prompt: `A plant was ${fmtNum(h1)} cm tall on day ${d1} and ${fmtNum(h2)} cm tall on day ${d1 + days}. How many centimeters did it grow per day?${Number.isInteger(rate) ? "" : " Write your answer as a decimal."}`,
-          hint: "Growth per day is a slope: change in height ÷ change in days.",
+          prompt: `${withPoint(sc.at(xAt(0), yAt(0)), xAt(0), yAt(0))} ${withPoint(sc.at(xAt(k), yAt(k)), xAt(k), yAt(k))} ${ask}`,
+          hint: `The rate is the slope: how much the ${thing} changed, divided by how much the ${per}s changed.`,
           answer: rate,
-          traps: trapsFor(rate, [
-            trap(h2 - h1, `That is the growth over all ${days} days. Divide by the number of days.`, 2),
-            trap(Math.round((h2 / (d1 + days)) * 100) / 100, "Use the changes: the height gained over the days that passed.", 0),
-            trap(Math.round((days / (h2 - h1)) * 100) / 100, "That is days per centimeter, upside down. Put the change in height on top.", 2),
-          ]),
-          explanation: [
-            `change in height = ${fmtNum(h2)} − ${fmtNum(h1)} = ${fmtNum(h2 - h1)} cm`,
-            `change in days = ${d1 + days} − ${d1} = ${days}`,
-            `${fmtNum(h2 - h1)} ÷ ${days} = ${fmtNum(rate)} cm per day`,
-          ].join(" → "),
+          traps: trapsFor(rate, rateTraps(sc, rate, dx * k, yAt(k) - yAt(0))),
+          explanation: rateSteps(sc, xAt(0), yAt(0), xAt(k), yAt(k), rate),
         };
       }
       if (kind === 4) {
@@ -382,29 +461,27 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `rise = ${less(y2, y1)}${y1 === 0 ? "" : ` = ${y2 - y1}`} → run = ${y2 - y1} ÷ ${par(m)} = ${run} → k = ${x1} + ${par(run)} = ${k}`,
         };
       }
-      if (kind === 6) {
-        // Gas in a tank as the miles go by: a negative rate, as a fraction.
-        const start = randInt(12, 18);
-        const used = randInt(2, 6);
-        const per = pick([20, 24, 25, 28, 30, 32, 35]);
-        const m1 = randInt(0, 3) * 50;
-        const m2 = m1 + used * per;
+      if (kind === 6 || kind === 7) {
+        // Rise over run on something you can stand on: a ramp, a roof, a road.
+        const [what, unit, rise, run] = pick<[string, string, number, number]>([
+          ["A wheelchair ramp", "feet", pick([1, 2, 3]), pick([12, 24, 36])],
+          ["A roof", "feet", pick([4, 5, 6, 8]), 12],
+          ["A mountain road", "meters", pick([20, 30, 40, 50]), pick([100, 200, 400])],
+          ["A skateboard ramp", "feet", pick([2, 3, 4]), pick([6, 8, 10])],
+        ]);
+        const m = rise / run;
         return {
           id: "",
           type: "numeric",
-          prompt: `A car's gas tank held ${start} gallons at mile ${m1} and ${start - used} gallons at mile ${m2}. What is the rate of change of the gas, in gallons per mile? Give it as a fraction.`,
-          hint: "Rate of change = change in gallons ÷ change in miles. The tank is emptying, so the rate is negative.",
-          answer: -1 / per,
-          traps: trapsFor(-1 / per, [
-            trap(1 / per, "The gas goes down as the miles go up, so the rate of change is negative.", 0),
-            trap(-per, "That is miles per gallon, upside down. Gallons go on top: the change in gallons ÷ the change in miles.", 2),
-            trap(-used, `That is the gas used over the whole drive. Divide by the ${used * per} miles driven.`, 2),
+          prompt: `${what} rises ${rise} ${unit} over a horizontal distance of ${run} ${unit}, so on a graph it goes from (0, 0) to (${run}, ${rise}). What is its slope (rise divided by run)? Give it as a whole number or a fraction.`,
+          hint: `Slope is rise over run: how far it goes up, divided by how far it goes across.`,
+          answer: m,
+          traps: trapsFor(m, [
+            trap(run / rise, "That is run over rise, upside down. The rise (how far up) goes on top.", 2),
+            trap(rise, "That is the rise on its own. Divide it by the run.", 2),
+            trap(run, "That is the run. Slope is rise over run: the rise goes on top.", 2),
           ]),
-          explanation: [
-            `change in gas = ${start - used} − ${start} = -${used} gallons`,
-            `change in miles = ${diff(m2, m1)}`,
-            `-${used}/${used * per} = -1/${per} gallon per mile`,
-          ].join(" → "),
+          explanation: [`rise = ${rise} ${unit} (how far up)`, `run = ${run} ${unit} (how far across)`, `slope = ${rise}/${run}${`${rise}/${run}` === frac(rise, run) ? "" : ` = ${frac(rise, run)}`}`].join(" → "),
         };
       }
       const x1 = randInt(-4, 4);
@@ -434,7 +511,89 @@ export const generators: Record<string, SkillGenerator> = {
 
   "graphing-lines": (seeds) =>
     fillToCount("graphing-lines", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 6;
+      // 7 in 10 cards are a real line: a fee plus a price, or something draining. The plain cards fill the rest.
+      const slot = ["P", "A", "B", "E", "P", "C", "D", "A", "P", "B"][i % 10];
+      const kind = (Math.floor(i / 10) * 3 + (i % 10 === 0 ? 0 : i % 10 === 4 ? 1 : 2)) % 6;
+      if (slot !== "P") {
+        const sc = LINE_SCENES[slot === "D" ? randInt(5, LINE_SCENES.length - 1) : randInt(0, LINE_SCENES.length - 1)];
+        const sm = pick(sc.m);
+        const n = randInt(8, 20);
+        const sb = sc.fall ? (sc.full ?? Math.abs(sm) * n) : pick(sc.b);
+        const eq = `y = ${lin(sm, sb)}`;
+        const x = sc.fall ? randInt(1, Math.max(2, Math.floor(sb / Math.abs(sm)) - 1)) : randInt(2, 9);
+        const y = sm * x + sb;
+        const setup = `${sc.lead} The ${sc.ydesc} is ${eq}, where x is the ${sc.xdesc}.`;
+        const common = { id: "", type: "numeric" as const };
+        if (slot === "A") {
+          return {
+            ...common,
+            prompt: `${setup} What is the ${sc.ynoun} ${/bill|total paid/.test(sc.ynoun) ? "for" : "after"} ${x} ${x === 1 ? sc.xone : sc.xunit}?`,
+            hint: `Put x = ${x} into ${eq}: multiply first, then add the start.`,
+            answer: y,
+            traps: trapsFor(y, [
+              trap(sm * x, "That is only the part that changes with x. The start (the number added on its own) counts too.", 2),
+              trap((sm + sb) * x, "Only the x term is multiplied by x. The start is added once.", 1),
+              trap(sm + sb + x, "x is multiplied by the number in front of it, not added.", 1),
+            ]),
+            explanation: [`put x = ${x} into ${eq}`, `multiply first: ${sm} × ${x} = ${sm * x}`, `add the start: ${sm * x} + ${sb} = ${y}`].join(" → "),
+          };
+        }
+        if (slot === "B") {
+          return {
+            ...common,
+            prompt: `${setup} The ${sc.ynoun} is ${sc.yfmt(y)}. How many ${sc.xunit} is that?`,
+            hint: `Put y = ${y} into ${eq}, then undo the start and the multiplying.`,
+            answer: x,
+            traps: trapsFor(x, [
+              trap(y / sm, `Take away the start, ${sb}, before dividing by ${sm}.`, 1),
+              trap(y - sb, `That is the part that comes from x. Divide it by ${sm} to get x.`, 2),
+              trap((y + sb) / sm, `The start is added in the equation, so take it away: subtract ${sb}, do not add it.`, 1),
+            ]),
+            explanation: [`${y} = ${sm}x + ${sb}`, `take away the start: ${y} − ${sb} = ${y - sb}, so ${sm}x = ${y - sb}`, `divide by ${sm}: x = ${y - sb} ÷ ${par(sm)} = ${x}`].join(" → "),
+          };
+        }
+        if (slot === "C") {
+          return {
+            ...common,
+            prompt: `${setup} What is the ${sc.ynoun} when x is 0? (That is the y-intercept.)`,
+            hint: "When x is 0, the x term disappears.",
+            answer: sb,
+            traps: trapsFor(sb, [
+              trap(sm, "That is the slope, how much the value changes for each x. The y-intercept is the number added on its own.", 1),
+              trap(sm + sb, "x is 0, so the x term is 0, not added.", 1),
+              trap(-sb, "Keep the sign as the equation shows it.", 2),
+            ]),
+            explanation: [`put x = 0 into ${eq}`, `${sm} × 0 = 0`, `y = 0 + ${sb} = ${sb}`].join(" → "),
+          };
+        }
+        if (slot === "D") {
+          const stop = Math.abs(sb / sm);
+          return {
+            ...common,
+            prompt: `${setup} After how many ${sc.xunit} is the ${sc.ynoun} 0? (That number is the x-intercept.)`,
+            hint: `Set y = 0 in ${eq} and solve for x.`,
+            answer: stop,
+            traps: trapsFor(stop, [
+              trap(sb, "That is the y-intercept, the value at the start. Set y = 0 and solve for x.", 0),
+              trap(sb * Math.abs(sm), "To undo the multiplying by x, divide, do not multiply.", 2),
+              trap(-stop, "Time cannot be negative here: divide the start by the rate and keep the sign that makes sense.", 2),
+            ]),
+            explanation: [`set y = 0: 0 = ${sm}x + ${sb}`, `take away the start: ${-sb} = ${sm}x`, `divide by ${par(sm)}: x = ${-sb} ÷ ${par(sm)} = ${stop}`].join(" → "),
+          };
+        }
+        return {
+          ...common,
+          prompt: `${setup} How much does the ${sc.ynoun} change per extra ${sc.xone}? (That is the slope.)`,
+          hint: "In y = mx + b, the number multiplying x is the slope.",
+          answer: sm,
+          traps: trapsFor(sm, [
+            trap(sb, "That is the starting amount (the y-intercept), not how much it changes for each x.", 0),
+            trap(-sm, "Keep the sign of the number in front of x: it tells whether the value goes up or down.", 1),
+            trap(sm + sb, "Those are two different numbers: the slope is just the one multiplying x.", 0),
+          ]),
+          explanation: ["in y = mx + b, the number multiplying x is the slope", `here that number is ${sm}`, `so the ${sc.ynoun} changes by ${sm} for each extra ${sc.xone}`].join(" → "),
+        };
+      }
       const m = nonZero(-4, 4);
       const b = randInt(-6, 6);
       if (kind === 0) {
@@ -585,7 +744,57 @@ export const generators: Record<string, SkillGenerator> = {
 
   intercepts: (seeds) =>
     fillToCount("intercepts", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 4;
+      // 7 in 10 cards are a real situation: a budget (the intercepts are "all of one thing") or something that runs down.
+      const slot = ["R1x", "P", "R1y", "R2", "P", "R1x", "R2", "P", "R1y", "R2"][i % 10];
+      const kind = (Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) % 4;
+      if (slot === "R1x" || slot === "R1y") {
+        const [who, xn, yn] = pick([["A family", "adult tickets", "kid tickets"], ["A club", "T-shirts", "caps"], ["A class", "notebooks", "pens"], ["A team", "water bottles", "snack packs"]]);
+        const pa = pick([2, 3, 4, 5, 6, 8, 9, 10, 12]);
+        const pb = pick([2, 3, 4, 5, 6, 8, 9, 10, 12].filter((v) => v !== pa));
+        const unit = lcm(pa, pb);
+        const total = unit * randInt(Math.ceil(24 / unit), Math.max(2, Math.floor(80 / unit)));
+        const [xi, yi] = [total / pa, total / pb];
+        const askX = slot === "R1x";
+        const answer = askX ? xi : yi;
+        const other = askX ? yi : xi;
+        const [mine, none, price] = askX ? [xn, yn, pa] : [yn, xn, pb];
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `${who} spends exactly $${total} on ${xn} (x, $${pa} each) and ${yn} (y, $${pb} each), so ${pa}x + ${pb}y = ${total}. With no ${none}, how many ${mine}? (That is the ${askX ? "x" : "y"}-intercept.)`,
+          hint: `No ${none} means ${askX ? "y" : "x"} = 0. What is left is ${price} times the number of ${mine}.`,
+          answer,
+          traps: trapsFor(answer, [
+            trap(other, `That is how many ${none} the money buys when nothing else is bought: the other intercept.`, 0),
+            trap(total, `That is the money, not the number of ${mine}. Divide it by the price, $${price}.`, 2),
+            trap(Math.round((total / (pa + pb)) * 100) / 100, `With no ${none}, only the ${mine} cost anything, so divide by $${price} alone.`, 1),
+          ]),
+          explanation: [`no ${none} means ${askX ? "y" : "x"} = 0`, `${askX ? pa : pb}${askX ? "x" : "y"} = ${total}`, `${askX ? "x" : "y"} = ${total} ÷ ${price} = ${answer}`].join(" → "),
+        };
+      }
+      if (slot === "R2") {
+        const [thing, yu, xu, xone, rates, spans] = pick<[string, string, string, string, number[], number[]]>([
+          ["A candle", "cm", "hours", "hour", [2, 3, 4, 5, 6], [4, 5, 6, 8, 10]],
+          ["A pool", "gallons", "minutes", "minute", [20, 25, 30, 40, 50], [5, 8, 10, 12]],
+          ["A gift card", "dollars", "weeks", "week", [5, 8, 10, 12], [3, 4, 5, 6, 8]],
+        ]);
+        const rate = pick(rates);
+        const span = pick(spans);
+        const top = rate * span;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `${thing} starts at ${top} ${yu} and is down to 0 after ${span} ${xu}. Its graph crosses the y-axis at (0, ${top}) and the x-axis at (${span}, 0). What is its slope, in ${yu} per ${xone}? (It drops, so it is negative.)`,
+          hint: "The two crossing points are two points on the line. Slope = change in y ÷ change in x.",
+          answer: -rate,
+          traps: trapsFor(-rate, [
+            trap(rate, "The line goes down as x grows, so the slope is negative.", 3),
+            trap(-span / top, `That is upside down. The change in ${yu} goes on top.`, 3),
+            trap(-top, `That is the starting amount (the y-intercept), not the change per ${xone}.`, 3),
+          ]),
+          explanation: [`the two points are (0, ${top}) and (${span}, 0)`, `change in ${yu}: from ${top} down to 0 is ${-top}`, `change in ${xu}: from 0 to ${span} is ${span}`, `slope = ${-top} ÷ ${span} = ${-rate} ${yu} per ${xone}`].join(" → "),
+        };
+      }
       const k = nonZero(-8, 8);
       if (kind === 2) {
         // The triangle a line cuts off with the two axes.

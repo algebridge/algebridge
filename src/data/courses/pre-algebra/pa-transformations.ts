@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "pa-transformations-p1",
           type: "multiple-choice",
-          prompt: "Point A at (4, -3) is reflected over the y-axis. Where is its image A′?",
+          prompt: "Point A at (4, -3) is reflected (flipped) over the y-axis. Where is its image A′ (the point after the move)?",
           hint: "Over the y-axis, y stays and x changes sign.",
           answer: "(-4, -3)",
           choices: ["(-4, -3)", "(4, 3)", "(-4, 3)", "(-3, 4)"],
@@ -35,7 +35,7 @@ export const unit: Unit = {
         {
           id: "pa-transformations-p2",
           type: "numeric",
-          prompt: "Point B at (2, 5) is rotated 90° counterclockwise about the origin. What is the x-coordinate of its image B′?",
+          prompt: "Point B at (2, 5) is rotated (turned) 90° counterclockwise about the origin (0, 0). What is the x-coordinate of its image B′ (the point after the move)?",
           hint: "Find the whole image point first. 90° counterclockwise sends (x, y) to (-y, x).",
           answer: -5,
           traps: [
@@ -57,7 +57,7 @@ export const unit: Unit = {
         {
           id: "pa-transformations-p3",
           type: "numeric",
-          prompt: "Lines m and n are parallel, and a transversal crosses both. Angle 3 and angle 6 are alternate interior angles. Angle 3 measures 72°. What is the measure of angle 6?",
+          prompt: "Oak and Pine Streets are parallel. Elm Road crosses both (a transversal). Angles 3 and 6 are alternate interior angles: between the streets, on opposite sides of Elm. Angle 3 is 72°. What is angle 6?",
           hint: "With parallel lines, alternate interior angles are equal.",
           answer: 72,
           traps: [
@@ -69,7 +69,7 @@ export const unit: Unit = {
         {
           id: "pa-transformations-p4",
           type: "numeric",
-          prompt: "Two angles are a linear pair, side by side on a straight line. One measures (3x + 20)° and the other measures (2x + 10)°. Find x.",
+          prompt: "Two angles are a linear pair (side by side on a straight line). One measures (3x + 20)° and the other measures (2x + 10)°. Find x.",
           hint: "These two angles add to 180°. Add the expressions, set the sum equal to 180, and solve.",
           answer: 30,
           traps: [
@@ -92,7 +92,7 @@ export const unit: Unit = {
         {
           id: "pa-transformations-p5",
           type: "numeric",
-          prompt: "A triangle has two angles that measure 48° and 67°. What does its third angle measure?",
+          prompt: "A triangular sail has two corners that measure 48° and 67°. What does its third corner measure?",
           hint: "The three angles inside any triangle add to 180°.",
           answer: 65,
           traps: [
@@ -104,7 +104,7 @@ export const unit: Unit = {
         {
           id: "pa-transformations-p6",
           type: "multiple-choice",
-          prompt: "A triangle has one angle of 64°. Which pair could be its other two angles?",
+          prompt: "A triangular pennant has one corner of 64°. Which pair could be its other two corners?",
           hint: "All three angles add to 180°. Find what the other two must add to, then check each pair.",
           answer: "50° and 66°",
           choices: ["50° and 66°", "64° and 116°", "50° and 76°", "40° and 66°"],

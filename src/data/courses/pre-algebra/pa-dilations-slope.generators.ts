@@ -83,6 +83,18 @@ const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "M", "N", "P"
 const SHAPES = ["triangle", "rectangle", "square", "trapezoid", "parallelogram", "pentagon", "hexagon"] as const;
 const UNITS = ["cm", "inches", "units", "mm", "feet"] as const;
 
+/** Things people resize on purpose, with a side that has a natural word and sensible units. */
+const THINGS = [
+  { name: "photo", dim: "wide", units: ["cm", "inches"] },
+  { name: "school logo", dim: "tall", units: ["cm", "inches"] },
+  { name: "sticker", dim: "wide", units: ["mm", "cm"] },
+  { name: "drawing", dim: "long", units: ["cm", "inches"] },
+] as const;
+function aThing() {
+  const t = pick(THINGS);
+  return { name: t.name as string, dim: t.dim as string, unit: pick(t.units) as string };
+}
+
 /** Fraction scale factors as [numerator, denominator]. */
 const FRACTION_FACTORS: [number, number][] = [
   [1, 2],
@@ -132,7 +144,7 @@ function dilatePoint(fractional: boolean): PracticeProblem {
   wrong.push({ value: pt(X, y), why: "Both coordinates are multiplied by the scale factor, not just x.", step: 2 });
   wrong.push({ value: pt(Y, X), why: "Keep the order of the coordinates: x first, then y.", step: 3 });
   return mcCard(
-    `Point ${L}${pt(x, y)} is dilated using the origin as the center and a scale factor of ${kText}. What are the coordinates of its image ${L}′?`,
+    `Point ${L}${pt(x, y)} is dilated using the origin (0, 0) as the center and a scale factor of ${kText} (every distance from the center is multiplied by ${kText}). What are the coordinates of its image ${L}′ (the new point)?`,
     `With the origin as the center, multiply each coordinate by ${kText}.`,
     answer,
     wrong,
@@ -145,20 +157,19 @@ function scaleFromSides(): PracticeProblem {
   const d = denomOf(k);
   const L = d * randInt(1, Math.max(1, Math.floor(24 / d)));
   const M = r4(L * k);
-  const shape = pick(SHAPES);
-  const unit = pick(UNITS);
+  const { name, dim, unit } = aThing();
   const note = Number.isInteger(k) ? "" : " Write it as a decimal.";
   const steps = [
-    "scale factor = image length ÷ original length",
+    "scale factor = new length ÷ original length",
     `${fmtNum(M)} ÷ ${L} = ${fmtNum(k)}`,
-    k > 1 ? `${fmtNum(k)} is greater than 1, and the image side is longer, so it fits` : `${fmtNum(k)} is less than 1, and the image side is shorter, so it fits`,
+    k > 1 ? `${fmtNum(k)} is greater than 1, and the new side is longer, so it fits` : `${fmtNum(k)} is less than 1, and the new side is shorter, so it fits`,
   ];
   return numCard(
-    `A ${shape} has a side that is ${L} ${unit} long. After a dilation, the matching side of the image is ${fmtNum(M)} ${unit} long. What is the scale factor of the dilation?${note}`,
-    "Divide the image's side by the original side: new ÷ old.",
+    `A ${name} is ${L} ${unit} ${dim}. It is resized (a dilation), and the new copy is ${fmtNum(M)} ${unit} ${dim}. What is the scale factor, the number every length is multiplied by?${note}`,
+    "Divide the new copy's size by the original size: new ÷ old.",
     k,
     [
-      trap(r4(L / M), "Divide the image's length by the original length, not the other way round.", 0),
+      trap(r4(L / M), "Divide the new length by the original length, not the other way round.", 0),
       trap(r4(M - L), "A dilation multiplies lengths. The scale factor is a quotient, not a difference.", 0),
     ],
     steps
@@ -173,15 +184,14 @@ function imageLength(): PracticeProblem {
   const d = useFraction ? b : denomOf(k);
   const L = d * randInt(2, Math.max(2, Math.floor(30 / d)));
   const ans = r4(L * k);
-  const shape = pick(SHAPES);
-  const unit = pick(UNITS);
+  const { name, dim, unit } = aThing();
   const steps = [
-    "every length in the image is the original length times the scale factor",
+    "every length in the copy is the original length times the scale factor",
     useFraction ? `${L} × ${kText} = ${L} ÷ ${b} × ${a}` : `${L} × ${kText}`,
     `= ${fmtNum(ans)} ${unit}`,
   ];
   return numCard(
-    `A ${shape} has a side ${L} ${unit} long. The ${shape} is dilated with a scale factor of ${kText}. How long is the matching side of the image, in ${unit}?`,
+    `A ${name} is ${L} ${unit} ${dim}. It is resized with a scale factor of ${kText} (every length is multiplied by ${kText}). How ${dim} is the new copy, in ${unit}?`,
     `Multiply the side length by the scale factor ${kText}.`,
     ans,
     [
@@ -193,9 +203,9 @@ function imageLength(): PracticeProblem {
   );
 }
 
-const BIG = "The image is larger (an enlargement).";
-const SMALL = "The image is smaller (a reduction).";
-const SAME = "The image is the same size.";
+const BIG = "The copy is larger (an enlargement).";
+const SMALL = "The copy is smaller (a reduction).";
+const SAME = "The copy is the same size.";
 
 function enlargeOrReduce(): PracticeProblem {
   const r = randInt(0, 9);
@@ -208,16 +218,16 @@ function enlargeOrReduce(): PracticeProblem {
     k = randInt(0, 2) === 0 ? randInt(2, 6) : pick(DECIMAL_FACTORS);
     kText = fmtNum(k);
   }
-  const shape = pick(SHAPES);
+  const { name } = aThing();
   const answer = k > 1 ? BIG : k < 1 ? SMALL : SAME;
   const cmp = k > 1 ? "greater than 1" : k < 1 ? "less than 1" : "exactly 1";
   const steps = [
     `compare the scale factor ${kText} with 1`,
     `${kText} is ${cmp}`,
-    k > 1 ? "multiplying every length by a number greater than 1 makes it longer, so the image is an enlargement" : k < 1 ? "multiplying every length by a number less than 1 makes it shorter, so the image is a reduction" : "multiplying every length by 1 leaves it the same, so the image is the same size",
+    k > 1 ? "multiplying every length by a number greater than 1 makes it longer, so the copy is an enlargement" : k < 1 ? "multiplying every length by a number less than 1 makes it shorter, so the copy is a reduction" : "multiplying every length by 1 leaves it the same, so the copy is the same size",
   ];
   return mcCard(
-    `A ${shape} is dilated with a scale factor of ${kText}. How does the image compare with the original ${shape}?`,
+    `A ${name} is resized (a dilation) with a scale factor of ${kText} (the number every length is multiplied by). How does the new copy compare with the original?`,
     "Compare the scale factor with 1: more than 1 stretches, less than 1 shrinks.",
     answer,
     [
@@ -244,7 +254,7 @@ function scaleFromPoints(): PracticeProblem {
     `y: ${fmtNum(Y)} ÷ ${par(y)} = ${fmtNum(k)}, the same, so the scale factor is ${fmtNum(k)}`,
   ];
   return numCard(
-    `A dilation with its center at the origin takes point ${L}${pt(x, y)} to ${L}′${pt(X, Y)}. What is the scale factor?${note}`,
+    `A dilation with its center at the origin (0, 0) takes point ${L}${pt(x, y)} to ${L}′${pt(X, Y)}. What is the scale factor (the number each coordinate is multiplied by)?${note}`,
     "Divide a coordinate of the image by the matching coordinate of the original point.",
     k,
     [
@@ -272,7 +282,7 @@ function preimage(): PracticeProblem {
     `${L} = ${answer}`,
   ];
   return mcCard(
-    `A dilation with its center at the origin and a scale factor of ${kText} takes point ${L} to ${L}′${pt(X, Y)}. What are the coordinates of ${L}?`,
+    `A dilation with its center at the origin (0, 0) and a scale factor of ${kText} (each coordinate is multiplied by ${kText}) takes point ${L} to ${L}′${pt(X, Y)}. What are the coordinates of ${L}?`,
     `${L}′ is ${L} with its coordinates multiplied by ${kText}. Work backwards by dividing.`,
     answer,
     [
@@ -333,7 +343,7 @@ function aaSimilar(): PracticeProblem {
     similar ? "all three angles match, so the triangles are similar (two matching angles are enough)" : "the angles do not all match, so the triangles are not similar",
   ];
   return mcCard(
-    `Triangle ${T1} has angles of ${a}° and ${b}°. Triangle ${T2} has angles of ${u}° and ${v}°. Are the two triangles similar?`,
+    `Triangle ${T1} has angles of ${a}° and ${b}°. Triangle ${T2} has angles of ${u}° and ${v}°. Are the two triangles similar (the same shape, maybe a different size)?`,
     "The angles in a triangle add to 180°. Find each third angle, then compare the full sets of angles.",
     similar ? YES : NO,
     [
@@ -344,6 +354,13 @@ function aaSimilar(): PracticeProblem {
     ],
     steps
   );
+}
+
+const SCENE_PAIRS = [["model sail", "real sail"], ["small flag", "big flag"], ["toy roof", "real roof"]] as const;
+/** "A model sail ABC and the real sail DEF are similar triangles (...), with A matching D, ...". */
+function simLead(t1: string, t2: string): string {
+  const [a, b] = pick(SCENE_PAIRS);
+  return `A ${a} ${t1} and ${b} ${t2} are similar (same shape). ${t1[0]} matches ${t2[0]}, ${t1[1]} matches ${t2[1]}, ${t1[2]} matches ${t2[2]}.`;
 }
 
 function matchText(t1: string, t2: string): string {
@@ -372,7 +389,7 @@ function missingAngle(): PracticeProblem {
           `so angle ${T2[kIdx]} = ${ans}°`,
         ];
   return numCard(
-    `Triangle ${T1} is similar to triangle ${T2}, ${matchText(T1, T2)}. Angle ${T1[i]} is ${angles[i]}° and angle ${T1[j]} is ${angles[j]}°. What is the measure of angle ${T2[kIdx]}, in degrees?`,
+    `${simLead(T1, T2)} Angle ${T1[i]} is ${angles[i]}° and angle ${T1[j]} is ${angles[j]}°. What is the measure of angle ${T2[kIdx]}, in degrees?`,
     `Angle ${T2[kIdx]} matches angle ${T1[kIdx]}. Matching angles of similar triangles are equal, and the three angles of a triangle add to 180°.`,
     ans,
     [
@@ -418,7 +435,7 @@ function missingSide(): PracticeProblem {
     `= ${ans}`,
   ];
   return numCard(
-    `Triangle ${T1} is similar to triangle ${T2}, ${matchText(T1, T2)}. ${side(T1, i)} = ${s1}, ${side(T1, j)} = ${s2} and ${side(T2, i)} = ${t1}. What is ${side(T2, j)}?`,
+    `${simLead(T1, T2)} ${side(T1, i)} = ${s1}, ${side(T1, j)} = ${s2} and ${side(T2, i)} = ${t1}. What is ${side(T2, j)}?`,
     `Find the scale factor from a pair of matching sides, ${side(T2, i)} ÷ ${side(T1, i)}, then multiply ${side(T1, j)} by it.`,
     ans,
     [
@@ -498,7 +515,7 @@ function triangleScale(): PracticeProblem {
   const i = randInt(0, 2);
   const note = Number.isInteger(k) ? "" : " Write it as a decimal.";
   return numCard(
-    `Triangle ${T1} is similar to triangle ${T2}, ${matchText(T1, T2)}. ${side(T1, i)} = ${s} and ${side(T2, i)} = ${fmtNum(t)}. What is the scale factor from triangle ${T1} to triangle ${T2}?${note}`,
+    `${simLead(T1, T2)} ${side(T1, i)} = ${s} and ${side(T2, i)} = ${fmtNum(t)}. What is the scale factor from ${T1} to ${T2} (what each side is multiplied by)?${note}`,
     `Divide the side of ${T2} by its matching side in ${T1}.`,
     k,
     [
@@ -552,6 +569,14 @@ function parallelInside(): PracticeProblem {
 /* ── pa-slope-intro ───────────────────────────────────────────────────── */
 
 /** Two points a run dx and a rise dy apart, no zero coordinates, sometimes listed right to left. */
+const PATHS = ["hiking trail", "zip line", "ski run", "bike path"] as const;
+const CLIMBS = ["hiking trail", "bike path", "wheelchair ramp", "roof"] as const;
+const DROPS = ["zip line", "ski run", "hiking trail", "bike path"] as const;
+/** The slope question as a path on a grid: the two points stay in the prompt, with what slope means here. */
+function pathAsk(p: [number, number], q: [number, number], tail = ""): string {
+  return `A ${pick(PATHS)}, drawn on a grid in meters, passes through ${pt(...p)} and ${pt(...q)}. What is its slope (meters up for each meter across, negative if it goes down)?${tail}`;
+}
+
 function twoPoints(dx: number, dy: number): { p: [number, number]; q: [number, number] } | null {
   for (let tries = 0; tries < 30; tries++) {
     const x1 = nz(8);
@@ -579,7 +604,7 @@ function slopeWhole(): PracticeProblem {
   const dy = q[1] - p[1];
   const dx = q[0] - p[0];
   return numCard(
-    `What is the slope of the line through ${pt(...p)} and ${pt(...q)}?`,
+    pathAsk(p, q),
     "Slope is rise over run: the change in y divided by the change in x, subtracting in the same order both times.",
     m,
     [
@@ -606,7 +631,7 @@ function slopeFraction(): PracticeProblem {
   const dx = q[0] - p[0];
   const answer = frac(dy, dx);
   return mcCard(
-    `What is the slope of the line through ${pt(...p)} and ${pt(...q)}? Choose the fraction in lowest terms.`,
+    pathAsk(p, q, " Choose the fraction in lowest terms."),
     "Slope is rise over run: the change in y divided by the change in x. Then simplify the fraction.",
     answer,
     [
@@ -630,7 +655,7 @@ function slopeDecimal(): PracticeProblem {
   const dy = q[1] - p[1];
   const dx = q[0] - p[0];
   return numCard(
-    `What is the slope of the line through ${pt(...p)} and ${pt(...q)}? Write it as a decimal.`,
+    pathAsk(p, q, " Write it as a decimal."),
     "Find the change in y and the change in x in the same order, then divide: rise ÷ run.",
     m,
     [
@@ -652,7 +677,7 @@ function slopeTriangles(): PracticeProblem {
   let c2 = randInt(2, 6);
   if (c2 === c1) c2 += 1;
   const [r1, u1, r2, u2] = [num * c1, den * c1, num * c2, den * c2];
-  const lead = `Two slope triangles are drawn on the same straight line, which goes up from left to right. The first has a vertical side of ${r1} and a horizontal side of ${u1}.`;
+  const lead = `Two slope triangles (right triangles) sit on one rising line. The first has a vertical side of ${r1} and a horizontal side of ${u1}.`;
   const sim = "slope triangles on one line are similar, so vertical side ÷ horizontal side is the same for both";
   if (randInt(0, 1) === 0) {
     return numCard(
@@ -698,7 +723,7 @@ function missingCoordinate(): PracticeProblem {
   const dy = (num * dx) / den;
   const ans = y1 + dy;
   return numCard(
-    `A line has a slope of ${mText} and passes through ${pt(x1, y1)}. The point (${x2}, y) is also on the line. What is y?`,
+    `A line has a slope of ${mText} (how steep it is: rise ÷ run) and passes through ${pt(x1, y1)}. The point (${x2}, y) is also on the line. What is y?`,
     "Find the run from the first point to the second, then rise = slope × run. Add the rise to the first y.",
     ans,
     [
@@ -724,7 +749,7 @@ function slopeDirection(): PracticeProblem {
   const right = p[0] < q[0] ? q : p;
   const answer = dy > 0 ? UP : dy < 0 ? DOWN : FLAT;
   return mcCard(
-    `A line passes through ${pt(...p)} and ${pt(...q)}. Reading from left to right, what does the line do?`,
+    `A ${pick(PATHS)}, drawn on a grid, passes through ${pt(...p)} and ${pt(...q)}. Going from left to right, what does it do?`,
     "Start at the point with the smaller x. Does y go up, go down, or stay the same as you move to the other point?",
     answer,
     [
@@ -749,7 +774,7 @@ function riseRunWords(): PracticeProblem {
   const m = r4(rise / right);
   const note = Number.isInteger(m) ? "" : " Write it as a decimal.";
   return numCard(
-    `Moving from one point on a line to another, you go ${right} ${right === 1 ? "unit" : "units"} right and ${vert} ${vert === 1 ? "unit" : "units"} ${up ? "up" : "down"}. What is the slope of the line?${note}`,
+    `A ${pick(up ? CLIMBS : DROPS)} goes ${right} ${right === 1 ? "meter" : "meters"} across and ${up ? "rises" : "drops"} ${vert} ${vert === 1 ? "meter" : "meters"}. What is its slope (meters up for each meter across, negative if it goes down)?${note}`,
     "Slope = rise ÷ run. Going right is a positive run; going down is a negative rise.",
     m,
     [
@@ -762,7 +787,7 @@ function riseRunWords(): PracticeProblem {
 
 export const generators: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = {
   "pa-dilations": (seeds) =>
-    fillToCount("pa-dilations", seeds, PROBLEMS_PER_SKILL, (i) => [() => dilatePoint(false), () => dilatePoint(true), scaleFromSides, imageLength, enlargeOrReduce, scaleFromPoints, preimage][i % 7]()),
+    fillToCount("pa-dilations", seeds, PROBLEMS_PER_SKILL, (i) => [() => dilatePoint(false), scaleFromSides, imageLength, enlargeOrReduce, () => dilatePoint(true), scaleFromSides, imageLength, enlargeOrReduce, scaleFromPoints, scaleFromSides, imageLength, enlargeOrReduce, preimage, imageLength][i % 14]()),
 
   "pa-similar-triangles": (seeds) =>
     fillToCount("pa-similar-triangles", seeds, PROBLEMS_PER_SKILL, (i) => [aaSimilar, missingAngle, missingSide, shadow, triangleScale, parallelInside][i % 6]()),

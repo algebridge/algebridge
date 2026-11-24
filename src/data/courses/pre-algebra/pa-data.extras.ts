@@ -11,16 +11,16 @@ export const extras: CourseExtras = {
         plan: "We have 8 made-up points. The plan: read them from the smallest x to the largest and see whether y tends to rise, fall or wander.",
         card: {
           type: "multiple-choice",
-          prompt: "A student recorded how many hours each of 8 classmates studied (x) and their quiz score out of 100 (y): (1, 46), (2, 50), (4, 57), (5, 61), (6, 62), (7, 68), (9, 74), (10, 79). What kind of association does the data show?",
-          answer: "positive association",
-          choices: ["positive association", "negative association", "no association"],
+          prompt: "A student made up quiz data for 8 classmates. [[Hours studied: 1, 2, 4, 5, 6, 7, 9, 10 | Quiz score: 46, 50, 57, 61, 62, 68, 74, 79]] What kind of association does the data show?",
+          answer: "Higher hours studied goes with higher quiz score (positive association)",
+          choices: ["Higher hours studied goes with higher quiz score (positive association)", "Higher hours studied goes with lower quiz score (negative association)", "No clear link between hours studied and quiz score (no association)"],
         },
         steps: [
           { work: "x runs from 1 to 10, in order", why: "Reading the points from left to right, the way a scatter plot is drawn, lets us watch how y changes as x grows." },
           { work: "smallest 3 x-values: y = 46, 50, 57; largest 3: y = 68, 74, 79", why: "Comparing the two ends shows the overall trend without being fooled by one small wiggle." },
           { work: "y tends to go up as x goes up, so the association is positive", why: "Positive means both values tend to grow together. Here more study time goes with higher scores." },
         ],
-        answer: "positive association",
+        answer: "Higher hours studied goes with higher quiz score (positive association)",
         check: "Every step from one point to the next raises y (46, 50, 57, 61, 62, 68, 74, 79), so no part of the data points the other way.",
       },
       {
@@ -28,7 +28,7 @@ export const extras: CourseExtras = {
         plan: "We need to say what happens to quiz scores as shoe size grows. The plan: compare the y-values at the small end with those at the big end.",
         card: {
           type: "multiple-choice",
-          prompt: "A made-up class survey recorded the shoe size (x) and the quiz score (y) of 8 students: (5, 82), (6, 64), (7, 90), (8, 71), (9, 60), (10, 88), (11, 75), (12, 68). As the shoe size goes up, what happens to the quiz score?",
+          prompt: "A made-up class survey of 8 students. [[Shoe size: 5, 6, 7, 8, 9, 10, 11, 12 | Quiz score: 82, 64, 90, 71, 60, 88, 75, 68]] As the shoe size goes up, what happens to the quiz score?",
           answer: "It shows no clear trend.",
           choices: ["It tends to go up.", "It tends to go down.", "It shows no clear trend."],
         },
@@ -45,16 +45,16 @@ export const extras: CourseExtras = {
         plan: "We look at how much y changes at each step of x. Steady jumps mean a line; jumps that change size or sign mean a curve.",
         card: {
           type: "multiple-choice",
-          prompt: "A student recorded the height in feet (y) of a made-up model rocket each second (x) after launch: (1, 24), (2, 42), (3, 54), (4, 60), (5, 60), (6, 54), (7, 42), (8, 24). Which best describes the association?",
-          answer: "nonlinear association",
-          choices: ["positive linear association", "negative linear association", "nonlinear association", "no association"],
+          prompt: "A student recorded a made-up model rocket's height each second. [[Seconds after launch: 1, 2, 3, 4, 5, 6, 7, 8 | Height (ft): 24, 42, 54, 60, 60, 54, 42, 24]] Which best describes the association?",
+          answer: "The points follow a curve (nonlinear association)",
+          choices: ["The points sit near a line going up (positive linear association)", "The points sit near a line going down (negative linear association)", "The points follow a curve (nonlinear association)", "The points show no pattern (no association)"],
         },
         steps: [
           { work: "each time x goes up by 1, y changes by +18, +12, +6, 0, -6, -12, -18", why: "A straight line changes by the same amount at every step, so listing the jumps tests for a line." },
           { work: "the jumps shrink and then turn negative", why: "y rises and then falls, so the points form an arch instead of a line." },
           { work: "a clear pattern that is not a line is a nonlinear association", why: "There is a strong pattern, so there is an association. Its shape is curved, so it is nonlinear." },
         ],
-        answer: "nonlinear association",
+        answer: "The points follow a curve (nonlinear association)",
         check: "The rocket goes up and comes back down to 24 feet, the same height it had at 1 second. No straight line can do that.",
       },
       {
@@ -62,7 +62,7 @@ export const extras: CourseExtras = {
         plan: "The bikes lose value at a steady pace. The plan: follow that pace from point to point and find the one that breaks it.",
         card: {
           type: "multiple-choice",
-          prompt: "A student made up a list of 8 used bikes, with each bike's age in years (x) and its price in dollars (y): (1, 210), (2, 195), (3, 180), (4, 90), (5, 150), (6, 135), (8, 105), (9, 90). Which point is an outlier, far from the pattern of the others?",
+          prompt: "A student made up the prices of 8 used bikes. [[Bike age (years): 1, 2, 3, 4, 5, 6, 8, 9 | Price ($): 210, 195, 180, 90, 150, 135, 105, 90]] Which pair is an outlier, far from the pattern of the others?",
           answer: "(4, 90)",
           choices: ["(4, 90)", "(9, 90)", "(1, 210)", "(5, 150)"],
         },
@@ -79,7 +79,7 @@ export const extras: CourseExtras = {
         plan: "First find the point that breaks the pattern, then read the coordinate the question asks for.",
         card: {
           type: "numeric",
-          prompt: "A coach recorded how many minutes each of 8 players practiced (x) and how many of 50 free throws each made (y): (10, 8), (20, 10), (30, 13), (50, 17), (60, 37), (70, 22), (80, 24), (100, 29). One point is an outlier, far from the pattern of the others. What is its y-value?",
+          prompt: "A coach counted free throws (50 tries each) for 8 players. [[Practice time (min): 10, 20, 30, 50, 60, 70, 80, 100 | Free throws made: 8, 10, 13, 17, 37, 22, 24, 29]] One pair is an outlier, far from the pattern of the others. What is the outlier's free throws made?",
           answer: 37,
         },
         steps: [
@@ -96,7 +96,7 @@ export const extras: CourseExtras = {
       {
         kind: "Predicting with a line of fit",
         plan: "We know x, the weeks of training. The plan: put it into the equation and work out y, the predicted time.",
-        card: { type: "numeric", prompt: "A runner made up mile times over weeks of training and fit a line. A line of fit for the data is y = -4x + 450, where x is measured in weeks and y in seconds. Use the line to predict the number of seconds for 9 weeks.", answer: 414 },
+        card: { type: "numeric", prompt: "A runner made up mile times in training. Its line of fit (a line through the pattern) is y = -4x + 450, with x in weeks and y in seconds. Use the line to predict the number of seconds for 9 weeks.", answer: 414 },
         steps: [
           { work: "y = -4(9) + 450", why: "The line turns any x into a predicted y, so replace x with 9." },
           { work: "-4 × 9 = -36", why: "Multiply first: the slope times x." },
@@ -108,7 +108,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding a residual",
         plan: "A residual compares a real data point with the line. The plan: predict y from x, then subtract actual minus predicted.",
-        card: { type: "numeric", prompt: "A class recorded made-up heights of bean plants over several days and fit a line. A line of fit for the data is y = 1.5x + 3, where x is measured in days and y in centimeters. One data point is 10 days and 20 centimeters. What is the residual for this point (actual minus predicted)?", answer: 2 },
+        card: { type: "numeric", prompt: "A class made up bean plant heights. Its line of fit (a line through the pattern) is y = 1.5x + 3, with x in days and y in centimeters. One data point is 10 days and 20 centimeters. What is its residual (actual minus predicted)?", answer: 2 },
         steps: [
           { work: "predicted: y = 1.5(10) + 3 = 18", why: "The line predicts 18 centimeters for a 10-day-old plant." },
           { work: "residual = 20 − 18 = 2", why: "A residual is actual minus predicted, always in that order." },
@@ -122,7 +122,7 @@ export const extras: CourseExtras = {
         plan: "The slope is the number multiplying x. The plan: say how much y changes for each 1 more x, with the units.",
         card: {
           type: "multiple-choice",
-          prompt: "A student collected made-up prices of used cars of different ages and fit a line. A line of fit for the data is y = -800x + 16000, where x is measured in years and y in dollars. What does the slope, -800, mean in this situation?",
+          prompt: "A student made up used car prices by age. Its line of fit (a line through the pattern) is y = -800x + 16000, with x in years and y in dollars. What does the slope, -800, mean in this situation?",
           answer: "Each extra year goes with about 800 fewer dollars.",
           choices: ["Each extra year goes with about 800 fewer dollars.", "Each extra year goes with about 800 more dollars.", "Each extra dollar goes with about 800 fewer years.", "Each extra year goes with about 16000 fewer dollars."],
         },
@@ -139,7 +139,7 @@ export const extras: CourseExtras = {
         plan: "The y-intercept is the prediction when x is 0. The plan: put x = 0 in and say what that means here.",
         card: {
           type: "multiple-choice",
-          prompt: "A student made up times for reading different numbers of pages and fit a line. A line of fit for the data is y = 2x + 4, where x is measured in pages and y in minutes. What does the y-intercept, 4, mean in this situation?",
+          prompt: "A student made up reading times. Its line of fit (a line through the pattern) is y = 2x + 4, with x in pages and y in minutes. What does the y-intercept, 4, mean in this situation?",
           answer: "At 0 pages, the line predicts about 4 minutes.",
           choices: ["At 0 pages, the line predicts about 4 minutes.", "At 0 pages, the line predicts about 2 minutes.", "At 0 minutes, the line predicts about 4 pages.", "Each extra page goes with about 4 more minutes."],
         },
@@ -154,7 +154,7 @@ export const extras: CourseExtras = {
       {
         kind: "Working backward from y",
         plan: "Now y is known and x is not. The plan: set y equal to the given value and solve for x.",
-        card: { type: "numeric", prompt: "A teacher made up data on hours of study and quiz scores, then fit a line. A line of fit for the data is y = 5x + 45, where x is measured in hours and y in points. Use the line to predict the number of hours that goes with 80 points.", answer: 7 },
+        card: { type: "numeric", prompt: "A teacher made up study and quiz data. Its line of fit (a line through the pattern) is y = 5x + 45, with x in hours and y in points. Use the line to predict the number of hours that goes with 80 points.", answer: 7 },
         steps: [
           { work: "80 = 5x + 45", why: "80 is a score, a y-value, so it replaces y." },
           { work: "80 − 45 = 5x, so 35 = 5x", why: "Undo the adding of 45 first by subtracting it from both sides." },
@@ -166,7 +166,7 @@ export const extras: CourseExtras = {
       {
         kind: "Slope of a line through two points",
         plan: "A student's line passes through two points. The plan: rise over run, change in y divided by change in x.",
-        card: { type: "numeric", prompt: "A made-up lemonade stand compared the temperature with the cups sold. A student drew a line of fit through the points (72, 66) and (84, 102), where x is in degrees and y is in cups. What is the slope of this line?", answer: 3 },
+        card: { type: "numeric", prompt: "A lemonade stand made up sales by temperature. A student drew a line through two of the points: [[Temperature (degrees): 72, 84 | Cups sold: 66, 102]] What is the slope of the line, in cups per degree?", answer: 3 },
         steps: [
           { work: "change in y: 102 − 66 = 36", why: "Subtract the y-values, later point minus earlier point." },
           { work: "change in x: 84 − 72 = 12", why: "Subtract the x-values in the same order." },
@@ -181,7 +181,7 @@ export const extras: CourseExtras = {
       {
         kind: "A total from a two-way table",
         plan: "Students who eat breakfast every day show up in both sentences. The plan: add the count from each.",
-        card: { type: "numeric", prompt: "In a made-up class survey, students answered two yes-or-no questions. Of the students who walk to school, 12 eat breakfast every day and 18 do not eat breakfast every day. Of the students who ride to school, 28 eat breakfast every day and 12 do not eat breakfast every day. How many students in the survey eat breakfast every day?", answer: 40 },
+        card: { type: "numeric", prompt: "A made-up survey. [[Students: Eat breakfast, Skip breakfast | Walk to school: 12, 18 | Ride to school: 28, 12]] How many students eat breakfast?", answer: 40 },
         steps: [
           { work: "walkers who eat breakfast: 12; riders who eat breakfast: 28", why: "In a table, these two counts sit in the same column, eats breakfast." },
           { work: "12 + 28 = 40", why: "A column total adds the column's counts from every row." },
@@ -192,7 +192,7 @@ export const extras: CourseExtras = {
       {
         kind: "A percent within a row",
         plan: "We only care about students who ride. The plan: divide the riders who eat breakfast by all riders.",
-        card: { type: "numeric", prompt: "In a made-up class survey, students answered two yes-or-no questions. Of the students who walk to school, 12 eat breakfast every day and 18 do not eat breakfast every day. Of the students who ride to school, 28 eat breakfast every day and 12 do not eat breakfast every day. What percent of the students who ride to school eat breakfast every day?", answer: 70 },
+        card: { type: "numeric", prompt: "A made-up survey. [[Students: Eat breakfast, Skip breakfast | Walk to school: 12, 18 | Ride to school: 28, 12]] What percent of the students who ride to school eat breakfast?", answer: 70 },
         steps: [
           { work: "riders: 28 + 12 = 40", why: "The group named after \"students who\" is the riders, so their total is the bottom of the fraction." },
           { work: "28 of those 40 eat breakfast", why: "The top of the fraction is the riders with the trait asked about." },
@@ -204,7 +204,7 @@ export const extras: CourseExtras = {
       {
         kind: "A percent within a column",
         plan: "This time the group is the breakfast eaters. The plan: divide the walkers among them by the column total.",
-        card: { type: "numeric", prompt: "In a made-up class survey, students answered two yes-or-no questions. Of the students who walk to school, 12 eat breakfast every day and 18 do not eat breakfast every day. Of the students who ride to school, 28 eat breakfast every day and 12 do not eat breakfast every day. What percent of the students who eat breakfast every day walk to school?", answer: 30 },
+        card: { type: "numeric", prompt: "A made-up survey. [[Students: Eat breakfast, Skip breakfast | Walk to school: 12, 18 | Ride to school: 28, 12]] What percent of the students who eat breakfast walk to school?", answer: 30 },
         steps: [
           { work: "breakfast eaters: 12 + 28 = 40", why: "The group named after \"students who\" is now a column, the students who eat breakfast every day." },
           { work: "12 of those 40 walk to school", why: "Pick out the walkers inside that column." },
@@ -218,22 +218,22 @@ export const extras: CourseExtras = {
         plan: "We compare the two groups fairly. The plan: find the percent of each group who eat breakfast, then see if they are close.",
         card: {
           type: "multiple-choice",
-          prompt: "In a made-up class survey, students answered two yes-or-no questions. Of the students who walk to school, 12 eat breakfast every day and 18 do not eat breakfast every day. Of the students who ride to school, 28 eat breakfast every day and 12 do not eat breakfast every day. Is there an association between how students get to school and eating breakfast?",
-          answer: "Yes: students who walk to school are less likely to eat breakfast every day.",
-          choices: ["Yes: students who walk to school are more likely to eat breakfast every day.", "Yes: students who walk to school are less likely to eat breakfast every day.", "No: the percents are about the same for both groups."],
+          prompt: "A made-up survey. [[Students: Eat breakfast, Skip breakfast | Walk to school: 12, 18 | Ride to school: 28, 12]] Is there an association (a clear difference) between how students get to school and eating breakfast?",
+          answer: "Yes: students who walk to school are less likely to eat breakfast.",
+          choices: ["Yes: students who walk to school are more likely to eat breakfast.", "Yes: students who walk to school are less likely to eat breakfast.", "No: the percents are about the same for both groups."],
         },
         steps: [
           { work: "walkers: 12 of 30 eat breakfast, 40%", why: "Percents let us compare groups of different sizes fairly." },
           { work: "riders: 28 of 40 eat breakfast, 70%", why: "Same question, the other group." },
           { work: "40% and 70% are 30 points apart, so there is an association", why: "A big gap means knowing how a student gets to school changes what we expect about breakfast." },
         ],
-        answer: "Yes: students who walk to school are less likely to eat breakfast every day.",
+        answer: "Yes: students who walk to school are less likely to eat breakfast.",
         check: "If there were no association, both groups would have about the same percent. 40% and 70% are far apart.",
       },
       {
         kind: "Finding a missing count",
         plan: "We know the survey total and three of the four counts. The plan: find the size of the second group, then take away the count we know.",
-        card: { type: "numeric", prompt: "In a made-up survey of 90 students, everyone answered two yes-or-no questions. Of the students who play an instrument, 24 like math class and 16 do not like math class. Of the students who do not play an instrument, 20 like math class. How many of the students who do not play an instrument do not like math class?", answer: 30 },
+        card: { type: "numeric", prompt: "A made-up survey of 90 students. [[Students: Like math class, Dislike math class | Play an instrument: 24, 16 | Play no instrument: 20, ?]] How many students who play no instrument dislike math class?", answer: 30 },
         steps: [
           { work: "players: 24 + 16 = 40", why: "Add the two counts we have for the first group." },
           { work: "non-players: 90 − 40 = 50", why: "Everyone else in the survey is in the second group." },

@@ -49,18 +49,29 @@ import {
   NAMES,
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
+import { promptTable } from "@/lib/prompt-table";
+
+/** Real rules of the form F(v) = p·v + c, each with what the numbers are about. */
+const FN_STORIES = [
+  { f: "C", v: "n", unit: "ticket", p: [12, 45], c: [4, 15], n: [2, 9], intro: (p: number, c: number) => `Concert tickets cost $${p} each, plus a $${c} fee for the whole order`, evalQ: (n: number) => `Find C(${n}): the cost, in dollars, of ${n} tickets.`, invQ: (t: number) => `For how many tickets is C(n) = ${t}, a total of $${t}?` },
+  { f: "C", v: "m", unit: "mile", p: [2, 4], c: [3, 6], n: [3, 15], intro: (p: number, c: number) => `A taxi charges a $${c} pickup fee plus $${p} per mile`, evalQ: (n: number) => `Find C(${n}): the cost, in dollars, of a ${n} mile ride.`, invQ: (t: number) => `For how many miles is C(m) = ${t}, a ride costing $${t}?` },
+  { f: "H", v: "w", unit: "week", p: [2, 5], c: [5, 20], n: [2, 10], intro: (p: number, c: number) => `A sunflower is ${c} cm tall today and grows ${p} cm each week`, evalQ: (n: number) => `Find H(${n}): its height, in cm, after ${n} weeks.`, invQ: (t: number) => `For how many weeks is H(w) = ${t}, a height of ${t} cm?` },
+  { f: "S", v: "w", unit: "week", p: [5, 15], c: [10, 60], n: [3, 12], intro: (p: number, c: number) => `A savings jar holds $${c} and gets $${p} more each week`, evalQ: (n: number) => `Find S(${n}): the dollars in the jar after ${n} weeks.`, invQ: (t: number) => `For how many weeks is S(w) = ${t}, a jar holding $${t}?` },
+  { f: "P", v: "m", unit: "month", p: [15, 45], c: [10, 40], n: [2, 12], intro: (p: number, c: number) => `A phone plan costs $${p} a month plus a $${c} activation fee`, evalQ: (n: number) => `Find P(${n}): the total cost, in dollars, for ${n} months.`, invQ: (t: number) => `For how many months is P(m) = ${t}, a total of $${t}?` },
+];
 
 /** Algebra 1, unit functions: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
 
   "function-notation": (seeds) =>
     fillToCount("function-notation", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 6;
+      const kind = i % 10;
+      const quadH = kind === 1 && Math.floor(i / 10) % 2 === 1;
       const a = randInt(1, 5);
       const b = randInt(-6, 8);
       const x = randInt(-4, 6);
       const lead = a === 1 ? "" : `${a}`;
-      if (kind === 1) {
+      if (kind === 1 && !quadH) {
         const result = a * x * x + b;
         const work = [`g(${x}) = ${lead}(${x})²${plusTerm(b)}`, `square first: (${x})² = ${x * x}`];
         if (a !== 1) work.push(`multiply by ${a}: ${a} × ${x * x} = ${a * x * x}`);
@@ -68,7 +79,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `If g(x) = ${quad(a, 0, b)}, find g(${x}).`,
+          prompt: `g(x) = ${quad(a, 0, b)} gives an output for every input x. Find the output when the input is ${x}, written g(${x}).`,
           hint: `Put ${x} in for x, in brackets. Square first, then multiply.`,
           answer: result,
           traps: trapsFor(result, [
@@ -80,7 +91,7 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: work.join(" → "),
         };
       }
-      if (kind === 2) {
+      if (quadH) {
         // A whole quadratic, at a negative input.
         const p = randInt(1, 3);
         const q = randInt(1, 7);
@@ -90,7 +101,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `If h(x) = ${quad(p, -q, r)}, find h(${t}).`,
+          prompt: `h(x) = ${quad(p, -q, r)} gives an output for every input x. Find the output when the input is ${t}, written h(${t}).`,
           hint: `Put (${t}) in for every x. Square first, and watch the signs: −${q} times ${t} is positive.`,
           answer: result,
           traps: trapsFor(result, [
@@ -106,7 +117,7 @@ export const generators: Record<string, SkillGenerator> = {
           ].join(" → "),
         };
       }
-      if (kind === 3) {
+      if (kind === 2) {
         // Two outputs added.
         const m = nonZero(-5, 5);
         const k = randInt(-9, 9);
@@ -117,7 +128,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `If f(x) = ${lin(m, k)}, find f(${u}) + f(${v}).`,
+          prompt: `f(x) = ${lin(m, k)} gives an output for every input x. Find f(${u}) + f(${v}), the sum of two outputs.`,
           hint: `Work out f(${u}) and f(${v}) one at a time, then add them.`,
           answer: result,
           traps: trapsFor(result, [
@@ -128,7 +139,7 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `f(${u}) = ${evalLin(m, k, u)} → f(${v}) = ${evalLin(m, k, v)} → add them: ${m * u + k === 0 || m * v + k === 0 ? `the sum is ${result}` : `${m * u + k} + ${par(m * v + k)} = ${result}`}`,
         };
       }
-      if (kind === 4) {
+      if (kind === 3) {
         // Working backward: which input gives this output?
         const m = nonZero(-6, 6);
         const k = randInt(-12, 12);
@@ -137,7 +148,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `If f(x) = ${lin(m, k)}, for what value of x is f(x) = ${out}?`,
+          prompt: `f(x) = ${lin(m, k)} gives an output for every input x. For what value of x is f(x) = ${out}?`,
           hint: `Set ${lin(m, k)} equal to ${out} and solve for x.`,
           answer: input,
           traps: trapsFor(input, [
@@ -152,24 +163,43 @@ export const generators: Record<string, SkillGenerator> = {
           ].filter(Boolean).join(" → "),
         };
       }
-      if (kind === 5) {
-        // A cost function, read and run backward.
-        const price = randInt(12, 45);
-        const fee = randInt(4, 15);
-        const n = randInt(2, 9);
-        const total = price * n + fee;
+      if (kind >= 4) {
+        // A rule from a real situation, run forward or backward.
+        const ctx = pick(FN_STORIES);
+        const price = randInt(ctx.p[0], ctx.p[1]);
+        const fixed = randInt(ctx.c[0], ctx.c[1]);
+        const n = randInt(ctx.n[0], ctx.n[1]);
+        const total = price * n + fixed;
+        const F = ctx.f;
+        const v = ctx.v;
+        const rule = `${ctx.intro(price, fixed)}, so ${F}(${v}) = ${price}${v} + ${fixed}.`;
+        if (kind === 5 || kind === 7 || kind === 9) {
+          return {
+            id: "",
+            type: "numeric",
+            prompt: `${rule} ${ctx.evalQ(n)}`,
+            hint: `Put ${n} in for ${v}: ${price}(${n}) + ${fixed}. Multiply first, then add.`,
+            answer: total,
+            traps: trapsFor(total, [
+              trap(price * n, `The ${fixed} is part of the rule too. Add it after multiplying.`, 2),
+              trap((price + fixed) * n, `The ${fixed} is added once, not once for every ${ctx.unit}.`, 1),
+              trap(price + n + fixed, `${price}${v} means ${price} times ${v}, not ${price} plus ${v}.`, 1),
+            ]),
+            explanation: `put ${n} in for ${v}: ${F}(${n}) = ${price}(${n}) + ${fixed} → multiply: ${price} × ${n} = ${price * n} → add ${fixed}: ${price * n} + ${fixed} = ${total}`,
+          };
+        }
         return {
           id: "",
           type: "numeric",
-          prompt: `Concert tickets cost $${price} each, plus a $${fee} fee for the whole order, so C(n) = ${price}n + ${fee}. For how many tickets is C(n) = ${total}?`,
-          hint: `Set ${price}n + ${fee} equal to ${total} and solve for n.`,
+          prompt: `${rule} ${ctx.invQ(total)}`,
+          hint: `Set ${price}${v} + ${fixed} equal to ${total} and solve for ${v}.`,
           answer: n,
           traps: trapsFor(n, [
-            trap(Math.round((total / price) * 100) / 100, `The $${fee} fee is paid once: take it off before dividing.`, 1),
-            trap(price * total + fee, `${total} is C(n), the cost. Solve for n rather than putting ${total} in.`, 0),
-            trap(total - fee, `That is the money spent on tickets. Divide by $${price} a ticket.`, 2),
+            trap(Math.round((total / price) * 100) / 100, `The ${fixed} is only in the rule once: take it off before dividing.`, 1),
+            trap(price * total + fixed, `${total} is the output ${F}(${v}). Solve for ${v} rather than putting ${total} in.`, 0),
+            trap(total - fixed, `That is the amount from the ${price}-per-${ctx.unit} part. Divide it by ${price}.`, 2),
           ]),
-          explanation: `set the cost equal to ${total}: ${price}n + ${fee} = ${total} → subtract the ${fee} fee: ${price}n = ${total - fee} → divide by ${price}: n = ${n}`,
+          explanation: `set the rule equal to ${total}: ${price}${v} + ${fixed} = ${total} → subtract ${fixed}: ${price}${v} = ${total - fixed} → divide by ${price}: ${v} = ${n}`,
         };
       }
       const result = a * x + b;
@@ -181,7 +211,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `If f(x) = ${lin(a, b)}, find f(${x}).`,
+        prompt: `f(x) = ${lin(a, b)} gives an output for every input x. Find the output when the input is ${x}, written f(${x}).`,
         hint: `Put ${x} in for x.`,
         answer: result,
         traps: trapsFor(result, [
@@ -196,14 +226,15 @@ export const generators: Record<string, SkillGenerator> = {
 
   "domain-range": (seeds) =>
     fillToCount("domain-range", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 6;
-      if (kind === 0) {
+      const kind = i % 10;
+      const dk = kind <= 1 ? (Math.floor(i / 10) * 2 + kind) % 3 : -1;
+      if (kind <= 1 && dk === 0) {
         const excluded = nonZero(-20, 20);
         const answer = `All real numbers except ${excluded}`;
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `What is the domain of f(x) = 1/(${shift("x", excluded)})?`,
+          prompt: `The domain is the set of inputs x a function allows. What is the domain of f(x) = 1/(${shift("x", excluded)})?`,
           hint: "The denominator can never be zero. Set it equal to zero; that x-value is left out.",
           answer,
           choices: mcChoices(answer, [`All real numbers except ${-excluded}`, "All real numbers", `x > ${excluded}`, "x ≠ 0"]),
@@ -216,12 +247,12 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `the bottom of a fraction can never be 0, so set ${shift("x", excluded)} = 0 → solve: x = ${excluded} → leave out only that value: ${answer}`,
         };
       }
-      if (kind === 1) {
+      if (kind <= 1 && dk === 1) {
         const boundary = randInt(1, 15);
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `What is the domain of f(x) = √(x − ${boundary})?`,
+          prompt: `The domain is the set of inputs x a function allows. What is the domain of f(x) = √(x − ${boundary})?`,
           hint: "The expression under a square root must be ≥ 0.",
           answer: `x ≥ ${boundary}`,
           choices: mcChoices(`x ≥ ${boundary}`, [`x ≤ ${boundary}`, `x > ${boundary}`, "All real numbers"]),
@@ -233,13 +264,13 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `the inside of a square root must be at least 0: x − ${boundary} ≥ 0 → add ${boundary} to both sides: x ≥ ${boundary}`,
         };
       }
-      if (kind === 2) {
+      if (kind <= 1 && dk === 2) {
         const a = randInt(2, 9);
         const b = randInt(2, 9) + a;
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `What is the domain of f(x) = 1/((x − ${a})(x − ${b}))?`,
+          prompt: `The domain is the set of inputs x a function allows. What is the domain of f(x) = 1/((x − ${a})(x − ${b}))?`,
           hint: "Leave out every x-value that makes any factor of the denominator zero.",
           answer: `All real numbers except ${a} and ${b}`,
           choices: mcChoices(`All real numbers except ${a} and ${b}`, [`All real numbers except ${a}`, `All real numbers except ${b}`, "All real numbers"]),
@@ -251,7 +282,7 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `x − ${a} = 0 gives x = ${a} → x − ${b} = 0 gives x = ${b} → leave both out: all real numbers except ${a} and ${b}`,
         };
       }
-      if (kind === 3) {
+      if (kind === 2) {
         // The range of a line over a stretch of x.
         const m = nonZero(-4, 4);
         const b = randInt(-6, 6);
@@ -264,7 +295,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `f(x) = ${lin(m, b)} for ${lo} ≤ x ≤ ${hi}. What is the range?`,
+          prompt: `f(x) = ${lin(m, b)} for ${lo} ≤ x ≤ ${hi}. The range is the set of outputs f(x) gives. What is the range?`,
           hint: "Find the outputs at both ends of the domain. A line's outputs fill in everything between them.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -277,7 +308,7 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `f(${lo}) = ${evalLin(m, b, lo)} → f(${hi}) = ${evalLin(m, b, hi)} → a line fills in every output between them, ends included: ${answer}`,
         };
       }
-      if (kind === 4) {
+      if (kind === 3) {
         // A small domain, squared: the range has fewer values.
         const c = randInt(-5, 8);
         const xs = [-2, -1, 0, 1, 2];
@@ -287,7 +318,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `f(x) = ${quad(1, 0, -c)} has the domain {-2, -1, 0, 1, 2}. What is its range?`,
+          prompt: `f(x) = ${quad(1, 0, -c)} only takes the inputs -2, -1, 0, 1 and 2, its domain. What is its range, the set of outputs?`,
           hint: "Put each x into f and list the outputs. Each output only needs listing once.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -300,13 +331,67 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `f(2) = f(-2) = 4${plusTerm(-c)} = ${4 - c} → f(1) = f(-1) = 1${plusTerm(-c)} = ${1 - c} → f(0) = ${-c} → list each output once: the range is ${answer}`,
         };
       }
+      if (kind === 5 || kind === 7) {
+        // The range of a real quantity over the times the model covers.
+        const down = kind === 5;
+        const T = pick([4, 5, 6, 8, 10]);
+        const rate = down ? randInt(2, 5) : randInt(3, 8);
+        const start = down ? rate * T : randInt(5, 20);
+        const end = down ? 0 : start + rate * T;
+        const lo = down ? 0 : start;
+        const hi = down ? start : end;
+        const setup = down ? `A candle is ${start} cm tall and burns down ${rate} cm each hour, so H(t) = ${start} − ${rate}t for 0 ≤ t ≤ ${T}.` : `A tank holds ${start} gallons and a hose adds ${rate} gallons each minute, so G(t) = ${start} + ${rate}t for 0 ≤ t ≤ ${T}.`;
+        const ask = down ? "What are the possible heights, in cm? That set of outputs is the range." : "What are the possible amounts of water, in gallons? That set of outputs is the range.";
+        const answer = `${lo} ≤ y ≤ ${hi}`;
+        const wrong = [`0 ≤ y ≤ ${T}`, `${lo} < y < ${hi}`, `y ≥ ${lo}`, `${down ? start : lo} ≤ y ≤ ${down ? start + rate * T : T}`];
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: `${setup} ${ask}`,
+          hint: "Find the output at t = 0 and at the last time. The outputs fill in everything between them.",
+          answer,
+          choices: mcChoices(answer, wrong),
+          traps: trapsFor(answer, [
+            trap(wrong[0], `0 to ${T} is the domain, the times. The range is the outputs: put the ends of the domain into the rule.`, 0),
+            trap(wrong[1], "The ends of the time interval are included, so the outputs at the ends count too (≤).", 2),
+            trap(wrong[2], `The model stops at t = ${T}, so the outputs stop too.`, 2),
+            trap(wrong[3], "Put both ends of the time interval into the rule. The smaller output goes on the left.", 1),
+          ]),
+          explanation: `at t = 0: ${down ? `${start} − ${rate}(0) = ${start}` : `${start} + ${rate}(0) = ${start}`} → at t = ${T}: ${down ? `${start} − ${rate}(${T}) = ${end}` : `${start} + ${rate}(${T}) = ${end}`} → the outputs fill in everything between them, smallest first: ${answer}`,
+        };
+      }
+      if (kind === 6 || kind === 9) {
+        // A sensible domain: whole tickets up to the seats in the room.
+        const bus = kind === 9;
+        const seats = bus ? pick([24, 30, 40, 48, 56]) : pick([80, 120, 150, 200, 250, 300]);
+        const price = pick([6, 8, 9, 12, 15]);
+        const noun = bus ? "riders" : "tickets";
+        const answer = `0 ≤ n ≤ ${seats}`;
+        const wrong = [`0 ≤ n ≤ ${seats * price}`, "n ≥ 0", `${price} ≤ n ≤ ${seats}`];
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: bus
+            ? `A bus ride costs $${price}, so the fares collected are F(n) = ${price}n. The bus has ${seats} seats. What is a sensible domain for n, the riders on one trip? (The domain is the set of inputs that make sense.)`
+            : `Tickets cost $${price} each, so the money taken in is M(n) = ${price}n. A theater has ${seats} seats. What is a sensible domain for n, the tickets sold? (The domain is the set of inputs that make sense.)`,
+          hint: `Ask how few and how many ${noun} there can be. The seats set the top.`,
+          answer,
+          choices: mcChoices(answer, wrong),
+          traps: trapsFor(answer, [
+            trap(wrong[0], `${seats * price} is the most money, in dollars. n counts ${noun}, and there are only ${seats} seats.`, 0),
+            trap(wrong[1], `There cannot be more ${noun} than seats, so n stops at ${seats}.`, 0),
+            trap(wrong[2], `There can be 0 ${noun}, so the domain starts at 0, not at ${price}.`, 0),
+          ]),
+          explanation: `n counts ${noun}, so it cannot be negative: the smallest is 0 → there are ${seats} seats, so the most is ${seats} → the sensible domain is ${answer}`,
+        };
+      }
       // A model that only makes sense for part of its inputs.
       const r = pick([4, 5, 8, 10, 16, 20, 25]);
       const hours = 100 / r;
       return {
         id: "",
         type: "numeric",
-        prompt: `A phone's battery starts at 100% and drops ${r}% each hour, so B(t) = 100 − ${r}t. The model makes sense until the battery is empty. What is the greatest t in its domain, in hours?${Number.isInteger(hours) ? "" : " Write it as a decimal."}`,
+        prompt: `A phone's battery starts at 100% and drops ${r}% each hour, so B(t) = 100 − ${r}t. The model works until the battery is empty. How many hours is that, the end of its domain?${Number.isInteger(hours) ? "" : " Write it as a decimal."}`,
         hint: "The battery is empty when B(t) = 0. Solve 100 − rt = 0 for t.",
         answer: hours,
         traps: trapsFor(hours, [
@@ -320,7 +405,7 @@ export const generators: Record<string, SkillGenerator> = {
 
   "function-graphs": (seeds) =>
     fillToCount("function-graphs", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 4;
+      const kind = i % 6;
       if (kind === 1) {
         // The average rate of change of a quadratic, from its rule.
         const p = randInt(-6, 6);
@@ -332,7 +417,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `f(x) = ${quad(1, p, q)}. What is the average rate of change of f from x = ${a} to x = ${b}?`,
+          prompt: `f(x) = ${quad(1, p, q)}. The average rate of change from x = ${a} to x = ${b} is the change in f divided by the change in x. What is it?`,
           hint: "Find f at both ends, then divide the change in f by the change in x.",
           answer: rate,
           traps: trapsFor(rate, [
@@ -354,7 +439,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `A ball's height is h(t) = -16t² + ${v}t${plusTerm(h0)} feet after t seconds. What is its average rate of change from t = ${a} to t = ${b}, in feet per second?`,
+          prompt: `A ball's height is h(t) = -16t² + ${v}t${plusTerm(h0)} feet after t seconds. What is its average rate of change from t = ${a} to t = ${b}, in feet per second? (Change in height divided by change in time.)`,
           hint: "Find the height at both times, then divide the change in height by the change in time.",
           answer: rate,
           traps: trapsFor(rate, [
@@ -376,7 +461,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which function has the greater average rate of change from x = ${a} to x = ${b}: f(x) = ${lin(m, c)} or g(x) = x²?`,
+          prompt: `Average rate of change is the change in output divided by the change in input. From x = ${a} to x = ${b}, which is greater: f(x) = ${lin(m, c)} or g(x) = x²?`,
           hint: "Work out each one: (value at the end − value at the start) ÷ (change in x).",
           answer,
           choices: mcChoices(answer, ["f", "g", "They are equal"]),
@@ -388,33 +473,74 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `f is a line, so its rate is its slope: ${m} → g: (${b * b} − ${a * a}) ÷ (${b} − ${a}) = ${b * b - a * a} ÷ ${b - a} = ${gRate} → compare ${m} and ${gRate}: ${answer === "They are equal" ? "they are equal" : `${answer} is greater`}`,
         };
       }
-      const x1 = randInt(-2, 3);
+      // Two or three measurements in a real situation, shown as a table.
+      const SCENES = [
+        { r: [2, 5], x: "Time (hours)", y: "Distance walked (miles)", unit: "miles per hour", yw: "distance", xw: "time", two: "A hiker writes down how far she has walked.", three: "A hiker writes down how far she has walked, three times.", up: true },
+        { r: [3, 6], x: "Time (minutes)", y: "Water in tank (gallons)", unit: "gallons per minute", yw: "water", xw: "time", two: "A water tank is measured twice.", three: "A water tank is measured three times.", up: false },
+        { r: [3, 12], x: "Week", y: "Savings ($)", unit: "dollars per week", yw: "savings", xw: "time", two: "Mia checks her savings account twice.", three: "Mia checks her savings account three times.", up: true },
+        { r: [1, 5], x: "Hour", y: "Temperature (°F)", unit: "degrees per hour", yw: "temperature", xw: "time", two: "The outside temperature is measured twice.", three: "The outside temperature is measured three times.", up: false },
+        { r: [1, 4], x: "Week", y: "Plant height (cm)", unit: "cm per week", yw: "height", xw: "time", two: "A plant's height is measured twice.", three: "A plant's height is measured three times.", up: true },
+      ];
+      const sc = pick(SCENES);
+      if (kind === 4) {
+        // Three measurements: the rate from the first to the last, not between neighbours.
+        const x1 = randInt(0, 2);
+        const x2 = x1 + randInt(1, 3);
+        const x3 = x2 + randInt(1, 3);
+        const r = randInt(sc.r[0], sc.r[1]) * (sc.up || randInt(0, 1) ? 1 : -1);
+        const dy = r * (x3 - x1);
+        const y1 = randInt(2, 12) + Math.max(0, -dy);
+        const y3 = y1 + dy;
+        let y2 = y1 + r * (x2 - x1) + randInt(1, 3) * (randInt(0, 1) ? 1 : -1);
+        if (y2 < 0) y2 = y1 + r * (x2 - x1) + 1;
+        const rate = frac(dy, x3 - x1);
+        const r12 = frac(y2 - y1, x2 - x1);
+        const r23 = frac(y3 - y2, x3 - x2);
+        const slips = [r12, r23, `${dy}`, frac(dy, x3)];
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: `${sc.three} ${promptTable([{ label: sc.x, cells: [x1, x2, x3] }, { label: sc.y, cells: [y1, y2, y3] }])} What is the average rate of change from the first point (${x1}, ${y1}) to the last (${x3}, ${y3}), in ${sc.unit}?`,
+          hint: `Use only the first and last columns: the change in ${sc.yw} divided by the change in ${sc.xw}.`,
+          answer: rate,
+          choices: mcChoices(rate, slips),
+          traps: trapsFor(rate, [
+            trap(r12, "That is the rate between the first two entries only. Use the first and the last.", 2),
+            trap(r23, "That is the rate between the last two entries only. Use the first and the last.", 2),
+            trap(`${dy}`, `That is the change in ${sc.yw}. Divide it by the change in ${sc.xw}, ${x3 - x1}.`, 2),
+            trap(frac(dy, x3), `Subtract the ${sc.xw} values too: ${x3} − ${par(x1)} = ${x3 - x1}.`, 2),
+          ]),
+          explanation: `change in ${sc.yw}: ${less(y3, y1)} = ${dy} → change in ${sc.xw}: ${less(x3, x1)} = ${x3 - x1} → change in ${sc.yw} over change in ${sc.xw}: ${dy}/${x3 - x1}${`${dy}/${x3 - x1}` === rate ? "" : ` = ${rate}`} ${sc.unit}`,
+        };
+      }
+      const x1 = randInt(1, 3);
       const dx = randInt(2, 6);
       const x2 = x1 + dx;
-      const y1 = randInt(-3, 6);
-      const dy = nonZero(-6, 8);
+      const r = randInt(sc.r[0], sc.r[1]) * (sc.up || randInt(0, 1) ? 1 : -1);
+      const dy = r * dx;
+      const y1 = randInt(2, 12) + Math.max(0, -dy);
       const y2 = y1 + dy;
       const rate = frac(dy, dx);
       // Wrong answers from real slips: flipped, forgot to subtract, forgot to divide.
-      const slips = [frac(dx, dy), x2 !== 0 ? frac(y2, x2) : frac(dy + 1, dx), `${dy}`, `${y2}`, frac(dy + 2, dx), `${y1 + y2}`];
-      const offY = "The change in y is off. Subtract the y-values carefully, keeping the same order as the x-values.";
+      const slips = [frac(dx, dy), frac(y2, x2), `${dy}`, `${y2}`, frac(dy + 2, dx), `${y1 + y2}`];
+      const offY = `The change in ${sc.yw} is off. Subtract the ${sc.yw} values carefully, keeping the same order as the ${sc.xw} values.`;
       const slipWhys = [
-        "That is run over rise. A rate of change is the change in y over the change in x.",
-        x2 !== 0 ? `Subtract first: (${y2} − ${par(y1)}) over (${x2} − ${par(x1)}), not ${y2} over ${x2}.` : offY,
-        "That is the change in y. Divide it by the change in x.",
-        "That is a y-value, not a change. Subtract the two y-values, then divide by the change in x.",
+        `That is the change in ${sc.xw} over the change in ${sc.yw}, upside down. A rate is the change in ${sc.yw} over the change in ${sc.xw}.`,
+        `Subtract first: (${y2} − ${par(y1)}) over (${x2} − ${par(x1)}), not ${y2} over ${x2}.`,
+        `That is the change in ${sc.yw}. Divide it by the change in ${sc.xw}.`,
+        `That is one ${sc.yw} value, not a change. Subtract the two values, then divide by the change in ${sc.xw}.`,
         offY,
-        "Adding the y-values is not a change. Subtract them, then divide by the change in x.",
+        `Adding the ${sc.yw} values is not a change. Subtract them, then divide by the change in ${sc.xw}.`,
       ];
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `The graph of a function passes through (${x1}, ${y1}) and (${x2}, ${y2}). What is its average rate of change from x = ${x1} to x = ${x2}?`,
-        hint: "Change in y divided by change in x.",
+        prompt: `${sc.two} ${promptTable([{ label: sc.x, cells: [x1, x2] }, { label: sc.y, cells: [y1, y2] }])} What is the average rate of change between (${x1}, ${y1}) and (${x2}, ${y2}), in ${sc.unit}? (Change in ${sc.yw} ÷ change in ${sc.xw}.)`,
+        hint: `Subtract the two ${sc.yw} values, subtract the two ${sc.xw} values, then divide.`,
         answer: rate,
         choices: mcChoices(rate, slips),
         traps: trapsFor(rate, slips.map((w, k) => trap(w, slipWhys[k], [2, 0, 2, 0, 0, 0][k]))),
-        explanation: `change in y: ${less(y2, y1)} = ${dy} → change in x: ${less(x2, x1)} = ${dx} →change in y over change in x: ${dy}/${dx}${`${dy}/${dx}` === rate ? "" : ` = ${rate}`}`,
+        explanation: `change in ${sc.yw}: ${less(y2, y1)} = ${dy} → change in ${sc.xw}: ${less(x2, x1)} = ${dx} → change in ${sc.yw} over change in ${sc.xw}: ${dy}/${dx}${`${dy}/${dx}` === rate ? "" : ` = ${rate}`} ${sc.unit}`,
       };
     }),
 };

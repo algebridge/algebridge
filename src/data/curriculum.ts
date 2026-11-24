@@ -44,8 +44,8 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["unit-basics"],
         generatorKey: "unit-conversion",
         problems: [
-          { id: "u1-p1", type: "numeric", prompt: "Convert 3 miles to feet. (1 mile = 5280 ft)", hint: "Multiply 3 × 5280.", answer: 15840, explanation: "1 mile = 5280 ft, so multiply the miles by 5280 → 3 × 5280 = 15,840 feet" },
-          { id: "u1-p2", type: "multiple-choice", prompt: "Which conversion factor converts inches to feet?", hint: "12 inches = 1 foot, divide inches by 12.", answer: "1 ft / 12 in", choices: ["12 in / 1 ft", "1 ft / 12 in", "12 ft / 1 in", "1 in / 12 ft"], explanation: "12 in = 1 ft → inches go on the bottom so they cancel, feet go on top → multiply by 1 ft / 12 in" },
+          { id: "u1-p1", type: "numeric", prompt: "A hiking trail is 3 miles long. How many feet is that? (1 mile = 5280 ft)", hint: "Multiply 3 × 5280.", answer: 15840, explanation: "1 mile = 5280 ft, so multiply the miles by 5280 → 3 × 5280 = 15,840 feet" },
+          { id: "u1-p2", type: "multiple-choice", prompt: "A wooden plank is 48 inches long, and the plan lists feet. Which conversion factor converts inches to feet? (1 ft = 12 in)", hint: "12 inches = 1 foot, divide inches by 12.", answer: "1 ft / 12 in", choices: ["12 in / 1 ft", "1 ft / 12 in", "12 ft / 1 in", "1 in / 12 ft"], explanation: "12 in = 1 ft → inches go on the bottom so they cancel, feet go on top → multiply by 1 ft / 12 in" },
           { id: "u1-p3", type: "numeric", prompt: "A car travels 60 miles in 1 hour. How many feet per second is that?", hint: "Convert miles→feet, hours→seconds.", answer: 88, explanation: "60 mi/hr × 5280 ft/mi = 316,800 ft/hr → 316,800 ft/hr ÷ 3600 sec/hr = 88 ft/sec" },
         ],
       },
@@ -58,8 +58,8 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["dimensional-analysis"],
         generatorKey: "unit-conversion",
         problems: [
-          { id: "u1-p4", type: "numeric", prompt: "Convert 2.5 hours to seconds.", hint: "1 hour = 3600 seconds.", answer: 9000, explanation: "2.5 h × 60 min/h = 150 min → 150 min × 60 s/min = 9000 seconds" },
-          { id: "u1-p5", type: "error-analysis", prompt: "Find the error in this conversion of 5 km to centimeters.", hint: "Check each conversion factor: is it right side up?", wrongStepIndex: 2, steps: ["Start with 5 km.", "5 km × 1000 m/km = 5000 m", "5000 m × 1 m/100 cm = 50 cm"], explanation: "Step 3 has the factor upside down: meters must be on the bottom to cancel. 5000 m × 100 cm/m = 500,000 cm." },
+          { id: "u1-p4", type: "numeric", prompt: "A movie marathon lasts 2.5 hours. How many seconds is that?", hint: "1 hour = 3600 seconds.", answer: 9000, explanation: "2.5 h × 60 min/h = 150 min → 150 min × 60 s/min = 9000 seconds" },
+          { id: "u1-p5", type: "error-analysis", prompt: "A student changed a 5 km race to centimeters. Find the error in the work.", hint: "Check each conversion factor: is it right side up?", wrongStepIndex: 2, steps: ["Start with 5 km.", "5 km × 1000 m/km = 5000 m", "5000 m × 1 m/100 cm = 50 cm"], explanation: "Step 3 has the factor upside down: meters must be on the bottom to cancel. 5000 m × 100 cm/m = 500,000 cm." },
         ],
       },
       {
@@ -71,7 +71,7 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["unit-word-problems"],
         problems: [
           { id: "u1-p6", type: "numeric", prompt: "A recipe needs 750 mL of milk. How many liters is that?", hint: "1000 mL = 1 L", answer: 0.75, explanation: "1000 mL = 1 L, so divide the milliliters by 1000 → 750 ÷ 1000 = 0.75 liters" },
-          { id: "u1-p7", type: "multiple-choice", prompt: "You drive 150 miles using 5 gallons of gas. What is your fuel efficiency?", hint: "miles per gallon = miles ÷ gallons", answer: "30 mpg", choices: ["30 mpg", "750 mpg", "0.033 mpg", "155 mpg"], explanation: "miles per gallon means miles ÷ gallons → 150 ÷ 5 = 30 mpg" },
+          { id: "u1-p7", type: "multiple-choice", prompt: "You drive 150 miles using 5 gallons of gas. What is your fuel efficiency, in miles per gallon?", hint: "miles per gallon = miles ÷ gallons", answer: "30 mpg", choices: ["30 mpg", "750 mpg", "0.033 mpg", "155 mpg"], explanation: "miles per gallon means miles ÷ gallons → 150 ÷ 5 = 30 mpg" },
         ],
       },
     ],
@@ -133,7 +133,7 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["equations-with-fractions"],
         problems: [
           { id: "e4-p1", type: "numeric", prompt: "Solve for x: x/3 + 2 = 7", hint: "Subtract 2, then multiply by 3.", answer: 15, explanation: "x/3 = 7 − 2 = 5 → x = 5 × 3 = 15" },
-          { id: "e4-p2", type: "multiple-choice", prompt: "What is the LCD of 1/2, 1/3, and 1/6?", hint: "LCD = least common multiple of denominators.", answer: "6", choices: ["6", "12", "3", "18"], explanation: "start with the biggest denominator, 6 → 6 ÷ 2 = 3 and 6 ÷ 3 = 2, so 2, 3 and 6 all divide into 6 → the LCD is 6" },
+          { id: "e4-p2", type: "multiple-choice", prompt: "What is the least common denominator of 1/2, 1/3, and 1/6? (It is the smallest number every denominator divides into.)", hint: "LCD = least common multiple of denominators.", answer: "6", choices: ["6", "12", "3", "18"], explanation: "start with the biggest denominator, 6 → 6 ÷ 2 = 3 and 6 ÷ 3 = 2, so 2, 3 and 6 all divide into 6 → the LCD is 6" },
         ],
       },
       {
@@ -357,7 +357,7 @@ export const units: Unit[] = [
         keyIdea: "The solution is the overlapping shaded region.",
         video: SKILL_VIDEOS["systems-inequalities"],
         problems: [
-          { id: "i3-p1", type: "multiple-choice", prompt: "Which point satisfies y ≤ x + 2 AND y > −1?", hint: "Test each point in both inequalities.", answer: "(0, 0)", choices: ["(0, 0)", "(0, 5)", "(−3, 0)", "(−2, −3)"], explanation: "test (0, 0) in y ≤ x + 2: 0 ≤ 2 ✓ → test (0, 0) in y > −1: 0 > −1 ✓ → both hold, so (0, 0) works" },
+          { id: "i3-p1", type: "multiple-choice", prompt: "Which point satisfies y ≤ x + 2 AND y > −1? A point has to make both inequalities true.", hint: "Test each point in both inequalities.", answer: "(0, 0)", choices: ["(0, 0)", "(0, 5)", "(−3, 0)", "(−2, −3)"], explanation: "test (0, 0) in y ≤ x + 2: 0 ≤ 2 ✓ → test (0, 0) in y > −1: 0 > −1 ✓ → both hold, so (0, 0) works" },
         ],
       },
     ],
@@ -378,8 +378,8 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["function-notation"],
         generatorKey: "function-eval",
         problems: [
-          { id: "fn1-p1", type: "numeric", prompt: "If f(x) = 2x + 3, find f(4).", hint: "Replace x with 4.", answer: 11, explanation: "f(4) = 2(4) + 3 → 2(4) = 8 → 8 + 3 = 11" },
-          { id: "fn1-p2", type: "numeric", prompt: "If g(x) = x² − 1, find g(−3).", hint: "Replace x with −3.", answer: 8, explanation: "g(−3) = (−3)² − 1 → (−3)² = 9 → 9 − 1 = 8" },
+          { id: "fn1-p1", type: "numeric", prompt: "f(x) = 2x + 3 gives an output for every input x. Find the output when the input is 4, written f(4).", hint: "Replace x with 4.", answer: 11, explanation: "f(4) = 2(4) + 3 → 2(4) = 8 → 8 + 3 = 11" },
+          { id: "fn1-p2", type: "numeric", prompt: "g(x) = x² − 1 gives an output for every input x. Find the output when the input is -3, written g(-3).", hint: "Replace x with -3.", answer: 8, explanation: "g(−3) = (−3)² − 1 → (−3)² = 9 → 9 − 1 = 8" },
         ],
       },
       {
@@ -390,7 +390,7 @@ export const units: Unit[] = [
         keyIdea: "Domain = all valid inputs. Range = all possible outputs.",
         video: SKILL_VIDEOS["domain-range"],
         problems: [
-          { id: "fn2-p1", type: "multiple-choice", prompt: "What is the domain of f(x) = 1/(x − 2)?", hint: "Denominator cannot be zero.", answer: "All real numbers except 2", choices: ["All real numbers", "All real numbers except 2", "x > 2", "x ≥ 2"], explanation: "you cannot divide by 0, so x − 2 cannot be 0 → x − 2 is 0 when x = 2 → so the domain is all real numbers except 2" },
+          { id: "fn2-p1", type: "multiple-choice", prompt: "The domain is the set of inputs x a function allows. What is the domain of f(x) = 1/(x − 2)?", hint: "Denominator cannot be zero.", answer: "All real numbers except 2", choices: ["All real numbers", "All real numbers except 2", "x > 2", "x ≥ 2"], explanation: "you cannot divide by 0, so x − 2 cannot be 0 → x − 2 is 0 when x = 2 → so the domain is all real numbers except 2" },
         ],
       },
       {
@@ -401,7 +401,7 @@ export const units: Unit[] = [
         keyIdea: "Graphs show how output changes as input changes.",
         video: SKILL_VIDEOS["function-graphs"],
         problems: [
-          { id: "fn3-p1", type: "multiple-choice", prompt: "A function graph passes through (0, 3) and (2, 7). What is the average rate of change?", hint: "(7−3)/(2−0)", answer: "2", choices: ["2", "3", "4", "7"], explanation: "change in y: 7 − 3 = 4 → change in x: from 0 up to 2 is 2 → rate of change = 4 ÷ 2 = 2" },
+          { id: "fn3-p1", type: "multiple-choice", prompt: "A hiker writes down how far she has walked. [[Time (hours): 0, 2 | Distance walked (miles): 3, 7]] What is the average rate of change between (0, 3) and (2, 7), in miles per hour? (Change in distance divided by change in time.)", hint: "(7−3)/(2−0)", answer: "2", choices: ["2", "3", "4", "7"], explanation: "change in y: 7 − 3 = 4 → change in x: from 0 up to 2 is 2 → rate of change = 4 ÷ 2 = 2" },
         ],
       },
     ],
@@ -421,8 +421,8 @@ export const units: Unit[] = [
         keyIdea: "Each term differs by a constant amount d (common difference).",
         video: SKILL_VIDEOS["arithmetic-sequences"],
         problems: [
-          { id: "sq1-p1", type: "numeric", prompt: "Sequence: 3, 7, 11, 15, ... What is the 10th term?", hint: "aₙ = a₁ + (n−1)d, d = 4", answer: 39, explanation: "the common difference is 7 − 3 = 4 → aₙ = a₁ + (n − 1)d, so a₁₀ = 3 + 9(4) → 3 + 36 = 39" },
-          { id: "sq1-p2", type: "numeric", prompt: "What is the common difference in 5, 2, −1, −4, ...?", hint: "Subtract consecutive terms.", answer: -3, explanation: "subtract a term from the one after it: 2 − 5 = −3 → check the next pair: −1 − 2 = −3, so the common difference is −3" },
+          { id: "sq1-p1", type: "numeric", prompt: "The first row of a theater has 3 seats, and each row has 4 more seats than the row in front of it. How many seats are in row 10?", hint: "The rows make an arithmetic sequence: aₙ = a₁ + (n−1)d, with a₁ = 3 and d = 4", answer: 39, explanation: "each row has 4 more seats, so d = 4 → row 10 is 9 rows after the first: a₁₀ = 3 + 9(4) → 3 + 36 = 39 seats" },
+          { id: "sq1-p2", type: "numeric", prompt: "What is the common difference, the number added each time, in 5, 2, -1, -4, ...?", hint: "Subtract consecutive terms.", answer: -3, explanation: "subtract a term from the one after it: 2 − 5 = −3 → check the next pair: −1 − 2 = −3, so the common difference is −3" },
         ],
       },
       {
@@ -433,8 +433,8 @@ export const units: Unit[] = [
         keyIdea: "Each term is multiplied by a constant ratio r.",
         video: SKILL_VIDEOS["geometric-sequences"],
         problems: [
-          { id: "sq2-p1", type: "numeric", prompt: "Sequence: 81, 27, 9, 3, ... What is the common ratio? Give it as a fraction.", hint: "Divide any term by the one before it.", answer: 1 / 3, explanation: "divide a term by the one before it: 27 ÷ 81 = 1/3 → check the next pair: 9 ÷ 27 = 1/3, so the common ratio is 1/3" },
-          { id: "sq2-p2", type: "numeric", prompt: "What is the 5th term of 3, 6, 12, 24, ...?", hint: "Multiply by 2 each time.", answer: 48, explanation: "the common ratio is 6 ÷ 3 = 2 → the 5th term is 3 × 2⁴ → 2⁴ = 16, and 3 × 16 = 48" },
+          { id: "sq2-p1", type: "numeric", prompt: "A ball's bounce heights are measured. [[Bounce: 1, 2, 3, 4 | Height (inches): 81, 27, 9, 3]] By what number is each height multiplied to get the next? (The common ratio.) Give it as a fraction.", hint: "Divide any term by the one before it.", answer: 1 / 3, explanation: "divide a term by the one before it: 27 ÷ 81 = 1/3 → check the next pair: 9 ÷ 27 = 1/3, so the common ratio is 1/3" },
+          { id: "sq2-p2", type: "numeric", prompt: "Each term of 3, 6, 12, 24, ... is the one before it times the same number. What is the 5th term?", hint: "Multiply by 2 each time.", answer: 48, explanation: "the common ratio is 6 ÷ 3 = 2 → the 5th term is 3 × 2⁴ → 2⁴ = 16, and 3 × 16 = 48" },
         ],
       },
     ],
@@ -515,8 +515,8 @@ export const units: Unit[] = [
         keyIdea: "Exponential functions have a constant multiplier (base b).",
         video: SKILL_VIDEOS["exponential-functions"],
         problems: [
-          { id: "eg1-p1", type: "multiple-choice", prompt: "Which is an exponential function?", hint: "Variable in the exponent.", answer: "y = 3(2)ˣ", choices: ["y = 3(2)ˣ", "y = 2x + 3", "y = x²", "y = 3/x"], explanation: "an exponential function has x in the exponent → in y = 3(2)ˣ the x is the exponent; the others have x in a base or a bottom → y = 3(2)ˣ" },
-          { id: "eg1-p2", type: "numeric", prompt: "Evaluate f(x) = 2(3)ˣ at x = 2.", hint: "2 × 3²", answer: 18, explanation: "f(2) = 2(3)² → 3² = 9 → 2 × 9 = 18" },
+          { id: "eg1-p1", type: "multiple-choice", prompt: "A rumor starts with 3 people and the number who know it doubles every hour. Which is an exponential function for y, the number who know it after x hours?", hint: "The amount is multiplied each hour, so x is in the exponent.", answer: "y = 3(2)ˣ", choices: ["y = 3(2)ˣ", "y = 2x + 3", "y = x²", "y = 3/x"], explanation: "start at 3 and double each hour, so x counts the doublings and goes in the exponent → the others add, square x, or divide by x → y = 3(2)ˣ" },
+          { id: "eg1-p2", type: "numeric", prompt: "A video has y thousand views x days after it is posted, where y = 2(3)^x. How many thousand views are there after 2 days?", hint: "2 × 3²", answer: 18, explanation: "put 2 in for x: y = 2(3)² → 3² = 9 → 2 × 9 = 18 thousand views" },
         ],
       },
       {

@@ -28,30 +28,28 @@ import type { Check } from "./harness.ts";
 export const checks: Record<string, Check> = {
   "exponential-functions": (p) => {
     let m;
-    if ((m = p.prompt.match(/^Which exponential function passes through \(0, (\d+)\) and \(1, (\d+)\)\?$/))) {
+    const fnOf = (c: string) => (x: number) => evaluate(c.replace(/^y = /, ""), { x });
+    if ((m = p.prompt.match(/passes through \(0, (\d+)\) and \(1, (\d+)\)\. Which exponential function gives y, the (?:thousand|hundred) \w+ after x (?:day|hour|week)s\?$/))) {
       const [y0, y1] = [+m[1], +m[2]];
-      return onlyRight(p, (c) => {
-        const f = (x: number) => evaluate(c.replace(/^y = /, ""), { x });
-        return close(f(0), y0) && close(f(1), y1);
-      });
+      if (!new RegExp(`has ${y0} (?:thousand|hundred) .*? it has ${y1} `).test(p.prompt)) return "story numbers differ from the points";
+      return onlyRight(p, (c) => close(fnOf(c)(0), y0) && close(fnOf(c)(1), y1));
     }
-    if ((m = p.prompt.match(/^For y = (\d+)\((\d+)\)\^x, what value of x gives y = ([\d,]+)\?$/))) {
+    if ((m = p.prompt.match(/where y = (\d+)\((\d+)\)\^x\. After how many (?:day|hour|week)s does it have ([\d,]+) (?:thousand|hundred) \w+\?$/))) {
       const [a, b, y] = [+m[1], +m[2], +m[3].replace(/,/g, "")];
       const x = Math.round(Math.log(y / a) / Math.log(b));
       return close(a * b ** x, y) ? expectAnswer(p, x) : "no whole x gives that y";
     }
-    if ((m = p.prompt.match(/^f\(x\) = (\d+)\((\d+)\)\^x\. How many times bigger is f\((\d+)\) than f\((\d+)\)\?$/))) {
+    if ((m = p.prompt.match(/where y = (\d+)\((\d+)\)\^x\. How many times as big is y at (?:day|hour|week) (\d+) as at (?:day|hour|week) (\d+)\?$/))) {
       const f = (x: number) => +m![1] * (+m![2]) ** x;
       return expectAnswer(p, f(+m[3]) / f(+m[4]));
     }
-    if ((m = p.prompt.match(/^Which function starts at (\d+) and multiplies by (\d+) each time x goes up by 1\?$/))) {
-      const [a, b] = [+m[1], +m[2]];
-      return onlyRight(p, (c) => {
-        const f = (x: number) => evaluate(c.replace(/^y = /, ""), { x });
-        return [0, 1, 2, 3].every((x) => close(f(x), a * b ** x));
-      });
+    if ((m = p.prompt.match(/^At (day|hour|week) 0, (?:a|an) [\w ]+? has (\d+) (?:thousand|hundred) \w+, and the \w+ are multiplied by (\d+) each (day|hour|week)\. Which exponential function gives y, the (?:thousand|hundred) \w+ after x (?:day|hour|week)s\?$/))) {
+      if (m[1] !== m[4]) return "time units differ";
+      const [a, b] = [+m[2], +m[3]];
+      return onlyRight(p, (c) => [0, 1, 2, 3].every((x) => close(fnOf(c)(x), a * b ** x)));
     }
-    if ((m = p.prompt.match(/^Is y = \d+\(([\d.]+)\)\^x exponential growth or decay\?$/))) return onlyRight(p, (c) => c === (+m[1] > 1 ? "Growth" : "Decay"));
+    if ((m = p.prompt.match(/where y = \d+\(([\d.]+)\)\^x\. Is this exponential growth \(it keeps getting bigger\) or decay \(it keeps getting smaller\)\?$/))) return onlyRight(p, (c) => c === (+m[1] > 1 ? "Growth" : "Decay"));
+    if ((m = p.prompt.match(/where y = (\d+)\((\d+)\)\^x\. How many (?:thousand|hundred) \w+ are there after (\d+) (?:day|hour|week)s?\?$/))) return expectAnswer(p, +m[1] * (+m[2]) ** +m[3]);
     if ((m = p.prompt.match(/^What is the starting value \(the y-intercept\) of y = (.*)\?$/))) return expectAnswer(p, evaluate(m[1], { x: 0 }));
     if ((m = p.prompt.match(/^Evaluate f\(x\) = (.*) at x = (\d+)\.$/))) return expectAnswer(p, evaluate(m[1], { x: +m[2] }));
     return "unread";

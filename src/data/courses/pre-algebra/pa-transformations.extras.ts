@@ -48,7 +48,7 @@ export const extras: CourseExtras = {
       {
         kind: "A translation",
         plan: "The point slides 7 units right and 2 units down. Right and left change x, up and down change y, so we change each coordinate on its own.",
-        card: { type: "multiple-choice", prompt: "Point P at (-4, 6) is translated 7 units right and 2 units down. Where is its image P′?", answer: "(3, 4)", choices: ["(3, 4)", "(-11, 4)", "(3, 8)", "(-6, 13)"] },
+        card: { type: "multiple-choice", prompt: "Point P at (-4, 6) is translated (slid) 7 units right and 2 units down. Where is its image P′ (the point after the move)?", answer: "(3, 4)", choices: ["(3, 4)", "(-11, 4)", "(3, 8)", "(-6, 13)"] },
         steps: [
           { work: "7 units right changes x: -4 + 7 = 3", why: "Moving right makes x bigger, so we add 7 to the x-coordinate." },
           { work: "2 units down changes y: 6 − 2 = 4", why: "Moving down makes y smaller, so we subtract 2 from the y-coordinate." },
@@ -58,9 +58,21 @@ export const extras: CourseExtras = {
         check: "Undo the move: from (3, 4), go 7 left to x = -4 and 2 up to y = 6. That is the starting point (-4, 6).",
       },
       {
+        kind: "A slide in a story",
+        plan: "The food truck slides 3 blocks left and 5 blocks up. Right and left change x, up and down change y, so we change each coordinate on its own.",
+        card: { type: "multiple-choice", prompt: "A food truck is at (4, -2) on a map grid. It moves 3 blocks left and 5 blocks up. Where is it now?", answer: "(1, 3)", choices: ["(1, 3)", "(7, 3)", "(1, -7)", "(-1, 3)"] },
+        steps: [
+          { work: "3 blocks left changes x: 4 − 3 = 1", why: "Moving left makes x smaller, so we subtract 3 from the x-coordinate." },
+          { work: "5 blocks up changes y: -2 + 5 = 3", why: "Moving up makes y bigger, so we add 5 to the y-coordinate." },
+          { work: "the food truck ends at (1, 3)", why: "Put the new x and the new y together to name where it stops." },
+        ],
+        answer: "(1, 3)",
+        check: "Undo the move: from (1, 3), go 3 right to x = 4 and 5 down to y = -2. That is where the truck started.",
+      },
+      {
         kind: "A reflection over an axis",
         plan: "The point flips over the x-axis. A flip over the x-axis moves a point straight up or down, so x stays and y changes sign.",
-        card: { type: "multiple-choice", prompt: "Point M at (-6, 2) is reflected over the x-axis. Where is its image M′?", answer: "(-6, -2)", choices: ["(-6, -2)", "(6, 2)", "(6, -2)", "(2, -6)"] },
+        card: { type: "multiple-choice", prompt: "Point M at (-6, 2) is reflected (flipped) over the x-axis. Where is its image M′ (the point after the move)?", answer: "(-6, -2)", choices: ["(-6, -2)", "(6, 2)", "(6, -2)", "(2, -6)"] },
         steps: [
           { work: "a reflection over the x-axis keeps x and changes the sign of y", why: "The x-axis is the mirror. The image sits the same distance on the other side of it, straight below or above." },
           { work: "x stays -6 and y = 2 becomes -2", why: "M is 2 units above the x-axis, so its image is 2 units below it, at the same x." },
@@ -72,7 +84,7 @@ export const extras: CourseExtras = {
       {
         kind: "A quarter turn about the origin",
         plan: "The point turns 90° clockwise around the origin. The rule for that turn is (x, y) goes to (y, -x), so we swap and then change one sign.",
-        card: { type: "multiple-choice", prompt: "Point R at (3, -7) is rotated 90° clockwise about the origin. Where is its image R′?", answer: "(-7, -3)", choices: ["(-7, -3)", "(7, 3)", "(-7, 3)", "(-3, 7)"] },
+        card: { type: "multiple-choice", prompt: "Point R at (3, -7) is rotated (turned) 90° clockwise about the origin (0, 0). Where is its image R′ (the point after the move)?", answer: "(-7, -3)", choices: ["(-7, -3)", "(7, 3)", "(-7, 3)", "(-3, 7)"] },
         steps: [
           { work: "90° clockwise: (x, y) goes to (y, -x)", why: "A quarter turn swaps the roles of x and y. Turning clockwise, the old x ends up as the new y with its sign changed." },
           { work: "swap to get (-7, 3)", why: "The old y, -7, becomes the new x, and the old x, 3, moves into the second spot." },
@@ -84,7 +96,7 @@ export const extras: CourseExtras = {
       {
         kind: "One coordinate after a turn",
         plan: "The point turns 180° about the origin, and we only need the y-coordinate of the image. A half turn changes the sign of both coordinates.",
-        card: { type: "numeric", prompt: "Point S at (-8, 3) is rotated 180° about the origin. What is the y-coordinate of its image S′?", answer: -3 },
+        card: { type: "numeric", prompt: "Point S at (-8, 3) is rotated (turned) 180° about the origin (0, 0). What is the y-coordinate of its image S′ (the point after the move)?", answer: -3 },
         steps: [
           { work: "180°: (x, y) goes to (-x, -y)", why: "A half turn sends a point straight through the origin to the opposite side, so both coordinates flip sign." },
           { work: "(-8, 3) goes to (8, -3)", why: "-8 becomes 8 and 3 becomes -3. Nothing swaps in a half turn." },
@@ -96,7 +108,7 @@ export const extras: CourseExtras = {
       {
         kind: "Naming the move",
         plan: "We know where the point starts and where it ends. Comparing the two points tells us whether the coordinates swapped and which signs changed.",
-        card: { type: "multiple-choice", prompt: "Which single move takes the point (6, -2) to (2, 6)?", answer: "a 90° counterclockwise rotation about the origin", choices: ["a 90° counterclockwise rotation about the origin", "a 90° clockwise rotation about the origin", "a reflection over the y-axis", "a 180° rotation about the origin"] },
+        card: { type: "multiple-choice", prompt: "Which single move (a slide, flip or turn) takes the point (6, -2) to (2, 6)?", answer: "a 90° counterclockwise rotation about the origin", choices: ["a 90° counterclockwise rotation about the origin", "a 90° clockwise rotation about the origin", "a reflection over the y-axis", "a 180° rotation about the origin"] },
         steps: [
           { work: "compare (6, -2) with (2, 6): the coordinates swapped places", why: "6 moved from the first spot to the second, and 2 is in the first spot. Only a quarter turn swaps coordinates." },
           { work: "the new first coordinate changed sign: -2 became 2", why: "The rule (x, y) to (-y, x) changes the sign of the new first coordinate. That is the counterclockwise rule." },
@@ -108,7 +120,7 @@ export const extras: CourseExtras = {
       {
         kind: "Rigid moves keep lengths",
         plan: "The segment is turned, and we want the length of its image. A turn is a rigid move, so the image is exactly as long as the original.",
-        card: { type: "numeric", prompt: "Segment AB runs from A(-5, -6) to B(-5, 3). It is rotated 90° counterclockwise about the origin. How long is the image segment A′B′?", answer: 9 },
+        card: { type: "numeric", prompt: "Segment AB runs from A(-5, -6) to B(-5, 3). It is rotated (turned) 90° counterclockwise about the origin (0, 0). How long is the image segment A′B′ (the segment after the move)?", answer: 9 },
         steps: [
           { work: "a rotation is a rigid move, so A′B′ is as long as AB", why: "Translations, reflections and rotations move a shape without stretching or shrinking it." },
           { work: "AB is vertical: 3 − (-6) = 9", why: "Both ends have x = -5, so the length is the distance between the y-values." },
@@ -120,7 +132,7 @@ export const extras: CourseExtras = {
       {
         kind: "Rigid moves keep angles",
         plan: "An angle is flipped over the y-axis and we want the size of its image. A reflection is a rigid move, so the angle measure stays the same.",
-        card: { type: "numeric", prompt: "Angle DEF measures 128°. It is reflected over the y-axis. What is the measure of its image, angle D′E′F′?", answer: 128 },
+        card: { type: "numeric", prompt: "Angle DEF measures 128°. It is reflected (flipped) over the y-axis. What is the measure of its image, angle D′E′F′ (the angle after the move)?", answer: 128 },
         steps: [
           { work: "a reflection is a rigid move, so it keeps every angle measure", why: "A mirror image faces the other way, and its sides still open exactly as wide as before." },
           { work: "angle D′E′F′ measures 128°", why: "The image angle has the same measure as angle DEF." },
@@ -131,7 +143,7 @@ export const extras: CourseExtras = {
       {
         kind: "Two moves in a row",
         plan: "The point is flipped over the y-axis and then turned 90° clockwise. We do the first move, write down the new point, then do the second move to it.",
-        card: { type: "multiple-choice", prompt: "Point K at (5, 2) is reflected over the y-axis, then rotated 90° clockwise about the origin. Where is its image K′?", answer: "(2, 5)", choices: ["(2, 5)", "(-5, 2)", "(-2, -5)", "(2, -5)"] },
+        card: { type: "multiple-choice", prompt: "Point K at (5, 2) is reflected (flipped) over the y-axis, then rotated (turned) 90° clockwise about the origin (0, 0). Where is its image K′ (the point after the moves)?", answer: "(2, 5)", choices: ["(2, 5)", "(-5, 2)", "(-2, -5)", "(2, -5)"] },
         steps: [
           { work: "reflect over the y-axis: (5, 2) goes to (-5, 2)", why: "Over the y-axis, y stays the same and x changes sign." },
           { work: "turn 90° clockwise: (x, y) goes to (y, -x)", why: "The second move acts on the new point (-5, 2), not on the starting point." },
@@ -144,7 +156,7 @@ export const extras: CourseExtras = {
       {
         kind: "Reusing a translation",
         plan: "We see one point and its image under a translation. The change in x and the change in y describe the whole slide, so we apply the same changes to the new point.",
-        card: { type: "multiple-choice", prompt: "A translation moves the point (1, -4) to (6, -1). Where does the same translation move the point (-7, 2)?", answer: "(-2, 5)", choices: ["(-2, 5)", "(-12, -1)", "(-4, 7)", "(-1, 1)"] },
+        card: { type: "multiple-choice", prompt: "A translation (a slide) moves the point (1, -4) to (6, -1). Where does the same translation move the point (-7, 2)?", answer: "(-2, 5)", choices: ["(-2, 5)", "(-12, -1)", "(-4, 7)", "(-1, 1)"] },
         steps: [
           { work: "x changes by 6 − 1 = 5", why: "The change is the image minus the start. A positive change means the slide goes right." },
           { work: "y changes by -1 − (-4) = 3", why: "Subtracting a negative adds, so y goes up by 3." },
@@ -158,7 +170,7 @@ export const extras: CourseExtras = {
       {
         kind: "Vertical angles",
         plan: "Two lines cross and we know one angle. The angle directly across from it is its vertical angle, and vertical angles are equal.",
-        card: { type: "numeric", prompt: "Two lines cross at a point, making four angles. One angle measures 141°. What is the measure of the angle vertical to it, directly across the point?", answer: 141 },
+        card: { type: "numeric", prompt: "Two straight roads cross, making four angles. One angle measures 141°. What is the measure of the vertical angle, the angle directly across the crossing from it?", answer: 141 },
         steps: [
           { work: "the vertical angle sits directly across the point", why: "Where two lines cross, the angles opposite each other are called vertical angles." },
           { work: "vertical angles are equal: 141°", why: "Each vertical angle and the angle between them make a straight line, 180°. Both take the same amount away from 180°, so they match." },
@@ -169,7 +181,7 @@ export const extras: CourseExtras = {
       {
         kind: "Angles on a straight line",
         plan: "Two lines cross and we want an angle next to the 47° one. Neighbors share a side and together make a straight line.",
-        card: { type: "numeric", prompt: "Two lines cross at a point, making four angles. One angle measures 47°. What is the measure of an angle right next to it, sharing one side?", answer: 133 },
+        card: { type: "numeric", prompt: "Two straight roads cross, making four angles. One angle measures 47°. What is the measure of an angle right next to it, sharing one side?", answer: 133 },
         steps: [
           { work: "the two angles sit side by side on a straight line", why: "Neighbors at a crossing share one side, and their outside sides form one of the straight lines." },
           { work: "they add to 180°", why: "A straight line is a straight angle, 180°, and these two angles fill it exactly." },
@@ -181,7 +193,7 @@ export const extras: CourseExtras = {
       {
         kind: "Complementary or supplementary",
         plan: "Two angles are complementary, so they add to 90°. We know one of them and need the other.",
-        card: { type: "numeric", prompt: "Angles C and D are complementary. Angle C measures 28°. What is the measure of angle D?", answer: 62 },
+        card: { type: "numeric", prompt: "Angles C and D are complementary (together they make a right angle). Angle C measures 28°. What is the measure of angle D?", answer: 62 },
         steps: [
           { work: "complementary angles add to 90°", why: "That is what complementary means. Supplementary angles are the ones that add to 180°." },
           { work: "angle D = 90 − 28 = 62", why: "Take the known angle away from the total to find the other one." },
@@ -204,7 +216,7 @@ export const extras: CourseExtras = {
       {
         kind: "Parallel lines and a transversal",
         plan: "The two angles are same-side interior angles made by a transversal across parallel lines. Those pairs add to 180°.",
-        card: { type: "numeric", prompt: "Lines p and q are parallel, and a transversal crosses both. Angle 4 and angle 6 are same-side interior angles. Angle 4 measures 77°. What is the measure of angle 6?", answer: 103 },
+        card: { type: "numeric", prompt: "Oak and Pine Streets are parallel. Elm Road crosses both (a transversal). Angles 4 and 6 are same-side interior angles: between the streets, on the same side of Elm. Angle 4 is 77°. What is angle 6?", answer: 103 },
         steps: [
           { work: "same-side interior angles sit between the lines on one side of the transversal", why: "Naming the pair tells us which rule to use." },
           { work: "with parallel lines, same-side interior angles add to 180°", why: "Angle 6 matches the angle next to angle 4, and two angles next to each other on a straight line add to 180°." },
@@ -216,7 +228,7 @@ export const extras: CourseExtras = {
       {
         kind: "Naming the angle pair",
         plan: "We are told where the two angles sit. Two questions name the pair: inside or outside the parallel lines, and same side or opposite sides of the transversal.",
-        card: { type: "multiple-choice", prompt: "Two parallel lines are cut by a transversal. Two of the angles formed are on opposite sides of the transversal, both outside the two parallel lines. What kind of angle pair are they?", answer: "alternate exterior angles", choices: ["alternate exterior angles", "alternate interior angles", "corresponding angles", "same-side interior angles"] },
+        card: { type: "multiple-choice", prompt: "Two parallel lines are cut by a transversal (a line crossing both). Two of the angles are on opposite sides of the transversal, both outside the two parallel lines. What kind of angle pair are they?", answer: "alternate exterior angles", choices: ["alternate exterior angles", "alternate interior angles", "corresponding angles", "same-side interior angles"] },
         steps: [
           { work: "both angles are outside the parallel lines", why: "Angles outside the two lines are called exterior. Angles between the lines are interior." },
           { work: "they are on opposite sides of the transversal", why: "Angles on opposite sides of the transversal are called alternate." },
@@ -228,7 +240,7 @@ export const extras: CourseExtras = {
       {
         kind: "Solving for x",
         plan: "Vertical angles are equal, so the two expressions give the same number of degrees. Setting them equal gives an equation to solve for x.",
-        card: { type: "numeric", prompt: "Two angles are vertical angles where two lines cross. One measures (5x − 12)° and the other measures (3x + 20)°. Find x.", answer: 16 },
+        card: { type: "numeric", prompt: "Two angles are vertical angles (directly across from each other where two lines cross). One measures (5x − 12)° and the other measures (3x + 20)°. Find x.", answer: 16 },
         steps: [
           { work: "5x − 12 = 3x + 20", why: "Vertical angles are equal, so their expressions are equal." },
           { work: "2x − 12 = 20", why: "Subtract 3x from both sides so x appears on one side only." },
@@ -241,7 +253,7 @@ export const extras: CourseExtras = {
       {
         kind: "All four angles at a crossing",
         plan: "Two lines cross and we know one angle. Its neighbors make straight lines with it, and the angle across is equal to it, so two sizes take turns around the point.",
-        card: { type: "multiple-choice", prompt: "Two lines cross at a point. One of the four angles measures 112°. Going around the point, starting at that angle, which list gives all four angles?", answer: "112°, 68°, 112°, 68°", choices: ["112°, 68°, 112°, 68°", "112°, 112°, 68°, 68°", "112°, 248°, 112°, 248°", "112°, 68°, 68°, 112°"] },
+        card: { type: "multiple-choice", prompt: "Two straight roads cross. One of the four angles measures 112°. Going around the point, starting at that angle, which list gives all four angles?", answer: "112°, 68°, 112°, 68°", choices: ["112°, 68°, 112°, 68°", "112°, 112°, 68°, 68°", "112°, 248°, 112°, 248°", "112°, 68°, 68°, 112°"] },
         steps: [
           { work: "each neighbor: 180 − 112 = 68", why: "An angle and the angle next to it make a straight line, so they add to 180°." },
           { work: "the angle across from 112° is 112°", why: "Angles directly across from each other are vertical angles, and those are equal." },
@@ -265,9 +277,21 @@ export const extras: CourseExtras = {
         check: "72 + 39 + 69 = 180, so the three angles fit in one triangle.",
       },
       {
+        kind: "The third corner of a real shape",
+        plan: "A triangular sail has three corners that add to 180°. We know two of them, so the third is what is left.",
+        card: { type: "numeric", prompt: "A triangular sail has two corners that measure 48° and 67°. What does its third corner measure?", answer: 65 },
+        steps: [
+          { work: "the three corners add to 180°", why: "Any triangle, big or small, has angles that add to 180°." },
+          { work: "48 + 67 = 115", why: "Add the two corners we know." },
+          { work: "180 − 115 = 65", why: "The third corner is the part of 180° still left." },
+        ],
+        answer: "65",
+        check: "48 + 67 + 65 = 180, so the three corners fit a triangle.",
+      },
+      {
         kind: "An exterior angle",
         plan: "Side BC is extended past C, so the exterior angle sits at C, outside the triangle. It equals the two inside angles far from it, A and B, added together.",
-        card: { type: "numeric", prompt: "In triangle ABC, angle A measures 58° and angle B measures 44°. Side BC is extended past C, making an exterior angle at C. What does that exterior angle measure?", answer: 102 },
+        card: { type: "numeric", prompt: "In triangle ABC, angle A measures 58° and angle B measures 44°. Side BC is extended past C, making an exterior angle at C (the angle outside the triangle). What does that exterior angle measure?", answer: 102 },
         steps: [
           { work: "exterior angle at C = angle A + angle B", why: "The exterior angle and angle C make a straight line, 180°. Angles A and B also make 180° with angle C, so they add to the exterior angle." },
           { work: "58 + 44 = 102", why: "Add the two far inside angles." },
@@ -278,7 +302,7 @@ export const extras: CourseExtras = {
       {
         kind: "A far angle from the exterior angle",
         plan: "We know the exterior angle at L and one of the two far inside angles. The exterior angle is their sum, so we subtract to find the other.",
-        card: { type: "numeric", prompt: "In triangle JKL, side KL is extended past L. The exterior angle at L measures 140°, and angle J measures 65°. What is the measure of angle K?", answer: 75 },
+        card: { type: "numeric", prompt: "In triangle JKL, side KL is extended past L. The exterior angle at L (outside the triangle) measures 140°, and angle J measures 65°. What is the measure of angle K?", answer: 75 },
         steps: [
           { work: "140 = angle J + angle K", why: "An exterior angle equals the two inside angles far from it, added together." },
           { work: "angle K = 140 − 65 = 75", why: "Take the known far angle away from the exterior angle." },
@@ -289,7 +313,7 @@ export const extras: CourseExtras = {
       {
         kind: "Angles written with x",
         plan: "The three angles are written with x. They add to 180°, so adding the expressions and setting the sum equal to 180 gives one equation.",
-        card: { type: "numeric", prompt: "The angles of a triangle measure (2x + 5)°, (x + 25)° and 60°. Find x.", answer: 30 },
+        card: { type: "numeric", prompt: "The corners of a triangular sail measure (2x + 5)°, (x + 25)° and 60°. Find x.", answer: 30 },
         steps: [
           { work: "(2x + 5) + (x + 25) + 60 = 180", why: "The three angles of a triangle add to 180°." },
           { work: "3x + 90 = 180", why: "Combine like terms: 2x + x = 3x and 5 + 25 + 60 = 90." },
@@ -302,10 +326,10 @@ export const extras: CourseExtras = {
       {
         kind: "A right triangle",
         plan: "One angle of a right triangle is 90°. That leaves 90° for the other two angles together.",
-        card: { type: "numeric", prompt: "A right triangle has one acute angle of 27°. What does its other acute angle measure?", answer: 63 },
+        card: { type: "numeric", prompt: "A ladder leans on a wall, making a right triangle with the wall and the ground. The ladder makes a 27° angle with the ground. What angle does it make with the wall?", answer: 63 },
         steps: [
-          { work: "180 − 90 = 90", why: "The right angle uses 90° of the triangle's 180°, so the two acute angles share the other 90°." },
-          { work: "90 − 27 = 63", why: "Take the known acute angle away from 90°." },
+          { work: "180 − 90 = 90", why: "The right angle uses 90° of the triangle's 180°, so the other two angles share the other 90°." },
+          { work: "90 − 27 = 63", why: "Take the known angle away from 90°." },
         ],
         answer: "63",
         check: "27 + 63 + 90 = 180, so the three angles make a triangle.",
@@ -313,7 +337,7 @@ export const extras: CourseExtras = {
       {
         kind: "An isosceles triangle",
         plan: "An isosceles triangle has two equal base angles. We know the top angle, so the base angles share the rest of 180° equally.",
-        card: { type: "numeric", prompt: "An isosceles triangle has two equal base angles. The angle between its two equal sides measures 36°. What does each base angle measure?", answer: 72 },
+        card: { type: "numeric", prompt: "A triangular roof end has two equal sides, so the two angles at the bottom (the base angles) are equal. The angle at the top measures 36°. What does each base angle measure?", answer: 72 },
         steps: [
           { work: "180 − 36 = 144", why: "The two base angles together get whatever the top angle leaves of 180°." },
           { work: "144 ÷ 2 = 72", why: "The base angles are equal, so each one gets half." },
@@ -324,7 +348,7 @@ export const extras: CourseExtras = {
       {
         kind: "Which angles fit",
         plan: "The triangle has a 95° angle, so the other two must add to exactly 85°. We add each pair and keep the one that hits 85.",
-        card: { type: "multiple-choice", prompt: "A triangle has one angle of 95°. Which pair could be its other two angles?", answer: "40° and 45°", choices: ["40° and 45°", "95° and 85°", "40° and 55°", "30° and 45°"] },
+        card: { type: "multiple-choice", prompt: "A triangular pennant has one corner of 95°. Which pair could be its other two corners?", answer: "40° and 45°", choices: ["40° and 45°", "95° and 85°", "40° and 55°", "30° and 45°"] },
         steps: [
           { work: "180 − 95 = 85", why: "All three angles add to 180°, so the other two share the 85° that is left." },
           { work: "40 + 45 = 85, 95 + 85 = 180, 40 + 55 = 95, 30 + 45 = 75", why: "Add each pair to see which one comes to 85." },
@@ -348,7 +372,7 @@ export const extras: CourseExtras = {
       {
         kind: "Angles in a ratio",
         plan: "The angles are 2, 3 and 7 equal parts. All the parts together make 180°, so we find the size of one part first.",
-        card: { type: "numeric", prompt: "The three angles of a triangle are in the ratio 2 : 3 : 7. What is the measure of the largest angle?", answer: 105 },
+        card: { type: "numeric", prompt: "The three angles of a triangular banner are in the ratio 2 : 3 : 7, so they are 2 parts, 3 parts and 7 parts of the same size. What is the measure of the largest angle?", answer: 105 },
         steps: [
           { work: "2 + 3 + 7 = 12 parts", why: "Adding the ratio numbers counts how many equal parts the 180° is cut into." },
           { work: "one part = 180 ÷ 12 = 15°", why: "The 12 parts share the triangle's 180° equally." },
@@ -460,7 +484,7 @@ export const extras: CourseExtras = {
     "pa-triangle-angles": [
       { rule: "The three angles inside any triangle add to 180°.", example: "Angles of 100° and 70° leave 10° for the third." },
       { rule: "An exterior angle equals the two inside angles far from it, added together.", example: "Far angles of 15° and 150° make an exterior angle of 165°." },
-      { rule: "A right triangle's two acute angles add to 90°. An isosceles triangle's two base angles are equal.", example: "A right triangle with a 5° angle has 85° as its other acute angle." },
+      { rule: "A right triangle has one 90° angle, so its other two angles add to 90°. An isosceles triangle has two equal sides, and the two angles at the ends of the third side (the base angles) are equal.", example: "A right triangle with a 5° angle has 85° as its last angle." },
       { rule: "Angles in a ratio: add the parts, divide 180° by that total, then multiply by each part.", example: "1 : 1 : 4 is 6 parts of 30°, so the angles are 30°, 30° and 120°." },
     ],
   },

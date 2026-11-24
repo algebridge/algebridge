@@ -1,4 +1,5 @@
 import type { CheckHelpers, Checks } from "../algebra2-checks.ts";
+import { tablesIn } from "../../prompt-table.ts";
 
 /* Independent solvers for Linear Relationships (IM Grade 8 Unit 3). Each
    reads the numbers back out of the prompt text and works the answer out
@@ -47,14 +48,16 @@ export default function checks(h: CheckHelpers): Checks {
   return {
     "pa-proportional": (p) => {
       let m;
-      if ((m = p.prompt.match(new RegExp(`^The table shows a proportional relationship\\. x: ${LIST}\\. y: ${LIST}\\. What is the constant of proportionality k in y = kx\\?`)))) {
-        const x = nums(m[1]);
-        const y = nums(m[2]);
+      const tb = tablesIn(p.prompt)[0];
+      if (tb && /constant of proportionality/.test(p.prompt)) {
+        if (tb.length !== 2) return "the table needs two rows";
+        const x = nums(tb[0].cells.join(","));
+        const y = nums(tb[1].cells.join(","));
         const k = y[0] / x[0];
         if (x.some((v, i) => !close(y[i], k * v))) return "the table is not proportional";
         return expectAnswer(p, k);
       }
-      if (p.prompt === "Each choice lists the (x, y) pairs from a table. Which table shows a proportional relationship?") {
+      if (/ Each choice lists \([^)]*\) pairs\. Which one fits that rule\?$/.test(p.prompt)) {
         return onlyRight(p, (c) => {
           const ps = parsePairs(c);
           if (ps.length < 2) return false;
@@ -68,14 +71,20 @@ export default function checks(h: CheckHelpers): Checks {
       if ((m = p.prompt.match(/^(\w+) A \w+ at a rate shown by y = (\d+)x, where [^.]*\. \1 B \w+ (\d+) \w+ in (\d+) \w+\. How many more \w+ per \w+ does the faster/))) {
         return expectAnswer(p, Math.abs(Number(m[2]) - Number(m[3]) / Number(m[4])));
       }
-      if ((m = p.prompt.match(/^y is proportional to x\. When x is (\d+), y is (\d+)\. What is y when x is (\d+)\?$/))) {
-        return expectAnswer(p, (Number(m[2]) / Number(m[1])) * Number(m[3]));
+      if ((m = p.prompt.match(/^A hose fills (\d+) liters in (\d+) minutes at a steady rate\. How many liters does it fill in (\d+) minutes\?$/))) {
+        return expectAnswer(p, (Number(m[1]) / Number(m[2])) * Number(m[3]));
       }
-      if ((m = p.prompt.match(/ buys (\d+) (\w+) for \$(\d+)\. Every one costs the same\. How many dollars do (\d+) (\w+) cost\?$/))) {
+      if ((m = p.prompt.match(/^A cyclist rides (\d+) miles in (\d+) hours at a steady speed\. How many miles does the cyclist ride in (\d+) hours\?$/))) {
+        return expectAnswer(p, (Number(m[1]) / Number(m[2])) * Number(m[3]));
+      }
+      if ((m = p.prompt.match(/^A recipe uses (\d+) cups of flour for (\d+) batches of muffins\. How many cups of flour do (\d+) batches need\?$/))) {
+        return expectAnswer(p, (Number(m[1]) / Number(m[2])) * Number(m[3]));
+      }
+      if ((m = p.prompt.match(/ buys (\d+) (\w+) for \$(\d+)\. Every \w+ costs the same\. How many dollars do (\d+) (\w+) cost\?$/))) {
         if (m[2] !== m[5]) return "the items differ";
         return expectAnswer(p, (Number(m[3]) / Number(m[1])) * Number(m[4]));
       }
-      if ((m = p.prompt.match(/^The graph of a proportional relationship is a straight line through \(0, 0\) and \((\d+), ([\d.]+)\)\. What is the unit rate, the value of y when x is 1\?/))) {
+      if ((m = p.prompt.match(/^The graph shows [^.]*\(y\) [^.]*x [^.]*\. The line goes through \(0, 0\) and \((\d+), ([\d.]+)\)\. /))) {
         return expectAnswer(p, Number(m[2]) / Number(m[1]));
       }
       if ((m = p.prompt.match(/y = (\d+)x, where y is [^.]*\. [^.]*\?$/))) {
@@ -102,12 +111,16 @@ export default function checks(h: CheckHelpers): Checks {
 
     "pa-rate-of-change": (p) => {
       let m;
-      if ((m = p.prompt.match(new RegExp(`^The table shows a linear relationship\\. x: ${LIST}\\. y: ${LIST}\\. What is the (rate of change|initial value)`)))) {
-        const line = lineOf(nums(m[1]), nums(m[2]));
+      const tb = tablesIn(p.prompt)[0];
+      if (tb) {
+        if (tb.length !== 2) return "the table needs two rows";
+        const line = lineOf(nums(tb[0].cells.join(",")), nums(tb[1].cells.join(",")));
         if (typeof line === "string") return line;
-        return expectAnswer(p, m[3] === "rate of change" ? line.m : line.b);
+        if (/\(That is the rate of change\.\)$/.test(p.prompt)) return expectAnswer(p, line.m);
+        if (/\(That is the initial value\.\)$/.test(p.prompt)) return expectAnswer(p, line.b);
+        return "unread";
       }
-      if ((m = p.prompt.match(/^A linear relationship has y = (-?\d+) when x = (-?\d+), and y = (-?\d+) when x = (-?\d+)\. What is the rate of change\?$/))) {
+      if ((m = p.prompt.match(/ is (-?\d+) \w+ after (\d+) \w+ and (-?\d+) \w+ after (\d+) \w+\. By how much [^?]*\? (?:A drop is negative\. )?\(That is the rate of change\.\)$/))) {
         return expectAnswer(p, (Number(m[3]) - Number(m[1])) / (Number(m[4]) - Number(m[2])));
       }
       if ((m = p.prompt.match(/\$?(\d+)\D*? after (\d+) \w+ and \$?(\d+)\D*? after (\d+) \w+\. (.*)$/))) {
@@ -115,13 +128,13 @@ export default function checks(h: CheckHelpers): Checks {
         const rate = (y2 - y1) / (x2 - x1);
         const start = y1 - rate * x1;
         const q = m[5];
-        if (/^Which gives the rate of change, in \w+ per \w+, and the initial value\?$/.test(q)) {
+        if (/^Which gives the rate of change \(a drop is negative\) and the initial value \(the amount at the start\)\?$/.test(q)) {
           return onlyRight(p, (c) => {
             const t = norm(c).match(/^rate of change (-?[\d.]+), initial value (-?[\d.]+)$/);
             return !!t && close(Number(t[1]), rate) && close(Number(t[2]), start);
           });
         }
-        if (/^What is the rate of change, in \w+ per \w+\?$/.test(q)) return expectAnswer(p, rate);
+        if (/\(That is the rate of change\.\)$/.test(q)) return expectAnswer(p, rate);
         if (/(at the start|when it was lit)/.test(q)) return expectAnswer(p, start);
         return "unread";
       }
@@ -146,26 +159,36 @@ export default function checks(h: CheckHelpers): Checks {
 
     "pa-linear-equations": (p) => {
       let m;
-      if ((m = p.prompt.match(new RegExp(`^Which equation matches this table\\? x: ${LIST}\\. y: ${LIST}\\.$`)))) {
-        const x = nums(m[1]);
-        const y = nums(m[2]);
+      const eqAsk = /Which equation gives ([a-z]), [^?]*? (?:after|for a ride of) ([a-z]) \w+\?$/;
+      const tb = tablesIn(p.prompt)[0];
+      if (tb) {
+        if (tb.length !== 2) return "the table needs two rows";
+        const x = nums(tb[0].cells.join(","));
+        const y = nums(tb[1].cells.join(","));
+        const v = p.prompt.match(eqAsk);
+        if (!v) return "unread";
         return onlyRight(p, (c) => {
           const e = parseLine(c);
-          return !!e && e.y === "y" && e.x === "x" && x.every((v, i) => close(y[i], e.m * v + e.b));
+          return !!e && e.y === v[1] && e.x === v[2] && x.every((val, i) => close(y[i], e.m * val + e.b));
         });
       }
-      if ((m = p.prompt.match(/^A line passes through \((-?\d+), (-?\d+)\) and \((-?\d+), (-?\d+)\)\. Which equation describes the line\?$/))) {
-        const [x1, y1, x2, y2] = [m[1], m[2], m[3], m[4]].map(Number);
-        return onlyRight(p, (c) => {
-          const e = parseLine(c);
-          return !!e && e.y === "y" && e.x === "x" && close(y1, e.m * x1 + e.b) && close(y2, e.m * x2 + e.b);
-        });
+      // Two readings of a steady change: write the equation, or find a later value.
+      if ((m = p.prompt.match(/\$?(-?\d+)[^.]*? after (\d+) \w+ and \$?(-?\d+)[^.]*? after (\d+) \w+\. (.*)$/))) {
+        const [y1, x1, y2, x2] = [m[1], m[2], m[3], m[4]].map(Number);
+        const rate = (y2 - y1) / (x2 - x1);
+        const start = y1 - rate * x1;
+        const v = m[5].match(eqAsk);
+        if (v) {
+          return onlyRight(p, (c) => {
+            const e = parseLine(c);
+            return !!e && e.y === v[1] && e.x === v[2] && close(e.m, rate) && close(e.b, start);
+          });
+        }
+        const later = m[5].match(/(?:after|ride of) (\d+) \w+\?$/);
+        if (later) return expectAnswer(p, start + rate * Number(later[1]));
+        return "unread";
       }
-      if ((m = p.prompt.match(/^The points \((-?\d+), (-?\d+)\), \((-?\d+), (-?\d+)\) and \((-?\d+), y\) all lie on one line\. What is y\?$/))) {
-        const [x1, y1, x2, y2, x3] = [m[1], m[2], m[3], m[4], m[5]].map(Number);
-        return expectAnswer(p, y1 + ((y2 - y1) / (x2 - x1)) * (x3 - x1));
-      }
-      if ((m = p.prompt.match(/^Which point lies on the line (y = .*)\?$/))) {
+      if ((m = p.prompt.match(/^Which point lies on the line (y = [^?]*)\? \(A point is on the line when its x and y make the equation true\.\)$/))) {
         const e = parseLine(m[1]);
         if (!e) return "could not read the line";
         return onlyRight(p, (c) => {
@@ -173,8 +196,9 @@ export default function checks(h: CheckHelpers): Checks {
           return q.length === 1 && close(q[0].y, e.m * q[0].x + e.b);
         });
       }
-      if ((m = p.prompt.match(/^A line has a rate of change of (-?\d+) and passes through the point \((-?\d+), (-?\d+)\)\. In the equation y = [^,]* \+ b, what is b\?$/))) {
-        return expectAnswer(p, Number(m[3]) - Number(m[1]) * Number(m[2]));
+      if ((m = p.prompt.match(/ After (\d+) \w+, [^.]*? (-?\d+) (?:dollars|centimeters|liters)[^.]*\. In symbols, [^=]*= (-?\d*)([a-z]) \+ b, where [^.]*\. What is b, in \w+\?$/))) {
+        const slope = m[3] === "" ? 1 : m[3] === "-" ? -1 : Number(m[3]);
+        return expectAnswer(p, Number(m[2]) - slope * Number(m[1]));
       }
       // Start-and-rate stories: the first number is the start, the second the change each step.
       if (/(to start, plus|sign-up fee plus|saved and adds|burns down|drains|grows)/.test(p.prompt)) {

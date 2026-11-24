@@ -217,10 +217,41 @@ const slopeEq = (m: number, b: number) => `y = ${lin(m, b)}`;
 
 const CHECK_CHOICES = ["Yes, it makes both equations true", "No, it makes only the first equation true", "No, it makes only the second equation true", "No, it makes neither equation true"] as const;
 
+const SOL_GLOSS = "(A solution is a value of x that makes the equation true.)";
+const SYS_GLOSS = "(The solution is the x and y that make both equations true.)";
+
+/** Two plans, each a starting charge plus a price per step. */
+const PLAN_CTX = [
+  { A: "Gym A", B: "Gym B", nouns: "gyms", start: "to join", per: "per visit", unit: "visit", units: "visits" },
+  { A: "Plan A", B: "Plan B", nouns: "plans", start: "to start", per: "each month", unit: "month", units: "months" },
+] as const;
+
+const planText = (c: (typeof PLAN_CTX)[number], who: string, a: number, r: number) => `${who} costs $${a} ${c.start}, plus $${r} ${c.per}.`;
+
 export const generators: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = {
   "pa-variables-both-sides": (seeds) =>
     fillToCount("pa-variables-both-sides", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 7;
+      const kind = i % 8;
+      if (kind === 7) {
+        // Two plans cost the same: the equation is given, solve it.
+        const c = pick(PLAN_CTX);
+        const r2 = randInt(1, 5);
+        const r1 = r2 + randInt(1, 5);
+        const t = randInt(2, 12);
+        const a1 = randInt(2, 8) * 5;
+        const a2 = a1 + (r1 - r2) * t;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `${planText(c, c.A, a1, r1)} ${planText(c, c.B, a2, r2)} They cost the same after x ${c.units}, when ${lin(r1, a1)} = ${lin(r2, a2)}. What is x?`,
+          hint: "Get the x-terms on one side and the numbers on the other. Then divide by the number in front of x.",
+          answer: t,
+          traps: trapsFor(t, [
+            ...solveTraps(r1, a1, r2, a2, 1).slice(0, 3),
+          ]),
+          explanation: [`the equation is ${lin(r1, a1)} = ${lin(r2, a2)}`, ...solveSteps(r1, a1, r2, a2)].join(" → "),
+        };
+      }
       if (kind === 0) {
         // Ax + B = Cx + D, a whole answer.
         let A = nz(9);
@@ -409,13 +440,36 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
 
   "pa-solution-count": (seeds) =>
     fillToCount("pa-solution-count", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 6;
+      const kind = i % 7;
+      if (kind === 6) {
+        // Two gyms: how many visits make them cost the same?
+        const want = pick(["one", "none", "infinite", "one", "none"] as Count[]);
+        const r1 = randInt(2, 8);
+        const a1 = randInt(2, 8) * 5;
+        let r2 = r1;
+        let a2 = a1;
+        if (want === "one") {
+          r2 = r1 - randInt(1, Math.min(3, r1 - 1));
+          a2 = a1 + (r1 - r2) * randInt(2, 9);
+        } else if (want === "none") {
+          a2 = a1 + randInt(1, 3) * 5;
+        }
+        const e: CountEq = { text: `${lin(r1, a1)} = ${lin(r2, a2)}`, left: lin(r1, a1), right: lin(r2, a2), A: r1, B: a1, C: r2, D: a2, leftHow: "plain", rightHow: "plain" };
+        return fixedCard(
+          `Gym A costs $${a1} to join, plus $${r1} a visit. Gym B costs $${a2}, plus $${r2} a visit. They cost the same when ${e.text} (x is visits). How many solutions does that have? (A solution is an x that makes it true.)`,
+          "Move the x-terms together. If they cancel, read the statement that is left: true means every number works, false means none does.",
+          LABEL[want],
+          CHOICES,
+          countWrong(want),
+          countSteps(e).join(" → ")
+        );
+      }
       if (kind === 0) {
         // How many solutions does this equation have?
         const want = pick(["one", "none", "infinite", "none", "infinite"] as Count[]);
         const e = countEquation(want);
         return fixedCard(
-          `How many solutions does ${e.text} have?`,
+          `How many solutions does ${e.text} have? ${SOL_GLOSS}`,
           "Simplify each side. If the x-terms cancel, read the statement that is left: true means every number works, false means none does.",
           LABEL[want],
           CHOICES,
@@ -441,7 +495,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `What value of k makes ${eq} have no solution?`,
+          prompt: `What value of k makes ${eq} have no solution? ${SOL_GLOSS}`,
           hint: "No solution happens when the x-terms cancel and the numbers left over do not match. Make the x-coefficients equal.",
           answer: A,
           traps: trapsFor(A, [
@@ -466,7 +520,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           return {
             id: "",
             type: "numeric",
-            prompt: `What value of k makes ${f}(${coef(u)} + k) = ${lin(f * u, f * k0)} have infinitely many solutions?`,
+            prompt: `What value of k makes ${f}(${coef(u)} + k) = ${lin(f * u, f * k0)} have infinitely many solutions? ${SOL_GLOSS}`,
             hint: `Distribute the ${f}. For every x to work, both sides must be the same expression, so the numbers must match.`,
             answer: k0,
             traps: trapsFor(k0, [
@@ -486,7 +540,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `What value of k makes ${L.text} = ${coef(A)} + k have infinitely many solutions?`,
+          prompt: `What value of k makes ${L.text} = ${coef(A)} + k have infinitely many solutions? ${SOL_GLOSS}`,
           hint: "Simplify the left side. For every x to work, both sides must be the same expression.",
           answer: B,
           traps: trapsFor(B, [
@@ -518,7 +572,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const steps = countSteps(target);
         steps[3] = `${steps[3]}; each other choice simplifies to a different case`;
         return mcCard(
-          `Which equation has ${ASK[want]}?`,
+          `Which equation has ${ASK[want]}? ${SOL_GLOSS}`,
           "Simplify both sides of each equation. Compare the x-coefficients first, then the numbers.",
           target.text,
           wrong,
@@ -571,7 +625,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           steps = [first, `exactly one solution needs an x-coefficient different from ${A}`, `${diffSame} has a different x-coefficient, so the x-terms do not cancel and one x balances the sides`];
         }
         return mcCard(
-          `Which expression can go in the blank so that ${L.text} = ___ has ${ASK[want]}?`,
+          `Which expression can go in the blank so that ${L.text} = ___ has ${ASK[want]}? ${SOL_GLOSS}`,
           "Simplify the left side first. Then compare: same x-coefficient or not, and same number or not.",
           answer,
           wrong,
@@ -628,7 +682,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
             ? "this line is false for every value of x, so no number is a solution"
             : "this line is true for just one value of x, so there is exactly one solution";
       return fixedCard(
-        `${name} simplified an equation and ended with ${stmt}. How many solutions does the original equation have?`,
+        `${name} simplified an equation and ended with ${stmt}. How many solutions does the original equation have? ${SOL_GLOSS}`,
         "Ask whether this last line is true for every x, for no x, or for just one value of x.",
         LABEL[want],
         CHOICES,
@@ -652,8 +706,10 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
 
   "pa-systems": (seeds) =>
     fillToCount("pa-systems", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 7;
-      if (kind === 0 || kind === 6) {
+      let kind = i % 7;
+      if (kind === 6) kind = pick([4, 5]);
+      const mcForm = Math.floor(i / 7) % 2 === 0;
+      if (kind === 0) {
         // y = m1x + b1 and y = m2x + b2.
         let m1 = nz(5);
         let m2 = nz(5);
@@ -666,7 +722,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const e2 = slopeEq(m2, b2);
         const back = `put x = ${x} into the first equation: y = ${m1} · ${par(x)}${plusTerm(b1)} = ${y}`;
         const steps = [`both equations equal y, so set them equal: ${lin(m1, b1)} = ${lin(m2, b2)}`, ...solveSteps(m1, b1, m2, b2), back];
-        if (kind === 0) {
+        if (mcForm) {
           const cands: Wrong[] = [];
           if (x !== y) cands.push({ value: `(${y}, ${x})`, why: "A point is written (x, y): the x-value comes first.", step: 4 });
           cands.push({ value: `(${-x}, ${m1 * -x + b1})`, why: "Check the sign of x: moving a term across the equals sign means doing the opposite to both sides.", step: 2 });
@@ -678,7 +734,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           cands.push({ value: `(${x + 1}, ${m2 * (x + 1) + b2})`, why: "This point is on the second line but not the first. The solution must fit both.", step: 3 });
           cands.push({ value: `(${x}, ${y + nz(3)})`, why: "Put x back into one of the equations carefully: multiply first, then add.", step: 4 });
           return mcCard(
-            `Solve the system: ${e1} and ${e2}.`,
+            `Solve the system: ${e1} and ${e2}. ${SYS_GLOSS}`,
             "Both equations say what y equals, so set the two right sides equal and solve for x. Then put x back into either equation to find y.",
             `(${x}, ${y})`,
             cands,
@@ -690,7 +746,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve the system ${e1} and ${e2}. What is the value of ${askY ? "y" : "x"}?`,
+          prompt: `Solve the system ${e1} and ${e2}. What is the value of ${askY ? "y" : "x"}? ${SYS_GLOSS}`,
           hint: askY ? "Set the two right sides equal to find x first. Then put x into either equation to get y." : "Both equations equal y, so set the right sides equal and solve for x.",
           answer,
           traps: trapsFor(
@@ -724,7 +780,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve the system ${slopeEq(m, b)} and ${twoVar(a, c)} = ${e}. What is the value of ${askY ? "y" : "x"}?`,
+          prompt: `Solve the system ${slopeEq(m, b)} and ${twoVar(a, c)} = ${e}. What is the value of ${askY ? "y" : "x"}? ${SYS_GLOSS}`,
           hint: `The first equation says what y equals. Put ${lin(m, b)} in place of y in the second equation and solve for x${askY ? ", then find y" : ""}.`,
           answer,
           traps: trapsFor(answer, [
@@ -737,56 +793,60 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         };
       }
       if (kind === 2) {
-        // Is this point a solution of the system?
-        let [m, a, c] = [nz(4), nz(4), nz(3)];
-        while (a + c * m === 0) [m, a, c] = [nz(4), nz(4), nz(3)];
-        const b = nz(8);
-        const x0 = nz(6);
-        const y0 = m * x0 + b;
-        const e = a * x0 + c * y0;
+        // Is a claimed match right?
+        const c = pick(PLAN_CTX);
+        const r2 = randInt(1, 5);
+        const r1 = r2 + randInt(1, 5);
+        const v0 = randInt(2, 9);
+        const a1 = randInt(2, 8) * 5;
+        const a2 = a1 + (r1 - r2) * v0;
+        const costA = (v: number) => a1 + r1 * v;
+        const costB = (v: number) => a2 + r2 * v;
         const status = randInt(0, 3);
-        let [px, py] = [x0, y0];
+        let v = v0;
+        let cost = costA(v0);
         if (status === 1) {
-          px = x0 + nz(3);
-          py = m * px + b;
+          v = v0 + (randInt(0, 1) === 0 ? 1 : -1) * randInt(1, Math.min(2, v0 - 1));
+          cost = costA(v);
         } else if (status === 2) {
-          const t = nz(2);
-          px = x0 + c * t;
-          py = y0 - a * t;
+          v = v0 + (randInt(0, 1) === 0 ? 1 : -1) * randInt(1, Math.min(2, v0 - 1));
+          cost = costB(v);
         } else if (status === 3) {
-          px = x0 + nz(2);
-          py = y0 + nz(3);
-          while (py === m * px + b || a * px + c * py === e) py += 1;
+          v = v0 + randInt(1, 2);
+          cost = costA(v) + randInt(1, 6);
+          if (cost === costB(v)) cost += 1;
         }
-        const v1 = m * px + b;
-        const v2 = a * px + c * py;
-        const ok1 = v1 === py;
-        const ok2 = v2 === e;
-        const answer = ok1 && ok2 ? CHECK_CHOICES[0] : ok1 ? CHECK_CHOICES[1] : ok2 ? CHECK_CHOICES[2] : CHECK_CHOICES[3];
+        const okA = costA(v) === cost;
+        const okB = costB(v) === cost;
+        const n = pick(PROBLEM_NAMES);
+        const tail = `$${cost} after ${v} ${c.units}`;
+        const choices = [`Yes, both ${c.nouns} cost ${tail}`, `No, only ${c.A} costs ${tail}`, `No, only ${c.B} costs ${tail}`, `No, neither costs ${tail}`];
+        const answer = okA && okB ? choices[0] : okA ? choices[1] : okB ? choices[2] : choices[3];
         const steps = [
-          `first equation: ${m} · ${par(px)}${plusTerm(b)} = ${v1}, and y is ${py}, so it is ${ok1 ? "true" : "false"}`,
-          `second equation: ${a} · ${par(px)}${plusTerm(c)} · ${par(py)} = ${v2}, which ${ok2 ? "equals" : "does not equal"} ${e}, so it is ${ok2 ? "true" : "false"}`,
-          ok1 && ok2 ? "it makes both equations true, so it is a solution" : "a solution must make both equations true, so it is not a solution",
+          `${c.A} after ${v} ${c.units}: ${r1} · ${v} + ${a1} = ${costA(v)}, which ${okA ? "equals" : "does not equal"} ${cost}`,
+          `${c.B} after ${v} ${c.units}: ${r2} · ${v} + ${a2} = ${costB(v)}, which ${okB ? "equals" : "does not equal"} ${cost}`,
+          okA && okB ? "both cost the same amount, so the claim is right" : "the claim needs both to cost that amount, so it is not right",
         ];
-        const why1 = ok1 ? "Recheck the first equation: put x into the right side and compare with y. It does come out true." : "Recheck the first equation: put x into the right side and compare with y. It does not match.";
-        const why2 = ok2 ? "Recheck the second equation: put in both x and y. It does come out true." : "Recheck the second equation: put in both x and y. The total does not match.";
-        const wrong: Wrong[] = CHECK_CHOICES.filter((name) => name !== answer).map((name) => {
-          const says1 = name === CHECK_CHOICES[0] || name === CHECK_CHOICES[1];
-          const says2 = name === CHECK_CHOICES[0] || name === CHECK_CHOICES[2];
-          if (says1 !== ok1) return { value: name, why: why1, step: 0 };
-          return { value: name, why: says2 !== ok2 ? why2 : "A point solves a system only when it makes both equations true.", step: says2 !== ok2 ? 1 : 2 };
-        });
+        const wrong: Wrong[] = choices
+          .filter((x) => x !== answer)
+          .map((x) => {
+            const says1 = x === choices[0] || x === choices[1];
+            const says2 = x === choices[0] || x === choices[2];
+            if (says1 !== okA) return { value: x, why: `Recheck ${c.A}: work out its cost after ${v} ${c.units} and compare it with $${cost}.`, step: 0 };
+            if (says2 !== okB) return { value: x, why: `Recheck ${c.B}: work out its cost after ${v} ${c.units} and compare it with $${cost}.`, step: 1 };
+            return { value: x, why: "The claim is right only when both costs match.", step: 2 };
+          });
         return fixedCard(
-          `Is (${px}, ${py}) a solution of the system ${slopeEq(m, b)} and ${twoVar(a, c)} = ${e}?`,
-          "Put the x-value and the y-value into each equation. A solution makes both equations true.",
+          `${planText(c, c.A, a1, r1)} ${planText(c, c.B, a2, r2)} ${n} says they cost the same, $${cost}, after ${v} ${c.units}. Is ${n} right?`,
+          `Work out what each one costs after ${v} ${c.units}: start plus price times ${c.units}. The claim is right only if both equal $${cost}.`,
           answer,
-          CHECK_CHOICES,
+          choices,
           wrong,
           steps.join(" → ")
         );
       }
-      if (kind === 3) {
-        // How many solutions does the system have?
+      if (kind === 3 && Math.floor(i / 7) % 4 === 3) {
+        // How many solutions does the system have? Symbols only.
         const want = pick(["one", "none", "infinite"] as Count[]);
         const m = nz(4);
         const b = nz(9);
@@ -815,11 +875,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const steps = [
           rewrite,
           `compare: the slopes are ${m} and ${m2}, the y-intercepts are ${b} and ${b2}`,
-          want === "one"
-            ? "different slopes, so the lines cross at exactly one point: one solution"
-            : want === "none"
-              ? "same slope with different y-intercepts, so the lines are parallel and never meet: no solution"
-              : "same slope and same y-intercept, so it is the same line twice: infinitely many solutions",
+          want === "one" ? "different slopes, so the lines cross at exactly one point: one solution" : want === "none" ? "same slope with different y-intercepts, so the lines are parallel and never meet: no solution" : "same slope and same y-intercept, so it is the same line twice: infinitely many solutions",
         ];
         const wrong: Wrong[] =
           want === "one"
@@ -837,11 +893,59 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
                   { value: LABEL.one, why: "The two equations describe the same line, so every point on it fits both.", step: 1 },
                 ];
         return fixedCard(
-          `How many solutions does the system ${slopeEq(m, b)} and ${e2} have?`,
+          `How many solutions does the system ${slopeEq(m, b)} and ${e2} have? ${SYS_GLOSS}`,
           "Write both equations as y = mx + b. Different slopes: one solution. Same slope: compare the y-intercepts.",
           LABEL[want],
           CHOICES,
           wrong,
+          steps.join(" → ")
+        );
+      }
+      if (kind === 3) {
+        // Will two plans ever cost the same?
+        const c = pick(PLAN_CTX);
+        const want = pick(["one", "none", "one", "none-parallel"] as const);
+        let a1 = randInt(2, 8) * 5;
+        let a2: number;
+        let r1: number;
+        let r2: number;
+        let steps: string[];
+        if (want === "one") {
+          r2 = randInt(1, 5);
+          r1 = r2 + randInt(1, 5);
+          const t = randInt(2, 9);
+          a2 = a1 + (r1 - r2) * t;
+          steps = [`after x ${c.units}: ${c.A} costs ${lin(r1, a1)} and ${c.B} costs ${lin(r2, a2)}`, `set them equal: ${lin(r1, a1)} = ${lin(r2, a2)}`, `${coef(r1 - r2, "x")} = ${a2 - a1}, so x = ${t}`, `they cost the same after exactly ${t} ${c.units}`];
+        } else if (want === "none-parallel") {
+          r1 = randInt(1, 6);
+          r2 = r1;
+          a2 = a1 + randInt(1, 3) * 5;
+          steps = [`after x ${c.units}: ${c.A} costs ${lin(r1, a1)} and ${c.B} costs ${lin(r2, a2)}`, `the price per ${c.unit} is the same, so the difference stays ${a2 - a1} dollars`, `they never cost the same`, `setting them equal gives ${a1} = ${a2}, which is never true`];
+        } else {
+          // The plan that starts cheaper also grows slower, so they never meet.
+          r1 = randInt(1, 4);
+          r2 = r1 + randInt(1, 4);
+          a2 = a1 + randInt(1, 3) * 5;
+          steps = [`after x ${c.units}: ${c.A} costs ${lin(r1, a1)} and ${c.B} costs ${lin(r2, a2)}`, `${c.A} starts ${a2 - a1} dollars lower, and ${c.A} also grows slower`, `the gap only gets bigger, so they never cost the same`, `setting them equal would need a negative number of ${c.units}, which does not make sense`];
+        }
+        const never = `The ${c.nouns} never cost the same`;
+        const once = `The ${c.nouns} cost the same after exactly one number of ${c.units}`;
+        const always = `The ${c.nouns} always cost the same`;
+        const isOne = want === "one";
+        return fixedCard(
+          `${planText(c, c.A, a1, r1)} ${planText(c, c.B, a2, r2)} Will the two ${c.nouns} ever cost the same?`,
+          `Write each cost as start plus price times the number of ${c.units}. Set them equal and see what happens.`,
+          isOne ? once : never,
+          [never, once, always],
+          isOne
+            ? [
+                { value: never, why: `${c.B} starts higher but costs less per ${c.unit}, so ${c.A} catches up and they meet.`, step: 1 },
+                { value: always, why: "Their prices per step differ, so the costs cannot match every time.", step: 1 },
+              ]
+            : [
+                { value: once, why: `Setting the costs equal gives a statement that is never true, or a negative number of ${c.units}. They never meet.`, step: 2 },
+                { value: always, why: "The costs match only if both the start and the price per step match. They do not.", step: 1 },
+              ],
           steps.join(" → ")
         );
       }

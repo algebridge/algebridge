@@ -10,6 +10,9 @@ const wordNum = (w: string) => WORDS.indexOf(w.toLowerCase());
 
 const CHECK = ["Yes, it makes both equations true", "No, it makes only the first equation true", "No, it makes only the second equation true", "No, it makes neither equation true"];
 
+/** The short plain-words notes added to the end of some prompts. */
+const GLOSS_RE = / \((?:The solution is the x and y|A solution is a value of x|A solution is an x)[^()]*\)$/;
+
 export default function checks(h: CheckHelpers): Checks {
   const { expectAnswer, onlyRight, close, evaluate } = h;
 
@@ -90,13 +93,17 @@ export default function checks(h: CheckHelpers): Checks {
   };
 
   return {
-    "pa-variables-both-sides": (p) => {
+    "pa-variables-both-sides": (p0) => {
+      const p = { ...p0, prompt: p0.prompt.replace(GLOSS_RE, "") };
       let m;
       if ((m = p.prompt.match(/^Solve for x: (.+ = .+?)\.( Write your answer as a fraction\.)?$/))) {
         const x = solveX(m[1]);
         if (m[2] && Number.isInteger(Math.round(x * 1e9) / 1e9)) return "asks for a fraction but x is whole";
         if (!m[2] && !Number.isInteger(Math.round(x * 1e9) / 1e9)) return "x is not whole and the prompt does not say how to write it";
         return expectAnswer(p, x);
+      }
+      if ((m = p.prompt.match(/^(?:Gym|Plan) A costs [^.]*\. (?:Gym|Plan) B costs [^.]*\. They cost the same after x \w+, when (.+ = .+)\. What is x\?$/))) {
+        return expectAnswer(p, solveX(m[1]));
       }
       if ((m = p.prompt.match(/^Which value of x makes (.+ = .+) true\?$/))) {
         const x = solveX(m[1]);
@@ -113,8 +120,13 @@ export default function checks(h: CheckHelpers): Checks {
       return "unread";
     },
 
-    "pa-solution-count": (p) => {
+    "pa-solution-count": (p0) => {
+      const p = { ...p0, prompt: p0.prompt.replace(GLOSS_RE, "") };
       let m;
+      if ((m = p.prompt.match(/^Gym A costs [^.]*\. Gym B costs [^.]*\. They cost the same when (.+ = .+) \(x is visits\)\. How many solutions does that have\?$/))) {
+        const want = LABEL[classify(m[1])];
+        return onlyRight(p, (c) => c === want);
+      }
       if ((m = p.prompt.match(/^How many solutions does (.+ = .+) have\?$/))) {
         const want = LABEL[classify(m[1])];
         return onlyRight(p, (c) => c === want);
@@ -139,7 +151,8 @@ export default function checks(h: CheckHelpers): Checks {
       return "unread";
     },
 
-    "pa-systems": (p) => {
+    "pa-systems": (p0) => {
+      const p = { ...p0, prompt: p0.prompt.replace(GLOSS_RE, "") };
       let m;
       if ((m = p.prompt.match(/^Solve the system: (.+ = .+) and (.+ = .+)\.$/))) {
         const s = solveSystem(m[1], m[2]);
@@ -164,6 +177,19 @@ export default function checks(h: CheckHelpers): Checks {
       if ((m = p.prompt.match(/^How many solutions does the system (.+ = .+) and (.+ = .+) have\?$/))) {
         const want = LABEL[solveSystem(m[1], m[2]).count];
         return onlyRight(p, (c) => c === want);
+      }
+      // A claimed match between two plans.
+      if ((m = p.prompt.match(/^(Gym|Plan) A costs \$(\d+) (?:to join|to start), plus \$(\d+) (?:per visit|each month)\. \1 B costs \$(\d+) (?:to join|to start), plus \$(\d+) (?:per visit|each month)\. \w+ says they cost the same, \$(\d+), after (\d+) \w+\. Is \w+ right\?$/))) {
+        const [a1, r1, a2, r2, cost, v] = m.slice(2).map(Number);
+        const okA = a1 + r1 * v === cost;
+        const okB = a2 + r2 * v === cost;
+        return onlyRight(p, (c) => (okA && okB ? c.startsWith("Yes") : okA ? /^No, only \w+ A /.test(c) : okB ? /^No, only \w+ B /.test(c) : c.startsWith("No, neither")));
+      }
+      // Will two plans ever cost the same?
+      if ((m = p.prompt.match(/^(Gym|Plan) A costs \$(\d+) (?:to join|to start), plus \$(\d+) (?:per visit|each month)\. \1 B costs \$(\d+) (?:to join|to start), plus \$(\d+) (?:per visit|each month)\. Will the two \w+ ever cost the same\?$/))) {
+        const [a1, r1, a2, r2] = m.slice(2).map(Number);
+        const t = r1 === r2 ? (a1 === a2 ? Infinity : -1) : (a2 - a1) / (r1 - r2);
+        return onlyRight(p, (c) => (t === Infinity ? / always /.test(c) : t > 0 ? /exactly one number/.test(c) : / never /.test(c)));
       }
       // Two plans: start + rate · x each; the count, or the matching total.
       const plans =

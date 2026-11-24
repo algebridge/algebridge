@@ -328,7 +328,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           `so ${right.text} is the ${word} one`,
         ];
         return mcCard(
-          `Which of these numbers is ${word}: ${list.map((x) => x.text).join(", ")}? (A decimal ending in ... repeats its pattern forever.)`,
+          `Which of these numbers is ${word} (it ${wantIrr ? "cannot" : "can"} be written as a fraction of two whole numbers): ${list.map((x) => x.text).join(", ")}? (A decimal ending in ... repeats its pattern forever.)`,
           "Rational numbers can be written as a fraction of integers. A square root is rational only when the number under it is a perfect square.",
           right.text,
           right.text,
@@ -382,17 +382,36 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         } else [a, b] = nonTripleLegs(2, 15);
         const S = a * a + b * b;
         const c = Math.sqrt(S);
-        const u = pick(LEN_UNITS);
+        let u: string = pick(LEN_UNITS);
+        let text = `A right triangle has legs (the two sides that meet at the right angle) of ${a} ${u} and ${b} ${u}. How long is the hypotenuse (the longest side)?`;
+        let rel = "a² + b² = c², with c the hypotenuse, the side across from the right angle";
+        if (randInt(0, 9) < 7) {
+          let which = pick(["garden", "pole", "gate"] as const);
+          if (which === "pole" && Math.min(a, b) < 6) which = "garden";
+          if (which === "garden") {
+            u = pick(["feet", "m"]);
+            text = `A rectangular garden is ${a} ${u} long and ${b} ${u} wide. How long is the path straight across it, corner to corner?`;
+            rel = "the garden's length and width meet at a right angle, so they are the legs, and the path across is the hypotenuse c";
+          } else if (which === "pole") {
+            u = pick(["feet", "m"]);
+            text = `A flagpole is ${a} ${u} tall. A wire runs from the top to a spot ${b} ${u} from the base. How long is the wire?`;
+            rel = "the pole and the ground meet at a right angle, so they are the legs, and the wire is the hypotenuse c";
+          } else {
+            u = "feet";
+            text = `A rectangular gate is ${a} ${u} wide and ${b} ${u} tall. A brace goes from one corner to the opposite corner. How long is the brace?`;
+            rel = "the gate's width and height meet at a right angle, so they are the legs, and the brace is the hypotenuse c";
+          }
+        }
         return numCard(
-          `A right triangle has legs of ${a} ${u} and ${b} ${u}. How long is the hypotenuse?${kind === 2 ? ROUND : ""}`,
-          "Square each leg, add the squares, then take the square root of the sum.",
+          `${text}${kind === 2 ? ROUND : ""}`,
+          "Square the two sides that meet at the right angle, add the squares, then take the square root of the sum.",
           c,
           [
             trap(a + b, "The legs are not added. Their squares are added, and then you take the square root.", 0),
             trap(S, `${S} is the hypotenuse squared. Take its square root.`, 2),
             trap(r1(Math.sqrt(Math.abs(b * b - a * a))), "The squares of the legs are added to make the hypotenuse squared, not subtracted.", 1),
           ],
-          [`a² + b² = c², with c the hypotenuse`, `${a}² + ${b}² = ${a * a} + ${b * b} = ${S}`, `c² = ${S}, so c = √${S} ${approx(c)}`]
+          [rel, `${a}² + ${b}² = ${a * a} + ${b * b} = ${S}`, `c² = ${S}, so c = √${S} ${approx(c)}`]
         );
       }
       if (kind === 1 || kind === 3) {
@@ -405,17 +424,35 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         } else [c, a] = nonTripleLeg(6, 20);
         const D = c * c - a * a;
         const b = Math.sqrt(D);
-        const u = pick(LEN_UNITS);
+        let u: string = pick(LEN_UNITS);
+        let text = `A right triangle has a hypotenuse (the longest side) of ${c} ${u} and one leg (a side next to the right angle) of ${a} ${u}. How long is the other leg?`;
+        let rel = `a² + b² = c², and the hypotenuse c = ${c}`;
+        if (randInt(0, 9) < 7) {
+          const which = pick(["wire", "frame", "garden"] as const);
+          if (which === "wire") {
+            u = pick(["feet", "m"]);
+            text = `A wire ${c} ${u} long runs from the top of a pole to the ground. The pole is ${a} ${u} tall. How far from the base of the pole does the wire reach the ground?`;
+            rel = `the pole and the ground meet at a right angle, so the wire (${c} ${u}) is the hypotenuse c`;
+          } else if (which === "frame") {
+            u = pick(["cm", "inches"]);
+            text = `A picture frame is ${a} ${u} wide. Its diagonal, from corner to corner, is ${c} ${u}. How tall is the frame?`;
+            rel = `the frame's width and height are the legs, and the diagonal (${c} ${u}) is the hypotenuse c`;
+          } else {
+            u = pick(["feet", "m"]);
+            text = `A rectangular garden is ${a} ${u} wide. The path from corner to corner is ${c} ${u} long. How long is the garden?`;
+            rel = `the garden's width and length are the legs, and the path across (${c} ${u}) is the hypotenuse c`;
+          }
+        }
         return numCard(
-          `A right triangle has a hypotenuse of ${c} ${u} and one leg of ${a} ${u}. How long is the other leg?${kind === 3 ? ROUND : ""}`,
-          "The hypotenuse is the longest side, so subtract: other leg² = hypotenuse² − leg².",
+          `${text}${kind === 3 ? ROUND : ""}`,
+          "The side across from the right angle is the longest, so subtract: other side² = longest side² − known side².",
           b,
           [
             trap(c - a, "The lengths are not subtracted. Their squares are, and then you take the square root.", 1),
             trap(r1(Math.sqrt(c * c + a * a)), "The hypotenuse is the longest side, so the leg must be shorter. Subtract the squares.", 1),
             trap(D, `${D} is the missing leg squared. Take its square root.`, 2),
           ],
-          [`a² + b² = c², and the hypotenuse c = ${c}`, `${a}² + b² = ${c}², so b² = ${c * c} − ${a * a} = ${D}`, `b = √${D} ${approx(b)}`]
+          [rel, `${a}² + b² = ${c}², so b² = ${c * c} − ${a * a} = ${D}`, `b = √${D} ${approx(b)}`]
         );
       }
       if (kind === 4) {
@@ -487,7 +524,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const S = a * a + b * b;
         const D = Math.abs(b * b - a * a);
         return mcCard(
-          `A right triangle has legs of length ${a} and ${b}. What is the exact length of the hypotenuse?`,
+          `A right triangle has legs of length ${a} and ${b}. What is the exact length of the hypotenuse (the longest side)? Leave it as a square root.`,
           "Add the squares of the legs. When the sum is not a perfect square, the exact answer stays a square root.",
           `√${S}`,
           S,
@@ -504,7 +541,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const D = c * c - a * a;
       const S = c * c + a * a;
       return mcCard(
-        `A right triangle has a hypotenuse of length ${c} and one leg of length ${a}. What is the exact length of the other leg?`,
+        `A right triangle has a hypotenuse (the longest side) of length ${c} and one leg (a side next to the right angle) of length ${a}. What is the exact length of the other leg? Leave it as a square root.`,
         "Subtract the square of the leg from the square of the hypotenuse, then take the square root.",
         `√${D}`,
         D,
@@ -541,10 +578,18 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         ];
         const P = pt(x1, y1);
         const Q = pt(x2, y2);
+        const [from, to] = pick([
+          ["a library", "a park"],
+          ["a school", "a pool"],
+          ["a cafe", "a bus stop"],
+          ["a bakery", "a library"],
+        ]);
+        const onMap = randInt(0, 9) < 8;
+        const mapText = `On a map grid where 1 unit is 1 km, ${from} is at ${P} and ${to} is at ${Q}. How far apart are they in a straight line`;
         if (kind === 2) {
           const D = Math.abs(dx * dx - dy * dy);
           return mcCard(
-            `What is the exact distance between ${P} and ${Q}?`,
+            onMap ? `${mapText}? Give the exact distance in km, as a square root.` : `What is the exact distance between ${P} and ${Q}?`,
             "Find how far apart the x-coordinates are and how far apart the y-coordinates are. Those are the legs of a right triangle.",
             `√${S}`,
             S,
@@ -558,7 +603,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           );
         }
         return numCard(
-          `What is the distance between ${P} and ${Q}?${kind === 1 ? ROUND : ""}`,
+          `${onMap ? `${mapText}, in km?` : `What is the distance between ${P} and ${Q}?`}${kind === 1 ? ROUND : ""}`,
           "Find how far apart the x-coordinates are and how far apart the y-coordinates are. Those are the legs of a right triangle.",
           dist,
           [
@@ -597,9 +642,14 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           `${c}² = ${c * c}`,
           isRight ? `${lhs} = ${c * c}, so by the converse of the Pythagorean Theorem it is a right triangle` : `${lhs} ≠ ${c * c}, so it is not a right triangle`,
         ];
+        const frame = randInt(0, 9) < 7;
         return mcCard(
-          `A triangle has sides of ${shown[0]}, ${shown[1]} and ${shown[2]} units. Is it a right triangle?`,
-          "Square the two shorter sides and add. If that equals the square of the longest side, the triangle is right.",
+          frame
+            ? `A builder checks a corner of a frame. The two sides at the corner are ${a} and ${b} inches long, and the straight line between their far ends is ${c} inches. Is the corner a right angle?`
+            : `A triangle has sides of ${shown[0]}, ${shown[1]} and ${shown[2]} units. Is it a right triangle?`,
+          frame
+            ? "Square the two sides at the corner and add. If that equals the square of the line across, the corner is a right angle (the Pythagorean Theorem works backwards)."
+            : "Square the two shorter sides and add. If that equals the square of the longest side, the triangle is right.",
           isRight ? yes : no,
           isRight ? "yes" : "no",
           [

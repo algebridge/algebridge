@@ -107,7 +107,7 @@ function numeric(prompt: string, hint: string, answer: number, traps: (Trap | nu
 /* ── Skill 1: exponent rules with numeric bases ─────────────────────────── */
 
 function exponentRules(i: number): PracticeProblem {
-  const kind = i % 8;
+  const kind = i % 9;
   if (kind === 0) {
     // Product of powers: find the exponent.
     const b = randInt(2, 9);
@@ -287,6 +287,50 @@ function exponentRules(i: number): PracticeProblem {
   const d = randInt(2, 5);
   const e = d === 2 ? randInt(2, 5) : randInt(2, 3);
   const answer = c + d ** e;
+  if (kind === 8) {
+    // The rules in a real counting or measuring scene (positive exponents only).
+    const b = randInt(2, 5);
+    const v = randInt(0, 2);
+    if (v === 0) {
+      const m = randInt(2, 6);
+      const n = randInt(2, 6);
+      return numeric(
+        `A box holds ${pw(b, m)} bags. Each bag holds ${pw(b, n)} marbles. The box holds ${b}^k marbles in all. What is k?`,
+        "Bags times marbles in each bag is a product of powers with the same base: keep the base and add the exponents.",
+        m + n,
+        [
+          trap(m * n, "Multiplying powers with the same base adds the exponents. The exponents are not multiplied.", 1),
+          trap(Math.abs(m - n), "Marbles in all is bags times marbles per bag, so the exponents are added, not subtracted.", 0),
+        ],
+        [`total marbles = bags × marbles in each bag = ${pw(b, m)} × ${pw(b, n)}`, `same base ${b}, so add the exponents: k = ${m} + ${n}`, `k = ${m + n}`]
+      );
+    }
+    if (v === 1) {
+      const m = randInt(4, 9);
+      const n = randInt(2, m - 1);
+      return numeric(
+        `A school buys ${pw(b, m)} pencils and splits them equally into ${pw(b, n)} boxes. Each box gets ${b}^k pencils. What is k?`,
+        "Pencils in each box is the total divided by the number of boxes: keep the base and subtract the exponents.",
+        m - n,
+        [
+          trap(m + n, "Splitting into equal boxes is division, so the exponents are subtracted, not added.", 0),
+          trap(m / n, "Dividing powers subtracts the exponents. The exponents are not divided.", 1),
+        ],
+        [`pencils in each box = total ÷ boxes = ${pw(b, m)} ÷ ${pw(b, n)}`, `same base ${b}, so subtract the exponents: k = ${m} − ${n}`, `k = ${m - n}`]
+      );
+    }
+    const m = randInt(2, 6);
+    return numeric(
+      `A square has sides ${pw(b, m)} cm long. Its area, side times side, is ${b}^k square cm. What is k?`,
+      "Area is side times side, so it is the same power multiplied by itself: keep the base and add the exponents.",
+      2 * m,
+      [
+        trap(m + 2, "Side times side is the same power twice, so add the exponent to itself. The 2 is not added to the exponent.", 1),
+        trap(m * m, "Add the exponents, not multiply them: side times side is two factors of the same power.", 1),
+      ],
+      [`area = side × side = ${pw(b, m)} × ${pw(b, m)}`, `same base ${b}, so add the exponents: k = ${m} + ${m}`, `k = ${2 * m}`]
+    );
+  }
   return numeric(
     `Evaluate ${c} × ${pw(b, 0)} + ${pw(d, e)}.`,
     "Any nonzero number to the power 0 is 1. Then follow the order of operations.",
@@ -315,19 +359,62 @@ function digits(): number {
   return n;
 }
 
+/** A number in a one-sentence scene: the sentence holds {N} once and no other digits. */
+type Source = { T: number; len: number; p: number; e: number; say: (n: string) => string };
+
+/** Real sizes, rounded: every value is a well-known approximate fact. T × 10^e is the number. */
+const BIG_FACTS: { t: string; T: number; e: number }[] = [
+  { t: "The Sun is about {N} km from Earth.", T: 15, e: 7 },
+  { t: "The Moon is about {N} km from Earth.", T: 384, e: 3 },
+  { t: "Light travels about {N} km in one second.", T: 3, e: 5 },
+  { t: "The Sun is about {N} km wide.", T: 139, e: 4 },
+  { t: "Earth is about {N} years old.", T: 45, e: 8 },
+  { t: "About {N} people live on Earth.", T: 8, e: 9 },
+  { t: "Earth is about {N} km wide.", T: 127, e: 2 },
+  { t: "Mount Everest is about {N} m tall.", T: 885, e: 1 },
+];
+const SMALL_FACTS: { t: string; T: number; e: number }[] = [
+  { t: "A red blood cell is about {N} m wide.", T: 7, e: -6 },
+  { t: "A bacterium called E. coli is about {N} m long.", T: 2, e: -6 },
+  { t: "A yeast cell is about {N} m wide.", T: 5, e: -6 },
+  { t: "A human hair is about {N} m wide.", T: 7, e: -5 },
+];
+
+/** A number to write about: a real size half the time, otherwise a plainly everyday or made-up scene. */
+function source(big: boolean): Source {
+  if (randInt(0, 1) === 0) {
+    const f = pick(big ? BIG_FACTS : SMALL_FACTS);
+    const len = String(f.T).length;
+    return { T: f.T, len, e: f.e, p: f.e + len - 1, say: (n) => f.t.replace("{N}", n) };
+  }
+  const T = digits();
+  const len = String(T).length;
+  const p = big ? randInt(3, 9) : -randInt(2, 6 - (len - 1));
+  const lines = big
+    ? p <= 5
+      ? ["A video has {N} views.", "A game was downloaded {N} times.", "A factory made {N} screws last year."]
+      : ["A made-up space probe has flown {N} km.", "A made-up app has been opened {N} times."]
+    : p >= -3
+      ? ["A beetle is {N} m long.", "A pencil is {N} m thick."]
+      : ["A speck of dust is {N} m wide.", "A made-up germ is {N} m long."];
+  const t = pick(lines);
+  return { T, len, e: p - (len - 1), p, say: (n) => t.replace("{N}", n) };
+}
+
+const SCI_WORD = "scientific notation (a number from 1 up to 10, times a power of 10)";
+
 function scientificNotation(i: number): PracticeProblem {
   const kind = i % 7;
   if (kind === 0 || kind === 1) {
     // An ordinary number into scientific notation: big (kind 0) or small (kind 1).
-    const T = digits();
-    const len = String(T).length;
-    const p = kind === 0 ? randInt(3, 9) : -randInt(2, 6 - (len - 1));
+    const src = source(kind === 0);
+    const { T, len, p } = src;
     const { c, text } = sci(T, p - (len - 1));
     const number = plain(T, p - (len - 1));
     const zeros = kind === 0 ? p - (len - 1) : -p - 1;
     const dir = kind === 0 ? "left" : "right";
     return mcCard(
-      `Which is ${number} written in scientific notation?`,
+      `${src.say(number)} Which is that number written in ${SCI_WORD}?`,
       kind === 0
         ? "Put the decimal point right after the first digit, then count how many places it moved. A big number gets a positive power of 10."
         : "Put the decimal point right after the first nonzero digit, then count how many places it moved. A number less than 1 gets a negative power of 10.",
@@ -348,19 +435,19 @@ function scientificNotation(i: number): PracticeProblem {
   }
   if (kind === 2) {
     // Scientific notation into an ordinary number.
-    let T = randInt(11, 99);
-    if (T % 10 === 0) T++;
     const big = randInt(0, 1) === 0;
-    const p = big ? randInt(3, 8) : -randInt(2, 5);
-    const { c, text } = sci(T, p - 1);
-    const answer = plain(T, p - 1);
+    const src = source(big);
+    const { T, len, p } = src;
+    const { c, text } = sci(T, p - (len - 1));
+    const answer = plain(T, p - (len - 1));
     const options: Wrong[] = [
-      { value: plain(T, -p - 1), why: big ? "A positive power of 10 makes the number bigger, so the decimal point moves right." : "A negative power of 10 makes the number smaller, so the decimal point moves left.", step: 0 },
+      { value: plain(T, -p - (len - 1)), why: big ? "A positive power of 10 makes the number bigger, so the decimal point moves right." : "A negative power of 10 makes the number smaller, so the decimal point moves left.", step: 0 },
       { value: plain(T, p), why: `Move the decimal point exactly ${Math.abs(p)} places, starting from where it is in ${c}.`, step: 1 },
-      { value: plain(T, p - 2), why: `Move the decimal point exactly ${Math.abs(p)} places, starting from where it is in ${c}.`, step: 1 },
+      { value: plain(T, p - (len - 1) - 1), why: `Move the decimal point exactly ${Math.abs(p)} places, starting from where it is in ${c}.`, step: 1 },
+      { value: plain(T, p - (len - 1) + 1), why: `Move the decimal point exactly ${Math.abs(p)} places, starting from where it is in ${c}.`, step: 1 },
     ].filter((w) => tidy(w.value));
     return mcCard(
-      `Which is ${text} written as an ordinary number?`,
+      `${src.say(text)} Which is that number written as an ordinary number?`,
       big ? "A positive power of 10 makes the number bigger: move the decimal point that many places to the right." : "A negative power of 10 makes the number smaller: move the decimal point that many places to the left.",
       answer,
       options,
@@ -393,8 +480,14 @@ function scientificNotation(i: number): PracticeProblem {
     const xBig = e1 > e2 || (e1 === e2 && A > B);
     const answer = (want === "greater") === xBig ? x.text : y.text;
     const other = answer === x.text ? y.text : x.text;
+    const scene =
+      e1 >= 0 && e2 >= 0
+        ? `Two made-up space probes flew ${x.text} km and ${y.text} km. Which distance is ${want}?`
+        : e1 < 0 && e2 < 0
+          ? `Two made-up tiny objects are ${x.text} m and ${y.text} m wide. Which width is ${want}?`
+          : `Two lab samples weigh ${x.text} g and ${y.text} g. Which mass is ${want}?`;
     return mcCard(
-      `Which is ${want}: ${x.text} or ${y.text}?`,
+      scene,
       "Compare the powers of 10 first. Only when the powers are the same do you compare the numbers in front.",
       answer,
       [
@@ -415,15 +508,14 @@ function scientificNotation(i: number): PracticeProblem {
   }
   if (kind === 4) {
     // The missing power: 52,000 = 5.2 × 10^k.
-    const T = digits();
-    const len = String(T).length;
     const big = randInt(0, 1) === 0;
-    const p = big ? randInt(3, 9) : -randInt(2, 6 - (len - 1));
+    const src = source(big);
+    const { T, len, p } = src;
     const { c } = sci(T, p - (len - 1));
     const number = plain(T, p - (len - 1));
     const zeros = big ? p - (len - 1) : -p - 1;
     return numeric(
-      `${number} = ${c} × 10^k. What is k?`,
+      `${src.say(number)} Written as ${c} × 10^k, what is k?`,
       "Count how many places the decimal point moves to turn the number into the number in front. Big numbers get a positive power, numbers less than 1 a negative one.",
       p,
       [
@@ -442,8 +534,9 @@ function scientificNotation(i: number): PracticeProblem {
     // A power of 10 written out: 0.0001 = 10^k.
     const k = randInt(0, 1) === 0 ? randInt(2, 9) : -randInt(1, 6);
     const number = plain(1, k);
+    const scene = k > 0 ? `A made-up video has ${number} views.` : `A made-up speck of dust is ${number} m wide.`;
     return numeric(
-      `${number} = 10^k. What is k?`,
+      `${scene} That number is a power of 10, written 10^k. What is k?`,
       k > 0 ? "Count the zeros after the 1: each one is another factor of 10." : "Count how many places the 1 is after the decimal point: each place is another factor of 1/10.",
       k,
       [
@@ -457,20 +550,21 @@ function scientificNotation(i: number): PracticeProblem {
     );
   }
   // Which way of writing the number is correct scientific notation?
-  let T = randInt(11, 99);
-  if (T % 10 === 0) T++;
-  const p = randInt(0, 1) === 0 ? randInt(3, 9) : -randInt(2, 5);
-  const { c, text } = sci(T, p - 1);
-  const number = plain(T, p - 1);
+  const big6 = randInt(0, 1) === 0;
+  const src = source(big6);
+  const { T, len, p } = src;
+  const { c, text } = sci(T, p - (len - 1));
+  const number = plain(T, p - (len - 1));
   return mcCard(
-    `Which shows ${number} written correctly in scientific notation?`,
+    `${src.say(number)} Which shows that number written correctly in ${SCI_WORD}?`,
     "Scientific notation has a number at least 1 and less than 10, times a power of 10. Check both parts.",
     text,
     [
-      { value: `${T} × 10^${p - 1}`, why: "This has the right value, but the number in front must be less than 10.", step: 0 },
+      { value: `${T} × 10^${p - (len - 1)}`, why: "This has the right value, but the number in front must be less than 10.", step: 0 },
       { value: `0.${T} × 10^${p + 1}`, why: "This has the right value, but the number in front must be at least 1.", step: 0 },
       { value: `${c} × 10^${p + 1}`, why: "The number in front is right, but this power of 10 makes a different number. Count the places the decimal point moves.", step: 1 },
       { value: `${c} × 10^${-p}`, why: "The sign of the power is off: big numbers get a positive power, numbers less than 1 a negative one.", step: 1 },
+      { value: `${c} × 10^${p - 1}`, why: "The number in front is right, but this power of 10 makes a different number. Count the places the decimal point moves.", step: 1 },
     ],
     [
       `the number in front must be at least 1 and less than 10, so it is ${c}`,
@@ -601,8 +695,19 @@ function sciOperations(i: number): PracticeProblem {
       `= ${ans.text}`,
     ];
     const naive = add ? A + B : Math.abs(A - B);
+    const first = `${aText} × 10^${m}`;
+    const second = `${bText} × 10^${n}`;
+    const scene = randInt(0, 1) === 0;
+    const sceneText =
+      m >= 3
+        ? add
+          ? `A made-up website had ${first} visits in May and ${second} visits in June. How many visits is that in all? Write the answer in scientific notation.`
+          : `A made-up website had ${first} visits in May and ${second} visits in June. How many more visits did May have? Write the answer in scientific notation.`
+        : add
+          ? `A made-up worm is ${first} m long and a second one is ${second} m long. End to end, how long are they? Write the answer in scientific notation.`
+          : `A made-up worm is ${first} m long and a second one is ${second} m long. How much longer is the first? Write the answer in scientific notation.`;
     return mcCard(
-      `${add ? "Add" : "Subtract"} and write the answer in scientific notation: (${aText} × 10^${m}) ${op} (${bText} × 10^${n})`,
+      scene ? sceneText : `${add ? "Add" : "Subtract"} and write the answer in scientific notation: (${first}) ${op} (${second})`,
       d === 0
         ? `The powers of 10 match, so ${add ? "add" : "subtract"} the numbers in front and keep the power. Then check the number in front is less than 10.`
         : `The powers of 10 differ. Rewrite ${bText} × 10^${n} with 10^${m} first, then ${add ? "add" : "subtract"} the numbers in front.`,
@@ -642,7 +747,7 @@ function sciOperations(i: number): PracticeProblem {
     const small = `${B} × 10^${n}`;
     const prompt = phone
       ? `${pick(PROBLEM_NAMES)}'s phone has ${big} bytes of free space. Each photo takes about ${small} bytes. How many photos fit in the free space?`
-      : `How many times as large as ${small} is ${big}?`;
+      : `Two made-up lab samples: A has a mass of ${big} g and B has a mass of ${small} g. How many times as heavy as B is A?`;
     return numeric(
       prompt,
       "Divide the bigger number by the smaller one: divide the numbers in front, and subtract the exponents on the 10s.",

@@ -59,15 +59,15 @@ export const unit: Unit = {
         {
           id: "pa-pythagorean-p3",
           type: "numeric",
-          prompt: "A right triangle has legs of 6 cm and 8 cm. How long is the hypotenuse?",
-          hint: "Square each leg, add the squares, then take the square root of the sum.",
+          prompt: "A rectangular garden is 6 m long and 8 m wide. How long is the path straight across it, corner to corner?",
+          hint: "Square the two sides that meet at the right angle, add the squares, then take the square root of the sum.",
           answer: 10,
           traps: [
             { value: 14, why: "The legs are not added. Their squares are added, and then you take the square root.", step: 0 },
             { value: 100, why: "100 is the hypotenuse squared. Take its square root.", step: 2 },
             { value: 5.3, why: "The squares of the legs are added to make the hypotenuse squared, not subtracted.", step: 1 },
           ],
-          explanation: "a² + b² = c², with c the hypotenuse → 6² + 8² = 36 + 64 = 100 → c² = 100, so c = √100 = 10",
+          explanation: "a² + b² = c², with c the longest side, across from the right angle → 6² + 8² = 36 + 64 = 100 → c² = 100, so c = √100 = 10",
         },
         {
           id: "pa-pythagorean-p4",
@@ -95,7 +95,7 @@ export const unit: Unit = {
         {
           id: "pa-pythagorean-p5",
           type: "numeric",
-          prompt: "What is the distance between (1, 2) and (4, 6)?",
+          prompt: "On a map grid where 1 unit is 1 km, a library is at (1, 2) and a park is at (4, 6). How far apart are they in a straight line, in km?",
           hint: "Find how far apart the x-coordinates are and how far apart the y-coordinates are. Those are the legs of a right triangle.",
           answer: 5,
           traps: [

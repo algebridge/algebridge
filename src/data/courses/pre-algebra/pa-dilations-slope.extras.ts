@@ -1,8 +1,8 @@
 import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
 
-const BIG = "The image is larger (an enlargement).";
-const SMALL = "The image is smaller (a reduction).";
-const SAME = "The image is the same size.";
+const BIG = "The copy is larger (an enlargement).";
+const SMALL = "The copy is smaller (a reduction).";
+const SAME = "The copy is the same size.";
 const YES = "Yes, they are similar by angle-angle.";
 const NO = "No, their angles do not all match.";
 const CANT = "There is no way to tell without side lengths.";
@@ -46,7 +46,7 @@ export const extras: CourseExtras = {
       {
         kind: "Dilating a point by a whole number",
         plan: "We dilate B(-2, 5) from the origin with scale factor 3. The plan: multiply each coordinate by 3, keeping x first and y second.",
-        card: { type: "multiple-choice", prompt: "Point B(-2, 5) is dilated using the origin as the center and a scale factor of 3. What are the coordinates of its image B′?", answer: "(-6, 15)", choices: ["(-6, 15)", "(1, 8)", "(-6, 5)", "(15, -6)"] },
+        card: { type: "multiple-choice", prompt: "Point B(-2, 5) is dilated using the origin (0, 0) as the center and a scale factor of 3 (every distance from the center is multiplied by 3). What are the coordinates of its image B′ (the new point)?", answer: "(-6, 15)", choices: ["(-6, 15)", "(1, 8)", "(-6, 5)", "(15, -6)"] },
         steps: [
           { work: "multiply both coordinates by 3", why: "A dilation from the origin makes every point 3 times as far from the origin, in the same direction, which multiplies both coordinates by 3." },
           { work: "x: -2 × 3 = -6", why: "The x-coordinate is negative, and multiplying by a positive scale factor keeps it negative while making it 3 times as big." },
@@ -59,7 +59,7 @@ export const extras: CourseExtras = {
       {
         kind: "Dilating a point by a fraction",
         plan: "We dilate C(6, -9) from the origin with scale factor 2/3. The plan: multiply each coordinate by 2/3, which means divide by 3 and then multiply by 2.",
-        card: { type: "multiple-choice", prompt: "Point C(6, -9) is dilated using the origin as the center and a scale factor of 2/3. What are the coordinates of its image C′?", answer: "(4, -6)", choices: ["(4, -6)", "(12, -18)", "(2, -3)", "(4, -9)"] },
+        card: { type: "multiple-choice", prompt: "Point C(6, -9) is dilated using the origin (0, 0) as the center and a scale factor of 2/3 (every distance from the center is multiplied by 2/3). What are the coordinates of its image C′ (the new point)?", answer: "(4, -6)", choices: ["(4, -6)", "(12, -18)", "(2, -3)", "(4, -9)"] },
         steps: [
           { work: "multiply both coordinates by 2/3", why: "From the origin, a dilation multiplies both coordinates by the scale factor, even when the scale factor is a fraction." },
           { work: "x: 6 × 2/3 = 6 ÷ 3 × 2 = 4", why: "Multiplying by 2/3 is the same as taking a third and then doubling it. A third of 6 is 2, and double that is 4." },
@@ -71,20 +71,20 @@ export const extras: CourseExtras = {
       },
       {
         kind: "Scale factor from two lengths",
-        plan: "A side of 12 inches becomes 9 inches after a dilation. The plan: divide the image's length by the original length to get the scale factor.",
-        card: { type: "numeric", prompt: "A triangle has a side that is 12 inches long. After a dilation, the matching side of the image is 9 inches long. What is the scale factor of the dilation? Write it as a decimal.", answer: 0.75 },
+        plan: "A side of 12 inches becomes 9 inches after a dilation. The plan: divide the new copy's length by the original length to get the scale factor.",
+        card: { type: "numeric", prompt: "A photo is 12 inches wide. It is resized (a dilation), and the new copy is 9 inches wide. What is the scale factor, the number every length is multiplied by? Write it as a decimal.", answer: 0.75 },
         steps: [
-          { work: "scale factor = image length ÷ original length", why: "A dilation multiplies the original length by the scale factor to get the image length, so dividing undoes that and leaves the factor." },
+          { work: "scale factor = new length ÷ original length", why: "A dilation multiplies the original length by the scale factor to get the new length, so dividing undoes that and leaves the factor." },
           { work: "9 ÷ 12 = 0.75", why: "9 ÷ 12 is 3/4, which is 0.75 as a decimal, as the question asks." },
-          { work: "0.75 is less than 1, and the image side is shorter", why: "A scale factor under 1 shrinks a figure, and 9 inches is shorter than 12 inches, so the answer makes sense." },
+          { work: "0.75 is less than 1, and the new side is shorter", why: "A scale factor under 1 shrinks a figure, and 9 inches is shorter than 12 inches, so the answer makes sense." },
         ],
         answer: "0.75",
-        check: "Multiply back: 12 × 0.75 = 9, the image's length.",
+        check: "Multiply back: 12 × 0.75 = 9, the new copy's length.",
       },
       {
         kind: "Length of a side in the image",
         plan: "A 10 cm side is dilated by 3/2. The plan: multiply 10 by 3/2 to get the image's side.",
-        card: { type: "numeric", prompt: "A pentagon has a side 10 cm long. The pentagon is dilated with a scale factor of 3/2. How long is the matching side of the image, in cm?", answer: 15 },
+        card: { type: "numeric", prompt: "A drawing is 10 cm long. It is resized with a scale factor of 3/2 (every length is multiplied by 3/2). How long is the new copy, in cm?", answer: 15 },
         steps: [
           { work: "image length = 10 × 3/2", why: "Every length in a dilated figure is the original length times the scale factor." },
           { work: "10 × 3/2 = 10 ÷ 2 × 3", why: "Multiplying by 3/2 means halving and then tripling, which keeps the numbers small." },
@@ -95,20 +95,20 @@ export const extras: CourseExtras = {
       },
       {
         kind: "Enlargement or reduction",
-        plan: "We have a scale factor of 5/4 and want to know if the image is bigger, smaller or the same. The plan: compare 5/4 with 1.",
-        card: { type: "multiple-choice", prompt: "A hexagon is dilated with a scale factor of 5/4. How does the image compare with the original hexagon?", answer: BIG, choices: [BIG, SMALL, SAME] },
+        plan: "We have a scale factor of 5/4 and want to know if the copy is bigger, smaller or the same. The plan: compare 5/4 with 1.",
+        card: { type: "multiple-choice", prompt: "A sticker is resized (a dilation) with a scale factor of 5/4 (the number every length is multiplied by). How does the new copy compare with the original?", answer: BIG, choices: [BIG, SMALL, SAME] },
         steps: [
           { work: "compare 5/4 with 1", why: "Multiplying by a number above 1 makes lengths longer, below 1 makes them shorter, and exactly 1 leaves them alone." },
           { work: "5/4 is greater than 1", why: "The top of the fraction, 5, is bigger than the bottom, 4, so 5/4 is more than one whole (it is 1.25)." },
-          { work: "every length becomes 1.25 times as long, so the image is an enlargement", why: "A fraction can still be more than 1. Here each side grows by a quarter of its length." },
+          { work: "every length becomes 1.25 times as long, so the copy is an enlargement", why: "A fraction can still be more than 1. Here each side grows by a quarter of its length." },
         ],
         answer: BIG,
-        check: "Try a side of 4: 4 × 5/4 = 5, which is longer than 4. The image is larger.",
+        check: "Try a side of 4: 4 × 5/4 = 5, which is longer than 4. The copy is larger.",
       },
       {
         kind: "Scale factor from a point and its image",
         plan: "K(4, -2) goes to K′(10, -5) in a dilation from the origin. The plan: divide each image coordinate by the matching original coordinate and check both give the same number.",
-        card: { type: "numeric", prompt: "A dilation with its center at the origin takes point K(4, -2) to K′(10, -5). What is the scale factor? Write it as a decimal.", answer: 2.5 },
+        card: { type: "numeric", prompt: "A dilation with its center at the origin (0, 0) takes point K(4, -2) to K′(10, -5). What is the scale factor (the number each coordinate is multiplied by)? Write it as a decimal.", answer: 2.5 },
         steps: [
           { work: "image coordinate = scale factor × original coordinate", why: "A dilation from the origin multiplies both coordinates by the scale factor, so dividing undoes it." },
           { work: "x: 10 ÷ 4 = 2.5", why: "Divide the image's x by the original x to see what it was multiplied by." },
@@ -120,7 +120,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding the original point",
         plan: "We know the image M′(-12, 6) and the scale factor 3, and we need M. The plan: undo the dilation by dividing each coordinate by 3.",
-        card: { type: "multiple-choice", prompt: "A dilation with its center at the origin and a scale factor of 3 takes point M to M′(-12, 6). What are the coordinates of M?", answer: "(-4, 2)", choices: ["(-4, 2)", "(-36, 18)", "(-15, 3)", "(2, -4)"] },
+        card: { type: "multiple-choice", prompt: "A dilation with its center at the origin (0, 0) and a scale factor of 3 (each coordinate is multiplied by 3) takes point M to M′(-12, 6). What are the coordinates of M?", answer: "(-4, 2)", choices: ["(-4, 2)", "(-36, 18)", "(-15, 3)", "(2, -4)"] },
         steps: [
           { work: "the dilation multiplied each coordinate of M by 3", why: "That is what a dilation from the origin with scale factor 3 does, so M′ is M with both coordinates tripled." },
           { work: "undo it: divide each coordinate of M′ by 3", why: "Division undoes multiplication, so dividing by 3 takes us from the image back to the original point." },
@@ -136,7 +136,7 @@ export const extras: CourseExtras = {
       {
         kind: "Similar by angle-angle",
         plan: "Each triangle shows two angles. The plan: find each third angle with the 180° rule, then compare the full sets of three angles.",
-        card: { type: "multiple-choice", prompt: "Triangle PQR has angles of 35° and 90°. Triangle XYZ has angles of 55° and 35°. Are the two triangles similar?", answer: YES, choices: [YES, NO, CANT] },
+        card: { type: "multiple-choice", prompt: "Triangle PQR has angles of 35° and 90°. Triangle XYZ has angles of 55° and 35°. Are the two triangles similar (the same shape, maybe a different size)?", answer: YES, choices: [YES, NO, CANT] },
         steps: [
           { work: "third angle of PQR: 180° − 35° − 90° = 55°", why: "The three angles of any triangle add to 180°, so the missing angle is what is left after the two we know." },
           { work: "third angle of XYZ: 180° − 55° − 35° = 90°", why: "Same rule for the second triangle. Its third angle is the right angle." },
@@ -149,7 +149,7 @@ export const extras: CourseExtras = {
       {
         kind: "A missing angle in similar triangles",
         plan: "ABC is similar to DEF with C matching F. The plan: angle F equals angle C, and angle C is what is left of 180° after angles A and B.",
-        card: { type: "numeric", prompt: "Triangle ABC is similar to triangle DEF, with A matching D, B matching E and C matching F. Angle A is 40° and angle B is 65°. What is the measure of angle F, in degrees?", answer: 75 },
+        card: { type: "numeric", prompt: "A model sail ABC and real sail DEF are similar (same shape). A matches D, B matches E, C matches F. Angle A is 40° and angle B is 65°. What is the measure of angle F, in degrees?", answer: 75 },
         steps: [
           { work: "angle F matches angle C", why: "Similar triangles have equal matching angles, and the matching list pairs C with F." },
           { work: "angle C = 180° − 40° − 65° = 75°", why: "The angles of triangle ABC add to 180°, so angle C is the part left after angles A and B." },
@@ -161,7 +161,7 @@ export const extras: CourseExtras = {
       {
         kind: "A missing side with a scale factor",
         plan: "JK and ST are matching sides, so they give the scale factor. The plan: find ST ÷ JK, then multiply KL by it to get TU.",
-        card: { type: "numeric", prompt: "Triangle JKL is similar to triangle STU, with J matching S, K matching T and L matching U. JK = 4, KL = 10 and ST = 6. What is TU?", answer: 15 },
+        card: { type: "numeric", prompt: "A small flag JKL and big flag STU are similar (same shape). J matches S, K matches T, L matches U. JK = 4, KL = 10 and ST = 6. What is TU?", answer: 15 },
         steps: [
           { work: "scale factor from JKL to STU: ST ÷ JK = 6 ÷ 4 = 3/2", why: "JK and ST are matching sides, because J matches S and K matches T. Their ratio is how much every side grows." },
           { work: "TU matches KL, so TU = 10 × 3/2", why: "K matches T and L matches U, so side TU is the partner of KL and gets the same scale factor." },
@@ -185,7 +185,7 @@ export const extras: CourseExtras = {
       {
         kind: "Scale factor between similar triangles",
         plan: "RS and UV are matching sides. The plan: the scale factor from RST to UVW is the new side divided by the old side, UV ÷ RS.",
-        card: { type: "numeric", prompt: "Triangle RST is similar to triangle UVW, with R matching U, S matching V and T matching W. RS = 8 and UV = 2. What is the scale factor from triangle RST to triangle UVW? Write it as a decimal.", answer: 0.25 },
+        card: { type: "numeric", prompt: "A toy roof RST and real roof UVW are similar (same shape). R matches U, S matches V, T matches W. RS = 8 and UV = 2. What is the scale factor from RST to UVW (what each side is multiplied by)? Write it as a decimal.", answer: 0.25 },
         steps: [
           { work: "scale factor from RST to UVW = a side of UVW ÷ its match in RST", why: "Going from RST to UVW, each side of RST is multiplied by the scale factor, so new ÷ old gives it." },
           { work: "UV ÷ RS = 2 ÷ 8", why: "R matches U and S matches V, so UV is the partner of RS." },
@@ -212,7 +212,7 @@ export const extras: CourseExtras = {
       {
         kind: "A whole-number slope",
         plan: "We need the slope through (-2, 7) and (1, -2). The plan: find the change in y and the change in x in the same order, then divide.",
-        card: { type: "numeric", prompt: "What is the slope of the line through (-2, 7) and (1, -2)?", answer: -3 },
+        card: { type: "numeric", prompt: "A zip line, drawn on a grid in meters, passes through (-2, 7) and (1, -2). What is its slope (meters up for each meter across, negative if it goes down)?", answer: -3 },
         steps: [
           { work: "rise = change in y: -2 − 7 = -9", why: "Start at the first point and end at the second. The y-value drops from 7 to -2, a change of -9." },
           { work: "run = change in x: 1 − (-2) = 3", why: "Use the same order for x: second point minus first. Subtracting -2 is the same as adding 2." },
@@ -224,7 +224,7 @@ export const extras: CourseExtras = {
       {
         kind: "A fraction slope",
         plan: "We need the slope through (2, 1) and (7, 4) as a fraction. The plan: rise over run, then make sure the fraction is in lowest terms.",
-        card: { type: "multiple-choice", prompt: "What is the slope of the line through (2, 1) and (7, 4)? Choose the fraction in lowest terms.", answer: "3/5", choices: ["3/5", "5/3", "-3/5", "5/9"] },
+        card: { type: "multiple-choice", prompt: "A hiking trail, drawn on a grid in meters, passes through (2, 1) and (7, 4). What is its slope (meters up for each meter across, negative if it goes down)? Choose the fraction in lowest terms.", answer: "3/5", choices: ["3/5", "5/3", "-3/5", "5/9"] },
         steps: [
           { work: "rise = change in y: 4 − 1 = 3", why: "Going from the first point to the second, y goes up by 3." },
           { work: "run = change in x: 7 − 2 = 5", why: "In the same order, x goes up by 5." },
@@ -236,7 +236,7 @@ export const extras: CourseExtras = {
       {
         kind: "A decimal slope",
         plan: "We need the slope through (-3, 4) and (1, 2) as a decimal. The plan: rise over run, then turn the result into a decimal.",
-        card: { type: "numeric", prompt: "What is the slope of the line through (-3, 4) and (1, 2)? Write it as a decimal.", answer: -0.5 },
+        card: { type: "numeric", prompt: "A ski run, drawn on a grid in meters, passes through (-3, 4) and (1, 2). What is its slope (meters up for each meter across, negative if it goes down)? Write it as a decimal.", answer: -0.5 },
         steps: [
           { work: "rise = change in y: 2 − 4 = -2", why: "From the first point to the second, y falls by 2, so the rise is negative." },
           { work: "run = change in x: 1 − (-3) = 4", why: "In the same order, x goes from -3 to 1, an increase of 4." },
@@ -248,7 +248,7 @@ export const extras: CourseExtras = {
       {
         kind: "Slope triangles on one line",
         plan: "Two slope triangles sit on the same line. The plan: use the first triangle to get the slope, then scale it to the second triangle's horizontal side.",
-        card: { type: "numeric", prompt: "Two slope triangles are drawn on the same straight line, which goes up from left to right. The first has a vertical side of 2 and a horizontal side of 5. The second has a horizontal side of 15. How long is its vertical side?", answer: 6 },
+        card: { type: "numeric", prompt: "Two slope triangles (right triangles) sit on one rising line. The first has a vertical side of 2 and a horizontal side of 5. The second has a horizontal side of 15. How long is its vertical side?", answer: 6 },
         steps: [
           { work: "slope triangles on one line are similar", why: "Both have a right angle and both meet the line at the same angle, so angle-angle makes them similar, and vertical ÷ horizontal is the same." },
           { work: "slope = 2 ÷ 5 = 2/5", why: "The first triangle shows the line rises 2 for every 5 across." },
@@ -260,7 +260,7 @@ export const extras: CourseExtras = {
       {
         kind: "A missing coordinate from the slope",
         plan: "We know a point, the slope and the x of a second point. The plan: find the run, multiply by the slope to get the rise, and add it to the first y.",
-        card: { type: "numeric", prompt: "A line has a slope of 2 and passes through (3, -1). The point (7, y) is also on the line. What is y?", answer: 7 },
+        card: { type: "numeric", prompt: "A line has a slope of 2 (how steep it is: rise ÷ run) and passes through (3, -1). The point (7, y) is also on the line. What is y?", answer: 7 },
         steps: [
           { work: "run: 7 − 3 = 4", why: "Moving from x = 3 to x = 7 is 4 steps to the right." },
           { work: "rise = slope × run = 2 × 4 = 8", why: "A slope of 2 means y goes up 2 for each step right, so 4 steps raise it by 8." },
@@ -272,7 +272,7 @@ export const extras: CourseExtras = {
       {
         kind: "Up, down or level",
         plan: "We want to know which way the line through (4, -3) and (-2, 5) heads. The plan: read the points from left to right and see whether y rises or falls.",
-        card: { type: "multiple-choice", prompt: "A line passes through (4, -3) and (-2, 5). Reading from left to right, what does the line do?", answer: DOWN, choices: [UP, DOWN, FLAT] },
+        card: { type: "multiple-choice", prompt: "A bike path, drawn on a grid, passes through (4, -3) and (-2, 5). Going from left to right, what does it do?", answer: DOWN, choices: [UP, DOWN, FLAT] },
         steps: [
           { work: "left to right: start at (-2, 5) and move to (4, -3)", why: "The point with the smaller x is on the left. The points were listed right to left, so we swap the order." },
           { work: "y changes by -3 − 5 = -8 while x increases", why: "Going right, y drops from 5 to -3." },
@@ -284,7 +284,7 @@ export const extras: CourseExtras = {
       {
         kind: "Slope from a move along the line",
         plan: "We go 4 right and 3 down between two points. The plan: right is a positive run, down is a negative rise, and slope is rise ÷ run.",
-        card: { type: "numeric", prompt: "Moving from one point on a line to another, you go 4 units right and 3 units down. What is the slope of the line? Write it as a decimal.", answer: -0.75 },
+        card: { type: "numeric", prompt: "A ski run goes 4 meters across and drops 3 meters. What is its slope (meters up for each meter across, negative if it goes down)? Write it as a decimal.", answer: -0.75 },
         steps: [
           { work: "rise = -3 (down is negative), run = 4 (right is positive)", why: "Slope measures change in y for change in x, with signs. Going down makes y smaller, so the rise is -3." },
           { work: "slope = rise ÷ run = -3 ÷ 4", why: "Rise goes on top and run on the bottom." },

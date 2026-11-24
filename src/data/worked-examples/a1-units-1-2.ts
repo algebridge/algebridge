@@ -12,7 +12,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have feet and want inches. A conversion factor is a fraction worth exactly 1, built from 1 ft = 12 in; we pick the way up that cancels feet.",
       card: {
         type: "multiple-choice",
-        prompt: "Which conversion factor converts feet to inches? (1 ft = 12 in)",
+        prompt: "A shelf board is 6 feet long, and the building plan is in inches. Which conversion factor converts feet to inches? (1 ft = 12 in)",
         choices: ["12 in / 1 ft", "1 ft / 12 in", "12 ft / 1 in", "1 in / 12 ft"],
         answer: "12 in / 1 ft",
       },
@@ -27,7 +27,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Converting and rounding",
       plan: "We have 50 inches and want feet. Since 12 inches make 1 foot, we multiply by 1 ft / 12 in, which is the same as dividing by 12, then round to two decimal places.",
-      card: { type: "numeric", prompt: "Convert 50 inches to feet. (round to the hundredths place)", answer: 4.17, decimalPlaces: 2 },
+      card: { type: "numeric", prompt: "A shelf board is 50 inches long. How many feet long is it? (round to the hundredths place)", answer: 4.17, decimalPlaces: 2 },
       steps: [
         { work: "50 in × 1 ft / 12 in", why: "The fraction 1 ft / 12 in equals 1, so multiplying by it keeps the length the same. Inches on the bottom cancel the inches in 50 in, leaving feet." },
         { work: "50 ÷ 12 ≈ 4.1667 ft", why: "Multiplying by 1/12 is dividing by 12. We keep going past the hundredths place so there is a digit to look at when we round." },
@@ -110,7 +110,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Two factors in a row",
       plan: "We have 3 hours and want seconds. There is a stop in between: hours to minutes, then minutes to seconds. Each step multiplies by a fraction equal to 1.",
-      card: { type: "numeric", prompt: "Convert 3 hours to seconds.", answer: 10800 },
+      card: { type: "numeric", prompt: "A movie marathon lasts 3 hours. How many seconds is that?", answer: 10800 },
       steps: [
         { work: "3 h × 60 min / 1 h", why: "1 hour is 60 minutes, so this fraction equals 1. Hours on top and bottom cancel, leaving minutes." },
         { work: "3 × 60 = 180 min", why: "Each of the 3 hours holds 60 minutes, so there are 180 minutes." },
@@ -123,7 +123,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Days to minutes",
       plan: "We have 4 days and want minutes. We go days to hours, then hours to minutes, cancelling one unit at each step.",
-      card: { type: "numeric", prompt: "Convert 4 days to minutes.", answer: 5760 },
+      card: { type: "numeric", prompt: "A camping trip lasts 4 days. How many minutes is that?", answer: 5760 },
       steps: [
         { work: "4 days × 24 h / 1 day = 96 h", why: "1 day is 24 hours, so this fraction equals 1. Days cancel, and 4 × 24 = 96 hours." },
         { work: "96 h × 60 min / 1 h", why: "1 hour is 60 minutes, so this fraction equals 1. Hours cancel, leaving minutes." },
@@ -198,7 +198,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Weeks to hours",
       plan: "We have 3 weeks and want hours. We go weeks to days, then days to hours, cancelling one unit each time.",
-      card: { type: "numeric", prompt: "Convert 3 weeks to hours.", answer: 504 },
+      card: { type: "numeric", prompt: "A summer camp lasts 3 weeks. How many hours is that?", answer: 504 },
       steps: [
         { work: "3 weeks × 7 days / 1 week = 21 days", why: "1 week is 7 days, so this fraction equals 1. Weeks cancel, and 3 × 7 = 21 days." },
         { work: "21 days × 24 h / 1 day", why: "1 day is 24 hours, so this fraction equals 1. Days cancel, leaving hours." },
@@ -222,7 +222,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Yards to inches",
       plan: "We have 5 yards and want inches. We go yards to feet, then feet to inches, multiplying by a fraction equal to 1 each time.",
-      card: { type: "numeric", prompt: "Convert 5 yards to inches.", answer: 180 },
+      card: { type: "numeric", prompt: "A roll of ribbon is 5 yards long. How many inches long is it?", answer: 180 },
       steps: [
         { work: "5 yd × 3 ft / 1 yd = 15 ft", why: "1 yard is 3 feet, so this fraction equals 1. Yards cancel, and 5 × 3 = 15 feet." },
         { work: "15 ft × 12 in / 1 ft", why: "1 foot is 12 inches, so this fraction equals 1. Feet cancel, leaving inches." },
@@ -234,7 +234,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Minutes to milliseconds",
       plan: "We have 4 minutes and want milliseconds. We go minutes to seconds, then seconds to milliseconds, where milli means one thousandth.",
-      card: { type: "numeric", prompt: "Convert 4 minutes to milliseconds.", answer: 240000 },
+      card: { type: "numeric", prompt: "A science experiment runs for 4 minutes. How many milliseconds is that?", answer: 240000 },
       steps: [
         { work: "4 min × 60 s / 1 min = 240 s", why: "1 minute is 60 seconds, so this fraction equals 1. Minutes cancel, and 4 × 60 = 240 seconds." },
         { work: "240 s × 1,000 ms / 1 s", why: "Milli means one thousandth, so 1 second is 1,000 milliseconds and this fraction equals 1. Seconds cancel, leaving milliseconds." },
@@ -612,7 +612,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Consecutive integers",
       plan: "Three whole numbers in a row add to 48, and we want the smallest. Call the smallest n; the next two are n + 1 and n + 2. Add them, set the sum equal to 48, and solve.",
-      card: { type: "numeric", prompt: "The sum of three consecutive integers is 48. What is the smallest of the three?", answer: 15 },
+      card: { type: "numeric", prompt: "The sum of three consecutive integers (whole numbers in a row, like 7, 8, 9) is 48. What is the smallest of the three?", answer: 15 },
       steps: [
         { work: "n + (n + 1) + (n + 2) = 48", why: "Consecutive integers go up by 1 each time, so if the smallest is n, the others are n + 1 and n + 2. Their sum is 48." },
         { work: "3n + 3 = 48", why: "Combine like terms: n + n + n is 3n, and 1 + 2 is 3." },
@@ -698,7 +698,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We want the smallest number that both 4 and 6 divide into evenly. We count up by the bigger denominator, 6, and stop at the first number 4 also divides.",
       card: {
         type: "multiple-choice",
-        prompt: "What is the least common denominator of 1/4 and 1/6?",
+        prompt: "What is the least common denominator of 1/4 and 1/6? (It is the smallest number every denominator divides into.)",
         choices: ["12", "24", "6", "10"],
         answer: "12",
       },
@@ -709,6 +709,23 @@ export const EXAMPLES: WorkedExamples = {
       ],
       answer: "12",
       check: "12 ÷ 4 = 3 and 12 ÷ 6 = 2, both whole, so 1/4 = 3/12 and 1/6 = 2/12. 24 also works, and 12 is smaller.",
+    },
+    {
+      kind: "A fraction spent, the rest left",
+      plan: "Two fifths of the money was spent, so three fifths is what is left, and that is $24. We write that as an equation, then multiply to clear the fraction and find the whole amount.",
+      card: {
+        type: "numeric",
+        prompt: "A wallet held some money. Maya spent 2/5 of it on a video game, and $24 was left. How many dollars were in the wallet at first?",
+        answer: 40,
+      },
+      steps: [
+        { work: "x − (2/5)x = 24", why: "x is the money at first. She spent 2/5 of it, so we take 2/5 of x away, and what is left is 24." },
+        { work: "(3/5)x = 24", why: "The whole wallet is 5/5, and 5/5 − 2/5 is 3/5. So 3/5 of the money is the $24 left." },
+        { work: "(5/3) × (3/5)x = 24 × 5/3", why: "5/3 is the flip of 3/5, so multiplying both sides by it clears the fraction on the left. Both sides stay equal." },
+        { work: "x = 40", why: "24 ÷ 3 is 8, and 8 × 5 is 40, so the wallet held $40." },
+      ],
+      answer: "$40",
+      check: "She spent 2/5 of 40, which is $16, and 40 − 16 = 24. That is the $24 that was left.",
     },
     {
       kind: "x over a number, plus a number",

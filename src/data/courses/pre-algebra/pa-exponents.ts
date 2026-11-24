@@ -57,7 +57,7 @@ export const unit: Unit = {
         {
           id: "pa-exponents-p3",
           type: "multiple-choice",
-          prompt: "Which is 2,600,000 written in scientific notation?",
+          prompt: "A video has 2,600,000 views. Which is that number written in scientific notation (a number from 1 up to 10, times a power of 10)?",
           hint: "Put the decimal point right after the first digit, then count how many places it moved. A big number gets a positive power of 10.",
           answer: "2.6 × 10^6",
           choices: ["2.6 × 10^6", "2.6 × 10^5", "2.6 × 10^-6", "2.6 × 10^7"],
@@ -71,7 +71,7 @@ export const unit: Unit = {
         {
           id: "pa-exponents-p4",
           type: "multiple-choice",
-          prompt: "Which is greater: 4.1 × 10^-3 or 8.5 × 10^-4?",
+          prompt: "Two made-up tiny objects are 4.1 × 10^-3 m and 8.5 × 10^-4 m wide. Which width is greater?",
           hint: "Compare the powers of 10 first. Only when the powers are the same do you compare the numbers in front.",
           answer: "4.1 × 10^-3",
           choices: ["4.1 × 10^-3", "8.5 × 10^-4", "They are equal"],
@@ -108,7 +108,7 @@ export const unit: Unit = {
         {
           id: "pa-exponents-p6",
           type: "numeric",
-          prompt: "How many times as large as 4 × 10^2 is 6 × 10^7?",
+          prompt: "Two made-up lab samples: A has a mass of 6 × 10^7 g and B has a mass of 4 × 10^2 g. How many times as heavy as B is A?",
           hint: "Divide the bigger number by the smaller one: divide the numbers in front, and subtract the exponents on the 10s.",
           answer: 150000,
           traps: [

@@ -78,43 +78,43 @@ interface Move {
 }
 
 const REFLECT_X: Move = {
-  text: "reflected over the x-axis",
+  text: "reflected (flipped) over the x-axis",
   noun: "a reflection over the x-axis",
   f: ([x, y]) => [x, neg(y)],
   steps: ([x, y]) => ["a reflection over the x-axis flips the point up or down: x stays the same and y changes sign", `x stays ${x} and y = ${y} becomes ${neg(y)}, so ${P([x, y])} goes to ${P([x, neg(y)])}`],
 };
 const REFLECT_Y: Move = {
-  text: "reflected over the y-axis",
+  text: "reflected (flipped) over the y-axis",
   noun: "a reflection over the y-axis",
   f: ([x, y]) => [neg(x), y],
   steps: ([x, y]) => ["a reflection over the y-axis flips the point left or right: y stays the same and x changes sign", `x = ${x} becomes ${neg(x)} and y stays ${y}, so ${P([x, y])} goes to ${P([neg(x), y])}`],
 };
 const ROT_CCW: Move = {
-  text: "rotated 90° counterclockwise about the origin",
+  text: "rotated (turned) 90° counterclockwise about the origin (0, 0)",
   noun: "a 90° counterclockwise rotation about the origin",
   f: ([x, y]) => [neg(y), x],
   steps: ([x, y]) => ["a 90° counterclockwise turn about the origin sends (x, y) to (-y, x): swap the coordinates, then change the sign of the new first one", `swap to get (${y}, ${x}), then change the first sign: ${P([x, y])} goes to ${P([neg(y), x])}`],
 };
 const ROT_CW: Move = {
-  text: "rotated 90° clockwise about the origin",
+  text: "rotated (turned) 90° clockwise about the origin (0, 0)",
   noun: "a 90° clockwise rotation about the origin",
   f: ([x, y]) => [y, neg(x)],
   steps: ([x, y]) => ["a 90° clockwise turn about the origin sends (x, y) to (y, -x): swap the coordinates, then change the sign of the new second one", `swap to get (${y}, ${x}), then change the second sign: ${P([x, y])} goes to ${P([y, neg(x)])}`],
 };
 const ROT_180: Move = {
-  text: "rotated 180° about the origin",
+  text: "rotated (turned) 180° about the origin (0, 0)",
   noun: "a 180° rotation about the origin",
   f: ([x, y]) => [neg(x), neg(y)],
   steps: ([x, y]) => ["a 180° turn about the origin sends (x, y) to (-x, -y): both coordinates change sign", `x = ${x} becomes ${neg(x)} and y = ${y} becomes ${neg(y)}, so ${P([x, y])} goes to ${P([neg(x), neg(y)])}`],
 };
 const TURNS_AND_FLIPS: Move[] = [REFLECT_X, REFLECT_Y, ROT_CCW, ROT_CW, ROT_180];
 
-function translation(dx: number, dy: number): Move {
-  const h = `${Math.abs(dx)} units ${dx > 0 ? "right" : "left"}`;
-  const v = `${Math.abs(dy)} units ${dy > 0 ? "up" : "down"}`;
+function translation(dx: number, dy: number, unit = "units"): Move {
+  const h = `${Math.abs(dx)} ${unit} ${dx > 0 ? "right" : "left"}`;
+  const v = `${Math.abs(dy)} ${unit} ${dy > 0 ? "up" : "down"}`;
   return {
-    text: `translated ${h} and ${v}`,
-    noun: `a translation ${h} and ${v}`,
+    text: `translated (slid) ${h} and ${v}`,
+    noun: `a translation ${h} and ${v}`.replace(/ blocks/g, " units"),
     f: ([x, y]) => [x + dx, y + dy],
     steps: ([x, y]) => [`${h} changes x: ${x}${plusTerm(dx)} = ${x + dx}`, `${v} changes y: ${y}${plusTerm(dy)} = ${y + dy}`],
   };
@@ -167,6 +167,14 @@ const PAIR_RULE: Record<string, string> = {
   "alternate exterior angles": "alternate exterior angles sit outside the parallel lines on opposite sides of the transversal",
   "corresponding angles": "corresponding angles sit in the same position at each of the two crossings",
   "vertical angles": "vertical angles sit across from each other at one crossing",
+};
+
+/** Plain words for each angle pair, for the street scene. */
+const PAIR_GLOSS: Record<string, (road: string) => string> = {
+  corresponding: () => "in the same spot at each crossing",
+  "alternate interior": (r) => `between the streets, on opposite sides of ${r}`,
+  "alternate exterior": (r) => `outside the streets, on opposite sides of ${r}`,
+  "same-side interior": (r) => `between the streets, on the same side of ${r}`,
 };
 
 /** An angle written with x: (3, 10) → "3x + 10", (1, -4) → "x − 4". */
@@ -225,7 +233,16 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
             : kind === 1
               ? "Over the x-axis, x stays and y changes sign. Over the y-axis, y stays and x changes sign."
               : "180° turn: (x, y) goes to (-x, -y). 90° counterclockwise: (-y, x). 90° clockwise: (y, -x).";
-        return mcCard(`Point ${L} at ${P(p)} is ${m.text}. Where is its image ${L}′?`, hint, answer, wrong, steps.join(" → "));
+        if (kind === 0 && randInt(0, 1) === 0) {
+          // The same slide as a thing moving on a map grid.
+          const thing = pick(["food truck", "delivery drone", "robot vacuum", "game character"]);
+          const [dx, dy] = [img[0] - x, img[1] - y];
+          const t = translation(dx, dy, "blocks");
+          const story = [...t.steps(p), `the ${thing} ends at ${answer}`];
+          const h = t.text.replace("translated (slid) ", "");
+          return mcCard(`A ${thing} is at ${P(p)} on a map grid. It moves ${h}. Where is it now?`, hint, answer, wrong, story.join(" → "));
+        }
+        return mcCard(`Point ${L} at ${P(p)} is ${m.text}. Where is its image ${L}′ (the point after the move)?`, hint, answer, wrong, steps.join(" → "));
       }
       if (kind === 3) {
         // One coordinate after a quarter or half turn.
@@ -238,7 +255,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const steps = [...m.steps(p), `the ${name}-coordinate of ${L}′ is ${answer}`];
         const other = m === ROT_CCW ? ROT_CW : m === ROT_CW ? ROT_CCW : REFLECT_X;
         return numCard(
-          `Point ${L} at ${P(p)} is ${m.text}. What is the ${name}-coordinate of its image ${L}′?`,
+          `Point ${L} at ${P(p)} is ${m.text}. What is the ${name}-coordinate of its image ${L}′ (the point after the move)?`,
           "Find the whole image point first, then read off the coordinate asked for. 90° counterclockwise: (-y, x). 90° clockwise: (y, -x). 180°: (-x, -y).",
           answer,
           [
@@ -274,7 +291,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
                   ? "(x, y) to (-y, x) is a 90° counterclockwise rotation about the origin"
                   : "(x, y) to (y, -x) is a 90° clockwise rotation about the origin";
         return mcCard(
-          `Which single move takes the point ${P(p)} to ${P(img)}?`,
+          `Which single move (a slide, flip or turn) takes the point ${P(p)} to ${P(img)}?`,
           "Compare the two points. Did the coordinates swap places? Which signs changed?",
           m.noun,
           TURNS_AND_FLIPS.filter((o) => o !== m).map((o) => ({ value: o.noun, why: `${cap(o.noun)} sends ${P(p)} to ${P(o.f(p))}.`, step: 1 })),
@@ -296,7 +313,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           const answer = b - a;
           const c = vertical ? "y" : "x";
           return numCard(
-            `Segment AB runs from A${P(A)} to B${P(B)}. It is ${m.text}. How long is the image segment A′B′?`,
+            `Segment AB runs from A${P(A)} to B${P(B)}. It is ${m.text}. How long is the image segment A′B′ (the segment after the move)?`,
             `A rigid move never stretches or shrinks a segment. Find the length of AB from the ${c}-values.`,
             answer,
             [
@@ -315,7 +332,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const names = pick(["ABC", "DEF", "PQR", "KLM", "XYZ"]);
         const turn = m === ROT_180 ? 180 : m === ROT_CCW || m === ROT_CW ? 90 : 0;
         return numCard(
-          `Angle ${names} measures ${a}°. It is ${m.text}. What is the measure of its image, angle ${names.split("").join("′")}′?`,
+          `Angle ${names} measures ${a}°. It is ${m.text}. What is the measure of its image, angle ${names.split("").join("′")}′ (the angle after the move)?`,
           "Translations, reflections and rotations move a shape without changing its size or its angles.",
           a,
           [
@@ -337,7 +354,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const answer = P(end);
         const steps = [...m1.steps(p), ...m2.steps(mid), `${L}′ is ${answer}`];
         return mcCard(
-          `Point ${L} at ${P(p)} is ${m1.text}, then ${m2.text}. Where is its image ${L}′?`,
+          `Point ${L} at ${P(p)} is ${m1.text}, then ${m2.text}. Where is its image ${L}′ (the point after the moves)?`,
           "Do the first move and write down where the point lands. Then do the second move to that new point.",
           answer,
           [
@@ -358,7 +375,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const img: Pt = [p[0] + dx, p[1] + dy];
       const answer = P([q[0] + dx, q[1] + dy]);
       return mcCard(
-        `A translation moves the point ${P(p)} to ${P(img)}. Where does the same translation move the point ${P(q)}?`,
+        `A translation (a slide) moves the point ${P(p)} to ${P(img)}. Where does the same translation move the point ${P(q)}?`,
         "Find how much x changes and how much y changes from the first point to its image. Then make the same changes to the new point.",
         answer,
         [
@@ -380,7 +397,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const kind = i % 8;
       const vertical = (a: number) =>
         numCard(
-          `Two lines cross at a point, making four angles. One angle measures ${a}°. What is the measure of the angle vertical to it, directly across the point?`,
+          `Two straight roads cross, making four angles. One angle measures ${a}°. What is the measure of the vertical angle, the angle directly across the crossing from it?`,
           "Vertical angles sit directly across from each other where two lines cross. They are always equal.",
           a,
           [
@@ -391,7 +408,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         );
       const linearPair = (a: number) =>
         numCard(
-          `Two lines cross at a point, making four angles. One angle measures ${a}°. What is the measure of an angle right next to it, sharing one side?`,
+          `Two straight roads cross, making four angles. One angle measures ${a}°. What is the measure of an angle right next to it, sharing one side?`,
           "Two angles side by side on a straight line make a straight angle, 180°.",
           180 - a,
           [
@@ -411,7 +428,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const [P1, P2] = pick([["A", "B"], ["C", "D"], ["P", "Q"], ["M", "N"], ["J", "K"], ["S", "T"]]);
         const ans = total - a;
         return numCard(
-          `Angles ${P1} and ${P2} are ${comp ? "complementary" : "supplementary"}. Angle ${P1} measures ${a}°. What is the measure of angle ${P2}?`,
+          `Angles ${P1} and ${P2} are ${comp ? "complementary (together they make a right angle)" : "supplementary (together they make a straight line)"}. Angle ${P1} measures ${a}°. What is the measure of angle ${P2}?`,
           "Complementary angles add to 90°. Supplementary angles add to 180°.",
           ans,
           [
@@ -445,9 +462,9 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const a = crossingAngle();
         const equal = rel !== "same-side interior";
         const ans = equal ? a : 180 - a;
-        const [l1, l2] = pick([["m", "n"], ["p", "q"], ["a", "b"], ["j", "k"]]);
+        const [l1, l2, cross] = pick([["Oak", "Pine", "Elm"], ["Maple", "Cedar", "Main"], ["Lake", "Hill", "River"], ["First", "Second", "Park"]]);
         return numCard(
-          `Lines ${l1} and ${l2} are parallel, and a transversal crosses both. Angle ${first} and angle ${second} are ${rel} angles. Angle ${first} measures ${a}°. What is the measure of angle ${second}?`,
+          `${l1} and ${l2} Streets are parallel. ${cross} Road crosses both (a transversal). Angles ${first} and ${second} are ${rel} angles: ${PAIR_GLOSS[rel](cross)}. Angle ${first} is ${a}°. What is angle ${second}?`,
           "With parallel lines, corresponding, alternate interior and alternate exterior angles are equal. Same-side interior angles add to 180°.",
           ans,
           [
@@ -464,7 +481,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 5) {
         const [desc, name] = pick(PAIR_DESCRIPTIONS);
         return mcCard(
-          `Two parallel lines are cut by a transversal. Two of the angles formed are ${desc}. What kind of angle pair are they?`,
+          `Two parallel lines are cut by a transversal (a line crossing both). Two of the angles are ${desc}. What kind of angle pair are they?`,
           "Ask two questions: are the angles between the parallel lines or outside them, and are they on the same side of the transversal or opposite sides?",
           name,
           PAIR_NAMES.filter((n) => n !== name).map((n) => ({ value: n, why: `${cap(PAIR_RULE[n])}. These two are ${desc}.`, step: 1 })),
@@ -474,12 +491,12 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 6) {
         // Solve for x in two angles that are equal or add to a total.
         const RELS: { phrase: string; total: number }[] = [
-          { phrase: "vertical angles where two lines cross", total: 0 },
-          { phrase: "alternate interior angles made by a transversal across two parallel lines", total: 0 },
-          { phrase: "corresponding angles made by a transversal across two parallel lines", total: 0 },
+          { phrase: "vertical angles (directly across from each other where two lines cross)", total: 0 },
+          { phrase: "alternate interior angles (between two parallel lines, on opposite sides of the line crossing them)", total: 0 },
+          { phrase: "corresponding angles (in the same spot at each of the two crossings of parallel lines)", total: 0 },
           { phrase: "a linear pair, side by side on a straight line", total: 180 },
-          { phrase: "same-side interior angles made by a transversal across two parallel lines", total: 180 },
-          { phrase: "complementary", total: 90 },
+          { phrase: "same-side interior angles (between two parallel lines, on the same side of the line crossing them)", total: 180 },
+          { phrase: "complementary (together they make a right angle)", total: 90 },
         ];
         const r = pick(RELS);
         const x = randInt(4, 25);
@@ -524,7 +541,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const b = 180 - a;
       const answer = `${a}°, ${b}°, ${a}°, ${b}°`;
       return mcCard(
-        `Two lines cross at a point. One of the four angles measures ${a}°. Going around the point, starting at that angle, which list gives all four angles?`,
+        `Two straight roads cross. One of the four angles measures ${a}°. Going around the point, starting at that angle, which list gives all four angles?`,
         "Neighbors around the point add to 180°. Angles across from each other are equal.",
         answer,
         [
@@ -542,9 +559,10 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const kind = i % 8;
       const tri = pick(["ABC", "DEF", "PQR", "JKL", "XYZ", "RST"]);
       const [V1, V2, V3] = tri.split("");
+      const scene = pick(["triangular sail", "triangular garden bed", "triangular roof end", "triangular road sign", "triangular pennant"]);
       const third = (a: number, b: number, named: boolean) =>
         numCard(
-          named ? `In triangle ${tri}, angle ${V1} measures ${a}° and angle ${V2} measures ${b}°. What is the measure of angle ${V3}?` : `A triangle has two angles that measure ${a}° and ${b}°. What does its third angle measure?`,
+          named ? `In triangle ${tri}, angle ${V1} measures ${a}° and angle ${V2} measures ${b}°. What is the measure of angle ${V3}?` : `A ${scene} has two corners that measure ${a}° and ${b}°. What does its third corner measure?`,
           "The three angles inside any triangle add to 180°.",
           180 - a - b,
           [
@@ -556,7 +574,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         );
       const exterior = (a: number, b: number) =>
         numCard(
-          `In triangle ${tri}, angle ${V1} measures ${a}° and angle ${V2} measures ${b}°. Side ${V2}${V3} is extended past ${V3}, making an exterior angle at ${V3}. What does that exterior angle measure?`,
+          `In triangle ${tri}, angle ${V1} measures ${a}° and angle ${V2} measures ${b}°. Side ${V2}${V3} is extended past ${V3}, making an exterior angle at ${V3} (the angle outside the triangle). What does that exterior angle measure?`,
           "An exterior angle of a triangle equals the two inside angles that are not next to it, added together.",
           a + b,
           [
@@ -568,7 +586,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         );
       if (kind === 0) {
         const a = randInt(20, 100);
-        return third(a, randInt(15, 160 - a), randInt(0, 1) === 0);
+        return third(a, randInt(15, 160 - a), false);
       }
       if (kind === 1) {
         const a = randInt(20, 85);
@@ -579,7 +597,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const e = randInt(a + 20, 170);
         const b = e - a;
         return numCard(
-          `In triangle ${tri}, side ${V2}${V3} is extended past ${V3}. The exterior angle at ${V3} measures ${e}°, and angle ${V1} measures ${a}°. What is the measure of angle ${V2}?`,
+          `In triangle ${tri}, side ${V2}${V3} is extended past ${V3}. The exterior angle at ${V3} (outside the triangle) measures ${e}°, and angle ${V1} measures ${a}°. What is the measure of angle ${V2}?`,
           "The exterior angle equals the two far inside angles added together. One of them is known.",
           b,
           [
@@ -611,7 +629,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const xs = (360 - sb) / sa;
         const xo = (180 + sb) / sa;
         return numCard(
-          `The angles of a triangle measure (${e1})°, (${e2})° and ${shown}. Find x.`,
+          `The corners of a ${scene} measure (${e1})°, (${e2})° and ${shown}. Find x.`,
           "Add the three angles, set the sum equal to 180°, and solve for x.",
           x,
           [
@@ -628,15 +646,15 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           let a = randInt(12, 78);
           if (a === 45) a = 44;
           return numCard(
-            `A right triangle has one acute angle of ${a}°. What does its other acute angle measure?`,
+            `A ladder leans on a wall, making a right triangle with the wall and the ground. The ladder makes a ${a}° angle with the ground. What angle does it make with the wall?`,
             "A right triangle has a 90° angle, so its other two angles add to 90°.",
             90 - a,
             [
               trap(180 - a, "The right angle uses 90° of the 180°. Take the known angle away from what is left.", 0),
-              trap(a, "The two acute angles are equal only when each is 45°. Subtract from 90°.", 2),
+              trap(a, "The other two angles are equal only when each is 45°. Subtract from 90°.", 2),
               trap(270 - a, "All three angles add to 180°, and one of them is the 90° right angle.", 1),
             ],
-            ["the three angles add to 180° and one of them is 90°", "so the two acute angles add to 180 − 90 = 90°", `90 − ${a} = ${90 - a}`]
+            ["the three angles add to 180° and one of them is 90°", "so the other two angles add to 180 − 90 = 90°", `90 − ${a} = ${90 - a}`]
           );
         }
         if (v === 1) {
@@ -644,7 +662,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           if (t === 60) t = 64;
           const base = (180 - t) / 2;
           return numCard(
-            `An isosceles triangle has two equal base angles. The angle between its two equal sides measures ${t}°. What does each base angle measure?`,
+            `A triangular roof end has two equal sides, so the two angles at the bottom (the base angles) are equal. The angle at the top measures ${t}°. What does each base angle measure?`,
             "Take the top angle away from 180°. The two base angles share what is left equally.",
             base,
             [
@@ -658,7 +676,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         let b = randInt(20, 85);
         if (b === 60) b = 61;
         return numCard(
-          `An isosceles triangle has two base angles of ${b}° each. What does its third angle measure?`,
+          `A triangular roof end is isosceles, so its two base angles are equal. Each base angle measures ${b}°. What does the top angle measure?`,
           "The two base angles are equal. Add them, then take that from 180°.",
           180 - 2 * b,
           [
@@ -685,7 +703,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           { value: txt(pair(180)), why: `These two add to 180° on their own, leaving no room for the ${a}° angle.`, step: 0 },
         ];
         return mcCard(
-          `A triangle has one angle of ${a}°. Which pair could be its other two angles?`,
+          `A ${scene} has one corner of ${a}°. Which pair could be its other two corners?`,
           "All three angles add to 180°. Find what the other two must add to, then check each pair.",
           answer,
           [wrong[3], wrong[0], wrong[1], wrong[2]],
@@ -749,7 +767,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const parts = largest ? r : p;
       const ans = parts * unit;
       return numCard(
-        `The three angles of a triangle are in the ratio ${p} : ${q} : ${r}. What is the measure of the ${largest ? "largest" : "smallest"} angle?`,
+        `The three angles of a triangular banner are in the ratio ${p} : ${q} : ${r}, so they are ${p} parts, ${q} parts and ${r} parts of the same size. What is the measure of the ${largest ? "largest" : "smallest"} angle?`,
         "Add the ratio numbers to get the number of equal parts. All the parts together make 180°.",
         ans,
         [

@@ -98,6 +98,18 @@ export const extras: CourseExtras = {
         check: "Left: 3(-2 − 2) = -12. Right: -2(-2 + 8) = -12. They match, so -2 is the choice.",
       },
       {
+        kind: "Two plans cost the same",
+        plan: "The equation is given. Put the x-terms on one side and the numbers on the other, then divide.",
+        card: { type: "numeric", prompt: "Plan A costs $25 to start, plus $6 each month. Plan B costs $40 to start, plus $3 each month. They cost the same after x months, when 6x + 25 = 3x + 40. What is x?", answer: 5 },
+        steps: [
+          { work: "subtract 3x from both sides: 3x + 25 = 40", why: "This gets the x-terms on one side." },
+          { work: "subtract 25 from both sides: 3x = 15", why: "This gets the numbers on the other side." },
+          { work: "divide both sides by 3: x = 5", why: "x is the number of months." },
+        ],
+        answer: "5",
+        check: "After 5 months: 6 · 5 + 25 = 55 and 3 · 5 + 40 = 55.",
+      },
+      {
         kind: "A number puzzle",
         plan: "Call the unknown number x and turn each half of the sentence into an expression.",
         card: { type: "numeric", prompt: "Four times a number, minus 6, is the same as the number, plus 9. What is the number?", answer: 5 },
@@ -116,7 +128,7 @@ export const extras: CourseExtras = {
       {
         kind: "Counting solutions",
         plan: "Simplify the left side and compare it with the right side.",
-        card: { type: "multiple-choice", prompt: "How many solutions does 2(3x − 1) + 5 = 6x + 3 have?", answer: "Infinitely many solutions", choices: ["One solution", "No solution", "Infinitely many solutions"] },
+        card: { type: "multiple-choice", prompt: "How many solutions does 2(3x − 1) + 5 = 6x + 3 have? (A solution is a value of x that makes the equation true.)", answer: "Infinitely many solutions", choices: ["One solution", "No solution", "Infinitely many solutions"] },
         steps: [
           { work: "distribute on the left: 2(3x − 1) + 5 becomes 6x − 2 + 5 = 6x + 3", why: "The 2 multiplies both terms in the brackets, then −2 and +5 combine to +3." },
           { work: "the right side is already simple: 6x + 3", why: "Nothing to distribute or combine there." },
@@ -129,7 +141,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding k for no solution",
         plan: "No solution needs the x-terms to cancel and the leftover numbers to differ. So make the x-coefficients equal.",
-        card: { type: "numeric", prompt: "What value of k makes kx − 4 = 3(2x + 1) have no solution?", answer: 6 },
+        card: { type: "numeric", prompt: "What value of k makes kx − 4 = 3(2x + 1) have no solution? (A solution is a value of x that makes the equation true.)", answer: 6 },
         steps: [
           { work: "simplify the other side: 3(2x + 1) becomes 6x + 3", why: "Distribute the 3 to see the x-coefficient on the right." },
           { work: "no solution needs the x-terms to cancel, so k must equal 6", why: "Only equal x-coefficients cancel." },
@@ -141,7 +153,7 @@ export const extras: CourseExtras = {
       {
         kind: "Which equation",
         plan: "Simplify each equation and sort it: different x-coefficients, or same x-coefficients with equal or unequal numbers.",
-        card: { type: "multiple-choice", prompt: "Which equation has no solution?", answer: "4(x + 2) = 4x + 5", choices: ["4(x + 2) = 4x + 8", "4(x + 2) = 4x + 5", "4(x + 2) = 2x + 8", "3x + 1 = 1 + 3x"] },
+        card: { type: "multiple-choice", prompt: "Which equation has no solution? (A solution is a value of x that makes the equation true.)", answer: "4(x + 2) = 4x + 5", choices: ["4(x + 2) = 4x + 8", "4(x + 2) = 4x + 5", "4(x + 2) = 2x + 8", "3x + 1 = 1 + 3x"] },
         steps: [
           { work: "4(x + 2) = 4x + 8 for every x", why: "Distributing gives 4x + 8, so this left side matches the first right side: infinitely many solutions." },
           { work: "4x + 8 = 4x + 5 leaves 8 = 5", why: "Same x-coefficient, different numbers: a false statement, so no solution." },
@@ -154,7 +166,7 @@ export const extras: CourseExtras = {
       {
         kind: "Filling the blank",
         plan: "Simplify the left side. Infinitely many solutions needs the right side to be the very same expression.",
-        card: { type: "multiple-choice", prompt: "Which expression can go in the blank so that 5(x − 1) = ___ has infinitely many solutions?", answer: "5x − 5", choices: ["5x − 1", "5x − 5", "x − 5", "5x + 5"] },
+        card: { type: "multiple-choice", prompt: "Which expression can go in the blank so that 5(x − 1) = ___ has infinitely many solutions? (A solution is a value of x that makes the equation true.)", answer: "5x − 5", choices: ["5x − 1", "5x − 5", "x − 5", "5x + 5"] },
         steps: [
           { work: "simplify the left side: 5(x − 1) becomes 5x − 5", why: "The 5 multiplies both terms in the brackets." },
           { work: "the right side must be 5x − 5 too", why: "Only when both sides are the same expression does every x work." },
@@ -166,7 +178,7 @@ export const extras: CourseExtras = {
       {
         kind: "Reading the last line",
         plan: "Decide whether the last line is true for every x, for no x, or for just one x.",
-        card: { type: "multiple-choice", prompt: "Omar simplified an equation and ended with 3x = 7x. How many solutions does the original equation have?", answer: "One solution", choices: ["One solution", "No solution", "Infinitely many solutions"] },
+        card: { type: "multiple-choice", prompt: "Omar simplified an equation and ended with 3x = 7x. How many solutions does the original equation have? (A solution is a value of x that makes the equation true.)", answer: "One solution", choices: ["One solution", "No solution", "Infinitely many solutions"] },
         steps: [
           { work: "3x = 7x still has x in it, with different amounts on the two sides", why: "The x-terms do not cancel, so this is not a plain true or false statement yet." },
           { work: "subtract 3x from both sides: 0 = 4x, so x = 0", why: "Only x = 0 makes 3x and 7x equal, so there is exactly one solution." },
@@ -175,9 +187,22 @@ export const extras: CourseExtras = {
         check: "x = 0 gives 0 = 0. Any other x, like 1, gives 3 = 7, which is false.",
       },
       {
+        kind: "Two gyms and one equation",
+        plan: "Both gyms cost the same when the two costs are equal. Move the x-terms together and read what is left.",
+        card: { type: "multiple-choice", prompt: "Gym A costs $20 to join, plus $5 a visit. Gym B costs $35, plus $5 a visit. They cost the same when 5x + 20 = 5x + 35 (x is visits). How many solutions does that have? (A solution is an x that makes it true.)", answer: "No solution", choices: ["One solution", "No solution", "Infinitely many solutions"] },
+        steps: [
+          { work: "the left side is already simple: 5x + 20", why: "Nothing to combine or distribute." },
+          { work: "the right side is already simple: 5x + 35", why: "The right side needs no work either." },
+          { work: "subtract 5x from both sides: the x-terms cancel, leaving 20 = 35", why: "The price per visit is the same, so x drops out." },
+          { work: "20 = 35 is never true, so no number works: no solution", why: "Gym B is always $15 more, so the gyms never cost the same." },
+        ],
+        answer: "No solution",
+        check: "After any number of visits, Gym B costs exactly $15 more than Gym A.",
+      },
+      {
         kind: "Finding k for infinitely many",
         plan: "Simplify the left side. For every x to work, the right side must match it exactly.",
-        card: { type: "numeric", prompt: "What value of k makes 4(x − 2) + 3 = 4x + k have infinitely many solutions?", answer: -5 },
+        card: { type: "numeric", prompt: "What value of k makes 4(x − 2) + 3 = 4x + k have infinitely many solutions? (A solution is a value of x that makes the equation true.)", answer: -5 },
         steps: [
           { work: "simplify the left side: 4(x − 2) + 3 becomes 4x − 8 + 3 = 4x − 5", why: "Distribute the 4, then combine −8 and +3." },
           { work: "the x-terms already match, so the numbers must match too: k = -5", why: "4x − 5 = 4x + k is the same expression on both sides only when k is −5." },
@@ -191,7 +216,7 @@ export const extras: CourseExtras = {
       {
         kind: "Solving a system",
         plan: "Both equations say what y equals. The plan: set them equal to find x, then use x to find y.",
-        card: { type: "multiple-choice", prompt: "Solve the system: y = 3x − 5 and y = x + 3.", answer: "(4, 7)", choices: ["(4, 7)", "(7, 4)", "(4, -5)", "(-4, -17)"] },
+        card: { type: "multiple-choice", prompt: "Solve the system: y = 3x − 5 and y = x + 3. (The solution is the x and y that make both equations true.)", answer: "(4, 7)", choices: ["(4, 7)", "(7, 4)", "(4, -5)", "(-4, -17)"] },
         steps: [
           { work: "both equations equal y, so set them equal: 3x − 5 = x + 3", why: "At the solution both equations give the same y, so their right sides are equal." },
           { work: "subtract x from both sides: 2x − 5 = 3", why: "Gather the x-terms on the left." },
@@ -205,7 +230,7 @@ export const extras: CourseExtras = {
       {
         kind: "One value from a system",
         plan: "Set the two right sides equal to find x, then find the y that goes with it.",
-        card: { type: "numeric", prompt: "Solve the system y = -2x + 9 and y = x − 3. What is the value of y?", answer: 1 },
+        card: { type: "numeric", prompt: "Solve the system y = -2x + 9 and y = x − 3. What is the value of y? (The solution is the x and y that make both equations true.)", answer: 1 },
         steps: [
           { work: "both equations equal y, so set them equal: -2x + 9 = x − 3", why: "At the solution both give the same y." },
           { work: "subtract x from both sides: -3x + 9 = -3", why: "Gather the x-terms on the left." },
@@ -219,7 +244,7 @@ export const extras: CourseExtras = {
       {
         kind: "Substitution",
         plan: "The first equation says what y is. The plan: put that expression in place of y in the second equation.",
-        card: { type: "numeric", prompt: "Solve the system y = 2x − 1 and 3x + 2y = 12. What is the value of x?", answer: 2 },
+        card: { type: "numeric", prompt: "Solve the system y = 2x − 1 and 3x + 2y = 12. What is the value of x? (The solution is the x and y that make both equations true.)", answer: 2 },
         steps: [
           { work: "substitute 2x − 1 for y in the second equation: 3x + 2(2x − 1) = 12", why: "y and 2x − 1 are equal, so one can replace the other." },
           { work: "distribute: 3x + 4x − 2 = 12", why: "The 2 multiplies both terms in the brackets." },
@@ -231,21 +256,34 @@ export const extras: CourseExtras = {
         check: "Then y = 2(2) − 1 = 3, and 3(2) + 2(3) = 12. Both equations hold.",
       },
       {
-        kind: "Checking a point",
-        plan: "Put the point's x and y into each equation and see which ones come out true.",
-        card: { type: "multiple-choice", prompt: "Is (2, 5) a solution of the system y = 3x − 1 and x + y = 8?", answer: "No, it makes only the first equation true", choices: ["Yes, it makes both equations true", "No, it makes only the first equation true", "No, it makes only the second equation true", "No, it makes neither equation true"] },
+        kind: "Checking a claimed match",
+        plan: "Work out what each gym costs after 5 visits and compare both with the claimed $60.",
+        card: { type: "multiple-choice", prompt: "Gym A costs $20 to join, plus $8 per visit. Gym B costs $50 to join, plus $5 per visit. Kai says they cost the same, $60, after 5 visits. Is Kai right?", answer: "No, only Gym A costs $60 after 5 visits", choices: ["Yes, both gyms cost $60 after 5 visits", "No, only Gym A costs $60 after 5 visits", "No, only Gym B costs $60 after 5 visits", "No, neither costs $60 after 5 visits"] },
         steps: [
-          { work: "first equation: 3 · 2 − 1 = 5, and y is 5, so it is true", why: "The point lies on the first line." },
-          { work: "second equation: 2 + 5 = 7, which does not equal 8, so it is false", why: "The point misses the second line." },
-          { work: "a solution must make both equations true, so it is not a solution", why: "A system's solution sits on both lines at once." },
+          { work: "Gym A after 5 visits: 8 · 5 + 20 = 60, which equals 60", why: "Gym A costs $60 after 5 visits." },
+          { work: "Gym B after 5 visits: 5 · 5 + 50 = 75, which does not equal 60", why: "Gym B already costs more than $60." },
+          { work: "the claim needs both to cost that amount, so it is not right", why: "A solution of the system must fit both gyms at once." },
         ],
-        answer: "No, it makes only the first equation true",
-        check: "The first line passes through (2, 5); the second line at x = 2 has y = 6, so the point is 1 below it.",
+        answer: "No, only Gym A costs $60 after 5 visits",
+        check: "The gyms really match after 10 visits, where both cost $100.",
+      },
+      {
+        kind: "Will two plans ever cost the same",
+        plan: "Write each plan as start plus price times months, then see whether the costs can be equal.",
+        card: { type: "multiple-choice", prompt: "Plan A costs $25 to start, plus $6 each month. Plan B costs $40 to start, plus $3 each month. Will the two plans ever cost the same?", answer: "The plans cost the same after exactly one number of months", choices: ["The plans never cost the same", "The plans cost the same after exactly one number of months", "The plans always cost the same"] },
+        steps: [
+          { work: "after x months: Plan A costs 6x + 25 and Plan B costs 3x + 40", why: "Each plan is its start plus its price times the months." },
+          { work: "set them equal: 6x + 25 = 3x + 40", why: "They cost the same when the two costs are equal." },
+          { work: "3x = 15, so x = 5", why: "Plan A catches up because it grows faster." },
+          { work: "they cost the same after exactly 5 months", why: "Different prices per month mean one meeting point." },
+        ],
+        answer: "The plans cost the same after exactly one number of months",
+        check: "After 5 months: 6 · 5 + 25 = 55 and 3 · 5 + 40 = 55.",
       },
       {
         kind: "Counting solutions of a system",
         plan: "Write both equations as y = mx + b and compare slopes and y-intercepts.",
-        card: { type: "multiple-choice", prompt: "How many solutions does the system y = 2x + 3 and 2y = 4x + 6 have?", answer: "Infinitely many solutions", choices: ["One solution", "No solution", "Infinitely many solutions"] },
+        card: { type: "multiple-choice", prompt: "How many solutions does the system y = 2x + 3 and 2y = 4x + 6 have? (The solution is the x and y that make both equations true.)", answer: "Infinitely many solutions", choices: ["One solution", "No solution", "Infinitely many solutions"] },
         steps: [
           { work: "divide the second equation by 2: y = 2x + 3", why: "Halving every term keeps it the same line and puts it in y = mx + b form." },
           { work: "compare: the slopes are 2 and 2, the y-intercepts are 3 and 3", why: "Slope and y-intercept together fix a line." },

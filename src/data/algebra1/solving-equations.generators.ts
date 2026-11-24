@@ -495,7 +495,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `The sum of three consecutive integers is ${sum}. What is the ${ask} of the three?`,
+          prompt: `The sum of three consecutive integers (whole numbers in a row, like 7, 8, 9) is ${sum}. What is the ${ask} of the three?`,
           hint: "Call them n, n + 1 and n + 2. Add them, set the sum equal, and solve for n.",
           answer: want,
           traps: trapsFor(want, [
@@ -593,7 +593,30 @@ export const generators: Record<string, SkillGenerator> = {
 
   "equations-with-fractions": (seeds) =>
     fillToCount("equations-with-fractions", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 7;
+      const kind = i % 8;
+      if (kind === 7) {
+        // A fraction of a total spent, and what is left: x - (p/q)x = left.
+        const q = pick([3, 4, 5, 6, 8]);
+        const p = randInt(1, q - 1);
+        const k = randInt(3, 15);
+        const start = q * k;
+        const left = (q - p) * k;
+        const who = pick(NAMES);
+        const thing = pick(["a skateboard", "a pair of shoes", "concert tickets", "a video game"]);
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `A wallet held some money. ${who} spent ${p}/${q} of it on ${thing}, and $${left} was left. How many dollars were in the wallet at first?`,
+          hint: `If ${p}/${q} was spent, then ${q - p}/${q} of the money is the $${left} left. Write x − (${p}/${q})x = ${left}, or ${q - p}/${q} of x = ${left}.`,
+          answer: start,
+          traps: trapsFor(start, [
+            trap(left, "That is only what was left. The question asks for the money before any was spent.", 1),
+            trap(p * k, "That is the money that was spent. Add what is left to find what was there at first.", 1),
+            trap((left * q) / p, `${left} is ${q - p}/${q} of the start (the part left), not ${p}/${q}. Divide by ${q - p}/${q} instead.`, 2),
+          ]),
+          explanation: `x − (${p}/${q})x = ${left} → (${q - p}/${q})x = ${left} → x = ${left} × ${q}/${q - p} = ${start}`,
+        };
+      }
       if (kind === 0) {
         const set = pick([[2, 3], [3, 4], [4, 6], [2, 5], [3, 5], [4, 5], [6, 8], [2, 3, 6], [3, 9], [4, 10], [2, 5, 10], [6, 9], [2, 7], [3, 8]]);
         const lcd = set.reduce((acc, d) => lcm(acc, d), 1);
@@ -610,7 +633,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `What is the least common denominator of ${listOf(set.map((d) => `1/${d}`))}?`,
+          prompt: `What is the least common denominator of ${listOf(set.map((d) => `1/${d}`))}? (It is the smallest number every denominator divides into.)`,
           hint: "Find the smallest number that every denominator divides into evenly.",
           answer: `${lcd}`,
           choices: mcChoices(`${lcd}`, wrong.map(String)),
