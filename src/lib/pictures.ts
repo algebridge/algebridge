@@ -16,6 +16,7 @@
  * Pure: nothing here touches the page.
  */
 
+import { tablesIn } from "@/lib/prompt-table";
 import { evalSafe, extractMath, holds, isConstant, scanRoots, variablesOf, type Node, type RelOp } from "@/lib/mathexpr";
 import { morePictures } from "@/lib/pictures-more";
 
@@ -837,6 +838,24 @@ function tilesFor(prompt: string): Picture | null {
 
 /** The survey written out as a two-way table, totals left to fill in. */
 function tableFor(prompt: string): Picture | null {
+  // A two-way table written as a prompt table: [[Grade: 9th graders, 10th graders | Walk: 24, 30 | Bus: 36, 20]].
+  const t = tablesIn(prompt)[0];
+  if (t && t.length === 3 && t[0].cells.length === 2) {
+    const [head, r1, r2] = t;
+    return {
+      kind: "table",
+      title: "The survey with its totals. Rows are the groups, columns the answers.",
+      reveals: false,
+      corner: "",
+      cols: [r1.label, r2.label, "Total"],
+      rows: [head.cells[0], head.cells[1], "Total"],
+      cells: [
+        [r1.cells[0], r2.cells[0], null],
+        [r1.cells[1], r2.cells[1], null],
+        [null, null, null],
+      ],
+    };
+  }
   const p = plain(prompt);
   const m = p.match(/asked (.+?) and (.+?) whether they (.+?) or (.+?)\. (\d+) of the .+? (?:[a-z -]+?) and (\d+) [^;]+; (\d+) of the .+? (?:[a-z -]+?) and (\d+) /i);
   if (!m) return null;
@@ -1404,8 +1423,10 @@ function buildBase(skillId: string, prompt: string): Picture | null {
     case "function-transformations":
       return transformFor(prompt);
     case "linear-vs-exponential": {
-      const xs = listAfter(prompt, /When x is/);
-      const ys = listAfter(prompt, /y is/);
+      const t = tablesIn(prompt)[0];
+      const xs = t ? t[0].cells.map(Number) : listAfter(prompt, /When x is/);
+      const ys = t ? t[1]?.cells.map(Number) : listAfter(prompt, /y is/);
+      if (xs?.some((v) => !Number.isFinite(v)) || ys?.some((v) => !Number.isFinite(v))) return null;
       if (xs && ys && xs.length === ys.length) return plane("The table's points.", false, { points: xs.map((x, i) => ({ x, y: ys[i], tone: 0 as Tone })) }, { xs, ys });
       return null;
     }

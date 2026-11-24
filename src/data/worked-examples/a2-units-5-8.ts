@@ -4,6 +4,19 @@ import type { WorkedExamples } from "./types";
 export const EXAMPLES: WorkedExamples = {
   "nth-roots": [
     {
+      kind: "A cube's edge from its volume",
+      card: { type: "numeric", prompt: "A cube-shaped box holds 125 cubic inches. How long is each edge, in inches?", answer: 5 },
+      plan: "The volume of a cube is edge × edge × edge. So the edge is the number that, used as a factor three times, makes 125: the cube root of 125.",
+      steps: [
+        { work: "volume = edge × edge × edge = 125", why: "A cube has three equal edges, and its volume multiplies all three." },
+        { work: "edge = ∛125", why: "A cube root undoes cubing: it finds the one number that cubes to 125." },
+        { work: "5 × 5 × 5 = 25 × 5 = 125", why: "Try 5: 5 × 5 is 25 and 25 × 5 is 125, so the edge is 5." },
+        { work: "edge = 5 inches", why: "Put the unit back: the length is in inches." },
+      ],
+      answer: "5",
+      check: "Check the volume: 5 × 5 × 5 = 125 cubic inches, the size of the box we started with.",
+    },
+    {
       kind: "Cube root of a negative number",
       card: { type: "numeric", prompt: "Evaluate ∛(-64).", answer: -4 },
       plan: "The problem gives −64 and asks for its cube root: the number that, used as a factor three times, makes −64. The plan is to find the number that cubes to 64 first, then decide the sign.",

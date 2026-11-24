@@ -191,7 +191,7 @@ function sliceCase(): Slice {
       };
     return {
       solid,
-      cut: "is sliced by a slanted flat cut that crosses only the curved side, not the top or the bottom",
+      cut: "is sliced by a slanted flat cut that crosses only the curved side",
       answer: "ellipse",
       steps: ["a cut parallel to the base would give a circle", "tilting the cut stretches that circle longer in one direction", "the cross section is an ellipse (an oval)"],
       wrong: [
@@ -231,7 +231,7 @@ function sliceCase(): Slice {
       };
     return {
       solid,
-      cut: "is sliced by a slanted flat cut that crosses only the curved side, not the base",
+      cut: "is sliced by a slanted flat cut that crosses only the curved side",
       answer: "ellipse",
       steps: ["a cut parallel to the base would give a circle", "tilting the cut, while it still misses the base, stretches that circle in one direction", "the cross section is an ellipse (an oval)"],
       wrong: [
@@ -244,7 +244,7 @@ function sliceCase(): Slice {
   if (which <= 12) {
     const s = randInt(3, 12);
     const h = randInt(3, 15);
-    const solid = pick([`A glass paperweight shaped like a square pyramid, with base edges ${s} centimeters and height ${h} centimeters`, `A clay model shaped like a square pyramid, with base edges ${s} inches and height ${h} inches`]);
+    const solid = pick([`A glass paperweight shaped like a square pyramid, base edges ${s} centimeters`, `A clay model shaped like a square pyramid, base edges ${s} inches`]);
     if (which === 11)
       return {
         solid,
@@ -273,8 +273,8 @@ function sliceCase(): Slice {
     const b = randInt(2, 8);
     const L = randInt(9, 20);
     const solid = pick([
-      `A wedge of cheese shaped like a triangular prism, with triangle ends ${b} centimeters across and a length of ${L} centimeters`,
-      `A wooden doorstop shaped like a triangular prism, with triangle ends ${b} inches across and a length of ${L} inches`,
+      `A wedge of cheese shaped like a triangular prism`,
+      `A wooden doorstop shaped like a triangular prism`,
     ]);
     if (which === 13)
       return {
@@ -334,7 +334,7 @@ function sliceCase(): Slice {
 function spinCase(): Asked {
   const which = randInt(0, 5);
   const u = pick(["centimeters", "inches"]);
-  const tail = "What solid does it trace out?";
+  const tail = "What solid does it make?";
   if (which <= 2) {
     const a = randInt(2, 9);
     const b = randInt(a + 1, 15);
@@ -411,8 +411,8 @@ function reverseCase(): Asked {
     const answer = ["right triangle", "rectangle", "semicircle"][which];
     const prompt =
       which === 2
-        ? "Which flat shape traces out a sphere when it is spun all the way around its straight edge?"
-        : `Which flat shape traces out a ${solid} when it is spun all the way around one of its sides?`;
+        ? "Which flat shape makes a sphere when it is spun all the way around its straight edge?"
+        : `Which flat shape makes a ${solid} when it is spun all the way around one of its sides?`;
     const steps =
       which === 0
         ? ["a cone has a round base and a slanted side that closes to a point", "a right triangle spun around a leg: the other leg sweeps the base, and the slanted side sweeps up to a point", "the shape is a right triangle"]
@@ -432,7 +432,7 @@ function reverseCase(): Asked {
   }
   if (which === 3)
     return {
-      prompt: "Which solid has a circle as every one of its cross sections, however it is sliced?",
+      prompt: "Which solid leaves a circle as the cross section (the flat face of a cut) with every cut, however it is sliced?",
       answer: "sphere",
       hint: "Think of a cut that is not parallel to a base. Which solid still gives a circle?",
       steps: ["a cylinder or a cone gives a circle only when it is cut parallel to its base", "a sphere is the same in every direction, so every flat cut is a circle", "the solid is a sphere"],
@@ -479,7 +479,7 @@ function reverseCase(): Asked {
   ];
   const [x, y, answer, wrong, steps] = pairs[which - 4];
   return {
-    prompt: `Which solid can have both a ${x} and a ${y} as cross sections?`,
+    prompt: `Which solid can show both a ${x} and a ${y} as cross sections (flat faces of a cut) when you cut it different ways?`,
     answer,
     hint: `Think about which cut would give a ${x} and which would give a ${y}. Does one solid allow both?`,
     steps,
@@ -498,6 +498,25 @@ const BOX = [
 ] as const;
 
 const UNITS = ["centimeters", "inches", "feet", "meters"] as const;
+const an = (s: string) => (/^[aeiou]/i.test(s) ? "an " : "a ") + s;
+const An = (s: string) => { const t = an(s); return t[0].toUpperCase() + t.slice(1); };
+/** Everyday objects shaped like each solid, with a length unit that suits them. */
+const PYRAMID_OBJ: Record<string, string> = { centimeters: "glass paperweight", inches: "wooden toy", feet: "garden sculpture", meters: "stone monument" };
+const CONE_OBJ: Record<string, string> = { centimeters: "party hat", inches: "funnel", feet: "pile of gravel", meters: "pile of gravel" };
+const CONE_HOLDS: Record<string, string> = { centimeters: "paper cup", inches: "funnel", feet: "grain hopper", meters: "grain hopper" };
+const CYL_HOLDS: Record<string, string> = { centimeters: "soup can", inches: "oil drum", feet: "water tank", meters: "water tank" };
+const PLURAL: Record<string, string> = { prism: "stacks of sticky notes", cylinder: "stacks of coins", pyramid: "glass pyramids", cone: "glass cones" };
+const SCALE_OBJ: [string, string, string][] = [
+  ["cylinder", "soup can", "centimeters"],
+  ["cylinder", "water tank", "feet"],
+  ["cone", "paper cup", "centimeters"],
+  ["cone", "funnel", "inches"],
+  ["rectangular prism", "shipping box", "inches"],
+  ["rectangular prism", "fish tank", "inches"],
+  ["pyramid", "glass paperweight", "centimeters"],
+  ["pyramid", "garden sculpture", "feet"],
+];
+const BOX_HOLDS: Record<string, string> = { centimeters: "storage box", inches: "fish tank", feet: "water tank", meters: "storage tank" };
 
 /* ── Spheres and density ────────────────────────────────────────────────── */
 
@@ -510,7 +529,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind <= 2) {
         const s = sliceCase();
         return mcCard(
-          `${s.solid}${s.solid.includes(",") ? "," : ""} ${s.cut}. What shape is the cross section?`,
+          `${s.solid}${s.solid.includes(",") ? "," : ""} ${s.cut}. What shape is the cross section (the flat face of the cut)?`,
           "Picture the flat face the cut leaves behind. Count its sides by counting the faces the cut crosses, or ask whether its edge is curved.",
           s.answer,
           s.wrong,
@@ -533,7 +552,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const u = box.u;
         const V = l * w * h;
         return numCard(
-          `A ${box.obj} is a rectangular prism ${l} ${u} long, ${w} ${u} wide and ${h} ${u} ${"deep" in box ? "deep" : "tall"}. What is its volume in cubic ${u}?`,
+          `A ${box.obj} is a rectangular prism ${l} ${u} long, ${w} ${u} wide and ${h} ${u} ${"deep" in box ? "deep" : "tall"}. What is its volume (the space it takes up) in cubic ${u}?`,
           "Find the area of the base, length times width, then multiply by the height.",
           V,
           [
@@ -558,7 +577,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const B = (b * t) / 2;
         const V = B * L;
         return numCard(
-          `A ${obj} is a triangular prism. Each triangle end has a base of ${b} ${u} and a height of ${t} ${u}, and the prism is ${L} ${u} long. What is its volume in cubic ${u}?`,
+          `A ${obj} is a triangular prism ${L} ${u} long. Each triangle end has a base of ${b} ${u} and a height of ${t} ${u}. What is its volume (the space it takes up) in cubic ${u}?`,
           "The base of this prism is the triangle end. Find its area, one half times base times height, then multiply by the length.",
           V,
           [
@@ -582,7 +601,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const V = (B * h) / 3;
         const base = square ? `a square base ${l} ${u} on each side` : `a rectangular base ${l} ${u} by ${w} ${u}`;
         return numCard(
-          `A pyramid has ${base} and a height of ${h} ${u}. What is its volume in cubic ${u}?`,
+          `${An(PYRAMID_OBJ[u])} is a pyramid with ${base} and a height of ${h} ${u}. What is its volume (the space it takes up) in cubic ${u}?`,
           "A pyramid holds one third of the prism with the same base and height: V = 1/3 × B × h.",
           V,
           [
@@ -609,7 +628,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const raw = base * h;
         const size = diam ? `a diameter of ${2 * r} ${u}` : `a radius of ${r} ${u}`;
         return numCard(
-          `A ${obj} is a cylinder with ${size} and a height of ${h} ${u}. What is its volume in cubic ${u}? ${USE_314}`,
+          `${An(obj)} is a cylinder with ${size} and a height of ${h} ${u}. What is its volume (the space it takes up) in cubic ${u}? ${USE_314}`,
           diam ? "Halve the diameter to get the radius. Then V = π r² h: the circle's area times the height." : "V = π r² h: the area of the circle on the bottom times the height.",
           r1(raw),
           [
@@ -652,7 +671,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         }
         const K = (r * r * h) / 3;
         return mcCard(
-          `A cone has a radius of ${r} ${u} and a height of ${h} ${u}${sl ? `, and its slant height is ${sl} ${u}` : ""}. What is its volume in cubic ${u}? ${IN_PI}`,
+          `${An(CONE_OBJ[u])} is a cone with radius ${r} ${u} and height ${h} ${u}.${sl ? ` Its slanted side is ${sl} ${u} long.` : ""} What is its volume (the space it takes up) in cubic ${u}? ${IN_PI}`,
           "V = 1/3 × π r² × h. Use the height straight up from the base, and keep π as a symbol.",
           piText(K),
           [
@@ -676,7 +695,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           const h = randInt(2, 12);
           const V = l * w * h;
           return numCard(
-            `A rectangular prism has a volume of ${V} cubic ${u}. Its base is ${l} ${u} by ${w} ${u}. What is its height in ${u}?`,
+            `${An(BOX_HOLDS[u])} holds ${V} cubic ${u} when full. Its floor is ${l} ${u} by ${w} ${u}. How tall is it, in ${u}?`,
             "V = B × h. Find the base area B, then divide the volume by it.",
             h,
             [trap(V - l * w, "The base area times the height gives the volume, so divide by it, not subtract.", 1), trap(V / l, "Divide by the whole base area, length times width, not just one side.", 0), trap(V * l * w, "Undo the multiplying by dividing.", 1)],
@@ -688,7 +707,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           const h = randInt(2, 15);
           const K = r * r * h;
           return numCard(
-            `A cylinder has a volume of ${K}π cubic ${u} and a radius of ${r} ${u}. What is its height in ${u}?`,
+            `${An(CYL_HOLDS[u])} holds ${K}π cubic ${u} and has a radius of ${r} ${u}. How tall is it, in ${u}?`,
             "V = π r² h. The base area is π r², so divide the volume by it. The π's cancel.",
             h,
             [trap(K / r, "The base area uses r², so divide by r times r.", 0), trap(3 * h, "That uses the cone formula. A cylinder has no one third.", 1), trap(K / (2 * r), "r² means r times r, not r times 2.", 0)],
@@ -700,7 +719,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           const h = r % 3 === 0 ? randInt(2, 15) : 3 * randInt(1, 5);
           const K = (r * r * h) / 3;
           return numCard(
-            `A cone has a volume of ${K}π cubic ${u} and a radius of ${r} ${u}. What is its height in ${u}?`,
+            `${An(CONE_HOLDS[u])} holds ${K}π cubic ${u} and has a radius of ${r} ${u}. How tall is it, in ${u}?`,
             "V = 1/3 × π r² × h. Multiply the volume by 3, then divide by π r².",
             h,
             [trap(K / (r * r), "The cone is one third of a cylinder, so multiply the volume by 3 before dividing.", 1), trap((3 * K) / r, "The base area uses r², so divide by r times r.", 2), trap(K / (3 * r * r), "Undo the one third by multiplying by 3, not dividing.", 1)],
@@ -711,7 +730,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const h = B % 3 === 0 ? randInt(2, 18) : 3 * randInt(1, 6);
         const V = (B * h) / 3;
         return numCard(
-          `A pyramid has a volume of ${V} cubic ${u} and a base area of ${B} square ${u}. What is its height in ${u}?`,
+          `${An(PYRAMID_OBJ[u])} is a pyramid with a volume of ${V} cubic ${u} and a base area of ${B} square ${u}. How tall is it, in ${u}?`,
           "V = 1/3 × B × h. Multiply the volume by 3, then divide by the base area.",
           h,
           [trap(V / B, "A pyramid is one third of a prism, so multiply the volume by 3 before dividing.", 1), trap(V / (3 * B), "Undo the one third by multiplying by 3, not dividing.", 1), trap(3 * V - B, "Divide by the base area, do not subtract it.", 2)],
@@ -729,7 +748,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const s = h + randInt(1, 6);
         const V = third ? (B * h) / 3 : B * h;
         return numCard(
-          `Solid A is a straight ${shape} and solid B is a slanted (oblique) ${shape}. Each has a base area of ${B} square ${u} and a height of ${h} ${u}, and the slanted side of B is ${s} ${u} long. What is the volume of solid B in cubic ${u}?`,
+          `Two ${PLURAL[shape]}, one straight and one leaning, each have a base area of ${B} square ${u} and a height of ${h} ${u}. The leaning one's slanted side is ${s} ${u}. What is its volume in cubic ${u}?`,
           "Slice both solids at the same height: the slices have the same area. So the slanted solid has the same volume as the straight one, using the height straight up.",
           V,
           [
@@ -746,14 +765,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 7) {
         // Scaling: every length, only the height, or only the radius.
-        const u = pick(UNITS);
         const mode = randInt(0, 2);
         const V = randInt(4, 60);
         if (mode === 0) {
-          const solid = pick(["cylinder", "cone", "rectangular prism", "pyramid"]);
+          const [solid, obj, u] = pick(SCALE_OBJ);
           const k = randInt(2, 4);
           return numCard(
-            `Every length of a ${solid} is multiplied by ${k}. Its volume was ${V} cubic ${u}. What is its new volume in cubic ${u}?`,
+            `${An(obj)} has a volume of ${V} cubic ${u}. A bigger one is made with every length ${k} times as long. What is the volume of the bigger one in cubic ${u}?`,
             `Volume uses three lengths multiplied together, and each one is now ${k} times as long.`,
             V * k ** 3,
             [trap(V * k, "Volume uses three lengths, and each one grows. Multiply by the scale factor three times.", 1), trap(V * k * k, "That is how area grows. Volume has a third length, so multiply by the scale factor once more.", 1), trap(V + k, "Scaling multiplies, it does not add.", 1)],
@@ -761,20 +779,20 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           );
         }
         if (mode === 1) {
-          const solid = pick(["cylinder", "cone", "rectangular prism", "pyramid"]);
+          const [solid, obj, u] = pick(SCALE_OBJ);
           const k = randInt(2, 5);
           return numCard(
-            `Only the height of a ${solid} is multiplied by ${k}, and its base stays the same. Its volume was ${V} cubic ${u}. What is its new volume in cubic ${u}?`,
+            `${An(obj)} has a volume of ${V} cubic ${u}. A taller one is made with the same base and ${k} times the height. What is the volume of the taller one in cubic ${u}?`,
             "The base area does not change. Volume is base area times height (times 1/3 for a solid that comes to a point).",
             V * k,
             [trap(V * k ** 3, "Only one length changed, so the volume is multiplied by the scale factor once.", 1), trap(V * k * k, "The base did not change, so only one factor of the scale factor comes in.", 1)],
             [`the volume is base area × height${solid === "cone" || solid === "pyramid" ? " × 1/3" : ""}, and the base area stays the same`, `only the height grows, ${k} times as tall, so the volume is ${k} times as big`, `${V} × ${k} = ${V * k} cubic ${u}`]
           );
         }
-        const solid = pick(["cylinder", "cone"]);
+        const [solid, obj, u] = pick(SCALE_OBJ.filter((s) => s[0] === "cylinder" || s[0] === "cone"));
         const k = randInt(2, 4);
         return numCard(
-          `Only the radius of a ${solid} is multiplied by ${k}, and its height stays the same. Its volume was ${V} cubic ${u}. What is its new volume in cubic ${u}?`,
+          `${An(obj)} has a volume of ${V} cubic ${u}. A wider one is made with ${k} times the radius and the same height. What is the volume of the wider one in cubic ${u}?`,
           "The base area is π r², and the radius is squared. What does that do to the base area?",
           V * k * k,
           [trap(V * k, "The radius is squared in the base area, so it multiplies the volume twice.", 0), trap(V * k ** 3, "The height did not change, so only the base area grows.", 1)],
@@ -782,18 +800,20 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         );
       }
       // A pointed solid and its prism or cylinder, same base and height.
-      const u = pick(UNITS);
-      const [big, small] = pick([
-        ["cylinder", "cone"],
-        ["rectangular prism", "pyramid"],
+      const u = pick(["centimeters", "inches"] as const);
+      const [big, small, bigObj, smallObj] = pick([
+        ["cylinder", "cone", "tin can", "paper cup"],
+        ["rectangular prism", "pyramid", "box", "toy pyramid"],
       ] as const);
       const toSmall = randInt(0, 1) === 0;
       const V = toSmall ? 3 * randInt(3, 40) : randInt(3, 40);
       const ans = toSmall ? V / 3 : V * 3;
       const known = toSmall ? big : small;
       const other = toSmall ? small : big;
+      const knownObj = toSmall ? bigObj : smallObj;
+      const otherObj = toSmall ? smallObj : bigObj;
       return numCard(
-        `A ${big} and a ${small} have the same base and the same height. The ${known} has a volume of ${V} cubic ${u}. What is the volume of the ${other} in cubic ${u}?`,
+        `${An(bigObj)} (a ${big}) and ${an(smallObj)} (a ${small}) have the same base and the same height. The ${knownObj} has a volume of ${V} cubic ${u}. What is the volume of the ${otherObj} in cubic ${u}?`,
         `A ${small} with the same base and height fills one third of the ${big}.`,
         ans,
         [
@@ -821,7 +841,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const K = (4 * r ** 3) / 3;
         const size = diam ? `a diameter of ${2 * r} ${u}` : `a radius of ${r} ${u}`;
         return mcCard(
-          `A ${obj} has ${size}. What is its volume in cubic ${u}? ${IN_PI}`,
+          `A ${obj} has ${size}. What is its volume (the space it takes up) in cubic ${u}? ${IN_PI}`,
           diam ? "Halve the diameter to get the radius. Then V = 4/3 × π r³." : "V = 4/3 × π r³. Cube the radius first.",
           piText(K),
           [
@@ -835,11 +855,16 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 1) {
         // A sphere with 3.14.
-        const u = pick(UNITS);
+        const [obj, u] = pick([
+          ["ball", "centimeters"],
+          ["ball", "inches"],
+          ["tank shaped like a sphere", "feet"],
+          ["tank shaped like a sphere", "meters"],
+        ] as const);
         const r = randInt(2, 10);
         const raw = (4 / 3) * 3.14 * r ** 3;
         return numCard(
-          `A sphere has a radius of ${r} ${u}. What is its volume in cubic ${u}? ${USE_314}`,
+          `${An(obj)} has a radius of ${r} ${u}. What is its volume (the space it takes up) in cubic ${u}? ${USE_314}`,
           "V = 4/3 × π r³. Cube the radius, multiply by 3.14, then by 4/3.",
           r1(raw),
           [
@@ -862,7 +887,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           const r = 3 * randInt(1, 4);
           const K = (2 * r ** 3) / 3;
           return mcCard(
-            `A ${obj} has a radius of ${r} ${u}. What is its volume in cubic ${u}? ${IN_PI}`,
+            `A ${obj} has a radius of ${r} ${u}. What is its volume (the space it takes up) in cubic ${u}? ${IN_PI}`,
             "A hemisphere is half of a sphere: V = 1/2 × 4/3 × π r³ = 2/3 × π r³.",
             piText(K),
             [
@@ -877,7 +902,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const r = randInt(2, 10);
         const raw = (2 / 3) * 3.14 * r ** 3;
         return numCard(
-          `A ${obj} has a radius of ${r} ${u}. What is its volume in cubic ${u}? ${USE_314}`,
+          `A ${obj} has a radius of ${r} ${u}. What is its volume (the space it takes up) in cubic ${u}? ${USE_314}`,
           "A hemisphere is half of a sphere: V = 2/3 × π r³.",
           r1(raw),
           [trap(r1((4 / 3) * 3.14 * r ** 3), "That is the whole sphere. A hemisphere is half of it.", 1), trap(r1((2 / 3) * 3.14 * r * r), "Volume uses r³, the radius three times, not r².", 0), trap(r1((3.14 * r ** 3) / 2), "Half of 4/3 × π r³ is 2/3 × π r³.", 1)],
@@ -896,7 +921,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           const cone = (r * r * h) / 3;
           const K = cone + hemi;
           return mcCard(
-            `An ice cream cone is a cone with a radius of ${r} centimeters and a height of ${h} centimeters, filled with ice cream and topped with a hemisphere of ice cream with the same radius. What is the total volume of ice cream in cubic centimeters? ${IN_PI}`,
+            `An ice cream cone (radius ${r} centimeters, height ${h} centimeters) is full of ice cream, with a half sphere of ice cream on top. What is the total volume of ice cream in cubic centimeters? ${IN_PI}`,
             "Add two parts: the cone, 1/3 × π r² h, and the half sphere on top, 2/3 × π r³.",
             piText(K),
             [
@@ -926,7 +951,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         }
         const K = cyl + sphere;
         return mcCard(
-          `A medicine capsule is a cylinder with a radius of ${r} ${u} and a length of ${h} ${u}, with a hemisphere of the same radius on each end. What is its total volume in cubic ${u}? ${IN_PI}`,
+          `A medicine capsule is a cylinder (radius ${r} ${u}, length ${h} ${u}) with a half sphere of the same radius on each end. What is its total volume in cubic ${u}? ${IN_PI}`,
           "The two half spheres on the ends make one whole sphere. Add the cylinder, π r² h, and the sphere, 4/3 × π r³.",
           piText(K),
           [
@@ -939,14 +964,15 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 4) {
         // The radius from the volume.
-        const u = pick(UNITS);
-        const r = 3 * randInt(1, 5);
         const half = randInt(0, 2) === 0;
+        const [obj, u] = half
+          ? pick([["fruit bowl", "centimeters"], ["mixing bowl", "inches"], ["dome", "meters"]] as const)
+          : pick([["ball", "centimeters"], ["ball", "inches"], ["tank shaped like a sphere", "feet"], ["tank shaped like a sphere", "meters"]] as const);
+        const r = 3 * randInt(1, 5);
         const K = half ? (2 * r ** 3) / 3 : (4 * r ** 3) / 3;
         const f = half ? "2/3" : "4/3";
-        const solid = half ? "hemisphere (half of a sphere)" : "sphere";
-        return numCard(
-          `A ${solid} has a volume of ${K}π cubic ${u}. What is its radius in ${u}?`,
+                return numCard(
+          `${An(obj)}${half ? " shaped like a hemisphere (half of a sphere)" : ""} has a volume of ${K}π cubic ${u}. What is its radius in ${u}?`,
           `Set ${f} × π r³ equal to ${K}π. Divide both sides by π and by ${f} to get r³, then find the number whose cube is r³.`,
           r,
           [trap(r ** 3, "That is r³. Find the number that, cubed, gives it.", 2), trap(half ? (2 * K) / 3 : (4 * K) / 3, `Undo the ${f} by dividing by it, not multiplying.`, 1)],
@@ -965,7 +991,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const m = d * V;
         const shape = cube ? `a cube with edges ${s} centimeters long` : `a rectangular prism ${l} centimeters by ${w} centimeters by ${h} centimeters`;
         return numCard(
-          `In a science lab, a block of an unknown material is ${shape}. Its mass is ${m} grams. What is its density in grams per cubic centimeter?`,
+          `A lab block of unknown material is ${shape}. Its mass is ${m} grams. What is its density (the mass in each cubic centimeter), in grams per cubic centimeter?`,
           "Density is mass divided by volume. Find the volume of the block first.",
           d,
           [
@@ -1023,7 +1049,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const dens = 10 * randInt(5, 90);
         const P = dens * a * b;
         return numCard(
-          `In a made-up town called ${town}, ${P} people live on a rectangle of land ${a} miles by ${b} miles. What is the population density, in people per square mile?`,
+          `In a made-up town called ${town}, ${P} people live on a rectangle of land ${a} miles by ${b} miles. What is the population density (the people on each square mile), in people per square mile?`,
           "Population density is people divided by area. Find the area of the rectangle first.",
           dens,
           [trap(P / (a + b), "Divide by the area, length times width, not the sum of the sides.", 0), trap(P / (2 * (a + b)), "That divides by the distance around the town. Density uses the area inside.", 0), trap(P * a * b, "Density divides the people by the area, it does not multiply.", 1)],
@@ -1046,7 +1072,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const P = 50 * randInt(4, 80);
       const ans = Math.round(P / area + 1e-9);
       return numCard(
-        `A made-up island called ${town} Island is a circle with a radius of ${r} miles, and ${P} people live on it. What is its population density, in people per square mile? Use 3.14 for π and round to the nearest whole number.`,
+        `On a made-up island, ${P} people live on a circle of land with a radius of ${r} miles. What is the population density (people on each square mile)? Use 3.14 for π and round to the nearest whole number.`,
         "Find the area of the circle, π r², then divide the number of people by it.",
         ans,
         [trap(Math.round(P / (2 * 3.14 * r) + 1e-9), "2π r is the distance around the island. Density divides by the area, π r².", 0), trap(Math.round(P / (r * r) + 1e-9), "The circle's area is π r², so include the 3.14.", 0), trap(Math.round(P / (3.14 * r) + 1e-9), "Square the radius to find the area.", 0)],

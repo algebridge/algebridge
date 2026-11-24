@@ -1,11 +1,12 @@
 import type { PracticeProblem, Trap } from "@/types";
+import { promptTable } from "@/lib/prompt-table";
 import { PROBLEMS_PER_SKILL, fillToCount, fmtNum, frac, mcChoices, randInt, trapsFor } from "@/lib/problem-utils";
 
 /*
  * IM Geometry Unit 8, Conditional Probability. Every survey, model and game
  * here is made up for practice, and each story says so ("a made-up survey").
- * Cards are text only: tables are written out as four groups, spinners and
- * bags are described in words.
+ * Two-way tables are drawn with the table marker; spinners and bags are
+ * described in words.
  */
 
 function trap(value: number | string, why: string, step?: number): Trap {
@@ -95,7 +96,7 @@ const fracEq = (n: number, d: number) => (frac(n, d) === `${n}/${d}` ? `${n}/${d
 const upTo = (N: number) => Array.from({ length: N }, (_, i) => i + 1);
 const setText = (xs: number[]) => (xs.length ? `{${xs.join(", ")}}` : "no cards");
 
-/* ── Two-way tables, written out as four groups ───────────────────────── */
+/* ── Two-way tables ───────────────────────── */
 
 interface TableStory {
   who: string;
@@ -103,40 +104,44 @@ interface TableStory {
   B: [string, string];
   /** The two values of the second attribute. */
   A: [string, string];
+  /** Short table labels: the two rows (B values), the header and its two columns (A values). */
+  rows: [string, string];
+  head: string;
+  cols: [string, string];
 }
 
 const TABLES: TableStory[] = [
-  { who: "students", B: ["play a sport", "do not play a sport"], A: ["have a pet", "have no pet"] },
-  { who: "students", B: ["take the bus to school", "get to school another way"], A: ["eat breakfast before school", "skip breakfast"] },
-  { who: "club members", B: ["are in 9th grade", "are in 10th grade"], A: ["prefer video games", "prefer board games"] },
-  { who: "shoppers", B: ["bought a drink", "did not buy a drink"], A: ["bought a snack", "did not buy a snack"] },
-  { who: "students", B: ["read for fun", "do not read for fun"], A: ["play an instrument", "do not play an instrument"] },
-  { who: "campers", B: ["chose swimming", "chose hiking"], A: ["stayed in a cabin", "stayed in a tent"] },
-  { who: "students", B: ["have a part-time job", "have no part-time job"], A: ["drive to school", "do not drive to school"] },
+  { who: "students", B: ["play a sport", "play no sport"], A: ["have a pet", "have no pet"], rows: ["Sport", "No sport"], head: "Pet?", cols: ["Yes", "No"] },
+  { who: "students", B: ["ride the bus", "walk or bike"], A: ["eat breakfast", "skip breakfast"], rows: ["Bus", "Walk"], head: "Breakfast?", cols: ["Yes", "No"] },
+  { who: "members", B: ["are in 9th grade", "are in 10th grade"], A: ["like video games", "like board games"], rows: ["9th", "10th"], head: "Likes", cols: ["Video", "Board"] },
+  { who: "shoppers", B: ["bought a drink", "bought no drink"], A: ["bought a snack", "bought no snack"], rows: ["Drink", "No drink"], head: "Snack?", cols: ["Yes", "No"] },
+  { who: "students", B: ["read for fun", "do not read"], A: ["play an instrument", "do not play one"], rows: ["Read", "No read"], head: "Plays?", cols: ["Yes", "No"] },
+  { who: "campers", B: ["chose swimming", "chose hiking"], A: ["sleep in a cabin", "sleep in a tent"], rows: ["Swim", "Hike"], head: "Sleeps in", cols: ["Cabin", "Tent"] },
+  { who: "students", B: ["have a job", "have no job"], A: ["drive to school", "do not drive"], rows: ["Job", "No job"], head: "Drives?", cols: ["Yes", "No"] },
 ];
 
 /** Counts: g[b][a] = how many are in group (B value b, A value a). */
 type Grid = [[number, number], [number, number]];
 
+/** The survey and its two-way table, as a table the card draws. */
 function tableText(t: TableStory, g: Grid): string {
   const N = g[0][0] + g[0][1] + g[1][0] + g[1][1];
-  const groups = [
-    `${g[0][0]} ${t.B[0]} and ${t.A[0]}`,
-    `${g[0][1]} ${t.B[0]} and ${t.A[1]}`,
-    `${g[1][0]} ${t.B[1]} and ${t.A[0]}`,
-    `${g[1][1]} ${t.B[1]} and ${t.A[1]}`,
-  ];
-  return `A made-up survey of ${N} ${t.who} put each one in one of four groups: ${groups.join("; ")}.`;
+  const table = promptTable([
+    { label: t.head, cells: t.cols },
+    { label: t.rows[0], cells: g[0] },
+    { label: t.rows[1], cells: g[1] },
+  ]);
+  return `Made-up survey of ${N} ${t.who}: ${table}`;
 }
 
 /* ── Stories for the multiplication rule and the addition rule ────────── */
 
 const CHAIN_STORIES = [
-  { first: "of a team's games are home games", second: "of those home games are wins", ask: "a game picked at random is a home game that the team wins" },
-  { first: "of the songs on a playlist are pop songs", second: "of those pop songs are longer than 3 minutes", ask: "a song picked at random is a pop song longer than 3 minutes" },
-  { first: "of the days in a town's spring are rainy", second: "of those rainy days are also windy", ask: "a spring day picked at random is rainy and windy" },
-  { first: "of the visitors to a museum buy tickets online", second: "of those online buyers also visit the gift shop", ask: "a visitor picked at random buys online and visits the gift shop" },
-  { first: "of the students at a school join a club", second: "of those club members also play a sport", ask: "a student picked at random is in a club and plays a sport" },
+  { first: "of a team's games are home games", second: "of those home games are wins", ask: "a random game is a home game that the team wins" },
+  { first: "of the songs on a playlist are pop songs", second: "of those pop songs are longer than 3 minutes", ask: "a random song is a pop song over 3 minutes long" },
+  { first: "of the days in a town's spring are rainy", second: "of those rainy days are also windy", ask: "a random spring day is rainy and windy" },
+  { first: "of museum visitors buy tickets online", second: "of those buyers visit the gift shop", ask: "a random visitor buys online and visits the shop" },
+  { first: "of the students at a school join a club", second: "of those club members also play a sport", ask: "a random student is in a club and plays a sport" },
 ] as const;
 
 const OR_STORIES = [
@@ -147,6 +152,13 @@ const OR_STORIES = [
   { who: "student", x: "walks to school", y: "brings a lunch", both: "does both" },
 ] as const;
 
+/** Two events that do not affect each other: the setup, each event, and the two questions. */
+const INDEP_STORIES = [
+  { setup: "In a made-up game, Ana and Ben each spin a wheel.", a: "Ana wins", b: "Ben wins", and: "both win", or: "one or both win" },
+  { setup: "Two buses run on different routes.", a: "Bus 1 is late", b: "Bus 2 is late", and: "both buses are late", or: "at least one bus is late" },
+  { setup: "Kai and Rosa each shoot once.", a: "Kai makes his shot", b: "Rosa makes hers", and: "both make their shots", or: "one or both make a shot" },
+  { setup: "Two pots each get one seed.", a: "Pot 1 sprouts", b: "pot 2 sprouts", and: "both sprout", or: "one or both sprout" },
+] as const;
 const COMPLEMENT_STORIES = [
   { yes: "Kai makes a free throw", no: "Kai misses a free throw" },
   { yes: "a light bulb from a box works", no: "a light bulb from the box does not work" },
@@ -274,7 +286,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           return {
             id: "",
             type: "numeric",
-            prompt: `A coin is flipped ${n === 2 ? "twice" : "3 times"}, and then a spinner with ${s} equal sections is spun once. How many outcomes are in the sample space?`,
+            prompt: `A coin is flipped ${n === 2 ? "twice" : "3 times"}, and then a spinner with ${s} equal sections is spun once. How many different results are possible in total (the sample space)?`,
             hint: "Each stage multiplies the number of outcomes: 2 for every flip, then the number of spinner sections.",
             answer: total,
             traps: trapsFor(total, [
@@ -378,7 +390,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const targetTotal = givenIsB ? g[0][tv] + g[1][tv] : g[tv][0] + g[tv][1];
         const gPhrase = givenIsB ? t.B[gv] : t.A[gv];
         const tPhrase = givenIsB ? t.A[tv] : t.B[tv];
-        const prompt = `${tableText(t, g)} One of these ${t.who} is picked at random. Given that they ${gPhrase}, what is the probability that they ${tPhrase}?`;
+        const prompt = `${tableText(t, g)} Pick one at random. Given that they ${gPhrase}, what is the chance they ${tPhrase}?`;
         const steps = [
           `only the ${t.who} who ${gPhrase} count: ${hit} + ${otherHit} = ${given}`,
           `of those ${given}, ${hit} also ${tPhrase}`,
@@ -389,7 +401,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           return {
             id: "",
             type: "numeric",
-            prompt: `${prompt} Write it as a fraction.`,
+            prompt: `${prompt} Give a fraction.`,
             hint,
             answer: hit / given,
             traps: trapsFor(hit / given, [
@@ -402,7 +414,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           };
         }
         return fracCard(
-          `${prompt} Write it as a fraction in lowest terms.`,
+          `${prompt} Give a fraction in lowest terms.`,
           hint,
           hit,
           given,
@@ -437,7 +449,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `A bag holds ${r} ${c1} ${item} and ${s} ${c2} ${item}. Two ${item} are drawn, one after the other, without putting the first one back. What is the probability that ${event}? Write it as a fraction.`,
+          prompt: `A bag holds ${r} ${c1} and ${s} ${c2} ${item}. Two are drawn, one at a time, without putting the first back. What is the chance ${event}? Give a fraction.`,
           hint: "Multiply the chance of the first draw by the chance of the second draw given the first. After the first draw the bag has one fewer.",
           answer,
           traps: trapsFor(answer, [
@@ -459,7 +471,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `In a made-up model, ${p}% ${st.first}, and ${q}% ${st.second}. What is the probability that ${st.ask}? Write it as a decimal.`,
+          prompt: `In a made-up model, ${p}% ${st.first} and ${q}% ${st.second}. What is the chance ${st.ask}? Give a decimal.`,
           hint: "P(A and B) = P(A) · P(B | A). The second percent is already a \"given\" probability, because it is a percent of those.",
           answer,
           traps: trapsFor(answer, [
@@ -487,10 +499,12 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const answer = q / 100;
         const cond = askAgivenB ? "P(A | B)" : "P(B | A)";
         const giv = askAgivenB ? "B" : "A";
+        const st = pick(OR_STORIES);
+        const [ev, other] = askAgivenB ? [st.x, st.y] : [st.y, st.x];
         return {
           id: "",
           type: "numeric",
-          prompt: `For two events A and B, P(A) = ${dec(pa)}, P(B) = ${dec(pb)}, and P(A and B) = ${dec4(joint)}. What is ${cond}? Write it as a decimal.`,
+          prompt: `In a made-up town, a ${st.who} ${st.x} with probability ${dec(pa)}, ${st.y} with ${dec(pb)}, and ${st.both} with ${dec4(joint)}. Given that a ${st.who} ${other}, what is the chance ${st.who} ${ev}? Give a decimal.`,
           hint: `${cond} = P(A and B) ÷ P(${giv}). Divide by the probability of the event after the bar.`,
           answer,
           traps: trapsFor(answer, [
@@ -512,7 +526,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `Two fair six-sided dice, one red and one blue, are rolled. Given that the sum is ${S}, what is the probability that the red die shows ${k}? Write it as a fraction.`,
+          prompt: `Two fair six-sided dice, one red and one blue, are rolled. Given that the sum is ${S}, what is the chance the red die shows ${k}? Give a fraction.`,
           hint: `Knowing the sum is ${S} leaves only the pairs that add to ${S}. Count them, then count the ones with red = ${k}.`,
           answer,
           traps: trapsFor(answer, [
@@ -533,7 +547,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       return {
         id: "",
         type: "numeric",
-        prompt: `Two fair six-sided dice, one red and one blue, are rolled. Given that the red die shows ${k}, what is the probability that the sum is ${atLeast ? "at least " : ""}${S}? Write it as a fraction.`,
+        prompt: `Two fair six-sided dice, one red and one blue, are rolled. Given that the red die shows ${k}, what is the chance the sum is ${atLeast ? "at least " : ""}${S}? Give a fraction.`,
         hint: `With red fixed at ${k}, only the blue die is left to chance: 6 equally likely outcomes. Which blue numbers work?`,
         answer,
         traps: trapsFor(answer, [
@@ -563,7 +577,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `In a made-up town, the probability that a ${st.who} ${st.x} is ${dec(a)}, the probability that a ${st.who} ${st.y} is ${dec(b)}, and the probability that a ${st.who} ${st.both} is ${dec(c)}. What is the probability that a ${st.who} ${st.x} or ${st.y}? Write it as a decimal.`,
+          prompt: `In a made-up town, a ${st.who} ${st.x} with probability ${dec(a)}, ${st.y} with ${dec(b)}, and ${st.both} with ${dec(c)}. What is the chance a ${st.who} ${st.x} or ${st.y}, or both? Give a decimal.`,
           hint: "P(A or B) = P(A) + P(B) − P(A and B). The ones who do both were counted twice.",
           answer,
           traps: trapsFor(answer, [
@@ -602,7 +616,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           return {
             id: "",
             type: "numeric",
-            prompt: `${stem} What is the probability that the card shows ${A.text} or ${B.text}? Write it as a fraction.`,
+            prompt: `${stem} What is the chance the card shows ${A.text} or ${B.text}? Give a fraction.`,
             hint: "P(A or B) = P(A) + P(B) − P(A and B). Find the cards that fit both, so they are not counted twice.",
             answer,
             traps: trapsFor(answer, [
@@ -638,7 +652,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `${stem} Event A: the card shows ${A.text}. Event B: the card shows ${B.text}. Are A and B mutually exclusive?`,
+          prompt: `${stem} Event A: the card shows ${A.text}. Event B: the card shows ${B.text}. Are A and B mutually exclusive (no card fits both)?`,
           hint: "Mutually exclusive means the events cannot happen together. List the cards in A and in B, and look for a card in both lists.",
           answer,
           choices: mcChoices(answer, wrong.map((w) => w.value)),
@@ -697,7 +711,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `${tableText(t, g)} One of these ${t.who} is picked at random. Event A: they ${t.A[0]}. Event B: they ${t.B[0]}. Are A and B independent?`,
+          prompt: `${tableText(t, g)} Pick one at random. A: they ${t.A[0]}. B: they ${t.B[0]}. Are A and B independent (does B change A's chance)?`,
           hint: "A and B are independent when knowing B does not change the chance of A: compare P(A | B) with P(A).",
           answer,
           choices: mcChoices(answer, wrong.map((w) => w.value)),
@@ -717,10 +731,11 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const askOr = randInt(0, 1) === 0;
         const orTT = a * 100 + b * 100 - and;
         const answer = askOr ? orTT / 10000 : and / 10000;
+        const st = pick(INDEP_STORIES);
         return {
           id: "",
           type: "numeric",
-          prompt: `Events A and B are independent. P(A) = ${dec(a)} and P(B) = ${dec(b)}. What is P(A ${askOr ? "or" : "and"} B)? Write it as a decimal.`,
+          prompt: `${st.setup} ${st.a} with chance ${dec(a)} and ${st.b} with ${dec(b)}, and they are independent (neither affects the other). What is the chance that ${askOr ? st.or : st.and}? Give a decimal.`,
           hint: askOr ? "First find P(A and B) = P(A) · P(B), since they are independent. Then use P(A or B) = P(A) + P(B) − P(A and B)." : "For independent events, P(A and B) = P(A) · P(B).",
           answer,
           traps: trapsFor(
@@ -748,10 +763,11 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const a = c + randInt(1, 8) * 5;
       const b = c + randInt(1, Math.min(8, (95 - a) / 5)) * 5;
       const o = a + b - c;
+      const st5 = pick(OR_STORIES);
       return {
         id: "",
         type: "numeric",
-        prompt: `For two events A and B, P(A) = ${dec(a)}, P(B) = ${dec(b)}, and P(A or B) = ${dec(o)}. What is P(A and B)? Write it as a decimal.`,
+        prompt: `In a made-up town, a ${st5.who} ${st5.x} with probability ${dec(a)} and ${st5.y} with ${dec(b)}. A ${st5.who} ${st5.x} or ${st5.y}, or both, with ${dec(o)}. What is the chance a ${st5.who} ${st5.both}? Give a decimal.`,
         hint: "Start from P(A or B) = P(A) + P(B) − P(A and B) and solve it for P(A and B).",
         answer: c / 100,
         traps: trapsFor(c / 100, [

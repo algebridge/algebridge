@@ -52,12 +52,12 @@ import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
 
 /** Made-up but plain scenes where an amount is multiplied by the same number each step. */
 const EXP_SCENES = [
-  { unit: "day", yUnit: "thousand views", things: "the views", at: (a: number) => `a video has ${a} thousand views`, def: (f: string) => `A video has y thousand views x days after it is posted, where y = ${f}.` },
-  { unit: "hour", yUnit: "thousand cells", things: "the cells", at: (a: number) => `a bacteria culture has ${a} thousand cells`, def: (f: string) => `A bacteria culture has y thousand cells x hours after it is set up, where y = ${f}.` },
-  { unit: "week", yUnit: "hundred ants", things: "the ants", at: (a: number) => `an ant colony has ${a} hundred ants`, def: (f: string) => `An ant colony has y hundred ants x weeks after the first count, where y = ${f}.` },
+  { sub: "A video", unit: "day", yUnit: "thousand views", things: "the views", at: (a: number) => `a video has ${a} thousand views`, def: (f: string) => `A video has y thousand views x days after it is posted, where y = ${f}.` },
+  { sub: "A culture", unit: "hour", yUnit: "thousand cells", things: "the cells", at: (a: number) => `a bacteria culture has ${a} thousand cells`, def: (f: string) => `A bacteria culture has y thousand cells x hours after it is set up, where y = ${f}.` },
+  { sub: "An ant colony", unit: "week", yUnit: "hundred ants", things: "the ants", at: (a: number) => `an ant colony has ${a} hundred ants`, def: (f: string) => `An ant colony has y hundred ants x weeks after the first count, where y = ${f}.` },
 ];
 const DECAY_SCENES = [
-  { def: (f: string) => `A patient has y mg of medicine in the blood x hours after a dose, where y = ${f}.` },
+  { def: (f: string) => `A puddle is y cm deep x hours after the rain stops, where y = ${f}.` },
   { def: (f: string) => `A used car is worth y thousand dollars x years after it is bought, where y = ${f}.` },
 ];
 
@@ -77,7 +77,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `At ${U} 0, ${scene.at(a)}, and ${scene.things} are multiplied by ${b} each ${U}. Which exponential function gives y, the ${scene.yUnit} after x ${U}s?`,
+          prompt: `At ${U} 0, ${scene.at(a)}, and ${scene.things} are multiplied by ${b} each ${U}. Which is an exponential function for y, the ${scene.yUnit} after x ${U}s?`,
           hint: "In y = a(b)^x, a is the starting amount and b is what it is multiplied by each step.",
           answer,
           choices: mcChoices(answer, [`y = ${b}(${a})^x`, `y = ${lin(a, b)}`, `y = ${lin(b, a)}`, `y = ${a}x^${b}`]),
@@ -115,7 +115,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `At ${U} 0, ${scene.at(a)}. At ${U} 1 it has ${a * b} ${scene.yUnit}. So its graph passes through (0, ${a}) and (1, ${a * b}). Which exponential function gives y, the ${scene.yUnit} after x ${U}s?`,
+          prompt: `At ${U} 0, ${scene.at(a)}. At ${U} 1 it has ${a * b} ${scene.yUnit}. So its graph passes through (0, ${a}) and (1, ${a * b}). Which is an exponential function for y, the ${scene.yUnit} after x ${U}s?`,
           hint: "At x = 0 an exponential is its starting value. From x = 0 to x = 1 it multiplies once by the base.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -168,7 +168,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `${scene.def(`${a}(${b})^x`)} How many ${scene.yUnit} are there after ${x} ${x === 1 ? U : `${U}s`}?`,
+        prompt: `${scene.sub} has y = ${a}(${b})^x ${scene.yUnit} after x ${U}s. How many ${scene.yUnit} after ${x} ${x === 1 ? U : `${U}s`}?`,
         hint: `Work out ${b}^${x} first, then multiply by ${a}.`,
         answer: a * b ** x,
         traps: trapsFor(a * b ** x, [
@@ -240,7 +240,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `$${principal} is invested at ${pct}% annual interest compounded annually. How much interest does it earn in ${years} years? (round to the hundredths place, the nearest cent)`,
+          prompt: `$${principal} is invested at ${pct}% annual interest compounded annually (each year's interest is added to the balance). How much interest does it earn in ${years} years? (round to the hundredths place, the nearest cent)`,
           hint: `Find the value first, ${principal}(${factor})^${years}, then take off the $${principal} that was put in.`,
           answer: interest,
           decimalPlaces: 2,
@@ -255,7 +255,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `$${principal} invested at ${pct}% annual interest compounded annually. Value after ${years} years? (round to the hundredths place, the nearest cent)`,
+        prompt: `$${principal} invested at ${pct}% annual interest compounded annually (each year's interest is added to the balance). Value after ${years} years? (round to the hundredths place, the nearest cent)`,
         hint: `Use ${principal}(${factor})^${years}`,
         answer: value,
         decimalPlaces: 2,

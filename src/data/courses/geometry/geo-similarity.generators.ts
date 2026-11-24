@@ -111,7 +111,7 @@ function dilations(i: number): PracticeProblem {
     const kk = kv(s.k);
     const answer = pt(s.x2, s.y2);
     return mcCard(
-      `Point ${s.P}(${s.x}, ${s.y}) is dilated using center ${s.C}(${s.a}, ${s.b}) and scale factor ${kS}. What are the coordinates of the image ${s.P}′?`,
+      `Point ${s.P}(${s.x}, ${s.y}) is dilated from center ${s.C}(${s.a}, ${s.b}) with scale factor ${kS}, so every distance from ${s.C} is multiplied by ${kS}. What are the coordinates of the image ${s.P}′ (the new point)?`,
       `Find how far ${s.P} is from ${s.C} in x and in y, multiply both by ${kS}, then add the results to the coordinates of ${s.C}.`,
       answer,
       [
@@ -132,7 +132,7 @@ function dilations(i: number): PracticeProblem {
     const s = dilationSetup([...K_POINT, { n: 5, d: 2 }, { n: 1, d: 4 }]);
     const k = kv(s.k);
     return numCard(
-      `A dilation with center ${s.C}(${s.a}, ${s.b}) takes ${s.P}(${s.x}, ${s.y}) to ${s.P}′(${fmtNum(s.x2)}, ${fmtNum(s.y2)}). What is the scale factor? If it is not a whole number, write it as a decimal.`,
+      `A dilation from center ${s.C}(${s.a}, ${s.b}) multiplies every distance from ${s.C} by the scale factor. It takes ${s.P}(${s.x}, ${s.y}) to ${s.P}′(${fmtNum(s.x2)}, ${fmtNum(s.y2)}). What is the scale factor? If it is not a whole number, write it as a decimal.`,
       `Compare distances from the center: how far ${s.P}′ is from ${s.C}, divided by how far ${s.P} is from ${s.C}. Use the x changes, then check with the y changes.`,
       k,
       [
@@ -172,7 +172,7 @@ function dilations(i: number): PracticeProblem {
       { value: pt(0, 0), why: "The center of a dilation can be any point. Work it out from the two points and the scale factor.", step: 0 }
     );
     return mcCard(
-      `A dilation with scale factor ${ks(s.k)} takes ${s.P}(${s.x}, ${s.y}) to ${s.P}′(${fmtNum(s.x2)}, ${fmtNum(s.y2)}). What are the coordinates of the center of the dilation?`,
+      `A dilation multiplies every distance from its center by the scale factor ${ks(s.k)}. It takes ${s.P}(${s.x}, ${s.y}) to ${s.P}′(${fmtNum(s.x2)}, ${fmtNum(s.y2)}). What are the coordinates of the center of the dilation?`,
       `The center, ${s.P} and ${s.P}′ are on one line. The move from ${s.P} to ${s.P}′ is (${ks(s.k)} − 1) times the move from the center to ${s.P}.`,
       answer,
       wrong,
@@ -204,7 +204,7 @@ function dilations(i: number): PracticeProblem {
     const unit = pick(["cm", "inches", "units"]);
     if (randInt(0, 1) === 0) {
       return numCard(
-        `Segment ${seg} is ${L} ${unit} long. A dilation with scale factor ${ks(k)} and a center that is not on line ${seg} takes it to ${img(seg)}. How long is ${img(seg)}, in ${unit}?`,
+        `Segment ${seg} on a drawing is ${L} ${unit} long. The drawing is dilated (stretched or shrunk from a center point) with scale factor ${ks(k)}, and the center is not on line ${seg}. How long is the image ${img(seg)}, in ${unit}?`,
         "A dilation multiplies every length by the scale factor.",
         L2,
         [
@@ -216,7 +216,7 @@ function dilations(i: number): PracticeProblem {
       );
     }
     return numCard(
-      `A dilation with scale factor ${ks(k)} takes segment ${seg} to segment ${img(seg)}, which is ${L2} ${unit} long. How long is ${seg}, in ${unit}?`,
+      `A drawing is dilated (stretched or shrunk from a center point) with scale factor ${ks(k)}. Segment ${seg} becomes ${img(seg)}, which is ${L2} ${unit} long. How long is ${seg}, in ${unit}?`,
       `The image is ${ks(k)} times as long as the original. Undo that by dividing.`,
       L,
       [
@@ -247,7 +247,7 @@ function dilations(i: number): PracticeProblem {
     const newLine = `${I} is on a new line parallel to ${seg} and is ${kS} times as long as ${seg}`;
     const answer = on ? onLine : newLine;
     return mcCard(
-      `Segment ${seg} is dilated with scale factor ${kS}. The center of the dilation ${on ? `lies on line ${seg}` : `is not on line ${seg}`}. Which statement about the image ${I} is true?`,
+      `Segment ${seg} is dilated (stretched or shrunk from a center point) with scale factor ${kS}. The center ${on ? `lies on line ${seg}` : `is not on line ${seg}`}. Which statement about the image ${I} is true?`,
       "A dilation never turns a segment. Where the center sits decides whether the image stays on the same line, and the scale factor decides its length.",
       answer,
       [
@@ -278,7 +278,7 @@ function dilations(i: number): PracticeProblem {
   const d = k.d * randInt(2, 8);
   const far = (d * k.n) / k.d;
   const fromA = randInt(0, 1) === 0;
-  const prompt = `Point ${C} is the center of a dilation with scale factor ${ks(k)}. Point ${A} is ${d} units from ${C}, and ${A}′ is the image of ${A}. How far is ${A}′ from ${fromA ? A : C}?`;
+  const prompt = `Point ${C} is the center of a dilation, which multiplies every distance from ${C} by the scale factor ${ks(k)}. Point ${A} is ${d} units from ${C}, and ${A}′ is its image. How far is ${A}′ from ${fromA ? A : C}?`;
   if (!fromA) {
     return numCard(
       prompt,
@@ -338,7 +338,7 @@ const SIDE_IDX: [number, number][] = [
   [0, 2],
 ];
 const side = (t: string, s: [number, number]) => `${t[s[0]]}${t[s[1]]}`;
-const matching = (t1: string, t2: string) => `with ${t1[0]} matching ${t2[0]}, ${t1[1]} matching ${t2[1]} and ${t1[2]} matching ${t2[2]}`;
+const sailIntro = (t1: string, t2: string) => `Sail ${t1} and model ${t2} are similar (same shape, different size), with corners ${t1[0]}, ${t1[1]}, ${t1[2]} matching ${t2[0]}, ${t2[1]}, ${t2[2]}.`;
 
 const SIM_YES_AA = "Yes, by AA similarity";
 const SIM_YES_SSS = "Yes, by SSS similarity";
@@ -391,7 +391,7 @@ function similarTriangles(i: number): PracticeProblem {
     const s1i = side(tu, first);
     const s2i = side(tu, second);
     return numCard(
-      `Triangle ${t1} is similar to triangle ${t2}, ${matching(t1, t2)}. ${s1} = ${v1}, ${s2} = ${v2} and ${s1i} = ${w1}. Find ${s2i}.`,
+      `${sailIntro(t1, t2)} Lengths are in cm. ${s1} = ${v1}, ${s2} = ${v2} and ${s1i} = ${w1}. Find ${s2i}.`,
       `Matching sides are named by matching letters. Find the scale factor from ${s1} to ${s1i}, then use it on ${s2}.`,
       ans,
       [
@@ -438,7 +438,7 @@ function similarTriangles(i: number): PracticeProblem {
       { value: SIM_YES_SAS, why: "SAS needs two sides, and no sides are given here.", step: 3 },
     ];
     return mcCard(
-      `In triangle ${t1}, angle ${t1[0]} = ${a1}° and angle ${t1[1]} = ${a2}°. In triangle ${t2}, angle ${t2[0]} = ${g1}° and angle ${t2[2]} = ${g2}°. Are the two triangles similar?`,
+      `A flag is cut as triangle ${t1}, with angle ${t1[0]} = ${a1}° and angle ${t1[1]} = ${a2}°. A second flag is triangle ${t2}, with angle ${t2[0]} = ${g1}° and angle ${t2[2]} = ${g2}°. Are the flags similar (same shape, different size)?`,
       "Find the third angle of each triangle (the three angles add to 180°), then compare the two lists of angles.",
       same ? SIM_YES_AA : SIM_NO,
       same
@@ -492,7 +492,7 @@ function similarTriangles(i: number): PracticeProblem {
         { value: SIM_YES_AA, why: "AA needs angles, and only sides are given here.", step: 2 },
       ];
       return mcCard(
-        `Triangle ${t1} has sides ${base[0]}, ${base[1]} and ${base[2]}. Triangle ${t2} has sides ${shown[0]}, ${shown[1]} and ${shown[2]}. Are the two triangles similar?`,
+        `Sail ${t1} has sides ${base[0]}, ${base[1]} and ${base[2]} cm. Sail ${t2} has sides ${shown[0]}, ${shown[1]} and ${shown[2]} cm. Are the sails similar (same shape, different size)?`,
         "Sort each triangle's sides from shortest to longest, then divide each side of one by the matching side of the other. Similar means every ratio is the same.",
         same ? SIM_YES_SSS : SIM_NO,
         same
@@ -543,7 +543,7 @@ function similarTriangles(i: number): PracticeProblem {
       { value: SIM_YES_AA, why: "AA needs two pairs of equal angles, and only one angle of each triangle is given.", step: 2 },
     ];
     return mcCard(
-      `In triangle ${t1}, ${sA} = ${P1}, ${sB} = ${Q1} and angle ${t1[0]} = ${ang}°. In triangle ${t2}, ${tA} = ${P2}, ${tB} = ${Q2} and angle ${t2[0]} = ${ang2}°. Are the two triangles similar?`,
+      `Sail ${t1} (lengths in cm) has ${sA} = ${P1}, ${sB} = ${Q1} and angle ${t1[0]} = ${ang}°. Sail ${t2} has ${tA} = ${P2}, ${tB} = ${Q2} and angle ${t2[0]} = ${ang2}°. Are the sails similar (same shape, different size)?`,
       "For SAS, the angles between the two given sides must be equal, and the two pairs of sides around them must have the same ratio.",
       same ? SIM_YES_SAS : SIM_NO,
       same
@@ -569,7 +569,7 @@ function similarTriangles(i: number): PracticeProblem {
     const DB = q * m;
     const AE = p * n;
     const EC = q * n;
-    const setup = `In triangle ${t1}, point ${D} is on side ${A}${B} and point ${E} is on side ${A}${C}, and segment ${D}${E} is parallel to side ${B}${C}.`;
+    const setup = `A roof frame is triangle ${t1}. A crossbeam ${D}${E} joins point ${D} on side ${A}${B} to point ${E} on side ${A}${C}, parallel to the base ${B}${C}. Lengths are in feet.`;
     const ratioLine = `${D}${E} ∥ ${B}${C}, so ${A}${D} ÷ ${D}${B} = ${A}${E} ÷ ${E}${C}`;
     const v = randInt(0, 2);
     if (v === 0) {
@@ -628,13 +628,13 @@ function similarTriangles(i: number): PracticeProblem {
     let n = randInt(1, 4);
     if (m === n) n = m + 1;
     const v = randInt(0, 2);
-    const setup = `Triangle ${t1} has a right angle at ${C}. The altitude from ${C} meets the hypotenuse ${A}${B} at point ${D}.`;
+    const setup = `Triangle ${t1} has a right angle at ${C}. A line from ${C} meets the hypotenuse ${A}${B} (the side across from ${C}) at a right angle, at point ${D}.`;
     if (v === 0) {
       const AD = tt * m * m;
       const DB = tt * n * n;
       const CD = tt * m * n;
       return numCard(
-        `${setup} ${A}${D} = ${AD} and ${D}${B} = ${DB}. How long is the altitude ${C}${D}?`,
+        `${setup} ${A}${D} = ${AD} and ${D}${B} = ${DB}. How long is the line ${C}${D} (the altitude)?`,
         `The two small triangles are similar, so ${A}${D} ÷ ${C}${D} = ${C}${D} ÷ ${D}${B}. That means ${C}${D}² = ${A}${D} × ${D}${B}.`,
         CD,
         [
@@ -691,7 +691,7 @@ function similarTriangles(i: number): PracticeProblem {
     const s1 = side(t1, sIdx);
     const s2 = side(t2, sIdx);
     return numCard(
-      `Triangle ${t1} is similar to triangle ${t2}, ${matching(t1, t2)}. ${s1} = ${v} and ${s2} = ${w}. The perimeter of triangle ${t1} is ${per}. What is the perimeter of triangle ${t2}?`,
+      `${sailIntro(t1, t2)} ${s1} = ${v} cm and ${s2} = ${w} cm. The perimeter (distance around) of sail ${t1} is ${per} cm. Find the model's perimeter, in cm.`,
       "Every length of a similar triangle, the perimeter included, is multiplied by the same scale factor.",
       ans,
       [
@@ -729,7 +729,7 @@ function similarTriangles(i: number): PracticeProblem {
     );
   }
   return numCard(
-    `${name} is ${h} feet tall and casts a shadow ${s} feet long. At the same moment, a ${H} foot ${thing} nearby casts a shadow. How long is the ${thing}'s shadow, in feet?`,
+    `${name} is ${h} feet tall and casts a shadow ${s} feet long. At the same moment, a ${thing} nearby that is ${H} feet tall casts a shadow. How long is the ${thing}'s shadow, in feet?`,
     "The sun hits both at the same angle and both stand straight up, so the two triangles are similar. Shadow ÷ height is the same for both.",
     S,
     [
@@ -743,10 +743,10 @@ function similarTriangles(i: number): PracticeProblem {
 
 /* ── Scale factor, area and volume ─────────────────────────────────────── */
 
-const FLAT = ["triangle", "rectangle", "hexagon", "trapezoid", "park map", "floor plan"] as const;
-const FLAT_PLURAL = ["triangles", "rectangles", "hexagons", "trapezoids", "pentagons", "kites"] as const;
-const SOLIDS = ["rectangular prism", "cylinder", "cone", "square pyramid", "triangular prism"] as const;
-const SOLIDS_PLURAL = ["cylinders", "cones", "rectangular prisms", "square pyramids", "spheres"] as const;
+const FLAT = ["photo print", "poster", "garden bed", "floor plan", "park map", "banner"] as const;
+const FLAT_PLURAL = ["photo prints", "posters", "garden beds", "floor plans", "park maps", "banners"] as const;
+const SOLIDS = ["storage box", "flower pot", "paper cup", "water tank", "fish tank"] as const;
+const SOLIDS_PLURAL = ["storage boxes", "flower pots", "paper cups", "water tanks", "fish tanks"] as const;
 
 const K_DEC: K[] = [
   { n: 2, d: 1 },
@@ -777,7 +777,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
     const k2 = ks(kSquared(k));
     const u = pick(["cm", "inches", "feet", "meters"]);
     return numCard(
-      `A ${pick(FLAT)} has an area of ${A} square ${u}. It is dilated by a scale factor of ${ks(k)}. What is the area of the image, in square ${u}?`,
+      `A ${pick(FLAT)} covers ${A} square ${u}. A copy is made with scale factor ${ks(k)} (every length is multiplied by ${ks(k)}). How much area does the copy cover, in square ${u}?`,
       "Area multiplies two lengths, and each length is multiplied by the scale factor. So area is multiplied by the scale factor squared.",
       ans,
       [
@@ -808,7 +808,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
     const solid = pick(SOLIDS);
     const u = pick(["cm", "inches", "feet"]);
     return numCard(
-      `A ${solid} has a volume of ${V} cubic ${u}. Every length of it is multiplied by ${ks(k)}. What is the volume of the new ${solid}, in cubic ${u}?`,
+      `A ${solid} holds ${V} cubic ${u}. A copy is built with scale factor ${ks(k)} (every length is multiplied by ${ks(k)}). How much does the copy hold, in cubic ${u}?`,
       "Volume multiplies three lengths. Each one is multiplied by the scale factor, so volume is multiplied by the scale factor cubed.",
       ans,
       [
@@ -832,7 +832,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
     const r = A2 / A1;
     const u = pick(["cm", "inches", "units"]);
     return numCard(
-      `Two similar ${pick(FLAT_PLURAL)} have areas of ${A1} and ${A2} square ${u}. What is the scale factor from the smaller to the larger? If it is not a whole number, write it as a decimal.`,
+      `Two ${pick(FLAT_PLURAL)} have the same shape and cover ${A1} and ${A2} square ${u}. What scale factor (the number every length is multiplied by) takes the smaller to the larger? If it is not a whole number, write it as a decimal.`,
       "Divide the areas. Areas grow by the scale factor squared, so the scale factor is the square root of the area ratio.",
       kv(k),
       [
@@ -858,7 +858,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
     const r = V2 / V1;
     const u = pick(["cm", "inches", "feet"]);
     return numCard(
-      `Two similar ${pick(SOLIDS_PLURAL)} have volumes of ${V1} and ${V2} cubic ${u}. What is the scale factor from the smaller to the larger? If it is not a whole number, write it as a decimal.`,
+      `Two ${pick(SOLIDS_PLURAL)} have the same shape and hold ${V1} and ${V2} cubic ${u}. What scale factor (the number every length is multiplied by) takes the smaller to the larger? If it is not a whole number, write it as a decimal.`,
       "Divide the volumes. Volumes grow by the scale factor cubed, so the scale factor is the cube root of the volume ratio.",
       kv(k),
       [
@@ -885,7 +885,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
     const S2 = (S1 * k.n * k.n) / (k.d * k.d);
     const r = V2 / V1;
     return numCard(
-      `Two similar ${pick(SOLIDS_PLURAL)} have volumes of ${V1} and ${V2} cubic cm. The smaller one has a surface area of ${S1} square cm. What is the surface area of the larger one, in square cm?`,
+      `Two ${pick(SOLIDS_PLURAL)} have the same shape and hold ${V1} and ${V2} cubic cm. The smaller needs ${S1} square cm of paint to cover its outside. How many square cm of paint does the larger need?`,
       "Find the scale factor from the volumes first: the cube root of their ratio. Surface area is an area, so it grows by the scale factor squared.",
       S2,
       [
@@ -912,7 +912,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
     const ans = e * k.n;
     const r = A2 / A1;
     return numCard(
-      `Two similar ${pick(FLAT_PLURAL)} have areas of ${A1} and ${A2} square inches. One side of the smaller is ${L} inches long. How long is the matching side of the larger, in inches?`,
+      `Two ${pick(FLAT_PLURAL)} have the same shape and cover ${A1} and ${A2} square inches. One side of the smaller is ${L} inches long. How long is the matching side of the larger, in inches?`,
       "Lengths grow by the scale factor, and areas by its square. Take the square root of the area ratio to get the scale factor first.",
       ans,
       [
@@ -932,7 +932,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
     const times = (v: number) => `${v} times`;
     const kind2 = power === 3 ? "three lengths" : power === 2 ? "two lengths" : "one length";
     return mcCard(
-      `Every length of a ${solid} is multiplied by ${k}. The new ${measure} is how many times the old ${measure}?`,
+      `A ${solid} is rebuilt with every length multiplied by ${k}. The new ${measure} is how many times the old ${measure}?${measure === "surface area" ? " (Surface area is the area of the whole outside.)" : ""}`,
       "Count how many lengths the measure multiplies together: one for a length, two for an area, three for a volume. Use the scale factor that many times.",
       times(k ** power),
       [
@@ -959,7 +959,7 @@ function scaleAreaVolume(i: number): PracticeProblem {
   const measure = vol ? "volume" : "surface area";
   const u = vol ? "cubic feet" : "square feet";
   return numCard(
-    `A model of a ${thing} is built so that every length is 1/${q} of the real length. The real ${thing} has a ${measure} of ${X} ${u}. What is the model's ${measure}, in ${u}?`,
+    `A model of a ${thing} is built so that every length is 1/${q} of the real length. The real ${thing} has a ${measure}${vol ? "" : " (the area to paint)"} of ${X} ${u}. What is the model's ${measure}, in ${u}?`,
     `Every length is multiplied by 1/${q}. ${vol ? `Volume uses three lengths, so divide by ${q} three times.` : `Surface area uses two lengths, so divide by ${q} twice.`}`,
     ans,
     [

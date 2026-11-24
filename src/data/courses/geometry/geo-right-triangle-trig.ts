@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "geo-right-triangle-trig-p1",
           type: "multiple-choice",
-          prompt: "A right triangle has two 45° angles, and each leg is 4 cm long. How long is the hypotenuse, in cm?",
+          prompt: "A right triangle has two 45° angles, and each leg is 4 cm long. How long is the hypotenuse (the longest side), in cm?",
           hint: "A 45-45-90 triangle has sides in the ratio 1 : 1 : √2. Multiply a leg by √2.",
           answer: "4√2",
           choices: ["4√2", "8", "4√3", "4"],
@@ -35,7 +35,7 @@ export const unit: Unit = {
         {
           id: "geo-right-triangle-trig-p2",
           type: "numeric",
-          prompt: "In a 30-60-90 triangle, the hypotenuse is 18 ft long. How long is the shorter leg (across from the 30° angle), in ft?",
+          prompt: "In a 30-60-90 triangle, the hypotenuse (the longest side) is 18 ft long. How long is the shorter leg (across from the 30° angle), in ft?",
           hint: "The hypotenuse is twice the shorter leg, so halve it.",
           answer: 9,
           traps: [
@@ -57,7 +57,7 @@ export const unit: Unit = {
         {
           id: "geo-right-triangle-trig-p3",
           type: "multiple-choice",
-          prompt: "In right triangle ABC with the right angle at C, AC = 8, BC = 6, AB = 10. What is sin A?",
+          prompt: "Ladder AB leans on a wall, foot A, top B. C is the ground below B. AC = 8, BC = 6, AB = 10 (ft). What is sin A (side across from A ÷ hypotenuse, the longest side)?",
           hint: "Stand at angle A. sin A = opposite / hypotenuse. The hypotenuse is across from the right angle.",
           answer: "3/5",
           choices: ["3/5", "4/5", "3/4", "5/3"],
@@ -71,7 +71,7 @@ export const unit: Unit = {
         {
           id: "geo-right-triangle-trig-p4",
           type: "numeric",
-          prompt: "sin 20° = cos x°, where x is between 0 and 90. What is x?",
+          prompt: "sin 20° = cos x°, where x is between 0 and 90 (sine and cosine are side ratios in a right triangle). What is x?",
           hint: "The sine of an angle equals the cosine of its complement. The two acute angles of a right triangle add to 90°.",
           answer: 70,
           traps: [

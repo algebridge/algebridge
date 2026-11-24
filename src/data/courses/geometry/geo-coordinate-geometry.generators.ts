@@ -126,14 +126,16 @@ function distanceProblem(round: boolean): PracticeProblem {
   const y2 = y1 + dy;
   const s = dx * dx + dy * dy;
   const answer = round ? Math.round(c * 10) / 10 : c;
-  const style = randInt(0, 2);
+  const style = randInt(0, 5);
   let prompt: string;
   if (style === 0) prompt = `Find the distance between A${pt(x1, y1)} and B${pt(x2, y2)}.`;
   else if (style === 1) prompt = `Find the length of segment PQ with P${pt(x1, y1)} and Q${pt(x2, y2)}.`;
-  else {
+  else if (style === 2) {
     const [from, to] = pick(PLACES);
     prompt = `${pick(PROBLEM_NAMES)} walks in a straight line from ${from} at ${pt(x1, y1)} to ${to} at ${pt(x2, y2)} on a town map where each unit is 1 block. How many blocks long is the walk?`;
-  }
+  } else if (style === 3) prompt = `A drone flies in a straight line from its launch pad at ${pt(x1, y1)} to a landing pad at ${pt(x2, y2)} on a map where each unit is 1 meter. How many meters does it fly?`;
+  else if (style === 4) prompt = `A ferry sails straight from the dock at ${pt(x1, y1)} to an island port at ${pt(x2, y2)} on a lake map where each unit is 1 kilometer. How many kilometers is the trip?`;
+  else prompt = `In a video game, a player at ${pt(x1, y1)} runs in a straight line to a flag at ${pt(x2, y2)}. Each unit on the map is 1 meter. How many meters does the player run?`;
   if (round) prompt += " Round to the nearest tenth.";
   const steps = [
     `horizontal change: ${x2} − ${par(x1)} = ${dx}`,
@@ -182,8 +184,17 @@ function midpointProblem(): PracticeProblem {
     `y-coordinates: (${y1} + ${par(y2)}) ÷ 2 = ${y1 + y2} ÷ 2 = ${fmtNum(my)}`,
     `midpoint ${answer}`,
   ];
+  const mstyle = randInt(0, 4);
+  const midPrompt =
+    mstyle === 0
+      ? `What is the midpoint (the point exactly halfway) of the segment from A${pt(x1, y1)} to B${pt(x2, y2)}?`
+      : mstyle === 1
+        ? `Two friends stand at ${pt(x1, y1)} and ${pt(x2, y2)} on a map of the park. They agree to meet at the point exactly halfway between them. Where do they meet?`
+        : mstyle === 2
+          ? `A zip line runs straight between two towers at ${pt(x1, y1)} and ${pt(x2, y2)} on a camp map. A rest platform goes exactly halfway along it. What are the coordinates of the platform?`
+          : `A new cell tower will be built exactly halfway between two villages at ${pt(x1, y1)} and ${pt(x2, y2)} on a map. What are the coordinates of the tower?`;
   return mcCard(
-    `What is the midpoint of the segment from A${pt(x1, y1)} to B${pt(x2, y2)}?`,
+    midPrompt,
     "The midpoint averages the endpoints: add the two x-coordinates and halve, then do the same with the y-coordinates.",
     answer,
     [
@@ -214,8 +225,14 @@ function endpointProblem(): PracticeProblem {
     `y = ${my} + ${par(dy)} = ${by}`,
     `B${answer}`,
   ];
+  const endPrompt =
+    randInt(0, 2) === 0
+      ? `M${pt(mx, my)} is the midpoint (the point exactly halfway) of segment AB, and A is at ${pt(x1, y1)}. What are the coordinates of B?`
+      : randInt(0, 1) === 0
+        ? `A delivery drone starts at A${pt(x1, y1)} on a map. Halfway along its straight route it passes M${pt(mx, my)}. What are the coordinates of its destination, B?`
+        : `A hiking trail starts at a camp A${pt(x1, y1)} on a map. The trail runs straight, and a lake M${pt(mx, my)} is exactly halfway along it. What are the coordinates of the trail's end, B?`;
   return mcCard(
-    `M${pt(mx, my)} is the midpoint of segment AB, and A is at ${pt(x1, y1)}. What are the coordinates of B?`,
+    endPrompt,
     "M is halfway, so B is as far past M as M is past A. Find the step from A to M, then take that same step again from M.",
     answer,
     [
@@ -260,7 +277,11 @@ function partitionProblem(): PracticeProblem {
   const fA = a / b;
   const wrongFrac = isWholeOrHalf(x1 + dx * fA) && isWholeOrHalf(y1 + dy * fA) ? pt(x1 + dx * fA, y1 + dy * fA) : null;
   return mcCard(
-    `Point P is on segment AB, from A${pt(x1, y1)} to B${pt(x1 + dx, y1 + dy)}, so that AP : PB = ${a} : ${b}. What are the coordinates of P?`,
+    randInt(0, 2) === 0
+      ? `Point P is on segment AB, from A${pt(x1, y1)} to B${pt(x1 + dx, y1 + dy)}, so that AP : PB = ${a} : ${b} (AP is ${a} ${a === 1 ? "part" : "parts"} and PB is ${b} ${b === 1 ? "part" : "parts"}). What are the coordinates of P?`
+      : randInt(0, 1) === 0
+        ? `A trail runs straight from a trailhead at A${pt(x1, y1)} to a lookout at B${pt(x1 + dx, y1 + dy)}. A water station P is on the trail so that AP : PB = ${a} : ${b} (AP is ${a} ${a === 1 ? "part" : "parts"} and PB is ${b} ${b === 1 ? "part" : "parts"}). Where is P?`
+        : `A cable runs straight from a pole at A${pt(x1, y1)} to a pole at B${pt(x1 + dx, y1 + dy)} on a map. A sensor P sits on it so that AP : PB = ${a} : ${b} (AP is ${a} ${a === 1 ? "part" : "parts"} and PB is ${b} ${b === 1 ? "part" : "parts"}). What are the coordinates of P?`,
     `The ratio ${a} : ${b} splits AB into ${n} equal parts. P is ${a} of those parts from A, so move ${a}/${n} of the way from A toward B.`,
     answer,
     [
@@ -294,7 +315,10 @@ function perimeterProblem(): PracticeProblem {
     return {
       id: "",
       type: "numeric",
-      prompt: `Find the perimeter of triangle ABC with A${pt(x, y)}, B${pt(B[0], B[1])} and C${pt(C[0], C[1])}.`,
+      prompt:
+        randInt(0, 2) === 0
+          ? `Find the perimeter (the distance around) of triangle ABC with A${pt(x, y)}, B${pt(B[0], B[1])} and C${pt(C[0], C[1])}.`
+          : `A triangular garden has corners at A${pt(x, y)}, B${pt(B[0], B[1])} and C${pt(C[0], C[1])} on a map where each unit is 1 meter. How many meters of fence go around it?`,
       hint: "Perimeter is the sum of the side lengths. A level or vertical side is a simple difference; a slanted side needs the distance formula.",
       answer,
       traps: trapsFor(answer, [
@@ -320,7 +344,10 @@ function perimeterProblem(): PracticeProblem {
   return {
     id: "",
     type: "numeric",
-    prompt: `Find the perimeter of quadrilateral ABCD with A${pt(x, y)}, B${pt(B[0], B[1])}, C${pt(C[0], C[1])} and D${pt(D[0], D[1])}.`,
+    prompt:
+      randInt(0, 2) === 0
+        ? `Find the perimeter (the distance around) of quadrilateral ABCD with A${pt(x, y)}, B${pt(B[0], B[1])}, C${pt(C[0], C[1])} and D${pt(D[0], D[1])}.`
+        : `A field shaped like a parallelogram has corners at A${pt(x, y)}, B${pt(B[0], B[1])}, C${pt(C[0], C[1])} and D${pt(D[0], D[1])} on a map where each unit is 1 meter. How many meters is the walk around its edge?`,
     hint: "Find all four side lengths and add them. Level sides are a simple difference; slanted sides need the distance formula.",
     answer,
     traps: trapsFor(answer, [
@@ -406,7 +433,9 @@ function slopeChoiceProblem(): PracticeProblem {
     `the slope is ${answer}`,
   ];
   return mcCard(
-    `What is the slope of a line ${parallel ? "parallel" : "perpendicular"} to ${line.text}?`,
+    randInt(0, 2) === 0
+      ? `What is the slope of a line ${parallel ? "parallel" : "perpendicular"} to ${line.text}? (${parallel ? "Parallel lines never meet." : "Perpendicular lines cross at a right angle."})`
+      : `A road on a map is ${line.text}. A new road ${parallel ? "must never meet it (it is parallel to it)" : "must cross it at a right angle (it is perpendicular to it)"}. What slope should the new road have?`,
     parallel ? "Find the slope of the given line first. Parallel lines never meet, so they rise at the same rate." : "Find the slope of the given line first. A perpendicular slope is its opposite reciprocal: flip the fraction and change the sign.",
     answer,
     parallel
@@ -441,7 +470,7 @@ function perpSlopeNumeric(): PracticeProblem {
   return {
     id: "",
     type: "numeric",
-    prompt: `Line k passes through ${pt(x1, y1)} and ${pt(x2, y2)}. What is the slope of a line perpendicular to k? Write a fraction if it is not a whole number.`,
+    prompt: `A straight road on a town map passes through ${pt(x1, y1)} and ${pt(x2, y2)}. A new road must cross it at a right angle. What slope should the new road have? Write a fraction if it is not a whole number.`,
     hint: "Find the slope of k as rise over run. Then take its opposite reciprocal: flip it and change the sign.",
     answer,
     traps: trapsFor(answer, [
@@ -473,7 +502,9 @@ function parallelThroughPoint(): PracticeProblem {
   ];
   const perp = m === 1 || m === -1 ? -m : null;
   return mcCard(
-    `Which line passes through ${pt(x0, y0)} and is parallel to ${given}?`,
+    randInt(0, 2) === 0
+      ? `Which line passes through ${pt(x0, y0)} and is parallel to ${given}? (Parallel lines never meet.)`
+      : `A road on a map is the line ${given}. A bike path never meets it (it is parallel) and passes through the park at ${pt(x0, y0)}. Which line is the bike path?`,
     "A parallel line keeps the same slope. Put the point into y = mx + b with that slope to find b.",
     answer,
     [
@@ -510,7 +541,9 @@ function perpendicularThroughPoint(): PracticeProblem {
     answer,
   ];
   return mcCard(
-    `Which line passes through ${pt(x0, y0)} and is perpendicular to ${given}?`,
+    randInt(0, 2) === 0
+      ? `Which line passes through ${pt(x0, y0)} and is perpendicular to ${given}? (Perpendicular lines cross at a right angle.)`
+      : `A road on a map is the line ${given}. A new street crosses it at a right angle (it is perpendicular) and passes through the school at ${pt(x0, y0)}. Which line is the street?`,
     "Find the given line's slope, then flip it and change its sign. Put the point into y = mx + b with the new slope to find b.",
     answer,
     [
@@ -558,7 +591,9 @@ function classifyPair(): PracticeProblem {
         : "the slopes are not equal and their product is not -1, so the lines are neither";
   const steps = [`${l1} has slope ${m1}`, slopeStep(f, s2), compare];
   return labelCard(
-    `Are the lines ${l1} and ${f.text} parallel, perpendicular, or neither?`,
+    randInt(0, 2) === 0
+      ? `Are the lines ${l1} and ${f.text} parallel (never meet), perpendicular (cross at a right angle), or neither?`
+      : `Two roads on a map are the lines ${l1} and ${f.text}. Do they never meet (parallel), cross at a right angle (perpendicular), or neither?`,
     "Find both slopes. Equal slopes mean parallel. Slopes that multiply to -1 (opposite reciprocals) mean perpendicular.",
     answer,
     PAIR_LABELS,
@@ -613,7 +648,9 @@ function quadProblem(): PracticeProblem {
     steps = [...sides, "both pairs of opposite sides are parallel, so ABCD is a parallelogram", corner];
   }
   return labelCard(
-    `Quadrilateral ABCD has vertices A${pt(...A)}, B${pt(...B)}, C${pt(...C)} and D${pt(...D)}. Use slopes to decide which name fits best.`,
+    randInt(0, 2) === 0
+      ? `Quadrilateral ABCD has vertices A${pt(...A)}, B${pt(...B)}, C${pt(...C)} and D${pt(...D)}. Use slopes to decide which name fits best.`
+      : `A plot of land has corners A${pt(...A)}, B${pt(...B)}, C${pt(...C)} and D${pt(...D)} on a map. Use the slopes of its sides to decide what shape the plot is.`,
     "Find the slopes of all four sides. Both pairs of opposite sides parallel means a parallelogram. If neighboring sides are also perpendicular, it is a rectangle.",
     answer,
     QUAD_LABELS,
@@ -665,7 +702,9 @@ function readCenter(): PracticeProblem {
     `center ${answer}`,
   ];
   return mcCard(
-    `What is the center of the circle ${circleEq(h, k, r * r)}?`,
+    randInt(0, 1) === 0
+      ? `What is the center of the circle ${circleEq(h, k, r * r)}?`
+      : `A sprinkler's watering circle on a lawn map is ${circleEq(h, k, r * r)}. Where is the sprinkler (the center of the circle)?`,
     "In (x − h)² + (y − k)² = r², the center is (h, k). The numbers in the brackets show up with the opposite sign.",
     answer,
     [
@@ -687,7 +726,10 @@ function readRadius(): PracticeProblem {
   return {
     id: "",
     type: "numeric",
-    prompt: `What is the ${diameter ? "diameter" : "radius"} of the circle ${circleEq(h, k, r * r)}?`,
+    prompt:
+      randInt(0, 1) === 0
+        ? `What is the ${diameter ? "diameter" : "radius"} of the circle ${circleEq(h, k, r * r)}?`
+        : `A phone tower's range on a map is the circle ${circleEq(h, k, r * r)} (each unit is 1 kilometer). ${diameter ? "How wide is the range from edge to edge, in kilometers (the diameter)?" : "How far does the signal reach, in kilometers (the radius)?"}`,
     hint: diameter ? "The number on the right is r², the radius squared. Take its square root, then double it for the diameter." : "The number on the right is r², the radius squared. Take its square root.",
     answer,
     traps: trapsFor(answer, [
@@ -711,7 +753,9 @@ function writeFromRadius(): PracticeProblem {
     answer,
   ];
   return mcCard(
-    `Which is an equation of the circle with center ${pt(h, k)} and radius ${r}?`,
+    randInt(0, 2) === 0
+      ? `Which is an equation of the circle with center ${pt(h, k)} and radius ${r}?`
+      : `A sprinkler at ${pt(h, k)} on a lawn map waters everything within ${r} feet (each unit is 1 foot). Which equation gives the edge of the watered circle?`,
     "Use (x − h)² + (y − k)² = r². Subtract each center coordinate inside its bracket, and square the radius.",
     answer,
     [
@@ -743,7 +787,9 @@ function writeFromPoint(): PracticeProblem {
   ];
   const r = Math.sqrt(rr);
   return mcCard(
-    `A circle has center ${pt(h, k)} and passes through ${pt(px, py)}. Which is its equation?`,
+    randInt(0, 2) === 0
+      ? `A circle has center ${pt(h, k)} and passes through ${pt(px, py)}. Which is its equation?`
+      : `A phone tower stands at ${pt(h, k)} on a map. Its signal reaches exactly as far as a house at ${pt(px, py)}. Which equation gives the edge of the tower's range?`,
     "The radius is the distance from the center to the point. You need r², so square the two changes and add them; no square root needed.",
     answer,
     [
@@ -785,7 +831,9 @@ function completeSquareChoice(): PracticeProblem {
   const answer = `center ${pt(h, k)}, radius ${r}`;
   const sR = g.R > 0 && Number.isInteger(Math.sqrt(g.R)) ? Math.sqrt(g.R) : null;
   return mcCard(
-    `Complete the square to find the center and radius of the circle ${g.eq}.`,
+    randInt(0, 2) === 0
+      ? `Complete the square to find the center and radius of the circle ${g.eq}.`
+      : `A radar's range on a map is the circle ${g.eq}. Complete the square to find where the radar is (the center) and how far it reaches (the radius).`,
     "Group the x terms and the y terms. Add (half the x-coefficient)² and (half the y-coefficient)² to both sides, then read (x − h)² + (y − k)² = r².",
     answer,
     [
@@ -807,7 +855,10 @@ function completeSquareRadius(): PracticeProblem {
   return {
     id: "",
     type: "numeric",
-    prompt: `What is the radius of the circle ${g.eq}?`,
+    prompt:
+      randInt(0, 2) === 0
+        ? `What is the radius of the circle ${g.eq}?`
+        : `A radio tower's range on a map is the circle ${g.eq} (each unit is 1 kilometer). How far does the signal reach, in kilometers (the radius)?`,
     hint: "Complete the square for x and for y, adding the same amounts to the right side. The right side is then r².",
     answer: r,
     traps: trapsFor(r, [
@@ -828,7 +879,7 @@ function pointPlace(): PracticeProblem {
   do {
     dx = randInt(-6, 6);
     dy = randInt(-6, 6);
-  } while (dx * dx + dy * dy < 5);
+  } while (dx * dx + dy * dy < 5 || dx === 0 || dy === 0);
   const d2 = dx * dx + dy * dy;
   const want = randInt(0, 2);
   const rr = want === 1 ? d2 : want === 0 ? d2 + randInt(1, 10) : d2 - randInt(1, 4);
@@ -841,7 +892,9 @@ function pointPlace(): PracticeProblem {
     `compare with r² = ${rr}: ${d2} ${want === 1 ? "=" : want === 0 ? "<" : ">"} ${rr}, so the point is ${want === 1 ? "on the circle" : want === 0 ? "inside" : "outside"}`,
   ];
   return labelCard(
-    `Is the point ${pt(px, py)} inside, on, or outside the circle ${circleEq(h, k, rr)}?`,
+    randInt(0, 2) === 0
+      ? `Is the point ${pt(px, py)} inside, on, or outside the circle ${circleEq(h, k, rr)}?`
+      : `A phone tower's range on a map is the circle ${circleEq(h, k, rr)}. A house is at ${pt(px, py)}. Is the house inside the circle (it gets signal), on the circle, or outside the circle?`,
     "The left side is the squared distance from the center. Put the point in and compare with r²: smaller is inside, equal is on, bigger is outside.",
     answer,
     PLACE_LABELS,

@@ -10,7 +10,7 @@ export const extras: CourseExtras = {
         plan: "We dilate A(-2, 5) from center C(2, 1) with scale factor 1/2. The plan: find the move from C to A, cut it in half, and make that shorter move from C.",
         card: {
           type: "multiple-choice",
-          prompt: "Point A(-2, 5) is dilated using center C(2, 1) and scale factor 1/2. What are the coordinates of the image A′?",
+          prompt: "Point A(-2, 5) is dilated from center C(2, 1) with scale factor 1/2, so every distance from C is multiplied by 1/2. What are the coordinates of the image A′ (the new point)?",
           answer: "(0, 3)",
           choices: ["(-1, 2.5)", "(0, 3)", "(-2, 2)", "(-4, 7)"],
         },
@@ -25,7 +25,7 @@ export const extras: CourseExtras = {
       {
         kind: "The scale factor from a point and its image",
         plan: "We know the center M(-1, 2), the point Q(1, 5) and its image Q′(7, 14). The plan: compare how far Q′ and Q are from M, one coordinate at a time.",
-        card: { type: "numeric", prompt: "A dilation with center M(-1, 2) takes Q(1, 5) to Q′(7, 14). What is the scale factor? If it is not a whole number, write it as a decimal.", answer: 4 },
+        card: { type: "numeric", prompt: "A dilation from center M(-1, 2) multiplies every distance from M by the scale factor. It takes Q(1, 5) to Q′(7, 14). What is the scale factor? If it is not a whole number, write it as a decimal.", answer: 4 },
         steps: [
           { work: "from M to Q: x changes by 2, y changes by 3", why: "Distances in a dilation are measured from the center, so we start every move at M." },
           { work: "from M to Q′: x changes by 8, y changes by 12", why: "The image lies on the same ray from M, so its move has the same direction and a different size." },
@@ -38,7 +38,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding the center",
         plan: "We know R(3, -1), its image R′(5, -4) and the scale factor 2, and we want the center. The plan: use the fact that the move from R to R′ is (2 − 1) times the move from the center to R.",
-        card: { type: "multiple-choice", prompt: "A dilation with scale factor 2 takes R(3, -1) to R′(5, -4). What are the coordinates of the center of the dilation?", answer: "(1, 2)", choices: ["(1, 2)", "(4, -2.5)", "(0, 0)", "(2, -3)"] },
+        card: { type: "multiple-choice", prompt: "A dilation multiplies every distance from its center by the scale factor 2. It takes R(3, -1) to R′(5, -4). What are the coordinates of the center of the dilation?", answer: "(1, 2)", choices: ["(1, 2)", "(4, -2.5)", "(0, 0)", "(2, -3)"] },
         steps: [
           { work: "R to R′: x changes by 2, y changes by -3", why: "This move is the extra distance the dilation added, since R′ is farther from the center than R." },
           { work: "R′ is 2 times as far from the center as R, so this change is 2 − 1 = 1 times the change from the center to R", why: "Going from the center to R′ is 2 moves of the same kind; one of them reaches R, so one more move goes from R to R′." },
@@ -51,7 +51,7 @@ export const extras: CourseExtras = {
       {
         kind: "The length of a dilated segment",
         plan: "A 12 cm segment is dilated with scale factor 3/4. The plan: a dilation multiplies every length by the scale factor, so multiply 12 by 3/4.",
-        card: { type: "numeric", prompt: "Segment JK is 12 cm long. A dilation with scale factor 3/4 and a center that is not on line JK takes it to J′K′. How long is J′K′, in cm?", answer: 9 },
+        card: { type: "numeric", prompt: "Segment JK on a drawing is 12 cm long. The drawing is dilated (stretched or shrunk from a center point) with scale factor 3/4, and the center is not on line JK. How long is the image J′K′, in cm?", answer: 9 },
         steps: [
           { work: "a dilation multiplies every length by the scale factor 3/4", why: "Every point moves to 3/4 of its distance from the center, and that shrinks every segment by the same factor." },
           { work: "J′K′ = 12 × 3/4 = 9", why: "12 ÷ 4 = 3 and 3 × 3 = 9. A scale factor under 1 makes the image shorter." },
@@ -64,7 +64,7 @@ export const extras: CourseExtras = {
         plan: "Segment ST is dilated by 5 from a center that sits on line ST. The plan: decide where the image lands from where the center is, and decide its length from the scale factor.",
         card: {
           type: "multiple-choice",
-          prompt: "Segment ST is dilated with scale factor 5. The center of the dilation lies on line ST. Which statement about the image S′T′ is true?",
+          prompt: "Segment ST is dilated (stretched or shrunk from a center point) with scale factor 5. The center lies on line ST. Which statement about the image S′T′ is true?",
           answer: "S′T′ lies on line ST and is 5 times as long as ST",
           choices: ["S′T′ lies on line ST and is 5 times as long as ST", "S′T′ is on a new line parallel to ST and is 5 times as long as ST", "S′T′ is perpendicular to ST and is 5 times as long as ST", "S′T′ is parallel to ST and is the same length as ST"],
         },
@@ -79,7 +79,7 @@ export const extras: CourseExtras = {
       {
         kind: "How far a point moves",
         plan: "B is 7 units from the center H, and the scale factor is 3. The plan: find how far B′ is from H, then subtract because B and B′ are on the same ray.",
-        card: { type: "numeric", prompt: "Point H is the center of a dilation with scale factor 3. Point B is 7 units from H, and B′ is the image of B. How far is B′ from B?", answer: 14 },
+        card: { type: "numeric", prompt: "Point H is the center of a dilation, which multiplies every distance from H by the scale factor 3. Point B is 7 units from H, and B′ is its image. How far is B′ from B?", answer: 14 },
         steps: [
           { work: "B′ is on ray HB, 3 times as far from H: HB′ = 7 × 3 = 21", why: "A dilation multiplies every distance from the center by the scale factor and keeps the direction." },
           { work: "B and B′ are on the same side of H, so BB′ = 21 − 7 = 14", why: "Both points are on one ray from H, so the gap between them is the difference of their distances." },
@@ -92,7 +92,7 @@ export const extras: CourseExtras = {
       {
         kind: "A missing side",
         plan: "Triangle PQR is similar to triangle XYZ, and we know PQ, QR and XY. The plan: match sides by letters, find the scale factor from PQ to XY, and use it on QR.",
-        card: { type: "numeric", prompt: "Triangle PQR is similar to triangle XYZ, with P matching X, Q matching Y and R matching Z. PQ = 8, QR = 10 and XY = 12. Find YZ.", answer: 15 },
+        card: { type: "numeric", prompt: "Sail PQR and model XYZ are similar (same shape, different size), with corners P, Q, R matching X, Y, Z. Lengths are in cm. PQ = 8, QR = 10 and XY = 12. Find YZ.", answer: 15 },
         steps: [
           { work: "PQ matches XY and QR matches YZ, by the order of the letters", why: "The matching tells us which corners go together, so the side between two corners goes with the side between their partners." },
           { work: "scale factor from triangle PQR to triangle XYZ: XY ÷ PQ = 12 ÷ 8 = 1.5", why: "Similar triangles use one scale factor for every pair of sides, and the pair PQ and XY gives it." },
@@ -104,7 +104,7 @@ export const extras: CourseExtras = {
       {
         kind: "Two angles each",
         plan: "Each triangle shows two of its angles. The plan: find each third angle, list all three for both triangles, and compare.",
-        card: { type: "multiple-choice", prompt: "In triangle JKL, angle J = 55° and angle K = 80°. In triangle MNP, angle M = 55° and angle P = 35°. Are the two triangles similar?", answer: "No, they are not similar", choices: SIM_CHOICES },
+        card: { type: "multiple-choice", prompt: "A flag is cut as triangle JKL, with angle J = 55° and angle K = 80°. A second flag is triangle MNP, with angle M = 55° and angle P = 35°. Are the flags similar (same shape, different size)?", answer: "No, they are not similar", choices: SIM_CHOICES },
         steps: [
           { work: "third angle of triangle JKL: 180 − 55 − 80 = 45°", why: "The three angles of any triangle add to 180°, so the missing one is what is left." },
           { work: "third angle of triangle MNP: 180 − 55 − 35 = 90°", why: "The same rule gives the third angle of the second triangle." },
@@ -117,7 +117,7 @@ export const extras: CourseExtras = {
       {
         kind: "Three sides each (SSS)",
         plan: "We know all three sides of both triangles. The plan: sort each list, divide matching sides, and see whether every ratio is the same.",
-        card: { type: "multiple-choice", prompt: "Triangle ABC has sides 6, 8 and 10. Triangle DEF has sides 15, 9 and 12. Are the two triangles similar?", answer: "Yes, by SSS similarity", choices: SIM_CHOICES },
+        card: { type: "multiple-choice", prompt: "Sail ABC has sides 6, 8 and 10 cm. Sail DEF has sides 15, 9 and 12 cm. Are the sails similar (same shape, different size)?", answer: "Yes, by SSS similarity", choices: SIM_CHOICES },
         steps: [
           { work: "list each triangle's sides from shortest to longest: 6, 8, 10 and 9, 12, 15", why: "In similar triangles the shortest side matches the shortest and the longest matches the longest." },
           { work: "divide matching sides: 9 ÷ 6 = 1.5, 12 ÷ 8 = 1.5, 15 ÷ 10 = 1.5", why: "SSS similarity asks whether one scale factor turns every side of one triangle into its partner." },
@@ -129,7 +129,7 @@ export const extras: CourseExtras = {
       {
         kind: "Two sides and the angle between (SAS)",
         plan: "Each triangle gives two sides and the angle between them. The plan: compare the two angles, then check that both pairs of sides have the same ratio.",
-        card: { type: "multiple-choice", prompt: "In triangle RST, RS = 4, RT = 10 and angle R = 50°. In triangle UVW, UV = 6, UW = 15 and angle U = 50°. Are the two triangles similar?", answer: "Yes, by SAS similarity", choices: SIM_CHOICES },
+        card: { type: "multiple-choice", prompt: "Sail RST (lengths in cm) has RS = 4, RT = 10 and angle R = 50°. Sail UVW has UV = 6, UW = 15 and angle U = 50°. Are the sails similar (same shape, different size)?", answer: "Yes, by SAS similarity", choices: SIM_CHOICES },
         steps: [
           { work: "the angles between the given sides: angle R = 50° and angle U = 50°, equal", why: "SAS needs the angle that sits between the two given sides to be the same in both triangles." },
           { work: "ratios of the sides around them: UV ÷ RS = 6 ÷ 4 = 1.5 and UW ÷ RT = 15 ÷ 10 = 1.5", why: "The sides that form the equal angle must grow by one shared scale factor." },
@@ -141,7 +141,7 @@ export const extras: CourseExtras = {
       {
         kind: "A segment parallel to one side",
         plan: "QR is parallel to MN and cuts off a small triangle LQR at the top. The plan: the small triangle is similar to triangle LMN, so compare LQ with the whole side LM.",
-        card: { type: "numeric", prompt: "In triangle LMN, point Q is on side LM and point R is on side LN, and segment QR is parallel to side MN. LQ = 4, QM = 6 and MN = 15. Find QR.", answer: 6 },
+        card: { type: "numeric", prompt: "A roof frame is triangle LMN. A crossbeam QR joins point Q on side LM to point R on side LN, parallel to the base MN. Lengths are in feet. LQ = 4, QM = 6 and MN = 15. Find QR.", answer: 6 },
         steps: [
           { work: "QR ∥ MN, so triangle LQR is similar to triangle LMN: they share angle L, and the corresponding angles at Q and M are equal", why: "Parallel lines cut by a transversal make equal corresponding angles, and two equal angles give AA similarity." },
           { work: "LM = 4 + 6 = 10", why: "QR matches MN, and LQ matches the whole side LM, so we need all of LM, not only the piece QM." },
@@ -153,7 +153,7 @@ export const extras: CourseExtras = {
       {
         kind: "The altitude to the hypotenuse",
         plan: "The altitude from the right angle splits the hypotenuse into pieces 2 and 8. The plan: the two small triangles are similar, which makes the altitude squared equal to the two pieces multiplied.",
-        card: { type: "numeric", prompt: "Triangle ABC has a right angle at C. The altitude from C meets the hypotenuse AB at point D. AD = 2 and DB = 8. How long is the altitude CD?", answer: 4 },
+        card: { type: "numeric", prompt: "Triangle ABC has a right angle at C. A line from C meets the hypotenuse AB (the side across from C) at a right angle, at point D. AD = 2 and DB = 8. How long is the line CD (the altitude)?", answer: 4 },
         steps: [
           { work: "the altitude splits triangle ABC into two smaller triangles that are similar to each other", why: "Each small triangle has a right angle at D and shares one acute angle with the big triangle, so all three are similar." },
           { work: "so AD ÷ CD = CD ÷ DB, which means CD² = AD × DB", why: "In the two small triangles, AD and CD are matching short and long legs, as are CD and DB. Cross multiplying gives the product." },
@@ -166,7 +166,7 @@ export const extras: CourseExtras = {
       {
         kind: "Perimeters of similar triangles",
         plan: "We know one pair of matching sides and the perimeter of the first triangle. The plan: a perimeter is a length, so it grows by the same scale factor as the sides.",
-        card: { type: "numeric", prompt: "Triangle GHJ is similar to triangle KLM, with G matching K, H matching L and J matching M. GH = 6 and KL = 9. The perimeter of triangle GHJ is 20. What is the perimeter of triangle KLM?", answer: 30 },
+        card: { type: "numeric", prompt: "Sail GHJ and model KLM are similar (same shape, different size), with corners G, H, J matching K, L, M. GH = 6 cm and KL = 9 cm. The perimeter (distance around) of sail GHJ is 20 cm. Find the model's perimeter, in cm.", answer: 30 },
         steps: [
           { work: "GH matches KL, so the scale factor from triangle GHJ to triangle KLM is 9 ÷ 6 = 1.5", why: "One pair of matching sides is enough to find the scale factor for the whole triangle." },
           { work: "a perimeter is a sum of lengths, so it is multiplied by the same scale factor", why: "Each of the three sides is multiplied by 1.5, so their total is multiplied by 1.5 too." },
@@ -191,10 +191,10 @@ export const extras: CourseExtras = {
     "geo-scale-area-volume": [
       {
         kind: "A new area",
-        plan: "A hexagon of area 45 is dilated by 2/3. The plan: area multiplies two lengths, so it changes by the scale factor squared.",
-        card: { type: "numeric", prompt: "A hexagon has an area of 45 square inches. It is dilated by a scale factor of 2/3. What is the area of the image, in square inches?", answer: 20 },
+        plan: "A floor plan of area 45 is copied with scale factor 2/3. The plan: area multiplies two lengths, so it changes by the scale factor squared.",
+        card: { type: "numeric", prompt: "A floor plan covers 45 square inches. A copy is made with scale factor 2/3 (every length is multiplied by 2/3). How much area does the copy cover, in square inches?", answer: 20 },
         steps: [
-          { work: "every length is multiplied by the scale factor, and area multiplies two lengths, so area is multiplied by the scale factor squared", why: "Think of the hexagon cut into tiny squares: each square's width and height both shrink by 2/3." },
+          { work: "every length is multiplied by the scale factor, and area multiplies two lengths, so area is multiplied by the scale factor squared", why: "Think of the floor plan cut into tiny squares: each square's width and height both shrink by 2/3." },
           { work: "(2/3)² = 2/3 × 2/3 = 4/9", why: "Squaring a fraction squares its top and its bottom." },
           { work: "new area = 45 × 4/9 = 20", why: "45 ÷ 9 = 5 and 5 × 4 = 20. A scale factor under 1 makes the area smaller." },
         ],
@@ -203,8 +203,8 @@ export const extras: CourseExtras = {
       },
       {
         kind: "A new volume",
-        plan: "Every length of a cone of volume 12 is tripled. The plan: volume multiplies three lengths, so it changes by the scale factor cubed.",
-        card: { type: "numeric", prompt: "A cone has a volume of 12 cubic cm. Every length of it is multiplied by 3. What is the volume of the new cone, in cubic cm?", answer: 324 },
+        plan: "Every length of a water tank that holds 12 is tripled. The plan: volume multiplies three lengths, so it changes by the scale factor cubed.",
+        card: { type: "numeric", prompt: "A water tank holds 12 cubic cm. A copy is built with scale factor 3 (every length is multiplied by 3). How much does the copy hold, in cubic cm?", answer: 324 },
         steps: [
           { work: "volume multiplies three lengths, and each is multiplied by the scale factor, so volume is multiplied by the scale factor cubed", why: "The radius, the other width across and the height all triple, and each one multiplies the volume by 3." },
           { work: "(3)³ = 3 × 3 × 3 = 27", why: "Cubing means using the factor three times, once for each length." },
@@ -215,20 +215,20 @@ export const extras: CourseExtras = {
       },
       {
         kind: "The scale factor from two areas",
-        plan: "Two similar kites have areas 8 and 50. The plan: divide the areas to get the scale factor squared, then take the square root.",
-        card: { type: "numeric", prompt: "Two similar kites have areas of 8 and 50 square cm. What is the scale factor from the smaller to the larger? If it is not a whole number, write it as a decimal.", answer: 2.5 },
+        plan: "Two posters of the same shape have areas 8 and 50. The plan: divide the areas to get the scale factor squared, then take the square root.",
+        card: { type: "numeric", prompt: "Two posters have the same shape and cover 8 and 50 square cm. What scale factor (the number every length is multiplied by) takes the smaller to the larger? If it is not a whole number, write it as a decimal.", answer: 2.5 },
         steps: [
           { work: "area ratio: 50 ÷ 8 = 6.25", why: "From the smaller to the larger means the larger area divided by the smaller." },
           { work: "areas grow by the scale factor squared, so (scale factor)² = 6.25", why: "Area uses two lengths, so the area ratio is the length ratio used twice." },
           { work: "scale factor = √6.25 = 2.5", why: "A square root undoes squaring, and 2.5 × 2.5 = 6.25." },
         ],
         answer: "2.5",
-        check: "Scale the smaller kite's area: 8 × 2.5² = 8 × 6.25 = 50, the larger area.",
+        check: "Scale the smaller poster's area: 8 × 2.5² = 8 × 6.25 = 50, the larger area.",
       },
       {
         kind: "The scale factor from two volumes",
-        plan: "Two similar spheres have volumes 16 and 54. The plan: divide the volumes to get the scale factor cubed, then take the cube root.",
-        card: { type: "numeric", prompt: "Two similar spheres have volumes of 16 and 54 cubic inches. What is the scale factor from the smaller to the larger? If it is not a whole number, write it as a decimal.", answer: 1.5 },
+        plan: "Two fish tanks of the same shape hold 16 and 54. The plan: divide the volumes to get the scale factor cubed, then take the cube root.",
+        card: { type: "numeric", prompt: "Two fish tanks have the same shape and hold 16 and 54 cubic inches. What scale factor (the number every length is multiplied by) takes the smaller to the larger? If it is not a whole number, write it as a decimal.", answer: 1.5 },
         steps: [
           { work: "volume ratio: 54 ÷ 16 = 3.375", why: "From the smaller to the larger means the larger volume divided by the smaller." },
           { work: "volumes grow by the scale factor cubed, so (scale factor)³ = 3.375", why: "Volume uses three lengths, so the volume ratio is the length ratio used three times." },
@@ -240,10 +240,10 @@ export const extras: CourseExtras = {
       {
         kind: "Surface area from two volumes",
         plan: "We know the volumes of two similar cones and the smaller one's surface area. The plan: get the scale factor from the volumes, then square it for the surface area.",
-        card: { type: "numeric", prompt: "Two similar cones have volumes of 8 and 64 cubic cm. The smaller one has a surface area of 30 square cm. What is the surface area of the larger one, in square cm?", answer: 120 },
+        card: { type: "numeric", prompt: "Two flower pots have the same shape and hold 8 and 64 cubic cm. The smaller needs 30 square cm of paint to cover its outside. How many square cm of paint does the larger need?", answer: 120 },
         steps: [
           { work: "volume ratio: 64 ÷ 8 = 8", why: "The volume ratio is the scale factor cubed, so it is where we start." },
-          { work: "(scale factor)³ = 8, so the scale factor is 2", why: "2 × 2 × 2 = 8, so every length of the larger cone is twice as long." },
+          { work: "(scale factor)³ = 8, so the scale factor is 2", why: "2 × 2 × 2 = 8, so every length of the larger flower pot is twice as long." },
           { work: "surface area grows by (2)² = 4", why: "Surface area is an area, so it uses the scale factor twice, not three times." },
           { work: "larger surface area = 30 × 4 = 120", why: "Multiply the smaller surface area by the area factor." },
         ],
@@ -252,8 +252,8 @@ export const extras: CourseExtras = {
       },
       {
         kind: "A side length from two areas",
-        plan: "Two similar pentagons have areas 12 and 108, and the smaller has a side of 5. The plan: find the scale factor from the areas, then multiply the side by it.",
-        card: { type: "numeric", prompt: "Two similar pentagons have areas of 12 and 108 square inches. One side of the smaller is 5 inches long. How long is the matching side of the larger, in inches?", answer: 15 },
+        plan: "Two banners of the same shape have areas 12 and 108, and the smaller has a side of 5. The plan: find the scale factor from the areas, then multiply the side by it.",
+        card: { type: "numeric", prompt: "Two banners have the same shape and cover 12 and 108 square inches. One side of the smaller is 5 inches long. How long is the matching side of the larger, in inches?", answer: 15 },
         steps: [
           { work: "area ratio: 108 ÷ 12 = 9", why: "The area ratio is the scale factor squared, so it leads to the scale factor." },
           { work: "scale factor = √9 = 3", why: "A square root undoes the squaring, since 3 × 3 = 9." },
@@ -264,8 +264,8 @@ export const extras: CourseExtras = {
       },
       {
         kind: "How many times as large",
-        plan: "Every length of a pyramid is multiplied by 10, and we want the change in surface area. The plan: count how many lengths an area uses.",
-        card: { type: "multiple-choice", prompt: "Every length of a square pyramid is multiplied by 10. The new surface area is how many times the old surface area?", answer: "100 times", choices: ["100 times", "1000 times", "10 times", "20 times"] },
+        plan: "Every length of a storage box is multiplied by 10, and we want the change in surface area. The plan: count how many lengths an area uses.",
+        card: { type: "multiple-choice", prompt: "A storage box is rebuilt with every length multiplied by 10. The new surface area is how many times the old surface area? (Surface area is the area of the whole outside.)", answer: "100 times", choices: ["100 times", "1000 times", "10 times", "20 times"] },
         steps: [
           { work: "the surface area uses two lengths, so the scale factor 10 is used twice", why: "Every face is a flat shape, and a flat shape's area multiplies a width by a height." },
           { work: "10 × 10 = 100, so the new surface area is 100 times the old", why: "Using the factor twice means multiplying 10 by itself." },

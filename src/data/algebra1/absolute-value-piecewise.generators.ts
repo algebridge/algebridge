@@ -56,111 +56,132 @@ export const generators: Record<string, SkillGenerator> = {
   "absolute-value": (seeds) =>
     fillToCount("absolute-value", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 6;
+      const who = pick(NAMES);
       if (kind === 0) {
-        const h = nonZero(-6, 6);
-        const a = randInt(2, 9);
+        // A house that is a set distance from a place on a straight road.
+        const place = pick(["library", "bus stop", "school", "gas station", "post office"]);
+        const c = randInt(4, 14);
+        const a = randInt(2, Math.min(c - 1, 9));
         const larger = randInt(0, 1) === 0;
+        const want = larger ? c + a : c - a;
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve |${shift("x", h)}| = ${a}. What is the ${larger ? "larger" : "smaller"} solution?`,
-          hint: `Split it: ${shift("x", h)} = ${a} or ${shift("x", h)} = ${-a}.`,
-          answer: larger ? h + a : h - a,
-          traps: trapsFor(larger ? h + a : h - a, [
-            trap(larger ? h - a : h + a, `That is the other solution. Split it into two equations and pick the ${larger ? "larger" : "smaller"} result.`, 2),
-            trap(a, `${a} is the right side. Solve ${shift("x", h)} = ${a} and ${shift("x", h)} = ${-a} for x.`, 0),
-            trap(h, `${h} is the number that makes the inside 0, not a solution.`, 0),
-            trap(-h + (larger ? a : -a), "The number inside the bracket moves across with its sign changed.", larger ? 0 : 1),
-          ]),
-          explanation: `${shift("x", h)} = ${a} gives x = ${h + a} → ${shift("x", h)} = ${-a} gives x = ${h - a} → the ${larger ? "larger" : "smaller"} solution is ${larger ? h + a : h - a}`,
-        };
-      }
-      if (kind === 1 || kind === 2) {
-        // Get the absolute value alone first.
-        const k = randInt(2, 5);
-        const h = nonZero(-6, 6);
-        const A = randInt(2, 8);
-        const m = randInt(1, 9);
-        const flip = kind === 2;
-        const n = flip ? m - k * A : k * A - m;
-        const larger = randInt(0, 1) === 0;
-        const [x1, x2] = [-h + A, -h - A];
-        const want = larger ? x1 : x2;
-        const left = flip ? `-${k}|${shift("x", -h)}| + ${m}` : `${k}|${shift("x", -h)}| − ${m}`;
-        return {
-          id: "",
-          type: "numeric",
-          prompt: `Solve ${left} = ${n}. What is the ${larger ? "larger" : "smaller"} solution?`,
-          hint: flip
-            ? `Get the absolute value alone: subtract ${m}, then divide by -${k}. Then split it into two equations.`
-            : `Get the absolute value alone: add ${m}, then divide by ${k}. Then split it into two equations.`,
+          prompt: `The ${place} is at mile marker ${c} on a straight road. ${who}'s house is exactly ${a} miles from it. In symbols: |${shift("x", c)}| = ${a}. Which mile marker could the house be at? Give the ${larger ? "larger" : "smaller"} one.`,
+          hint: `The house is ${a} miles to one side of the ${place} or ${a} miles to the other side. Split it: ${shift("x", c)} = ${a} or ${shift("x", c)} = ${-a}.`,
           answer: want,
           traps: trapsFor(want, [
-            trap(larger ? x2 : x1, `That is the other solution. The question asks for the ${larger ? "larger" : "smaller"} one.`, 4),
-            trap(flip ? -h + (n - m) / k : -h + (n + m), `Divide by ${flip ? `-${k}` : k} to get the absolute value alone before splitting.`, 1),
-            trap(larger ? h + A : h - A, `${shift("x", -h)} = ±${A}: the ${Math.abs(h)} moves across with its sign changed.`, 3),
+            trap(larger ? c - a : c + a, `That is the mile marker on the other side. Split it into two equations and pick the ${larger ? "larger" : "smaller"} result.`, 2),
+            trap(a, `${a} is how far the house is from the ${place}, not its mile marker.`, 0),
+            trap(c, `${c} is where the ${place} is. The house is ${a} miles away from it.`, 0),
+            trap(larger ? a - c : -a - c, `The ${c} is subtracted on the left, so it is added on the right. Do not take it away.`, 1),
           ]),
-          explanation: `${flip ? `-${k}|${shift("x", -h)}| = ${n - m}` : `${k}|${shift("x", -h)}| = ${n + m}`} → |${shift("x", -h)}| = ${A} → ${shift("x", -h)} = ${A} or ${shift("x", -h)} = ${-A} → x = ${x1} or x = ${x2} → the ${larger ? "larger" : "smaller"} solution is ${want}`,
+          explanation: `${shift("x", c)} = ${a} gives x = ${c + a} → ${shift("x", c)} = ${-a} gives x = ${c - a} → the ${larger ? "larger" : "smaller"} mile marker is ${want}`,
+        };
+      }
+      if (kind === 1 || kind === 5) {
+        // A tow truck: the bill depends on the distance from the depot, either way.
+        const c = randInt(4, 14);
+        const k = randInt(2, 5);
+        if (kind === 1) {
+          const A = randInt(2, Math.min(c - 1, 8));
+          const m = randInt(5, 20);
+          const n = k * A + m;
+          const larger = randInt(0, 1) === 0;
+          const want = larger ? c + A : c - A;
+          return {
+            id: "",
+            type: "numeric",
+            prompt: `A tow truck depot is at mile marker ${c}. A tow costs $${m} plus $${k} per mile, either direction. The bill is $${n}. In symbols: ${k}|${shift("x", c)}| + ${m} = ${n}. At which mile marker was the car? Give the ${larger ? "larger" : "smaller"} one.`,
+            hint: `Get the absolute value alone: subtract ${m}, then divide by ${k}. Then split it into two equations.`,
+            answer: want,
+            traps: trapsFor(want, [
+              trap(larger ? c - A : c + A, `That is the mile marker on the other side of the depot. The question asks for the ${larger ? "larger" : "smaller"} one.`, 4),
+              trap(larger ? c + (n - m) : c - (n - m), `Divide by ${k} to get the absolute value alone before splitting.`, 1),
+              trap(A, `${A} is how many miles the car was from the depot, not its mile marker.`, 1),
+            ]),
+            explanation: `${k}|${shift("x", c)}| = ${n - m} → |${shift("x", c)}| = ${A} → ${shift("x", c)} = ${A} or ${shift("x", c)} = ${-A} → x = ${c + A} or x = ${c - A} → the ${larger ? "larger" : "smaller"} one is ${want}`,
+          };
+        }
+        // How many mile markers fit a bill.
+        const m = randInt(k + 1, 20);
+        const outcome = pick(["0", "1", "2"] as const);
+        const A = outcome === "0" ? -1 : outcome === "1" ? 0 : randInt(1, 6);
+        const n = k * A + m;
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: `A tow depot is at mile marker ${c}. A tow costs $${m} plus $${k} per mile, either direction. The bill is $${n}. In symbols: ${k}|${shift("x", c)}| + ${m} = ${n}. How many solutions does it have? (That is how many mile markers fit.)`,
+          hint: `Get the absolute value alone first: subtract ${m}, then divide by ${k}. Then look at the sign of what is left.`,
+          answer: outcome,
+          choices: mcChoices(outcome, ["0", "1", "2", "3"]),
+          traps: trapsFor(outcome, [
+            trap("3", "An absolute value equation has at most two solutions.", 2),
+            trap("2", outcome === "1" ? "A bill of just the fee means the car was at the depot: one place." : "A distance is never negative, so a bill below the fee is not possible.", 2),
+            trap("1", outcome === "2" ? "The car could be that far on either side of the depot: two places." : "A distance is never negative, so a bill below the fee is not possible.", 2),
+            trap("0", outcome === "1" ? `A bill of $${m} is only the fee, so the car was right at the depot: one place.` : "The car could be that far on either side of the depot: two places.", 2),
+          ]),
+          explanation: `${k}|${shift("x", c)}| = ${n - m} → |${shift("x", c)}| = ${A} → ${outcome === "0" ? "a distance is never negative: 0 places" : outcome === "1" ? "only at the depot itself: 1 place" : "one place on each side of the depot: 2 places"}`,
+        };
+      }
+      if (kind === 2) {
+        // A tent shaped like a roof: height falls with the distance from the middle.
+        const k = randInt(2, 3);
+        const A = randInt(2, 5);
+        const c = randInt(6, 15);
+        const n = randInt(2, 5);
+        const m = n + k * A;
+        const larger = randInt(0, 1) === 0;
+        const want = larger ? c + A : c - A;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `A tent's height is -${k}|${shift("x", c)}| + ${m} feet at x feet along its floor. In symbols: -${k}|${shift("x", c)}| + ${m} = ${n}. At which x is the tent ${n} feet high? Give the ${larger ? "larger" : "smaller"} one.`,
+          hint: `Get the absolute value alone: subtract ${m}, then divide by -${k}. Then split it into two equations.`,
+          answer: want,
+          traps: trapsFor(want, [
+            trap(larger ? c - A : c + A, `That is the spot on the other side of the middle. The question asks for the ${larger ? "larger" : "smaller"} one.`, 4),
+            trap(larger ? c + (n - m) / k : c - (n - m) / k, `Divide by -${k}, with its sign, to get the absolute value alone before splitting.`, 1),
+            trap(A, `${A} is how far that spot is from the middle of the tent, not its x.`, 1),
+          ]),
+          explanation: `-${k}|${shift("x", c)}| = ${n - m} → |${shift("x", c)}| = ${A} → ${shift("x", c)} = ${A} or ${shift("x", c)} = ${-A} → x = ${c + A} or x = ${c - A} → the ${larger ? "larger" : "smaller"} one is ${want}`,
         };
       }
       if (kind === 3) {
-        // A number on x inside the bars: one answer may be a fraction.
+        // A cart's position with a number on x inside the bars: one answer may be a fraction.
         const a = randInt(2, 4);
-        const b = randInt(-9, 12);
-        const c = randInt(2, 12);
+        const c = randInt(2, 9);
+        const b = c + randInt(0, 10);
         const [x1, x2] = [(b + c) / a, (b - c) / a];
         const smaller = randInt(0, 1) === 0;
         const want = smaller ? Math.min(x1, x2) : Math.max(x1, x2);
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve |${lin(a, -b)}| = ${c}. What is the ${smaller ? "smaller" : "larger"} solution? Give it as a whole number or a fraction.`,
+          prompt: `A cart is ${lin(a, -b)} meters from the start line after x seconds (negative: behind it). In symbols: |${lin(a, -b)}| = ${c}. When is it ${c} meters from the line? Give the ${smaller ? "earlier" : "later"} time as a whole number or a fraction.`,
           hint: `Split it: ${lin(a, -b)} = ${c} or ${lin(a, -b)} = ${-c}. Solve each one.`,
           answer: want,
           traps: trapsFor(want, [
-            trap(smaller ? Math.max(x1, x2) : Math.min(x1, x2), `That is the other solution. The question asks for the ${smaller ? "smaller" : "larger"} one.`, 3),
+            trap(smaller ? Math.max(x1, x2) : Math.min(x1, x2), `That is the other time. The question asks for the ${smaller ? "earlier" : "later"} one.`, 3),
             trap(smaller ? Math.min(b + c, b - c) : Math.max(b + c, b - c), `That is ${a}x. Divide by ${a}.`, 2),
             trap(smaller ? -Math.max(x1, x2) : -Math.min(x1, x2), `The ${Math.abs(b)} moves across with its sign changed before you divide.`, 1),
           ]),
-          explanation: `${lin(a, -b)} = ${c} or ${lin(a, -b)} = ${-c} → ${a}x = ${b + c} or ${a}x = ${b - c} → x = ${frac(b + c, a)} or x = ${frac(b - c, a)} → the ${smaller ? "smaller" : "larger"} solution is ${want === x1 ? frac(b + c, a) : frac(b - c, a)}`,
+          explanation: `${lin(a, -b)} = ${c} or ${lin(a, -b)} = ${-c} → ${a}x = ${b + c} or ${a}x = ${b - c} → x = ${frac(b + c, a)} or x = ${frac(b - c, a)} → the ${smaller ? "earlier" : "later"} time is ${want === x1 ? frac(b + c, a) : frac(b - c, a)}`,
         };
       }
-      if (kind === 4) {
-        const a = randInt(2, 25);
-        const positive = randInt(0, 1) === 0;
-        return {
-          id: "",
-          type: "numeric",
-          prompt: `Solve |x| = ${a}. What is the ${positive ? "positive" : "negative"} solution?`,
-          hint: "|x| = a means x = a or x = −a.",
-          answer: positive ? a : -a,
-          traps: trapsFor(positive ? a : -a, [
-            trap(positive ? -a : a, `That is the other solution. |x| = ${a} has two, one of each sign, and the question asks for the ${positive ? "positive" : "negative"} one.`, 1),
-          ]),
-          explanation: `|x| = ${a} means x = ${a} or x = ${-a} → the ${positive ? "positive" : "negative"} solution is ${positive ? a : -a}`,
-        };
-      }
-      // How many solutions, once the absolute value is alone.
-      const k = randInt(2, 5);
-      const h = nonZero(-6, 6);
-      const m = randInt(1, 12);
-      const outcome = pick(["0", "1", "2"] as const);
-      const A = outcome === "0" ? -randInt(1, 6) : outcome === "1" ? 0 : randInt(1, 6);
-      const n = k * A + m;
+      // kind 4: elevation, distance from sea level.
+      const a = randInt(2, 25);
+      const positive = randInt(0, 1) === 0;
       return {
         id: "",
-        type: "multiple-choice",
-        prompt: `How many solutions does ${k}|${shift("x", h)}| + ${m} = ${n} have?`,
-        hint: `Get the absolute value alone first: subtract ${m}, then divide by ${k}. Then look at the sign of what is left.`,
-        answer: outcome,
-        choices: mcChoices(outcome, ["0", "1", "2", "Infinitely many"]),
-        traps: trapsFor(outcome, [
-          trap("Infinitely many", "An absolute value equation has at most two solutions.", 2),
-          trap("2", outcome === "1" ? "Only one number has an absolute value of 0." : "An absolute value is never negative, so it cannot equal a negative number.", 2),
-          trap("1", outcome === "2" ? "A positive distance can be reached on either side: two solutions." : "An absolute value is never negative, so it cannot equal a negative number.", 2),
-          trap("0", outcome === "1" ? `|${shift("x", h)}| = 0 has one solution: the x that makes the inside 0.` : "A positive distance can be reached on either side: two solutions.", 2),
+        type: "numeric",
+        prompt: `A hiker's elevation x, in meters, is exactly ${a} meters from sea level. In symbols: |x| = ${a}. What is x when the hiker is ${positive ? "above" : "below"} sea level?`,
+        hint: "|x| = a means x is a away from 0: x = a or x = −a. Above sea level is positive, below is negative.",
+        answer: positive ? a : -a,
+        traps: trapsFor(positive ? a : -a, [
+          trap(positive ? -a : a, `That is the other solution. The equation has two, one of each sign, and the question asks for the ${positive ? "positive (above)" : "negative (below)"} one.`, 1),
         ]),
-        explanation: `${k}|${shift("x", h)}| = ${n - m} → |${shift("x", h)}| = ${A} → ${outcome === "0" ? "an absolute value is never negative: 0 solutions" : outcome === "1" ? "only when the inside is 0: 1 solution" : "two ways to be that far from 0: 2 solutions"}`,
+        explanation: `|x| = ${a} means x = ${a} or x = ${-a} → ${positive ? "above" : "below"} sea level is ${positive ? "positive" : "negative"}, so x = ${positive ? a : -a}`,
       };
     }),
 
@@ -174,7 +195,9 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Solve |x| ${less ? "<" : ">"} ${a}`,
+          prompt: less
+            ? `A scale's error x is its reading minus the true weight, in grams. The scale passes when it is off by less than ${a} grams. In symbols: |x| < ${a}. Which values of x are possible?`
+            : `A runner's position x, in meters, is measured from the start line (ahead is positive, behind is negative). The runner is more than ${a} meters from the line. In symbols: |x| > ${a}. Which values of x are possible?`,
           hint: less ? "Less than a distance means between −a and a." : "More than a distance splits into two rays.",
           answer,
           choices: mcChoices(answer, less ? [`x < ${a}`, `x > −${a}`, `x < −${a} or x > ${a}`] : [`−${a} < x < ${a}`, `x > ${a}`, `x < −${a}`]),
@@ -201,7 +224,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Solve |${lin(k, -b)}| ≤ ${c}`,
+          prompt: `Solve |${lin(k, -b)}| ≤ ${c}. Which values of x make it true?`,
           hint: `Rewrite as -${c} ≤ ${lin(k, -b)} ≤ ${c}. Then ${b === 0 ? "" : `${b > 0 ? "add" : "subtract"} ${Math.abs(b)} in all three parts, and `}divide all three by ${k}.`,
           answer,
           choices: mcChoices(answer, [`${-c + b} ≤ x ≤ ${c + b}`, `x ≤ ${lo} or x ≥ ${hi}`, `${lo - 1} ≤ x ≤ ${hi + 1}`, `${-r} ≤ x ≤ ${r}`]),
@@ -226,7 +249,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Solve ${k}|${shift("x", -h)}| − ${m} > ${n}`,
+          prompt: `Solve ${k}|${shift("x", -h)}| − ${m} > ${n}. Which values of x make it true?`,
           hint: `Get the absolute value alone: add ${m}, then divide by ${k}. More than a distance gives two rays.`,
           answer,
           choices: mcChoices(answer, [`${lo} < x < ${hi}`, `x < ${-A} or x > ${A}`, `x < ${h - A} or x > ${h + A}`, `x < ${-h - (n + m)} or x > ${-h + n + m}`]),
@@ -260,14 +283,14 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `|w − ${target}| is how far a bag is from ${target} grams → a passing bag is at most ${tol} away: ${answer}`,
         };
       }
-      const h = nonZero(-8, 10);
+      const h = pick([180, 200, 325, 350, 375, 400, 425]);
       const x1 = h - a;
       const x2 = h + a;
       const answer = `${x1} ≤ x ≤ ${x2}`;
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `Solve |${shift("x", h)}| ≤ ${a}`,
+        prompt: `An oven is set to ${h} degrees. It is fine when its temperature x is at most ${a} degrees off. In symbols: |${shift("x", h)}| ≤ ${a}. Which values of x are fine?`,
         hint: `Rewrite as −${a} ≤ ${shift("x", h)} ≤ ${a}, then ${h > 0 ? "add" : "subtract"} ${Math.abs(h)} in all three parts.`,
         answer,
         choices: mcChoices(answer, [`${x1 - 1} ≤ x ≤ ${x2 + 1}`, `x ≤ ${x1}`, `x ≥ ${x2}`, `${-a} ≤ x ≤ ${a}`]),
@@ -284,97 +307,128 @@ export const generators: Record<string, SkillGenerator> = {
   "piecewise-functions": (seeds) =>
     fillToCount("piecewise-functions", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 5;
+      const who = pick(NAMES);
       if (kind === 0) {
-        const c = randInt(1, 8);
-        const x = randInt(-12, 6);
-        const first = x < 0;
+        // A phone plan: one price up to a cap, then a rate for each extra GB.
+        const base = pick([20, 25, 30, 35, 40]);
+        const cap = pick([5, 8, 10, 12, 15]);
+        const rate = pick([3, 4, 5, 6, 8]);
+        const second = lin(rate, base - rate * cap);
+        let u = cap + randInt(-3, 6);
+        if (u === cap) u += 1;
+        if (u < 1) u = 1;
+        const first = u <= cap;
+        const answer = first ? base : rate * u + base - rate * cap;
         return {
           id: "",
           type: "numeric",
-          prompt: `f(x) = { x + ${c} if x < 0; x² if x ≥ 0 }. Find f(${x}).`,
-          hint: first ? `${x} < 0, so use the first rule.` : `${x} ≥ 0, so use the second rule.`,
-          answer: first ? x + c : x * x,
-          traps: trapsFor(first ? x + c : x * x, [
-            trap(first ? x * x : x + c, first ? `${x} is less than 0, so the first rule (x + ${c}) is the one to use, not x².` : `${x} is not less than 0, so the second rule (x²) is the one to use, not x + ${c}.`, 0),
-            first ? null : trap(2 * x, "x² is x times x, not 2x.", 1),
+          prompt: `A phone plan costs $${base} a month for up to ${cap} GB of data, then $${rate} for each extra GB. With x GB used, the cost is f(x) = { ${base} if x ≤ ${cap}; ${second} if x > ${cap} }. What is f(${u}), in dollars?`,
+          hint: first ? `${u} is not more than ${cap}, so use the first rule: the plain monthly price.` : `${u} is more than ${cap}, so use the second rule.`,
+          answer,
+          traps: trapsFor(answer, [
+            first ? trap(rate * u + base - rate * cap, `${u} GB is within the ${cap} GB the plan includes, so the first rule (the plain price) is the one to use.`, 0) : trap(base, `${u} GB is more than the ${cap} GB the plan includes, so the second rule is the one to use.`, 0),
+            first ? null : trap(rate * u, `The second rule is ${second}, not just ${rate}x: it also takes off ${rate * cap}.`, 1),
+            first ? null : trap(base + rate * u, `Only the GB over ${cap} cost extra. The second rule already includes the plain price.`, 1),
           ]),
-          explanation: first ? `${x} < 0 → f(${x}) = ${x} + ${c} = ${x + c}` : `${x} ≥ 0 → f(${x}) = ${par(x)}² = ${x * x}`,
+          explanation: first ? `${u} ≤ ${cap}, so use the first rule → f(${u}) = ${base} dollars` : `${u} > ${cap}, so use the second rule → f(${u}) = ${rate}(${u})${plusTerm(base - rate * cap)} = ${rate * u}${plusTerm(base - rate * cap)} = ${answer} dollars`,
         };
       }
-      if (kind === 1) {
-        const boundary = randInt(1, 6);
-        const x = randInt(-6, 10);
-        const first = x < boundary;
-        const a = randInt(2, 6);
-        const b = randInt(1, 10);
+      if (kind === 1 || kind === 3) {
+        // A price per hour (or per copy) that drops after a point; the two rules meet at the point.
+        const scene = pick([
+          { lead: "A bike shop rents bikes by the hour. The price for x hours", unit: "hours" },
+          { lead: "A parking garage charges by the hour. The price for x hours", unit: "hours" },
+          { lead: "A print shop charges per copy. The price for x copies", unit: "copies" },
+        ]);
+        const a = randInt(4, 9);
+        const a2 = a - randInt(1, 2);
+        const b = randInt(3, 6);
+        const c = (a - a2) * b;
+        const rules = `f(x) = { ${a}x if x < ${b}; ${a2}x + ${c} if x ≥ ${b} }`;
+        const f = (x: number) => (x < b ? a * x : a2 * x + c);
+        if (kind === 1) {
+          let u = randInt(1, b + 5);
+          if (u === b) u += 1;
+          const first = u < b;
+          const answer = f(u);
+          return {
+            id: "",
+            type: "numeric",
+            prompt: `${scene.lead} is ${rules}, in dollars. What is f(${u})?`,
+            hint: first ? `${u} < ${b}, so use the first rule.` : `${u} ≥ ${b}, so use the second rule.`,
+            answer,
+            traps: trapsFor(answer, [
+              trap(first ? a2 * u + c : a * u, first ? `${u} is less than ${b}, so the first rule (${a}x) is the one to use.` : `${u} is ${b} or more, so the second rule (${a2}x + ${c}) is the one to use.`, 0),
+              first ? null : trap(a2 * u, `The second rule is ${a2}x + ${c}. Add the ${c}.`, 1),
+            ]),
+            explanation: first ? `${u} < ${b}, so use the first rule → f(${u}) = ${a}(${u}) = ${answer} dollars` : `${u} ≥ ${b}, so use the second rule → f(${u}) = ${a2}(${u}) + ${c} = ${a2 * u} + ${c} = ${answer} dollars`,
+          };
+        }
+        // Two visits, one sum.
+        const u = randInt(1, b - 1);
+        const v = randInt(b + 1, b + 5);
+        const total = f(u) + f(v);
+        const visit = scene.unit === "hours" ? `${who} uses it for ${u} hours on Monday and ${v} hours on Tuesday.` : `${who} orders ${u} copies on Monday and ${v} copies on Tuesday.`;
         return {
           id: "",
           type: "numeric",
-          prompt: `f(x) = { ${a}x if x < ${boundary}; x + ${b} if x ≥ ${boundary} }. Find f(${x}).`,
-          hint: first ? `${x} < ${boundary}, so use the first rule.` : `${x} ≥ ${boundary}, so use the second rule.`,
-          answer: first ? a * x : x + b,
-          traps: trapsFor(first ? a * x : x + b, [
-            trap(first ? x + b : a * x, first ? `${x} is less than ${boundary}, so the first rule (${coef(a)}) is the one to use, not x + ${b}.` : `${x} is not less than ${boundary}, so the second rule (x + ${b}) is the one to use, not ${coef(a)}.`, 0),
-            first ? trap(a + x, `${coef(a)} means ${a} times x, not ${a} plus x.`, 1) : null,
+          prompt: `${scene.lead} is ${rules}, in dollars. ${visit} What is f(${u}) + f(${v})?`,
+          hint: `Each amount picks its own rule: ${u} < ${b}, and ${v} ≥ ${b}. Work out both, then add.`,
+          answer: total,
+          traps: trapsFor(total, [
+            trap(a * u + a * v, `${v} is ${b} or more, so f(${v}) uses ${a2}x + ${c}.`, 1),
+            trap(a2 * u + c + a2 * v + c, `${u} is less than ${b}, so f(${u}) uses ${a}x.`, 0),
+            trap(f(v), `That is f(${v}) alone. Add f(${u}).`, 2),
           ]),
-          explanation: first ? `${x} < ${boundary} → f(${x}) = ${a}(${x}) = ${a * x}` : `${x} ≥ ${boundary} → f(${x}) = ${x} + ${b} = ${x + b}`,
+          explanation: `f(${u}) = ${a}(${u}) = ${f(u)} → f(${v}) = ${a2}(${v}) + ${c} = ${f(v)} → ${f(u)} + ${f(v)} = ${total} dollars`,
         };
       }
       if (kind === 2) {
-        // Three pieces.
-        const lo = randInt(-4, -1);
-        const hi = randInt(1, 4);
-        const m = randInt(2, 4);
-        const k = randInt(-3, 6);
-        const d = randInt(1, 5);
-        const f = (x: number) => (x < lo ? -m * x : x <= hi ? k : x * x - d);
-        const x = pick([lo - randInt(1, 4), lo, randInt(lo + 1, hi - 1), hi, hi + randInt(1, 4)]);
-        const piece = x < lo ? `-${m}x` : x <= hi ? `${k}` : `x² − ${d}`;
+        // Shipping by weight: three rules, and a weight that may sit exactly on a boundary.
+        const c1 = randInt(5, 8);
+        const c2 = c1 + randInt(2, 4);
+        const lo = randInt(1, 3);
+        const hi = lo + randInt(2, 4);
+        const r = randInt(2, 4);
+        const c3 = c2 + 1 - r * hi;
+        const third = lin(r, c3);
+        const f = (x: number) => (x <= lo ? c1 : x <= hi ? c2 : r * x + c3);
+        const u = pick([lo, hi, lo, hi, randInt(1, lo), randInt(lo + 1, hi), randInt(hi + 1, hi + 4)]);
+        const answer = f(u);
+        const piece = u <= lo ? 0 : u <= hi ? 1 : 2;
+        const rule = ["first", "second", "third"][piece];
+        const values = [c1, c2, r * u + c3];
+        const others = [0, 1, 2].filter((k) => k !== piece);
         return {
           id: "",
           type: "numeric",
-          prompt: `f(x) = { -${m}x if x < ${lo}; ${k} if ${lo} ≤ x ≤ ${hi}; x² − ${d} if x > ${hi} }. Find f(${x}).`,
-          hint: `Find the piece whose condition ${x} meets. Check the ends carefully: ${lo} and ${hi} belong to the middle piece.`,
-          answer: f(x),
-          traps: trapsFor(f(x), [
-            trap(x < lo ? k : x <= hi ? -m * x : k, `Check which condition ${x} meets: ${x < lo ? `${x} < ${lo}` : x <= hi ? `${lo} ≤ ${x} ≤ ${hi}` : `${x} > ${hi}`}.`, 0),
-            trap(x * x - d, x > hi ? "" : `x² − ${d} is only for x > ${hi}.`, 0),
-            trap(-m * x, x < lo ? "" : `-${m}x is only for x < ${lo}.`, 0),
-          ].filter((t) => t.why)),
-          explanation: `${x < lo ? `${x} < ${lo}` : x <= hi ? `${lo} ≤ ${x} ≤ ${hi}` : `${x} > ${hi}`} → f(${x}) = ${piece === `${k}` ? k : piece.replace("x", `(${x})`)}${piece === `${k}` ? "" : ` = ${f(x)}`}`,
-        };
-      }
-      if (kind === 3) {
-        // Two inputs, two pieces, one sum.
-        const c = randInt(-2, 4);
-        const a = randInt(2, 4);
-        const b = randInt(-5, 5);
-        const top = randInt(6, 12);
-        const f = (x: number) => (x < c ? a * x + b : top - x);
-        const u = c - randInt(1, 5);
-        const v = c + randInt(0, 5);
-        const total = f(u) + f(v);
-        return {
-          id: "",
-          type: "numeric",
-          prompt: `f(x) = { ${lin(a, b)} if x < ${c}; ${top} − x if x ≥ ${c} }. Find f(${u}) + f(${v}).`,
-          hint: `Each input picks its own piece: ${u} < ${c}, and ${v} ≥ ${c}. Work out both, then add.`,
-          answer: total,
-          traps: trapsFor(total, [
-            trap(a * u + b + a * v + b, `${v} is not less than ${c}, so f(${v}) uses ${top} − x.`, 1),
-            trap(top - u + top - v, `${u} is less than ${c}, so f(${u}) uses ${lin(a, b)}.`, 0),
-            trap(f(u), `That is f(${u}) alone. Add f(${v}).`, 2),
+          prompt: `A shipping company charges by weight. The price for x pounds is f(x) = { ${c1} if x ≤ ${lo}; ${c2} if ${lo} < x ≤ ${hi}; ${third} if x > ${hi} }, in dollars. What is f(${u})?`,
+          hint: `Check which stretch ${u} is in. A weight exactly on an edge goes with the rule that has ≤ at that edge.`,
+          answer,
+          traps: trapsFor(answer, [
+            ...others.map((k) =>
+              trap(
+                values[k],
+                u === lo && k === 1
+                  ? `${u} is exactly ${lo}, and the first rule says x ≤ ${lo}, so ${u} belongs to the first rule.`
+                  : u === hi && k === 2
+                    ? `${u} is exactly ${hi}, and the second rule says x ≤ ${hi}, so ${u} belongs to the second rule.`
+                    : `That is the ${["first", "second", "third"][k]} rule. ${u} pounds is in the ${rule} stretch.`,
+                0,
+              ),
+            ),
           ]),
-          explanation: `f(${u}) = ${a}(${u})${plusTerm(b)} = ${f(u)} → f(${v}) = ${less(top, v)} = ${f(v)} → ${f(u) === 0 || f(v) === 0 ? `the sum is ${total}` : `${f(u)} + ${par(f(v))} = ${total}`}`,
+          explanation: `${u} is ${piece === 0 ? `${u} ≤ ${lo}` : piece === 1 ? `${lo} < ${u} ≤ ${hi}` : `${u} > ${hi}`}, so use the ${rule} rule → f(${u}) = ${piece === 2 ? `${r}(${u})${plusTerm(c3)} = ${r * u}${plusTerm(c3)} = ${answer}` : answer} dollars`,
         };
       }
+      // kind 4: the same idea with no story, including negative inputs.
       const m = randInt(2, 5);
       const x = randInt(-8, 12);
       const first = x < 0;
       return {
         id: "",
         type: "numeric",
-        prompt: `f(x) = { −x if x < 0; ${coef(m)} if x ≥ 0 }. Find f(${x}).`,
+        prompt: `A function can use a different rule for different inputs. For f(x) = { −x if x < 0; ${coef(m)} if x ≥ 0 }, find f(${x}).`,
         hint: first ? `${x} < 0, so use the first rule.` : `${x} ≥ 0, so use the second rule.`,
         answer: first ? -x : m * x,
         traps: trapsFor(first ? -x : m * x, [

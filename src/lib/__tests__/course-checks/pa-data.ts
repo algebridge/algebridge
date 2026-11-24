@@ -109,7 +109,7 @@ export default function checks(h: CheckHelpers): Checks {
         else return `the shape is unclear (curvature ${k.toFixed(3)}, r = ${r.toFixed(2)})`;
         return onlyRight(p, (c) => c.endsWith(want));
       }
-      if (/^Which pair is an outlier, far from the pattern of the others\?$/.test(q)) {
+      if (/^Which pair is an outlier \(far from the pattern\)\?$/.test(q)) {
         const i = outlierIndex(pts);
         if (i === null) return "no single point stands out";
         return onlyRight(p, (c) => {
@@ -117,7 +117,7 @@ export default function checks(h: CheckHelpers): Checks {
           return cp.length === 1 && cp[0].x === pts[i].x && cp[0].y === pts[i].y;
         });
       }
-      const m = q.match(/^One pair is an outlier, far from the pattern of the others\. What is the outlier's (.+)\?$/);
+      const m = q.match(/^One pair is an outlier \(far from the pattern\)\. What is the outlier's (.+)\?$/);
       if (m) {
         const i = outlierIndex(pts);
         if (i === null) return "no single point stands out";
@@ -143,7 +143,7 @@ export default function checks(h: CheckHelpers): Checks {
         if (!Number.isInteger(slope) && !m[4]) return "a decimal slope with no instruction for writing it";
         return expectAnswer(p, slope);
       }
-      const L = t.match(/Its line of fit \(a line through the pattern\) is y = (-?[\d.]*)x(?: ([+-]) ([\d.]+))?, with x in (\w+) and y in (\w+)\. (.*)$/);
+      const L = t.match(/The line of fit \(a line through the pattern\) is y = (-?[\d.]*)x(?: ([+-]) ([\d.]+))?, with x in (\w+) and y in (\w+)\. (.*)$/);
       if (!L) return "unread";
       const slope = L[1] === "" ? 1 : L[1] === "-" ? -1 : Number(L[1]);
       const icept = L[2] ? (L[2] === "-" ? -1 : 1) * Number(L[3]) : 0;

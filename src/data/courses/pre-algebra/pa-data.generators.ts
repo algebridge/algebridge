@@ -145,23 +145,23 @@ const dataTable = (c: { xName: string; xUnit?: string; yName: string; yUnit?: st
   ]);
 
 const POS: ScatterCtx[] = [
-  { intro: "A student made up quiz data for 8 classmates.", xName: "hours studied", yName: "quiz score", X: (x) => x, Y: (y) => 40 + y },
-  { intro: "A made-up lemonade stand's sales on 8 days.", xName: "temperature", xUnit: "°F", yName: "cups sold", X: (x) => 58 + 3 * x, Y: (y) => y },
-  { intro: "A coach counted free throws (50 tries each) for 8 players.", xName: "practice time", xUnit: "min", yName: "free throws made", X: (x) => 10 * x, Y: (y) => y },
-  { intro: "A student timed 8 made-up trips.", xName: "distance", xUnit: "miles", yName: "trip time", yUnit: "min", X: (x) => x, Y: (y) => 5 + y },
+  { intro: "Made-up quiz data for 8 classmates.", xName: "hours studied", yName: "quiz score", X: (x) => x, Y: (y) => 40 + y },
+  { intro: "A made-up lemonade stand.", xName: "temperature", xUnit: "°F", yName: "cups sold", X: (x) => 58 + 3 * x, Y: (y) => y },
+  { intro: "Free throws (50 tries) per player.", xName: "practice time", xUnit: "min", yName: "free throws", X: (x) => 10 * x, Y: (y) => y },
+  { intro: "8 made-up trips.", xName: "distance", xUnit: "miles", yName: "trip time", yUnit: "min", X: (x) => x, Y: (y) => 5 + y },
 ];
 
 const NEG: ScatterCtx[] = [
-  { intro: "A student made up the prices of 8 used bikes.", xName: "bike age", xUnit: "years", yName: "price", yUnit: "$", X: (x) => x, Y: (y) => 5 * y },
-  { intro: "A teacher made up data for 8 students.", xName: "days absent", yName: "final grade", X: (x) => x, Y: (y) => 40 + y },
-  { intro: "A made-up café's sales on 8 days.", xName: "temperature", xUnit: "°F", yName: "hot drinks sold", X: (x) => 30 + 5 * x, Y: (y) => y },
-  { intro: "A student tested 8 made-up phone batteries.", xName: "hours of use", yName: "charge left", yUnit: "%", X: (x) => x, Y: (y) => 2 * y },
+  { intro: "8 made-up used bikes.", xName: "bike age", xUnit: "years", yName: "price", yUnit: "$", X: (x) => x, Y: (y) => 5 * y },
+  { intro: "Made-up data for 8 students.", xName: "days absent", yName: "final grade", X: (x) => x, Y: (y) => 40 + y },
+  { intro: "A made-up café.", xName: "temperature", xUnit: "°F", yName: "hot drinks sold", X: (x) => 30 + 5 * x, Y: (y) => y },
+  { intro: "8 made-up phone batteries.", xName: "hours of use", yName: "charge left", yUnit: "%", X: (x) => x, Y: (y) => 2 * y },
 ];
 
 const NONE: (ScatterCtx & { lo: number; hi: number })[] = [
-  { intro: "A made-up class survey of 8 students.", xName: "shoe size", yName: "quiz score", X: (x) => 3 + x, Y: (y) => y, lo: 55, hi: 98 },
-  { intro: "A student made up data for 8 friends.", xName: "birth day of the month", yName: "height", yUnit: "in", X: (x) => 3 * x, Y: (y) => y, lo: 56, hi: 70 },
-  { intro: "A made-up survey of 8 students' first names and 100 meter times.", xName: "number of letters", yName: "running time", yUnit: "s", X: (x) => 2 + x, Y: (y) => y, lo: 13, hi: 21 },
+  { intro: "A made-up class survey.", xName: "shoe size", yName: "quiz score", X: (x) => 3 + x, Y: (y) => y, lo: 55, hi: 98 },
+  { intro: "Made-up data for 8 friends.", xName: "birth day of the month", yName: "height", yUnit: "in", X: (x) => 3 * x, Y: (y) => y, lo: 56, hi: 70 },
+  { intro: "Made-up names and 100 m times.", xName: "number of letters", yName: "running time", yUnit: "s", X: (x) => 2 + x, Y: (y) => y, lo: 13, hi: 21 },
 ];
 
 /** A linear cloud in base units: 8 distinct x from 1..hiX, y = c ± m·x with noise, y from 1 to 49. */
@@ -243,7 +243,7 @@ function directionCard(words: boolean): PracticeProblem {
 /* Curved data: each one made up, with x = 1 to 8. */
 const CURVES: { intro: (k: number) => string; xName: string; xUnit?: string; yName: string; yUnit?: string; ys: (k: number) => number[]; ks: number[]; shape: string }[] = [
   {
-    intro: () => "A made-up club page counted its followers each week.",
+    intro: () => "A made-up club page.",
     xName: "week",
     yName: "followers",
     ys: (k) => [1, 2, 3, 4, 5, 6, 7, 8].map((x) => k * 2 ** x),
@@ -251,7 +251,7 @@ const CURVES: { intro: (k: number) => string; xName: string; xUnit?: string; yNa
     shape: "the jumps keep getting bigger, so the points bend upward",
   },
   {
-    intro: () => "A student recorded a made-up model rocket's height each second.",
+    intro: () => "A made-up model rocket.",
     xName: "seconds after launch",
     yName: "height",
     yUnit: "ft",
@@ -260,7 +260,7 @@ const CURVES: { intro: (k: number) => string; xName: string; xUnit?: string; yNa
     shape: "y goes up and then comes back down, so the points form a curve",
   },
   {
-    intro: (k) => `A made-up group splits a $${k} bill, each share rounded to the nearest dollar.`,
+    intro: (k) => `A made-up $${k} bill split evenly (rounded).`,
     xName: "friends",
     yName: "each one paid",
     yUnit: "$",
@@ -366,7 +366,7 @@ function outlierCard(): PracticeProblem {
   const extreme = dir === "pos" ? others[others.length - 1] : others[0];
   const why = "This point sits in line with its neighbors. Look for the point whose y-value jumps away from the steady pattern.";
   return mcCard(
-    `${ctx.intro} ${dataTable(ctx, pts)} Which pair is an outlier, far from the pattern of the others?`,
+    `${ctx.intro} ${dataTable(ctx, pts)} Which pair is an outlier (far from the pattern)?`,
     "Read the points in order of x and watch how y changes. The outlier is the one whose y-value jumps away from that steady change.",
     answer,
     [
@@ -390,7 +390,7 @@ function outlierValueCard(): PracticeProblem {
   return {
     id: "",
     type: "numeric",
-    prompt: `${ctx.intro} ${dataTable(ctx, pts)} One pair is an outlier, far from the pattern of the others. What is the outlier's ${askY ? ctx.yName : ctx.xName}?`,
+    prompt: `${ctx.intro} ${dataTable(ctx, pts)} One pair is an outlier (far from the pattern). What is the outlier's ${askY ? ctx.yName : ctx.xName}?`,
     hint: "Read the points in order of x and find the one whose y-value jumps away from the steady pattern. Then read the coordinate asked for.",
     answer,
     traps: trapsFor(answer, [
@@ -429,12 +429,12 @@ const range = (lo: number, hi: number, step = 1) => {
 };
 
 const FIT: FitCtx[] = [
-  { intro: "A teacher made up study and quiz data.", xLabel: "Study time (hours)", yLabel: "Quiz score (points)", xS: "hour", xP: "hours", yS: "point", yP: "points", ms: [2, 2.5, 3, 4, 5], bs: [40, 45, 50, 55], xs: range(2, 8), res: range(1, 9), interceptOk: true },
-  { intro: "A student made up used car prices by age.", xLabel: "Car age (years)", yLabel: "Price ($)", xS: "year", xP: "years", yS: "dollar", yP: "dollars", ms: [-500, -750, -800, -1000, -1200], bs: [14000, 15000, 16000, 18000, 20000], xs: range(2, 10), res: range(200, 1500, 100), interceptOk: true },
-  { intro: "A student made up reading times.", xLabel: "Pages read", yLabel: "Time (minutes)", xS: "page", xP: "pages", yS: "minute", yP: "minutes", ms: [1.5, 2, 2.5, 3], bs: [2, 3, 4, 5], xs: range(4, 30, 2), res: range(1, 8), interceptOk: true },
-  { intro: "A runner made up mile times in training.", xLabel: "Weeks of training", yLabel: "Mile time (seconds)", xS: "week", xP: "weeks", yS: "second", yP: "seconds", ms: [-2, -3, -4, -5], bs: [420, 450, 480], xs: range(1, 12), res: range(2, 15), interceptOk: true },
-  { intro: "A class made up bean plant heights.", xLabel: "Days", yLabel: "Plant height (cm)", xS: "day", xP: "days", yS: "centimeter", yP: "centimeters", ms: [0.5, 1.5, 2], bs: [2, 3, 4, 5], xs: range(2, 20, 2), res: range(1, 4), interceptOk: true },
-  { intro: "A lemonade stand made up sales by temperature.", xLabel: "Temperature (degrees)", yLabel: "Cups sold", xS: "degree", xP: "degrees", yS: "cup", yP: "cups", ms: [2, 3, 4], bs: [-100, -120, -150], xs: range(70, 90, 2), res: range(2, 12), interceptOk: false },
+  { intro: "Made-up study and quiz data.", xLabel: "Study time (hours)", yLabel: "Quiz score (points)", xS: "hour", xP: "hours", yS: "point", yP: "points", ms: [2, 2.5, 3, 4, 5], bs: [40, 45, 50, 55], xs: range(2, 8), res: range(1, 9), interceptOk: true },
+  { intro: "Made-up used car prices.", xLabel: "Car age (years)", yLabel: "Price ($)", xS: "year", xP: "years", yS: "dollar", yP: "dollars", ms: [-500, -750, -800, -1000, -1200], bs: [14000, 15000, 16000, 18000, 20000], xs: range(2, 10), res: range(200, 1500, 100), interceptOk: true },
+  { intro: "Made-up reading times.", xLabel: "Pages read", yLabel: "Time (minutes)", xS: "page", xP: "pages", yS: "minute", yP: "minutes", ms: [1.5, 2, 2.5, 3], bs: [2, 3, 4, 5], xs: range(4, 30, 2), res: range(1, 8), interceptOk: true },
+  { intro: "Made-up mile times in training.", xLabel: "Weeks of training", yLabel: "Mile time (seconds)", xS: "week", xP: "weeks", yS: "second", yP: "seconds", ms: [-2, -3, -4, -5], bs: [420, 450, 480], xs: range(1, 12), res: range(2, 15), interceptOk: true },
+  { intro: "Made-up bean plant heights.", xLabel: "Days", yLabel: "Plant height (cm)", xS: "day", xP: "days", yS: "centimeter", yP: "centimeters", ms: [0.5, 1.5, 2], bs: [2, 3, 4, 5], xs: range(2, 20, 2), res: range(1, 4), interceptOk: true },
+  { intro: "Made-up lemonade sales.", xLabel: "Temperature (degrees)", yLabel: "Cups sold", xS: "degree", xP: "degrees", yS: "cup", yP: "cups", ms: [2, 3, 4], bs: [-100, -120, -150], xs: range(70, 90, 2), res: range(2, 12), interceptOk: false },
 ];
 
 const absTxt = (v: number) => fmtNum(Math.abs(v));
@@ -444,7 +444,7 @@ const onTxt = (b: number) => `${b < 0 ? " − " : " + "}${absTxt(b)}`;
 function fitSetup(ctx: FitCtx): { m: number; b: number; head: string } {
   const m = pick(ctx.ms);
   const b = pick(ctx.bs);
-  return { m, b, head: `${ctx.intro} Its line of fit (a line through the pattern) is y = ${lin(m, b)}, with x in ${ctx.xP} and y in ${ctx.yP}.` };
+  return { m, b, head: `${ctx.intro} The line of fit (a line through the pattern) is y = ${lin(m, b)}, with x in ${ctx.xP} and y in ${ctx.yP}.` };
 }
 
 /** An x from the context's list that keeps every prediction whole and positive. */
@@ -459,9 +459,9 @@ const TABLES: { rows: [string, string]; cols: [string, string]; topics: [string,
   { rows: ["play a sport", "do not play a sport"], cols: ["have a pet", "have no pet"], topics: ["playing a sport", "having a pet"] },
   { rows: ["are in 7th grade", "are in 8th grade"], cols: ["have a curfew", "have no curfew"], topics: ["grade", "having a curfew"] },
   { rows: ["walk to school", "ride to school"], cols: ["eat breakfast", "skip breakfast"], topics: ["how students get to school", "eating breakfast"] },
-  { rows: ["play an instrument", "play no instrument"], cols: ["like math class", "dislike math class"], topics: ["playing an instrument", "liking math class"] },
+  { rows: ["play an instrument", "play no instrument"], cols: ["like math", "dislike math"], topics: ["playing an instrument", "liking math class"] },
   { rows: ["have a phone", "have no phone"], cols: ["go to bed by 10", "go to bed after 10"], topics: ["having a phone", "bedtime"] },
-  { rows: ["read for fun", "do not read for fun"], cols: ["watch a movie weekly", "watch no movie weekly"], topics: ["reading for fun", "watching movies"] },
+  { rows: ["read for fun", "do not read for fun"], cols: ["watch movies", "skip movies"], topics: ["reading for fun", "watching movies"] },
 ];
 
 export const generators: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = {
@@ -653,7 +653,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           { label: cap(rows[0]), cells: [a, b] },
           { label: cap(rows[1]), cells: second },
         ]);
-      const head = `A made-up survey. ${surveyTable([c, d])}`;
+      const head = `Made-up survey. ${surveyTable([c, d])}`;
       const pct = (n: number, dd: number) => (100 * n) / dd;
       const pctTxt = (n: number, dd: number) => {
         const v = pct(n, dd);

@@ -16,7 +16,7 @@ export const extras: CourseExtras = {
         plan: "Three pairs of matching parts are given: two angles and one side. The plan is to find where the side sits compared with the two angles.",
         card: {
           type: "multiple-choice",
-          prompt: "In △PQR and △STU, ∠P = ∠S, PQ = ST, and ∠Q = ∠T. Which criterion, if any, proves the triangles congruent?",
+          prompt: "Two roof braces are △PQR and △STU. Measured parts: ∠P = ∠S, PQ = ST, and ∠Q = ∠T. Which criterion, if any, proves the braces congruent (same size and shape)?",
           answer: "ASA",
           choices: ["ASA", "AAS", "SAS", "Not enough information"],
         },
@@ -31,7 +31,7 @@ export const extras: CourseExtras = {
       {
         kind: "Matching sides from a congruence statement",
         plan: "The statement △ABC ≅ △FDE lists matching corners in order. The plan is to pair the letters by position, then read off the side.",
-        card: { type: "multiple-choice", prompt: "△ABC ≅ △FDE. Which side of △FDE corresponds to BC?", answer: "DE", choices: ["DE", "FD", "FE"] },
+        card: { type: "multiple-choice", prompt: "△ABC ≅ △FDE means the triangles are congruent, and the letters match up in order. Which side of △FDE corresponds to BC?", answer: "DE", choices: ["DE", "FD", "FE"] },
         steps: [
           { work: "A ↔ F, B ↔ D, C ↔ E", why: "The first letters match, then the second, then the third. Alphabetical order does not matter here." },
           { work: "B ↔ D and C ↔ E", why: "BC is made of the corners B and C, so look up the partner of each one." },
@@ -43,7 +43,7 @@ export const extras: CourseExtras = {
       {
         kind: "Solving for x with matching parts",
         plan: "XZ and VU sit in the same places in the statement, so they are equal. The plan is to set the two expressions equal and solve.",
-        card: { type: "numeric", prompt: "△XYZ ≅ △VWU. XZ = 4x − 3 and VU = 2x + 9. Find x.", answer: 6 },
+        card: { type: "numeric", prompt: "△XYZ ≅ △VWU means the triangles are congruent, and the letters match up in order. XZ = 4x − 3 and VU = 2x + 9. Find x.", answer: 6 },
         steps: [
           { work: "X ↔ V, Y ↔ W, Z ↔ U, so XZ matches VU", why: "X pairs with V and Z pairs with U, so the sides XZ and VU are matching parts." },
           { work: "4x − 3 = 2x + 9", why: "Matching parts of congruent triangles are equal, so their expressions are equal." },
@@ -56,7 +56,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding a matching angle",
         plan: "Two angles are named, one in each triangle. The plan is to pair the letters, find the corner the question asks about, and use the 180° sum.",
-        card: { type: "numeric", prompt: "△DEF ≅ △RTS. ∠D = 64° and ∠T = 49°. What is the measure of ∠S, in degrees?", answer: 67 },
+        card: { type: "numeric", prompt: "△DEF ≅ △RTS means the triangles are congruent, and the letters match up in order. ∠D = 64° and ∠T = 49°. What is the measure of ∠S, in degrees?", answer: 67 },
         steps: [
           { work: "D ↔ R, E ↔ T, F ↔ S", why: "Pair the letters by position in the statement to see which angles match." },
           { work: "∠D = ∠R = 64° and ∠T = 49°", why: "∠D matches ∠R, so △RTS has angles of 64° at R and 49° at T." },
@@ -70,7 +70,7 @@ export const extras: CourseExtras = {
         plan: "We already know a side and an angle. The plan is to write what SAS needs and find which part is missing.",
         card: {
           type: "multiple-choice",
-          prompt: "In △JKL and △MNP, JK = MN and ∠K = ∠N. Which additional fact would prove the triangles congruent by SAS?",
+          prompt: "Two roof braces are △JKL and △MNP. Measured parts: JK = MN and ∠K = ∠N. Which additional fact would prove the braces congruent by SAS (two sides and the angle between them match)?",
           answer: "KL = NP",
           choices: ["KL = NP", "JL = MP", "∠J = ∠M", "∠L = ∠P"],
         },
@@ -87,7 +87,7 @@ export const extras: CourseExtras = {
         plan: "Two segments cross at their midpoints. The plan is to list the matching parts the words give, plus any the figure gives for free.",
         card: {
           type: "multiple-choice",
-          prompt: "Segments AC and BD cross at E, and E is the midpoint of both segments. Which criterion, if any, proves △AEB ≅ △CED?",
+          prompt: "Segments AC and BD cross at E, and E is the midpoint of both segments. Which criterion, if any, proves △AEB ≅ △CED (congruent: same size and shape)?",
           answer: "SAS",
           choices: ["SAS", "SSS", "ASA", "Not enough information"],
         },
@@ -104,7 +104,7 @@ export const extras: CourseExtras = {
       {
         kind: "Base angles from the top angle",
         plan: "PQ = PR, so the triangle is isosceles with its top angle at P. The plan is to take ∠P from 180° and split the rest between the equal angles.",
-        card: { type: "numeric", prompt: "In △PQR, PQ = PR and ∠P = 48°. What is the measure of ∠Q, in degrees?", answer: 66 },
+        card: { type: "numeric", prompt: "A garden bed is shaped like isosceles △PQR (two equal sides). PQ = PR and ∠P = 48°. What is the measure of ∠Q, in degrees?", answer: 66 },
         steps: [
           { work: "PQ = PR, so ∠R = ∠Q", why: "Angles across from equal sides are equal. PQ is across from ∠R and PR is across from ∠Q." },
           { work: "∠Q + ∠R = 180° − 48° = 132°", why: "The three angles add to 180°, so the two base angles share what is left after ∠P." },
@@ -116,7 +116,7 @@ export const extras: CourseExtras = {
       {
         kind: "Isosceles angles with x",
         plan: "XY = XZ, so the angles at Y and Z are equal. The plan is to set their expressions equal and solve for x.",
-        card: { type: "numeric", prompt: "In △XYZ, XY = XZ, ∠Z = (4x + 2)°, and ∠Y = (6x − 18)°. Find x.", answer: 10 },
+        card: { type: "numeric", prompt: "A road sign is shaped like isosceles △XYZ (two equal sides). XY = XZ, ∠Z = (4x + 2)°, and ∠Y = (6x − 18)°. Find x.", answer: 10 },
         steps: [
           { work: "XY = XZ, so ∠Z = ∠Y", why: "The angles across from the equal sides are equal, and those are the angles at Z and Y." },
           { work: "4x + 2 = 6x − 18", why: "Two equal angles have equal expressions, so we get an equation in x." },
@@ -157,7 +157,7 @@ export const extras: CourseExtras = {
       {
         kind: "Exterior angle from two inside angles",
         plan: "Extending BC past C makes an angle outside the triangle at C. The plan is to add the two inside angles that are far from it.",
-        card: { type: "numeric", prompt: "In △ABC, side BC is extended past C to point D. ∠A = 57° and ∠B = 68°. What is the measure of ∠ACD, in degrees?", answer: 125 },
+        card: { type: "numeric", prompt: "A roof gable is shaped like △ABC. Side BC is extended past C to point D (this makes an exterior angle). ∠A = 57° and ∠B = 68°. What is the measure of ∠ACD, in degrees?", answer: 125 },
         steps: [
           { work: "∠ACD is outside the triangle at C", why: "The two inside angles that do not touch it are ∠A and ∠B." },
           { work: "∠ACD = ∠A + ∠B = 57° + 68° = 125°", why: "An exterior angle equals the sum of the two far inside angles, since both it and those two angles complete ∠ACB to 180°." },
@@ -168,7 +168,7 @@ export const extras: CourseExtras = {
       {
         kind: "Isosceles triangle with an exterior angle",
         plan: "DE = DF, and EF is extended past F. The plan is to find the inside angle at F from the straight line, then use the equal base angles.",
-        card: { type: "numeric", prompt: "In △DEF, DE = DF. Side EF is extended past F to point W, and ∠DFW = 128°. What is the measure of ∠D, in degrees?", answer: 76 },
+        card: { type: "numeric", prompt: "A sail is shaped like isosceles △DEF (two equal sides). DE = DF. Side EF is extended past F to point W (this makes an exterior angle), and ∠DFW = 128°. What is the measure of ∠D, in degrees?", answer: 76 },
         steps: [
           { work: "∠DFE = 180° − 128° = 52°", why: "∠DFW and ∠DFE sit side by side on the straight line EW, so together they make 180°." },
           { work: "∠E = ∠F = 52°", why: "DE = DF, so the angles across from those sides, ∠F and ∠E, are equal." },
@@ -182,7 +182,7 @@ export const extras: CourseExtras = {
       {
         kind: "Angles of a parallelogram with x",
         plan: "∠B and ∠D are across from each other in parallelogram ABCD. The plan is to set them equal, since opposite angles match, and solve.",
-        card: { type: "numeric", prompt: "In parallelogram ABCD, ∠B = (3x + 12)° and ∠D = (5x − 20)°. Find x.", answer: 16 },
+        card: { type: "numeric", prompt: "A folding gate panel is shaped like parallelogram ABCD (opposite sides parallel). ∠B = (3x + 12)° and ∠D = (5x − 20)°. Find x.", answer: 16 },
         steps: [
           { work: "∠B and ∠D are opposite angles", why: "In ABCD the corners go around in order, so B and D are across from each other." },
           { work: "3x + 12 = 5x − 20", why: "Opposite angles of a parallelogram are equal." },
@@ -194,7 +194,7 @@ export const extras: CourseExtras = {
       {
         kind: "Diagonals that bisect each other",
         plan: "The diagonals of PQRS meet at T. QT and ST are the two halves of diagonal QS. The plan is to set them equal and solve.",
-        card: { type: "numeric", prompt: "The diagonals of parallelogram PQRS meet at T. QT = 3x − 4 and ST = x + 10. Find x.", answer: 7 },
+        card: { type: "numeric", prompt: "A folding gate panel is shaped like parallelogram PQRS (opposite sides parallel). Its diagonals (lines joining opposite corners) meet at T. QT = 3x − 4 and ST = x + 10. Find x.", answer: 7 },
         steps: [
           { work: "QT = ST", why: "The diagonals of a parallelogram bisect each other, so T cuts QS into two equal halves." },
           { work: "3x − 4 = x + 10", why: "Equal lengths have equal expressions." },
@@ -206,7 +206,7 @@ export const extras: CourseExtras = {
       {
         kind: "Side of a rhombus from its diagonals",
         plan: "The diagonals of a rhombus cross at right angles and cut each other in half. The plan is to use the half diagonals as legs of a right triangle.",
-        card: { type: "numeric", prompt: "The diagonals of rhombus WXYZ are 18 and 24 units long. What is the length of one side?", answer: 15 },
+        card: { type: "numeric", prompt: "A diamond floor tile is shaped like rhombus WXYZ (four equal sides). Its diagonals (lines joining opposite corners) are 18 and 24 units long. What is the length of one side?", answer: 15 },
         steps: [
           { work: "half diagonals: 9 and 12", why: "The diagonals bisect each other, so each one is split into two equal halves." },
           { work: "side² = 9² + 12² = 81 + 144 = 225", why: "The diagonals are perpendicular, so each side is the hypotenuse of a right triangle with legs 9 and 12." },
@@ -252,7 +252,7 @@ export const extras: CourseExtras = {
       {
         kind: "Angles from the diagonals of a rectangle",
         plan: "In rectangle JKLM the diagonals meet at N. The plan is to show △JNK is isosceles, then use its angle sum.",
-        card: { type: "numeric", prompt: "In rectangle JKLM, the diagonals meet at N, and ∠JKM = 28°. What is the measure of ∠JNK, in degrees?", answer: 124 },
+        card: { type: "numeric", prompt: "A phone screen is shaped like rectangle JKLM (four right angles). Its diagonals (lines joining opposite corners) meet at N, and ∠JKM = 28°. What is the measure of ∠JNK, in degrees?", answer: 124 },
         steps: [
           { work: "JN = KN", why: "The diagonals of a rectangle are equal and bisect each other, so all four halves are the same length." },
           { work: "∠KJN = ∠JKN = 28°", why: "△JNK is isosceles with JN = KN, so its base angles are equal, and ∠JKN is the same angle as ∠JKM." },
@@ -264,7 +264,7 @@ export const extras: CourseExtras = {
       {
         kind: "Opposite sides with x",
         plan: "EF and GH are opposite sides of parallelogram EFGH. The plan is to set them equal, solve for x, then put x back into EF.",
-        card: { type: "numeric", prompt: "In parallelogram EFGH, EF = 3x + 5 and GH = 5x − 9. What is the length of EF?", answer: 26 },
+        card: { type: "numeric", prompt: "A folding gate panel is shaped like parallelogram EFGH (opposite sides parallel). EF = 3x + 5 and GH = 5x − 9. What is the length of EF?", answer: 26 },
         steps: [
           { work: "3x + 5 = 5x − 9", why: "Opposite sides of a parallelogram are equal, and EF and GH are across from each other." },
           { work: "14 = 2x, so x = 7", why: "Subtract 3x and add 9 on both sides, then divide by 2." },
@@ -278,7 +278,7 @@ export const extras: CourseExtras = {
 
   ideas: {
     "geo-congruence-criteria": {
-      idea: "Two triangles are congruent when one fits exactly on top of the other. You do not have to check all six parts. Three well-chosen matching parts already lock the triangle in place: SSS, SAS, ASA, AAS, or HL for right triangles. Where the angle sits matters, and three angles alone only fix the shape, not the size.",
+      idea: "Two triangles are congruent when one fits exactly on top of the other. You do not have to check all six parts. Three well-chosen matching parts already lock the triangle in place: SSS (three sides), SAS (two sides and the angle between them), ASA (two angles and the side between them), AAS (two angles and a side not between them), or HL (the longest side, the hypotenuse, and one other side of a right triangle). Where the angle sits matters, and three angles alone only fix the shape, not the size.",
       everyday: "Three sticks of fixed lengths can only be joined into one triangle, which is why roof trusses and bike frames use triangles to stay rigid.",
       picture: {
         kind: "figure",
@@ -301,7 +301,7 @@ export const extras: CourseExtras = {
       ],
     },
     "geo-triangle-properties": {
-      idea: "Triangles follow a few rules you can count on. Equal sides sit across from equal angles, so an isosceles triangle has two equal base angles. A side must be shorter than the other two added together, or they cannot reach around it. And an angle made by extending a side equals the two far inside angles added.",
+      idea: "Triangles follow a few rules you can count on. Equal sides sit across from equal angles, so an isosceles triangle (two equal sides) has two equal base angles, the angles at the ends of the unequal side. A side must be shorter than the other two added together, or they cannot reach around it. And an exterior angle (made by extending one side past a corner) equals the two far inside angles added.",
       everyday: "If you walk 3 blocks and then 4 blocks, you end up less than 7 blocks from where you started, unless you walked in a straight line.",
       picture: {
         kind: "figure",
@@ -324,7 +324,7 @@ export const extras: CourseExtras = {
       ],
     },
     "geo-quadrilaterals": {
-      idea: "A parallelogram has two pairs of parallel sides, and that one fact gives the rest: opposite sides are equal, opposite angles are equal, neighboring angles add to 180°, and the diagonals cut each other in half. Special parallelograms add more. A rectangle has equal diagonals, a rhombus has perpendicular diagonals, and a square has both.",
+      idea: "A parallelogram has two pairs of parallel sides, and that one fact gives the rest: opposite sides are equal, opposite angles are equal, neighboring angles add to 180°, and the diagonals (lines joining opposite corners) cut each other in half. Special parallelograms add more. A rectangle has equal diagonals, a rhombus has diagonals that meet at right angles, and a square has both.",
       everyday: "A folding gate or a scissor lift makes parallelograms that lean as it moves. The sides stay the same length while the angles change.",
       picture: {
         kind: "figure",
@@ -354,18 +354,18 @@ export const extras: CourseExtras = {
       { rule: "SSS, SAS, ASA, AAS and HL prove two triangles congruent. SSA and AAA do not.", example: "Angles of 35°, 55° and 90° fit a tiny triangle and a huge one, so AAA fails." },
       { rule: "In SAS the angle sits between the two sides. In ASA the side sits between the two angles.", example: "GH, ∠H, HJ is SAS. ∠G, GH, ∠H is ASA." },
       { rule: "Read a congruence statement letter by letter: the same position means a matching part.", example: "△GHJ ≅ △TUV: H ↔ U and J ↔ V, so HJ matches UV." },
-      { rule: "HL is for right triangles only: matching hypotenuses and one matching leg.", example: "Both right triangles have hypotenuse 29 and a leg of 21, so they are congruent by HL." },
+      { rule: "HL is for right triangles only: matching hypotenuses (the longest side) and one matching leg (a side next to the right angle).", example: "Both right triangles have hypotenuse 29 and a leg of 21, so they are congruent by HL." },
     ],
     "geo-triangle-properties": [
       { rule: "Equal sides sit across from equal angles, and equal angles sit across from equal sides.", example: "GH = GK, so ∠K = ∠H." },
-      { rule: "Each base angle of an isosceles triangle is (180° − top angle) ÷ 2.", example: "Top angle 58°: (180 − 58) ÷ 2 = 61° each." },
+      { rule: "Each base angle of an isosceles triangle (the two angles at the ends of the unequal side) is (180° − top angle) ÷ 2.", example: "Top angle 58°: (180 − 58) ÷ 2 = 61° each." },
       { rule: "A third side must be longer than the difference and shorter than the sum of the other two.", example: "Sides 7.5 and 11: the third side is between 3.5 and 18.5." },
-      { rule: "An exterior angle equals the two far inside angles added together.", example: "Far angles 33.5° and 81°: the exterior angle is 114.5°." },
+      { rule: "An exterior angle (outside the triangle, made by extending a side) equals the two far inside angles added together.", example: "Far angles 33.5° and 81°: the exterior angle is 114.5°." },
     ],
     "geo-quadrilaterals": [
       { rule: "In every parallelogram, opposite sides and opposite angles are equal, and neighboring angles add to 180°.", example: "∠A = 77.5°, so ∠C = 77.5° and ∠B = 102.5°." },
-      { rule: "The diagonals of every parallelogram bisect each other.", example: "AE = 6.5, so CE = 6.5 and AC = 13." },
-      { rule: "Rectangle: diagonals are equal. Rhombus: diagonals are perpendicular. Square: both.", example: "One rectangle diagonal is 23.5, so the other diagonal is 23.5." },
+      { rule: "The diagonals of every parallelogram cut each other in half.", example: "AE = 6.5, so CE = 6.5 and AC = 13." },
+      { rule: "Rectangle: diagonals are equal. Rhombus: diagonals cross at right angles. Square: both.", example: "One rectangle diagonal is 23.5, so the other diagonal is 23.5." },
     ],
   },
 

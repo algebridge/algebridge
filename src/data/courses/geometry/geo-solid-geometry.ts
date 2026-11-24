@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "geo-solid-geometry-p1",
           type: "multiple-choice",
-          prompt: "A solid cone of modeling clay, with radius 4 centimeters and height 9 centimeters, is cut straight down through the tip and the center of the base. What shape is the cross section?",
+          prompt: "A solid cone of modeling clay, with radius 4 centimeters and height 9 centimeters, is cut straight down through the tip and the center of the base. What shape is the cross section (the flat face of the cut)?",
           hint: "Picture the flat face the cut leaves behind. Count its sides by counting the faces the cut crosses, or ask whether its edge is curved.",
           answer: "triangle",
           choices: ["triangle", "circle", "rectangle", "ellipse"],
@@ -35,7 +35,7 @@ export const unit: Unit = {
         {
           id: "geo-solid-geometry-p2",
           type: "multiple-choice",
-          prompt: "A rectangle 3 inches by 10 inches is spun all the way around one of its sides that is 10 inches long. What solid does it trace out?",
+          prompt: "A rectangle 3 inches by 10 inches is spun all the way around one of its sides that is 10 inches long. What solid does it make?",
           hint: "Picture each point of the shape sweeping a circle around the line. What does the side across from the line sweep out?",
           answer: "cylinder",
           choices: ["cylinder", "cone", "sphere", "rectangular prism"],
@@ -59,7 +59,7 @@ export const unit: Unit = {
         {
           id: "geo-solid-geometry-p3",
           type: "numeric",
-          prompt: "A pyramid has a square base 6 meters on each side and a height of 10 meters. What is its volume in cubic meters?",
+          prompt: "A stone monument is a pyramid with a square base 6 meters on each side and a height of 10 meters. What is its volume (the space it takes up) in cubic meters?",
           hint: "A pyramid holds one third of the prism with the same base and height: V = 1/3 × B × h.",
           answer: 120,
           traps: [
@@ -72,7 +72,7 @@ export const unit: Unit = {
         {
           id: "geo-solid-geometry-p4",
           type: "multiple-choice",
-          prompt: "A cone has a radius of 6 feet and a height of 8 feet, and its slant height is 10 feet. What is its volume in cubic feet? Leave your answer in terms of π.",
+          prompt: "A pile of gravel is a cone with radius 6 feet and height 8 feet. Its slanted side is 10 feet long. What is its volume (the space it takes up) in cubic feet? Leave your answer in terms of π.",
           hint: "V = 1/3 × π r² × h. Use the height straight up from the base, and keep π as a symbol.",
           answer: "96π",
           choices: ["96π", "288π", "120π", "16π"],
@@ -96,7 +96,7 @@ export const unit: Unit = {
         {
           id: "geo-solid-geometry-p5",
           type: "multiple-choice",
-          prompt: "A ball has a radius of 6 centimeters. What is its volume in cubic centimeters? Leave your answer in terms of π.",
+          prompt: "A ball has a radius of 6 centimeters. What is its volume (the space it takes up) in cubic centimeters? Leave your answer in terms of π.",
           hint: "V = 4/3 × π r³. Cube the radius first.",
           answer: "288π",
           choices: ["288π", "216π", "144π", "48π"],
@@ -110,7 +110,7 @@ export const unit: Unit = {
         {
           id: "geo-solid-geometry-p6",
           type: "numeric",
-          prompt: "In a science lab, a block of an unknown material is a rectangular prism 5 centimeters by 4 centimeters by 2 centimeters. Its mass is 280 grams. What is its density in grams per cubic centimeter?",
+          prompt: "A lab block of unknown material is a rectangular prism 5 centimeters by 4 centimeters by 2 centimeters. Its mass is 280 grams. What is its density (the mass in each cubic centimeter), in grams per cubic centimeter?",
           hint: "Density is mass divided by volume. Find the volume of the block first.",
           answer: 7,
           traps: [

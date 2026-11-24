@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "geo-congruence-p1",
           type: "multiple-choice",
-          prompt: "In △ABC and △DEF, AB = DE, ∠A = ∠D, and AC = DF. Which criterion, if any, proves the triangles congruent?",
+          prompt: "Two roof braces are △ABC and △DEF. Measured parts: AB = DE, ∠A = ∠D, and AC = DF. Which criterion, if any, proves the braces congruent (same size and shape)?",
           hint: "Two sides and one angle are given. Check whether the angle sits between the two sides.",
           answer: "SAS",
           choices: ["SAS", "SSS", "ASA", "Not enough information"],
@@ -35,7 +35,7 @@ export const unit: Unit = {
         {
           id: "geo-congruence-p2",
           type: "numeric",
-          prompt: "△JKL ≅ △PMN. ∠J = 52° and ∠K = 71°. What is the measure of ∠N, in degrees?",
+          prompt: "△JKL ≅ △PMN means the triangles are congruent, and the letters match up in order. ∠J = 52° and ∠K = 71°. What is the measure of ∠N, in degrees?",
           hint: "Line up the letters in order: J with P, K with M, L with N. Matching angles are equal, and a triangle's angles add to 180°.",
           answer: 57,
           traps: [
@@ -58,7 +58,7 @@ export const unit: Unit = {
         {
           id: "geo-congruence-p3",
           type: "numeric",
-          prompt: "In △ABC, AB = AC and ∠A = 36°. What is the measure of ∠B, in degrees?",
+          prompt: "A sail is shaped like isosceles △ABC (two equal sides). AB = AC and ∠A = 36°. What is the measure of ∠B, in degrees?",
           hint: "AB = AC, so the angles across from them, ∠C and ∠B, are equal. They share what is left of 180° after ∠A.",
           answer: 72,
           traps: [
@@ -94,7 +94,7 @@ export const unit: Unit = {
         {
           id: "geo-congruence-p5",
           type: "numeric",
-          prompt: "In parallelogram ABCD, ∠A = (2x + 30)° and ∠B = (4x + 6)°. Find x.",
+          prompt: "A folding gate panel is shaped like parallelogram ABCD (opposite sides parallel). ∠A = (2x + 30)° and ∠B = (4x + 6)°. Find x.",
           hint: "∠A and ∠B are next to each other, so they add to 180°.",
           answer: 24,
           traps: [

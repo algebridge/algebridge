@@ -32,6 +32,10 @@ export default function checks(h: CheckHelpers): Checks {
         if (!h.close(want ** (m[1] === "∛" ? 3 : 4), Number(m[2]))) return "the number is not a perfect power";
         return h.expectAnswer(p, want);
       }
+      if ((m = p.prompt.match(/^A cube-shaped box holds (\d+) cubic inches\. How long is each edge, in inches\?$/))) {
+        const want = Math.round(Math.cbrt(Number(m[1])));
+        return want ** 3 === Number(m[1]) ? h.expectAnswer(p, want) : "not a perfect cube";
+      }
       if ((m = p.prompt.match(/^Simplify ∛(\d+)\.$/))) {
         const n = Number(m[1]);
         // k∛m with m cube-free, as the only right form.

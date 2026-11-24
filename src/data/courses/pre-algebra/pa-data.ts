@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "pa-data-p1",
           type: "multiple-choice",
-          prompt: "A student made up free-time data for 8 friends. [[Homework time (min): 20, 30, 40, 50, 60, 70, 80, 90 | Free time left (min): 110, 104, 92, 85, 79, 70, 61, 55]] What kind of association does the data show?",
+          prompt: "Made-up free-time data for 8 friends. [[Homework time (min): 20, 30, 40, 50, 60, 70, 80, 90 | Free time left (min): 110, 104, 92, 85, 79, 70, 61, 55]] What kind of association does the data show?",
           hint: "Read the points from the smallest x to the largest. Does y tend to go up, go down, or show no trend?",
           answer: "Higher homework time goes with lower free time left (negative association)",
           choices: ["Higher homework time goes with higher free time left (positive association)", "Higher homework time goes with lower free time left (negative association)", "No clear link between homework time and free time left (no association)"],
@@ -34,7 +34,7 @@ export const unit: Unit = {
         {
           id: "pa-data-p2",
           type: "multiple-choice",
-          prompt: "A student made up how many pushups a friend could do each week. [[Week: 1, 2, 3, 4, 5, 6, 7, 8 | Pushups: 10, 13, 15, 18, 21, 39, 26, 29]] Which pair is an outlier, far from the pattern of the others?",
+          prompt: "Made-up weekly pushups for one friend. [[Week: 1, 2, 3, 4, 5, 6, 7, 8 | Pushups: 10, 13, 15, 18, 21, 39, 26, 29]] Which pair is an outlier (far from the pattern)?",
           hint: "Read the points in order of x and watch how y changes. The outlier is the one whose y-value jumps away from that steady change.",
           answer: "(6, 39)",
           choices: ["(6, 39)", "(8, 29)", "(1, 10)", "(5, 21)"],
@@ -58,7 +58,7 @@ export const unit: Unit = {
         {
           id: "pa-data-p3",
           type: "numeric",
-          prompt: "A teacher made up study and quiz data. Its line of fit (a line through the pattern) is y = 6x + 52, with x in hours and y in points. Use the line to predict the number of points for 5 hours.",
+          prompt: "Made-up study and quiz data. The line of fit (a line through the pattern) is y = 6x + 52, with x in hours and y in points. Use the line to predict the number of points for 5 hours.",
           hint: "Replace x with 5 in the equation, multiply, then add the y-intercept.",
           answer: 82,
           traps: [
@@ -70,7 +70,7 @@ export const unit: Unit = {
         {
           id: "pa-data-p4",
           type: "numeric",
-          prompt: "A runner made up mile times in training. Its line of fit (a line through the pattern) is y = -3x + 450, with x in weeks and y in seconds. One data point is 9 weeks and 434 seconds. What is its residual (actual minus predicted)?",
+          prompt: "Made-up mile times in training. The line of fit (a line through the pattern) is y = -3x + 450, with x in weeks and y in seconds. One data point is 9 weeks and 434 seconds. What is its residual (actual minus predicted)?",
           hint: "First predict the time for 9 weeks. Then subtract: actual time minus predicted time.",
           answer: 11,
           traps: [
@@ -92,7 +92,7 @@ export const unit: Unit = {
         {
           id: "pa-data-p5",
           type: "numeric",
-          prompt: "A made-up survey. [[Students: Ride a bike, Do not ride a bike | Have a sibling: 14, 21 | Have no sibling: 9, 6]] What percent of the students who have a sibling ride a bike?",
+          prompt: "Made-up survey. [[Students: Ride a bike, Do not ride a bike | Have a sibling: 14, 21 | Have no sibling: 9, 6]] What percent of the students who have a sibling ride a bike?",
           hint: "Only the students who have a sibling count here. Divide the number of them who ride a bike by the total number who have a sibling.",
           answer: 40,
           traps: [
@@ -105,7 +105,7 @@ export const unit: Unit = {
         {
           id: "pa-data-p6",
           type: "multiple-choice",
-          prompt: "A made-up survey. [[Students: Ride a bike, Do not ride a bike | Have a sibling: 14, 21 | Have no sibling: 9, 6]] Is there an association (a clear difference) between having a sibling and riding a bike?",
+          prompt: "Made-up survey. [[Students: Ride a bike, Do not ride a bike | Have a sibling: 14, 21 | Have no sibling: 9, 6]] Is there an association (a clear difference) between having a sibling and riding a bike?",
           hint: "Find the percent of each group who ride a bike. Close percents mean no association; a big gap means there is one.",
           answer: "Yes: students who have a sibling are less likely to ride a bike.",
           choices: ["Yes: students who have a sibling are less likely to ride a bike.", "Yes: students who have a sibling are more likely to ride a bike.", "No: the percents are about the same for both groups."],

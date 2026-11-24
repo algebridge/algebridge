@@ -157,8 +157,17 @@ export default function checks(h: CheckHelpers): Checks {
   const sameSet = (a: string, b: string) => a.length === b.length && [...a].every((c) => b.includes(c));
 
   return {
-    "geo-congruence-criteria": (p) => {
+    "geo-congruence-criteria": (p0) => {
       let m;
+      // Take the plain-word glosses and the roof-brace frame back off so the facts can be read.
+      const p = {
+        ...p0,
+        prompt: p0.prompt
+          .replace(/^Two roof braces are △([A-Z]{3}) and △([A-Z]{3})\. Measured parts: (.+)\. Which criterion, if any, proves the braces congruent \(same size and shape\)\?$/, "In △$1 and △$2, $3. Which criterion, if any, proves the triangles congruent?")
+          .replace(/^Two roof braces are △([A-Z]{3}) and △([A-Z]{3})\. Measured parts: (.+)\. Which additional fact would prove the braces congruent by (SSS|SAS|ASA|AAS|HL) \([^()]+\)\?$/, "In △$1 and △$2, $3. Which additional fact would prove the triangles congruent by $4?")
+          .replace(/^(△[A-Z]{3} ≅ △[A-Z]{3}) means the triangles are congruent, and the letters match up in order\. /, "$1. ")
+          .replace(/ \(congruent: same size and shape\)\?$/, "?"),
+      };
       if ((m = p.prompt.match(/^In △([A-Z]{3}) and △([A-Z]{3}), (.+)\. Which criterion, if any, proves the triangles congruent\?$/))) {
         const crit = classify(m[1], m[2], m[3]);
         if (!crit) return "could not read the facts";
@@ -215,7 +224,14 @@ export default function checks(h: CheckHelpers): Checks {
       return "unread";
     },
 
-    "geo-triangle-properties": (p) => {
+    "geo-triangle-properties": (p0) => {
+      // Take the real-thing frame and the exterior-angle gloss back off so the facts can be read.
+      const p = {
+        ...p0,
+        prompt: p0.prompt
+          .replace(/ \(this makes an exterior angle\)/, "")
+          .replace(/^An? [A-Za-z ]+ is shaped like (?:isosceles )?△([A-Z]{3})(?: \(two equal sides\))?\. (Side )?/, (_m, t, side) => `In △${t}, ${side ? "side " : ""}`),
+      };
       let m;
       if ((m = p.prompt.match(/^In △([A-Z]{3}), ([A-Z]{2}) = ([A-Z]{2}) and ∠([A-Z]) = (\d+)°\. What is the measure of ∠([A-Z]), in degrees\?$/))) {
         const [, t, s1, s2, g, gv, ask] = m;
@@ -292,7 +308,14 @@ export default function checks(h: CheckHelpers): Checks {
       return "unread";
     },
 
-    "geo-quadrilaterals": (p) => {
+    "geo-quadrilaterals": (p0) => {
+      // Take the real-thing frame and the diagonal gloss back off so the facts can be read.
+      const p = {
+        ...p0,
+        prompt: p0.prompt
+          .replace(/^An? [A-Za-z -]+ is shaped like (parallelogram|rectangle|rhombus) ([A-Z]{4}) \([^()]+\)\. Its diagonals \(lines joining opposite corners\) (meet at|are) (.*)$/, (_m, s, q, v, r) => (v === "are" || /^[A-Z]\. /.test(r) ? `The diagonals of ${s} ${q} ${v} ${r}` : `In ${s} ${q}, the diagonals ${v} ${r}`))
+          .replace(/^An? [A-Za-z -]+ is shaped like (parallelogram|rectangle|rhombus) ([A-Z]{4}) \([^()]+\)\. (Diagonal )?/, (_m, s, q, d) => `In ${s} ${q}, ${d ? "diagonal " : ""}`),
+      };
       let m;
       const pos = (q: string, L: string) => q.indexOf(L);
       const opposite = (q: string, a: string, b: string) => Math.abs(pos(q, a) - pos(q, b)) === 2;

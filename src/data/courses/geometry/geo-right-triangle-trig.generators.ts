@@ -9,6 +9,8 @@ function pick<T>(items: readonly T[]): T {
   return items[randInt(0, items.length - 1)];
 }
 
+const LADDER = "A ladder leans against a wall. Ladder, wall and ground make a 30-60-90 triangle, with the ladder meeting the ground at 60°.";
+const ladder = () => randInt(0, 2) !== 0;
 const UNITS = ["cm", "m", "ft", "yd"] as const;
 
 /** k√m as a student writes it: (7, 2) → "7√2", (7, 1) → "7", (1, 3) → "√3". */
@@ -119,6 +121,15 @@ function legs(t: Tri, at: 0 | 1) {
 
 type Fn = "sin" | "cos" | "tan";
 const FNS: Fn[] = ["sin", "cos", "tan"];
+const an = (n: number) => ([8, 11, 18].includes(n) || (n >= 80 && n < 90) ? "an" : "a");
+const GLOSS = (fn: Fn, X: string) => (fn === "sin" ? `side across from ${X} ÷ hypotenuse, the longest side` : fn === "cos" ? `side next to ${X} ÷ hypotenuse, the longest side` : `side across from ${X} ÷ side next to ${X}`);
+/** A real setting for a right triangle: the first two letters are the ends of the slanted side, the third is the right angle on the ground. */
+function scene(t: Tri): { text: string; unit: string } {
+  const [J, K, L] = t.v;
+  return t.c <= 30
+    ? { text: `Ladder ${J}${K} leans on a wall, foot ${J}, top ${K}. ${L} is the ground below ${K}.`, unit: " (ft)" }
+    : { text: `Kite string ${J}${K} runs from ${J} on the ground to kite ${K}. ${L} is the ground below ${K}.`, unit: " (m)" };
+}
 const RATIO_WORDS: Record<Fn, string> = { sin: "opposite / hypotenuse", cos: "adjacent / hypotenuse", tan: "opposite / adjacent" };
 
 function ratio(t: Tri, fn: Fn, at: 0 | 1): [number, number] {
@@ -186,13 +197,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 0) {
         // 45-45-90: leg to hypotenuse (or a square's diagonal).
         const a = randInt(2, 15);
-        const square = randInt(0, 2) === 0;
+        const square = randInt(0, 3) !== 0;
         const answer = rad(a, 2);
         const steps = square
           ? [`the diagonal cuts the square into two 45-45-90 triangles with legs of ${a} ${u}`, "in a 45-45-90 triangle, hypotenuse = leg × √2", `diagonal = ${a} × √2 = ${answer} ${u}`]
           : [`the two 45° angles make the legs equal, both ${a} ${u}`, "in a 45-45-90 triangle, hypotenuse = leg × √2", `hypotenuse = ${a} × √2 = ${answer} ${u}`];
         return mcCard(
-          square ? `A square has sides of ${a} ${u}. How long is its diagonal, in ${u}?` : `A right triangle has two 45° angles, and each leg is ${a} ${u} long. How long is the hypotenuse, in ${u}?`,
+          square ? `A square patio has sides of ${a} ${u}. How long is its diagonal (corner to opposite corner), in ${u}?` : `A right triangle has two 45° angles, and each leg is ${a} ${u} long. How long is the hypotenuse (the longest side), in ${u}?`,
           "A 45-45-90 triangle has sides in the ratio 1 : 1 : √2. Multiply a leg by √2 to get the hypotenuse.",
           answer,
           [
@@ -207,12 +218,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 1) {
         // 45-45-90: hypotenuse to leg.
         const k = randInt(2, 12);
+        const sq = randInt(0, 3) !== 0;
         if (randInt(0, 1) === 0) {
           const steps = ["the legs of a 45-45-90 triangle are equal, and hypotenuse = leg × √2", "so leg = hypotenuse ÷ √2", `${k}√2 ÷ √2 = ${k}, so each leg is ${k} ${u}`];
           return {
             id: "",
             type: "numeric",
-            prompt: `In an isosceles right triangle, the hypotenuse is ${k}√2 ${u} long. How long is each leg, in ${u}?`,
+            prompt: sq ? `A square window has a diagonal (corner to opposite corner) of ${k}√2 ${u}. How long is each side, in ${u}?` : `In an isosceles right triangle (two equal legs), the hypotenuse (the longest side) is ${k}√2 ${u} long. How long is each leg, in ${u}?`,
             hint: "Hypotenuse = leg × √2, so divide the hypotenuse by √2.",
             answer: k,
             traps: trapsFor(k, [
@@ -231,7 +243,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           `${h}√2 / 2 = ${answer} ${u}`,
         ];
         return mcCard(
-          `In an isosceles right triangle, the hypotenuse is ${h} ${u} long. How long is each leg, in ${u}?`,
+          sq ? `A square window has a diagonal (corner to opposite corner) of ${h} ${u}. How long is each side, in ${u}?` : `In an isosceles right triangle (two equal legs), the hypotenuse (the longest side) is ${h} ${u} long. How long is each leg, in ${u}?`,
           "Divide the hypotenuse by √2, then clear the root from the bottom by multiplying top and bottom by √2.",
           answer,
           [
@@ -246,12 +258,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         // 30-60-90: shorter leg to hypotenuse or longer leg.
         const s = randInt(2, 15);
         const base = `In a 30-60-90 triangle, the shorter leg (across from the 30° angle) is ${s} ${u} long.`;
+        const lad = ladder();
         if (randInt(0, 1) === 0) {
           const steps = ["a 30-60-90 triangle has sides in the ratio 1 : √3 : 2", "the hypotenuse is twice the shorter leg", `hypotenuse = 2 × ${s} = ${2 * s} ${u}`];
           return {
             id: "",
             type: "numeric",
-            prompt: `${base} How long is the hypotenuse, in ${u}?`,
+            prompt: lad ? `${LADDER} Its foot is ${s} ${u} from the wall. How long is the ladder, in ${u}?` : `${base} How long is the hypotenuse (the longest side), in ${u}?`,
             hint: "In a 30-60-90 triangle the hypotenuse is twice the shorter leg.",
             answer: 2 * s,
             traps: trapsFor(2 * s, [
@@ -265,7 +278,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const answer = rad(s, 3);
         const steps = ["a 30-60-90 triangle has sides in the ratio 1 : √3 : 2", "the longer leg is the shorter leg times √3", `longer leg = ${s} × √3 = ${answer} ${u}`];
         return mcCard(
-          `${base} How long is the longer leg, in ${u}?`,
+          lad ? `${LADDER} Its foot is ${s} ${u} from the wall. How high up the wall does it reach, in ${u}?` : `${base} How long is the longer leg, in ${u}?`,
           "The sides of a 30-60-90 triangle are in the ratio 1 : √3 : 2, shorter leg first.",
           answer,
           [
@@ -280,13 +293,14 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         // 30-60-90: hypotenuse to shorter or longer leg.
         const s = randInt(2, 12);
         const h = 2 * s;
-        const base = `In a 30-60-90 triangle, the hypotenuse is ${h} ${u} long.`;
+        const base = `In a 30-60-90 triangle, the hypotenuse (the longest side) is ${h} ${u} long.`;
+        const lad = ladder();
         if (randInt(0, 1) === 0) {
           const steps = ["a 30-60-90 triangle has sides in the ratio 1 : √3 : 2", "the shorter leg is half the hypotenuse", `shorter leg = ${h} ÷ 2 = ${s} ${u}`];
           return {
             id: "",
             type: "numeric",
-            prompt: `${base} How long is the shorter leg (across from the 30° angle), in ${u}?`,
+            prompt: lad ? `${LADDER} The ladder is ${h} ${u} long. How far is its foot from the wall, in ${u}?` : `${base} How long is the shorter leg (across from the 30° angle), in ${u}?`,
             hint: "The hypotenuse is twice the shorter leg, so halve it.",
             answer: s,
             traps: trapsFor(s, [
@@ -299,7 +313,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const answer = rad(s, 3);
         const steps = ["a 30-60-90 triangle has sides in the ratio 1 : √3 : 2", `the shorter leg is half the hypotenuse: ${h} ÷ 2 = ${s}`, `the longer leg is the shorter leg times √3: ${s} × √3 = ${answer} ${u}`];
         return mcCard(
-          `${base} How long is the longer leg (across from the 60° angle), in ${u}?`,
+          lad ? `${LADDER} The ladder is ${h} ${u} long. How high up the wall does it reach, in ${u}?` : `${base} How long is the longer leg (across from the 60° angle), in ${u}?`,
           "Halve the hypotenuse to get the shorter leg first, then multiply by √3.",
           answer,
           [
@@ -315,6 +329,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const s = randInt(2, 12);
         const base = `In a 30-60-90 triangle, the longer leg (across from the 60° angle) is ${s}√3 ${u} long.`;
         const wantHyp = randInt(0, 1) === 0;
+        const lad = ladder();
         const answer = wantHyp ? 2 * s : s;
         const steps = [
           "a 30-60-90 triangle has sides in the ratio 1 : √3 : 2",
@@ -324,7 +339,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `${base} How long is the ${wantHyp ? "hypotenuse" : "shorter leg"}, in ${u}?`,
+          prompt: lad ? `${LADDER} Its top reaches ${s}√3 ${u} up the wall. How ${wantHyp ? "long is the ladder" : "far is its foot from the wall"}, in ${u}?` : `${base} How long is the ${wantHyp ? "hypotenuse (the longest side)" : "shorter leg"}, in ${u}?`,
           hint: "Divide the longer leg by √3 to get the shorter leg. The hypotenuse is twice the shorter leg.",
           answer,
           traps: trapsFor(answer, [
@@ -347,7 +362,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           `${L}√3 / 3 = ${answer} ${u}`,
         ];
         return mcCard(
-          `In a 30-60-90 triangle, the longer leg (across from the 60° angle) is ${L} ${u} long. How long is the shorter leg, in ${u}?`,
+          ladder() ? `${LADDER} Its top reaches ${L} ${u} up the wall. How far is its foot from the wall, in ${u}?` : `In a 30-60-90 triangle, the longer leg (across from the 60° angle) is ${L} ${u} long. How long is the shorter leg, in ${u}?`,
           "Divide the longer leg by √3, then clear the root from the bottom by multiplying top and bottom by √3.",
           answer,
           [
@@ -369,7 +384,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         `the height is the longer leg: ${s} × √3 = ${answer} ${u}`,
       ];
       return mcCard(
-        `An equilateral triangle has sides of ${side} ${u}. How tall is it, measured from one corner straight down to the middle of the opposite side, in ${u}?`,
+        `A sign is an equilateral triangle (three equal sides), each ${side} ${u} long. How tall is it, measured from one corner straight down to the middle of the opposite side, in ${u}?`,
         "The height cuts the triangle into two 30-60-90 triangles. The half side is the shorter leg, and the height is the longer leg.",
         answer,
         [
@@ -395,7 +410,8 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 0 || kind === 1) {
         // Three sides given: one ratio, as a choice or typed as a fraction.
         const steps = ratioSteps(t, fn, at);
-        const prompt = `${opener(t.v)}, ${sidesText(t, ["a", "b", "c"])}. What is ${fn} ${X}?`;
+        const sc = scene(t);
+        const prompt = `${sc.text} ${sidesText(t, ["a", "b", "c"])}${sc.unit}. What is ${fn} ${X} (${GLOSS(fn, X)})?`;
         const hint = `Stand at angle ${X}. ${fn} ${X} = ${RATIO_WORDS[fn]}. The hypotenuse is across from the right angle.`;
         if (kind === 0) return mcCard(prompt, hint, answer, ratioWrongs(t, fn, at, 2), steps.join(" → "));
         return {
@@ -422,8 +438,9 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
             ? `${mName}² = ${t.a}² + ${t.b}² = ${t.a * t.a + t.b * t.b}, so ${mName} = ${t.c}`
             : `${mName}² = ${t.c}² − ${missing === "a" ? t.b : t.a}² = ${mVal * mVal}, so ${mName} = ${mVal}`;
         const steps = [pyth, ...ratioSteps(t, fn, at)];
+        const sc = scene(t);
         return mcCard(
-          `${opener(t.v)}, ${sidesText(t, [...show])}. What is ${fn} ${X}?`,
+          `${sc.text} ${sidesText(t, [...show])}${sc.unit}. What is ${fn} ${X} (${GLOSS(fn, X)})?`,
           `Find the missing side with the Pythagorean theorem first. Then ${fn} ${X} = ${RATIO_WORDS[fn]}.`,
           answer,
           ratioWrongs(t, fn, at, 3),
@@ -457,7 +474,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const [cn, cd] = ratio(t, cofn, askAt);
         const [tn, td] = ratio(t, "tan", askAt);
         return mcCard(
-          `${opener(t.v)}, ${given} ${X} = ${gn}/${gd}. What is ${askFn} ${t.v[askAt]}?`,
+          `${opener(t.v)}, ${given} ${X} = ${gn}/${gd}. What is ${askFn} ${t.v[askAt]}? (Sine is the side across from the angle divided by the hypotenuse; cosine uses the side next to the angle.)`,
           sameAngle
             ? `Build the triangle: ${given} ${X} gives two sides. Find the third with the Pythagorean theorem.`
             : "The two acute angles share the hypotenuse, and the side opposite one angle is adjacent to the other.",
@@ -487,7 +504,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         return {
           id: "",
           type: "numeric",
-          prompt: `${g} ${a}° = ${h} x°, where x is between 0 and 90. What is x?`,
+          prompt: `${g} ${a}° = ${h} x°, where x is between 0 and 90 (sine and cosine are side ratios in a right triangle). What is x?`,
           hint: "The sine of an angle equals the cosine of its complement. The two acute angles of a right triangle add to 90°.",
           answer: ans,
           traps: trapsFor(ans, [
@@ -518,7 +535,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `${opener(t.v)}, which ratio equals ${top}/${sideC(t)}?`,
+        prompt: `${scene(t).text} Which ratio equals ${top}/${sideC(t)}? (sin is across ÷ hypotenuse, cos is next to ÷ hypotenuse, tan is across ÷ next to.)`,
         hint: `The hypotenuse is ${sideC(t)}. Stand at each acute angle and ask whether ${top} is opposite or adjacent.`,
         answer: key,
         choices: mcChoices(key, wrongs.map((w) => w.value)),
@@ -529,8 +546,10 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
 
   "geo-solving-right-triangles": (seeds) =>
     fillToCount("geo-solving-right-triangles", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 7;
-      if (kind === 5) return story();
+      const kind0 = i % 7;
+      // Most cards are set in a real place; only the "hypotenuse given" and "which equation" kinds stay on a bare triangle.
+      if (kind0 !== 1 && kind0 !== 6) return story();
+      const kind: number = kind0;
       const v = pick(TRIANGLES);
       const at = randInt(0, 1);
       const X = v[at];
@@ -711,7 +730,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
 
 /** Angle of elevation and depression stories. */
 function story(): PracticeProblem {
-  const kind = randInt(0, 6);
+  const kind = randInt(0, 10);
   const A = acute();
   const r = deg(A);
   const name = pick(PROBLEM_NAMES);
@@ -727,7 +746,7 @@ function story(): PracticeProblem {
     return num(
       x,
       1,
-      `A ${L}-foot ladder leans against a wall. It makes a ${B}° angle with the level ground. How high up the wall does the top of the ladder reach? Round to the nearest tenth of a foot.`,
+      `${an(L) === "an" ? "An" : "A"} ${L}-foot ladder leans against a wall. It makes a ${B}° angle with the level ground. How high up the wall does the top of the ladder reach? Round to the nearest tenth of a foot.`,
       "The ladder is the hypotenuse, and the height on the wall is the side opposite the angle at the ground. Use sine.",
       [`the ladder is the hypotenuse (${L} ft); the height is opposite the ${B}° angle`, `sin ${B}° = height / ${L}`, `height = ${L} × sin ${B}° = ${L} × ${four(Math.sin(rb))} ≈ ${x.toFixed(3)}`, `rounded to the nearest tenth, about ${round(x, 1).toFixed(1)} ft`],
       [trap(L * Math.cos(rb), "Cosine gives the distance along the ground. The height is opposite the angle, so use sine.", 0), trap(L * Math.tan(rb), "The ladder is the hypotenuse, so use sine, not tangent.", 0)]
@@ -739,7 +758,7 @@ function story(): PracticeProblem {
     return num(
       x,
       1,
-      `The angle of elevation of the sun is ${A}°, and a flagpole casts a shadow ${s} meters long on flat ground. How tall is the flagpole? Round to the nearest tenth of a meter.`,
+      `The angle of elevation of the sun (the angle between its rays and the ground) is ${A}°, and a flagpole casts a shadow ${s} meters long on flat ground. How tall is the flagpole? Round to the nearest tenth of a meter.`,
       "The shadow runs along the ground next to the angle, and the pole is opposite it. Two legs means tangent.",
       [`the shadow (${s} m) is adjacent to the ${A}° angle; the pole is opposite it`, `tan ${A}° = height / ${s}`, `height = ${s} × tan ${A}° = ${s} × ${four(Math.tan(r))} ≈ ${x.toFixed(3)}`, `rounded to the nearest tenth, about ${round(x, 1).toFixed(1)} m`],
       [trap(s * Math.sin(r), "The shadow is a leg, so it is no hypotenuse. Two legs pair up with tangent.", 0), trap(s / Math.tan(r), "The height is on top of tan, so multiply the shadow by tan.", 2)]
@@ -753,8 +772,8 @@ function story(): PracticeProblem {
       x,
       1,
       cliff
-        ? `From the top of a cliff ${h} meters above the water, the angle of depression to a boat is ${A}°. How far is the boat from the base of the cliff? Round to the nearest tenth of a meter.`
-        : `A drone hovers ${h} meters above flat ground. From the drone, the angle of depression to a parked car is ${A}°. How far is the car from the point on the ground right below the drone? Round to the nearest tenth of a meter.`,
+        ? `From the top of a cliff ${h} meters above the water, the angle of depression (looking down from level) to a boat is ${A}°. How far is the boat from the base of the cliff? Round to the nearest tenth of a meter.`
+        : `A drone hovers ${h} meters above flat ground. Its angle of depression (looking down from level) to a car is ${A}°. How far is the car from the spot on the ground below the drone? Round to the nearest tenth of a meter.`,
       "The angle of depression from above equals the angle of elevation from the ground. At the ground angle, the height is opposite and the distance is adjacent.",
       [
         `the angle of depression equals the angle of elevation from the ${cliff ? "boat" : "car"}: ${A}°`,
@@ -790,13 +809,68 @@ function story(): PracticeProblem {
       [trap(L * Math.cos(r), "Cosine gives the distance along the ground. The height is opposite the angle, so use sine.", 0), trap(L * Math.tan(r), "The string is the hypotenuse, so use sine, not tangent.", 0)]
     );
   }
+  if (kind === 7) {
+    const rise = randInt(1, 4);
+    const A7 = randInt(5, 12);
+    const r7 = deg(A7);
+    const x = rise / Math.sin(r7);
+    return num(
+      x,
+      1,
+      `A wheelchair ramp rises ${rise} feet and makes a ${A7}° angle with the ground. How long is the ramp? Round to the nearest tenth of a foot.`,
+      "The ramp is the hypotenuse and the rise is the side opposite the angle at the ground. Sine pairs them, with the hypotenuse on the bottom.",
+      [`the ramp is the hypotenuse; the rise (${rise} ft) is opposite the ${A7}° angle`, `sin ${A7}° = ${rise} / ramp`, `ramp = ${rise} ÷ sin ${A7}° = ${rise} ÷ ${four(Math.sin(r7))} ≈ ${x.toFixed(3)}`, `rounded to the nearest tenth, about ${round(x, 1).toFixed(1)} ft`],
+      [trap(rise * Math.sin(r7), "The ramp is on the bottom of the sine ratio, so divide the rise by sine. Multiplying gives a length shorter than the rise.", 2), trap(rise / Math.tan(r7), "The ramp is the hypotenuse, so use sine, not tangent.", 1)]
+    );
+  }
+  if (kind === 8) {
+    const L = randInt(10, 30);
+    const B = randInt(55, 80);
+    const rb = deg(B);
+    const x = L * Math.cos(rb);
+    return num(
+      x,
+      1,
+      `${an(L) === "an" ? "An" : "A"} ${L}-foot ladder leans against a wall and makes a ${B}° angle with the level ground. How far is the foot of the ladder from the wall? Round to the nearest tenth of a foot.`,
+      "The ladder is the hypotenuse, and the distance from the wall is the side next to the angle at the ground. Use cosine.",
+      [`the ladder is the hypotenuse (${L} ft); the distance from the wall is next to the ${B}° angle`, `cos ${B}° = distance / ${L}`, `distance = ${L} × cos ${B}° = ${L} × ${four(Math.cos(rb))} ≈ ${x.toFixed(3)}`, `rounded to the nearest tenth, about ${round(x, 1).toFixed(1)} ft`],
+      [trap(L * Math.sin(rb), "Sine gives the height up the wall. The distance from the wall is next to the angle, so use cosine.", 0), trap(L * Math.tan(rb), "The ladder is the hypotenuse, so use cosine, not tangent.", 0)]
+    );
+  }
+  if (kind === 9) {
+    const h = randInt(6, 20);
+    const A9 = randInt(50, 70);
+    const r9 = deg(A9);
+    const x = h / Math.sin(r9);
+    return num(
+      x,
+      1,
+      `A guy wire is tied to the top of ${an(h)} ${h}-meter pole and pulled tight to the ground. It makes a ${A9}° angle with the ground. How long is the wire? Round to the nearest tenth of a meter.`,
+      "The wire is the hypotenuse and the pole is the side opposite the angle at the ground. Sine pairs them, with the hypotenuse on the bottom.",
+      [`the wire is the hypotenuse; the pole (${h} m) is opposite the ${A9}° angle`, `sin ${A9}° = ${h} / wire`, `wire = ${h} ÷ sin ${A9}° = ${h} ÷ ${four(Math.sin(r9))} ≈ ${x.toFixed(3)}`, `rounded to the nearest tenth, about ${round(x, 1).toFixed(1)} m`],
+      [trap(h * Math.sin(r9), "The wire is on the bottom of the sine ratio, so divide the pole height by sine. Multiplying gives a length shorter than the pole.", 2), trap(h / Math.tan(r9), "The wire is the hypotenuse, so use sine, not tangent.", 1)]
+    );
+  }
+  if (kind === 10) {
+    const L = randInt(10, 30);
+    const dd = randInt(3, Math.floor(L / 2));
+    const x = (Math.acos(dd / L) * 180) / Math.PI;
+    return num(
+      x,
+      0,
+      `The foot of ${an(L)} ${L}-foot ladder is ${dd} feet from a wall. What angle does the ladder make with the level ground? Round to the nearest degree.`,
+      "The distance from the wall is next to the angle and the ladder is the hypotenuse, so use the inverse cosine.",
+      [`the distance ${dd} ft is next to the angle and the ladder ${L} ft is the hypotenuse`, `cos θ = ${dd}/${L}`, `θ = cos⁻¹(${dd}/${L}) ≈ ${x.toFixed(2)}°`, `rounded to the nearest degree, about ${round(x, 0)}°`],
+      [trap(90 - x, "That is the angle at the top of the ladder. The question asks for the angle with the ground.", 0), trap((Math.asin(dd / L) * 180) / Math.PI, "The distance from the wall is next to the angle, so the ratio is cosine, not sine.", 1)]
+    );
+  }
   const d = randInt(10, 60);
   const h = randInt(10, 80);
   const x = (Math.atan(h / d) * 180) / Math.PI;
   return num(
     x,
     0,
-    `${name} stands on level ground ${d} meters from the base of a building that is ${h} meters tall. What is the angle of elevation from where ${name} stands to the top of the building? Round to the nearest degree.`,
+    `${name} stands on level ground ${d} meters from the base of a building that is ${h} meters tall. What is the angle of elevation (looking up from level) from ${name} to the top of the building? Round to the nearest degree.`,
     "The building's height is opposite the angle and the distance along the ground is adjacent, so use the inverse tangent.",
     [`the height ${h} m is opposite the angle and the distance ${d} m is adjacent`, `tan θ = ${h}/${d}`, `θ = tan⁻¹(${h}/${d}) ≈ ${x.toFixed(2)}°`, `rounded to the nearest degree, about ${round(x, 0)}°`],
     [trap(90 - x, "That is the angle at the top of the building. The angle of elevation is at the ground.", 0), trap((Math.atan(d / h) * 180) / Math.PI, "The fraction is upside down. Tangent is opposite over adjacent, and the height is opposite.", 1)]

@@ -180,7 +180,7 @@ export const units: Unit[] = [
         problems: [
           { id: "g2-p1", type: "numeric", prompt: "Find the slope between (1, 2) and (4, 8).", hint: "m = (8−2)/(4−1)", answer: 2, explanation: "rise: 8 − 2 = 6 → run: 4 − 1 = 3 → m = 6/3 = 2" },
           { id: "g2-p2", type: "multiple-choice", prompt: "What is the slope of a horizontal line?", hint: "No rise, only run.", answer: "0", choices: ["0", "1", "Undefined", "−1"], explanation: "a horizontal line has the same y everywhere, so its rise is 0 → slope = rise ÷ run = 0" },
-          { id: "g2-p3", type: "multiple-choice", prompt: "What is the slope of a vertical line?", hint: "No run, division by zero.", answer: "Undefined", choices: ["0", "1", "Undefined", "−1"], explanation: "a vertical line has the same x everywhere, so its run is 0 → slope = rise ÷ run divides by 0, so the slope is undefined" },
+          { id: "g2-p3", type: "numeric", prompt: "After 2 weeks Maya has saved $35. After 6 weeks Maya has saved $75. How many dollars does Maya add each week?", hint: "The rate is the slope: change in dollars ÷ change in weeks.", answer: 10, explanation: "change in dollars = 75 − 35 = 40 → change in weeks = 6 − 2 = 4 → 40 ÷ 4 = 10 dollars per week" },
         ],
       },
       {
@@ -401,7 +401,7 @@ export const units: Unit[] = [
         keyIdea: "Graphs show how output changes as input changes.",
         video: SKILL_VIDEOS["function-graphs"],
         problems: [
-          { id: "fn3-p1", type: "multiple-choice", prompt: "A hiker writes down how far she has walked. [[Time (hours): 0, 2 | Distance walked (miles): 3, 7]] What is the average rate of change between (0, 3) and (2, 7), in miles per hour? (Change in distance divided by change in time.)", hint: "(7−3)/(2−0)", answer: "2", choices: ["2", "3", "4", "7"], explanation: "change in y: 7 − 3 = 4 → change in x: from 0 up to 2 is 2 → rate of change = 4 ÷ 2 = 2" },
+          { id: "fn3-p1", type: "multiple-choice", prompt: "A hiker writes down how far she has walked. [[Time (hours): 0, 2 | Distance walked (miles): 3, 7]] What is the average rate of change between (0, 3) and (2, 7), in miles per hour? (Change in distance ÷ change in time.)", hint: "(7−3)/(2−0)", answer: "2", choices: ["2", "3", "4", "7"], explanation: "change in y: 7 − 3 = 4 → change in x: from 0 up to 2 is 2 → rate of change = 4 ÷ 2 = 2" },
         ],
       },
     ],
@@ -481,7 +481,7 @@ export const units: Unit[] = [
         keyIdea: "a × 10ⁿ where 1 ≤ a < 10.",
         video: SKILL_VIDEOS["scientific-notation"],
         problems: [
-          { id: "ex3-p1", type: "multiple-choice", prompt: "Write 450,000 in scientific notation.", hint: "Move decimal 5 places left.", answer: "4.5 × 10⁵", choices: ["4.5 × 10⁵", "45 × 10⁴", "4.5 × 10⁶", "0.45 × 10⁶"], explanation: "move the decimal point to make a number from 1 to 10: 4.5 → the point moved 5 places left, so multiply by 10⁵ → 450,000 = 4.5 × 10⁵" },
+          { id: "ex3-p1", type: "multiple-choice", prompt: "A video was watched 450,000 times. Write that number in scientific notation (a number from 1 up to 10, times a power of 10).", hint: "Move decimal 5 places left.", answer: "4.5 × 10⁵", choices: ["4.5 × 10⁵", "45 × 10⁴", "4.5 × 10⁶", "0.45 × 10⁶"], explanation: "move the decimal point to make a number from 1 to 10: 4.5 → the point moved 5 places left, so multiply by 10⁵ → 450,000 = 4.5 × 10⁵" },
         ],
       },
       {
@@ -492,7 +492,7 @@ export const units: Unit[] = [
         keyIdea: "Factor out perfect squares from under the radical.",
         video: SKILL_VIDEOS["simplifying-radicals"],
         problems: [
-          { id: "ex4-p1", type: "multiple-choice", prompt: "Simplify √72", hint: "72 = 36 × 2", answer: "6√2", choices: ["6√2", "36√2", "8√2", "3√6"], explanation: "find the biggest perfect square factor: 72 = 36 × 2 → √72 = √36 × √2 → √36 = 6, so √72 = 6√2" },
+          { id: "ex4-p1", type: "multiple-choice", prompt: "Write √72 with the smallest possible number under the root.", hint: "72 = 36 × 2", answer: "6√2", choices: ["6√2", "36√2", "8√2", "3√6"], explanation: "find the biggest perfect square factor: 72 = 36 × 2 → √72 = √36 × √2 → √36 = 6, so √72 = 6√2" },
           { id: "ex4-p2", type: "numeric", prompt: "Simplify √49", hint: "What number squared equals 49?", answer: 7, explanation: "find the number whose square is 49 → 7 × 7 = 49, so √49 = 7" },
         ],
       },
@@ -516,7 +516,7 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["exponential-functions"],
         problems: [
           { id: "eg1-p1", type: "multiple-choice", prompt: "A rumor starts with 3 people and the number who know it doubles every hour. Which is an exponential function for y, the number who know it after x hours?", hint: "The amount is multiplied each hour, so x is in the exponent.", answer: "y = 3(2)ˣ", choices: ["y = 3(2)ˣ", "y = 2x + 3", "y = x²", "y = 3/x"], explanation: "start at 3 and double each hour, so x counts the doublings and goes in the exponent → the others add, square x, or divide by x → y = 3(2)ˣ" },
-          { id: "eg1-p2", type: "numeric", prompt: "A video has y thousand views x days after it is posted, where y = 2(3)^x. How many thousand views are there after 2 days?", hint: "2 × 3²", answer: 18, explanation: "put 2 in for x: y = 2(3)² → 3² = 9 → 2 × 9 = 18 thousand views" },
+          { id: "eg1-p2", type: "numeric", prompt: "A video has y = 2(3)^x thousand views after x days. How many thousand views after 2 days?", hint: "2 × 3²", answer: 18, explanation: "put 2 in for x: y = 2(3)² → 3² = 9 → 2 × 9 = 18 thousand views" },
         ],
       },
       {
@@ -527,7 +527,7 @@ export const units: Unit[] = [
         keyIdea: "Growth: y = a(1 + r)ᵗ where r is the growth rate.",
         video: SKILL_VIDEOS["exponential-growth"],
         problems: [
-          { id: "eg2-p1", type: "numeric", prompt: "$1000 invested at 5% annual interest. Value after 2 years? (compound annually, round to the hundredths place, the nearest cent)", hint: "1000(1.05)²", answer: 1102.5, decimalPlaces: 2, explanation: "each year multiplies the money by 1 + 0.05 = 1.05 → after 2 years: 1000 × 1.05² → 1.05² = 1.1025 → 1000 × 1.1025 = $1102.50" },
+          { id: "eg2-p1", type: "numeric", prompt: "$1000 invested at 5% annual interest compounded annually (each year's interest is added to the balance). Value after 2 years? (round to the hundredths place, the nearest cent)", hint: "1000(1.05)²", answer: 1102.5, decimalPlaces: 2, explanation: "each year multiplies the money by 1 + 0.05 = 1.05 → after 2 years: 1000 × 1.05² → 1.05² = 1.1025 → 1000 × 1.1025 = $1102.50" },
         ],
       },
       {
@@ -538,7 +538,7 @@ export const units: Unit[] = [
         keyIdea: "Decay: y = a(1 − r)ᵗ where r is the decay rate.",
         video: SKILL_VIDEOS["exponential-decay"],
         problems: [
-          { id: "eg3-p1", type: "numeric", prompt: "A car worth $20,000 depreciates 15% per year. Value after 1 year?", hint: "20000(0.85)", answer: 17000, explanation: "losing 15% leaves 100% − 15% = 85% → 85% = 0.85 → $20,000 × 0.85 = $17,000" },
+          { id: "eg3-p1", type: "numeric", prompt: "A car worth $20,000 loses 15% of its value each year. What is it worth after 1 year?", hint: "20000(0.85)", answer: 17000, explanation: "losing 15% leaves 100% − 15% = 85% → 85% = 0.85 → $20,000 × 0.85 = $17,000" },
         ],
       },
     ],
@@ -558,8 +558,8 @@ export const units: Unit[] = [
         keyIdea: "FOIL: First, Outer, Inner, Last.",
         video: SKILL_VIDEOS["multiplying-binomials"],
         problems: [
-          { id: "q1-p1", type: "multiple-choice", prompt: "Expand (x + 3)(x + 5)", hint: "Use FOIL.", answer: "x² + 8x + 15", choices: ["x² + 8x + 15", "x² + 15x + 8", "2x² + 8", "x² + 2x + 15"], explanation: "multiply each term by each term: x(x) + x(5) + 3(x) + 3(5) → x² + 5x + 3x + 15 → combine like terms: x² + 8x + 15" },
-          { id: "q1-p2", type: "multiple-choice", prompt: "Expand (x − 2)(x + 7)", hint: "Watch the signs.", answer: "x² + 5x − 14", choices: ["x² + 5x − 14", "x² + 5x + 14", "x² − 5x − 14", "x² − 9x − 14"], explanation: "multiply each term by each term: x(x) + x(7) − 2(x) − 2(7) → x² + 7x − 2x − 14 → combine like terms: x² + 5x − 14" },
+          { id: "q1-p1", type: "multiple-choice", prompt: "Expand (x + 3)(x + 5). Multiply it out and combine like terms.", hint: "Use FOIL.", answer: "x² + 8x + 15", choices: ["x² + 8x + 15", "x² + 15x + 8", "2x² + 8", "x² + 2x + 15"], explanation: "multiply each term by each term: x(x) + x(5) + 3(x) + 3(5) → x² + 5x + 3x + 15 → combine like terms: x² + 8x + 15" },
+          { id: "q1-p2", type: "multiple-choice", prompt: "Expand (x − 2)(x + 7). Multiply it out and combine like terms.", hint: "Watch the signs.", answer: "x² + 5x − 14", choices: ["x² + 5x − 14", "x² + 5x + 14", "x² − 5x − 14", "x² − 9x − 14"], explanation: "multiply each term by each term: x(x) + x(7) − 2(x) − 2(7) → x² + 7x − 2x − 14 → combine like terms: x² + 5x − 14" },
         ],
       },
       {
@@ -570,8 +570,8 @@ export const units: Unit[] = [
         keyIdea: "(a + b)² = a² + 2ab + b². (a + b)(a − b) = a² − b².",
         video: SKILL_VIDEOS["special-products"],
         problems: [
-          { id: "q2-p1", type: "multiple-choice", prompt: "Expand (x + 4)²", hint: "Don't forget the middle term!", answer: "x² + 8x + 16", choices: ["x² + 8x + 16", "x² + 16", "x² + 4x + 16", "x² + 16x + 16"], explanation: "(x + 4)² = (x + 4)(x + 4) → x² + 4x + 4x + 16 → combine like terms: x² + 8x + 16" },
-          { id: "q2-p2", type: "multiple-choice", prompt: "Expand (x + 3)(x − 3)", hint: "Difference of squares.", answer: "x² − 9", choices: ["x² − 9", "x² + 9", "x² − 6", "x² − 3"], explanation: "multiply each term by each term: x² − 3x + 3x − 9 → the x terms cancel → x² − 9" },
+          { id: "q2-p1", type: "multiple-choice", prompt: "Expand (x + 4)². Multiply it out and combine like terms.", hint: "Don't forget the middle term!", answer: "x² + 8x + 16", choices: ["x² + 8x + 16", "x² + 16", "x² + 4x + 16", "x² + 16x + 16"], explanation: "(x + 4)² = (x + 4)(x + 4) → x² + 4x + 4x + 16 → combine like terms: x² + 8x + 16" },
+          { id: "q2-p2", type: "multiple-choice", prompt: "Expand (x + 3)(x − 3). Multiply it out and combine like terms.", hint: "Difference of squares.", answer: "x² − 9", choices: ["x² − 9", "x² + 9", "x² − 6", "x² − 3"], explanation: "multiply each term by each term: x² − 3x + 3x − 9 → the x terms cancel → x² − 9" },
         ],
       },
       {
@@ -615,8 +615,8 @@ export const units: Unit[] = [
         keyIdea: "Parabolas are U-shaped. Vertex is the turning point.",
         video: SKILL_VIDEOS["graphing-parabolas"],
         problems: [
-          { id: "qf1-p1", type: "multiple-choice", prompt: "Does y = −x² + 4 open up or down?", hint: "Check the sign of a in ax² + bx + c.", answer: "Down", choices: ["Up", "Down", "Left", "Right"], explanation: "the sign of a, the number times x², decides the direction → here a = −1, which is negative → a negative a opens Down" },
-          { id: "qf1-p2", type: "numeric", prompt: "What is the x-coordinate of the vertex of y = (x − 3)² + 2?", hint: "Vertex form: (h, k) from (x − h)² + k", answer: 3, explanation: "vertex form y = (x − h)² + k has its vertex at (h, k) → here h = 3 and k = 2, so the vertex is (3, 2) → its x-coordinate is 3" },
+          { id: "qf1-p1", type: "multiple-choice", prompt: "A parabola is a U-shaped curve. Does y = −x² + 4 open up (like a bowl) or down (like a hill)?", hint: "Check the sign of a in ax² + bx + c.", answer: "Down", choices: ["Up", "Down", "Left", "Right"], explanation: "the sign of a, the number times x², decides the direction → here a = −1, which is negative → a negative a opens Down" },
+          { id: "qf1-p2", type: "numeric", prompt: "A bakery's daily cost is y = (x − 3)² + 2 dollars for x dozen muffins. The vertex is the lowest point of the curve. For how many dozen muffins is the cost lowest? (That is the x-coordinate of the vertex.)", hint: "Vertex form: (h, k) from (x − h)² + k", answer: 3, explanation: "vertex form y = (x − h)² + k has its vertex at (h, k) → here h = 3 and k = 2, so the vertex is (3, 2) → its x-coordinate is 3" },
         ],
       },
       {
@@ -627,8 +627,8 @@ export const units: Unit[] = [
         keyIdea: "If ab = 0, then a = 0 or b = 0.",
         video: SKILL_VIDEOS["solving-by-factoring"],
         problems: [
-          { id: "qf2-p1", type: "numeric", prompt: "Solve x² − 5x + 6 = 0. Smaller root?", hint: "Factor: (x−2)(x−3) = 0", answer: 2, explanation: "factor: (x − 2)(x − 3) = 0 → x − 2 = 0 or x − 3 = 0 → x = 2 or x = 3, so the smaller root is 2" },
-          { id: "qf2-p2", type: "numeric", prompt: "Solve x² − 9 = 0. Positive root?", hint: "Difference of squares.", answer: 3, explanation: "add 9 to both sides: x² = 9 → x = 3 or x = −3 → the positive root is 3" },
+          { id: "qf2-p1", type: "numeric", prompt: "Solve x² − 5x + 6 = 0. What is the smaller root? (A root is a value of x that makes the equation true.)", hint: "Factor: (x−2)(x−3) = 0", answer: 2, explanation: "factor: (x − 2)(x − 3) = 0 → x − 2 = 0 or x − 3 = 0 → x = 2 or x = 3, so the smaller root is 2" },
+          { id: "qf2-p2", type: "numeric", prompt: "Solve x² − 9 = 0. What is the positive root? (A root is a value of x that makes the equation true.)", hint: "Difference of squares.", answer: 3, explanation: "add 9 to both sides: x² = 9 → x = 3 or x = −3 → the positive root is 3" },
         ],
       },
       {
@@ -651,8 +651,8 @@ export const units: Unit[] = [
         video: SKILL_VIDEOS["quadratic-formula"],
         generatorKey: "quadratic-formula",
         problems: [
-          { id: "qf4-p1", type: "numeric", prompt: "Solve x² − 4x + 3 = 0. Smaller root?", hint: "Factor or use formula.", answer: 1, explanation: "factor: (x − 1)(x − 3) = 0 → x = 1 or x = 3 → the smaller root is 1" },
-          { id: "qf4-p2", type: "multiple-choice", prompt: "For x² + 2x + 5 = 0, how many real solutions?", hint: "Discriminant = 4 − 20 = −16", answer: "0", choices: ["0", "1", "2", "Infinitely many"], explanation: "discriminant: b² − 4ac = 2² − 4(1)(5) → 4 − 20 = −16 → a negative discriminant means 0 real solutions" },
+          { id: "qf4-p1", type: "numeric", prompt: "A bridge arch is y = −x² + 4x − 3 meters high at x meters from a post on the left shore. The arch meets the water where y = 0. Use the quadratic formula to find how far from the post its left end is.", hint: "Set y = 0. Use the formula, or factor out the minus sign first.", answer: 1, explanation: "y = 0 → −x² + 4x − 3 = 0 → −(x − 1)(x − 3) = 0 → x = 1 or x = 3 → the left end, the smaller one, is 1 meter from the post" },
+          { id: "qf4-p2", type: "multiple-choice", prompt: "A toy rocket's height is h = -16t² + 16t + 4 feet after t seconds. At how many different times is it exactly 20 feet high?", hint: "Set h = 20: -16t² + 16t − 16 = 0. Then work out b² − 4ac.", answer: "0", choices: ["0", "1", "2", "3"], explanation: "set h = 20 → -16t² + 16t − 16 = 0 → b² − 4ac = 16² − 4(−16)(−16) → 256 − 1024 = −768 → a negative discriminant means 0 times" },
         ],
       },
     ],
@@ -672,8 +672,8 @@ export const units: Unit[] = [
         keyIdea: "|x| = a means x = a or x = −a (when a ≥ 0).",
         video: SKILL_VIDEOS["absolute-value"],
         problems: [
-          { id: "av1-p1", type: "numeric", prompt: "Solve |x| = 7. Positive solution?", hint: "x = 7 or x = −7", answer: 7, explanation: "|x| = 7 means x is 7 away from 0 → x = 7 or x = −7 → the positive solution is 7" },
-          { id: "av1-p2", type: "numeric", prompt: "Solve |x − 3| = 5. Smaller solution?", hint: "x − 3 = 5 or x − 3 = −5", answer: -2, explanation: "x − 3 is 5 away from 0: x − 3 = 5 or x − 3 = −5 → x = 5 + 3 = 8 or x = −5 + 3 = −2 → the smaller solution is −2" },
+          { id: "av1-p1", type: "numeric", prompt: "A hiker's elevation x, in meters, is exactly 7 meters from sea level. In symbols: |x| = 7. What is x when the hiker is above sea level?", hint: "x = 7 or x = −7. Above sea level is positive.", answer: 7, explanation: "|x| = 7 means x is 7 away from 0 → x = 7 or x = −7 → above sea level is positive, so x = 7" },
+          { id: "av1-p2", type: "numeric", prompt: "The library is at mile marker 8 on a straight road. Maya's house is exactly 5 miles from it. In symbols: |x − 8| = 5. Which mile marker could the house be at? Give the smaller one.", hint: "x − 8 = 5 or x − 8 = −5", answer: 3, explanation: "x − 8 is 5 away from 0: x − 8 = 5 or x − 8 = −5 → x = 5 + 8 = 13 or x = −5 + 8 = 3 → the smaller mile marker is 3" },
         ],
       },
       {
@@ -684,7 +684,7 @@ export const units: Unit[] = [
         keyIdea: "|x| < a means −a < x < a. |x| > a means x < −a or x > a.",
         video: SKILL_VIDEOS["absolute-value-inequalities"],
         problems: [
-          { id: "av2-p1", type: "multiple-choice", prompt: "Solve |x| < 4", hint: "Between −4 and 4.", answer: "−4 < x < 4", choices: ["−4 < x < 4", "x < 4", "x > −4", "x < −4 or x > 4"], explanation: "|x| < 4 means x is less than 4 away from 0 → so x is between −4 and 4: −4 < x < 4" },
+          { id: "av2-p1", type: "multiple-choice", prompt: "A scale's error x is its reading minus the true weight, in grams. The scale passes when it is off by less than 4 grams. In symbols: |x| < 4. Which values of x are possible?", hint: "Between −4 and 4.", answer: "−4 < x < 4", choices: ["−4 < x < 4", "x < 4", "x > −4", "x < −4 or x > 4"], explanation: "|x| < 4 means x is less than 4 away from 0 → so x is between −4 and 4: −4 < x < 4" },
         ],
       },
       {
@@ -695,8 +695,8 @@ export const units: Unit[] = [
         keyIdea: "Different rules apply for different input ranges.",
         video: SKILL_VIDEOS["piecewise-functions"],
         problems: [
-          { id: "av3-p1", type: "numeric", prompt: "f(x) = { x + 2 if x < 0; x² if x ≥ 0 }. Find f(−3).", hint: "−3 < 0, use first rule.", answer: -1, explanation: "−3 < 0, so use the piece x + 2 → f(−3) = −3 + 2 = −1" },
-          { id: "av3-p2", type: "numeric", prompt: "f(x) = { x + 2 if x < 0; x² if x ≥ 0 }. Find f(3).", hint: "3 ≥ 0, use the second rule.", answer: 9, explanation: "3 ≥ 0, so use the piece x² → f(3) = 3² = 9" },
+          { id: "av3-p1", type: "numeric", prompt: "A phone plan costs $30 a month for up to 10 GB of data, then $5 for each extra GB. With x GB used, the cost is f(x) = { 30 if x ≤ 10; 5x − 20 if x > 10 }. What is f(8), in dollars?", hint: "8 ≤ 10, use the first rule.", answer: 30, explanation: "8 ≤ 10, so use the first rule → f(8) = 30 dollars" },
+          { id: "av3-p2", type: "numeric", prompt: "A phone plan costs $30 a month for up to 10 GB of data, then $5 for each extra GB. With x GB used, the cost is f(x) = { 30 if x ≤ 10; 5x − 20 if x > 10 }. What is f(14), in dollars?", hint: "14 > 10, use the second rule.", answer: 50, explanation: "14 > 10, so use the second rule → f(14) = 5(14) − 20 = 70 − 20 = 50 dollars" },
         ],
       },
     ],
@@ -716,8 +716,8 @@ export const units: Unit[] = [
         keyIdea: "The median and IQR hold steady when an outlier appears; the mean is pulled toward it.",
         video: SKILL_VIDEOS["center-spread"],
         problems: [
-          { id: "ds1-p1", type: "numeric", prompt: "Find the median of 12, 7, 19, 7, 25, 15, 10.", hint: "Put the numbers in order first. The median is the one in the middle.", answer: 12, explanation: "In order: 7, 7, 10, 12, 15, 19, 25 → the middle value is 12" },
-          { id: "ds1-p2", type: "numeric", prompt: "Find the interquartile range (IQR) of 3, 5, 8, 10, 13, 15, 21.", hint: "Q1 is the median of the lower half and Q3 of the upper half. IQR = Q3 − Q1.", answer: 10, explanation: "median 10 → Q1 = 5 and Q3 = 15 → IQR = 15 − 5 = 10" },
+          { id: "ds1-p1", type: "numeric", prompt: "Seven students counted their texts. [[Texts: 12, 7, 19, 7, 25, 15, 10]] Find the median, the middle value in order.", hint: "Put the numbers in order first. The median is the one in the middle.", answer: 12, explanation: "In order: 7, 7, 10, 12, 15, 19, 25 → the middle value is 12" },
+          { id: "ds1-p2", type: "numeric", prompt: "Seven students counted books they read. [[Books read: 3, 5, 8, 10, 13, 15, 21]] Find the interquartile range (IQR): Q3 − Q1, the spread of the middle half of the data.", hint: "Q1 is the median of the lower half and Q3 of the upper half. IQR = Q3 − Q1.", answer: 10, explanation: "median 10 → Q1 = 5 and Q3 = 15 → IQR = 15 − 5 = 10" },
         ],
       },
       {
@@ -728,7 +728,7 @@ export const units: Unit[] = [
         keyIdea: "A trend line's slope is the change in y for each 1 added to x. An r near 1 or −1 is a strong linear pattern, and a cause takes more than a correlation to show.",
         video: SKILL_VIDEOS["trend-lines"],
         problems: [
-          { id: "ds2-p1", type: "numeric", prompt: "A line of fit for hours studied, x, and test score, y, is y = 6x + 55. What does the line predict when x = 4?", hint: "Put 4 in for x and work out y.", answer: 79, explanation: "put x = 4 into the line: y = 6(4) + 55 → 6(4) = 24 → y = 24 + 55 = 79" },
+          { id: "ds2-p1", type: "numeric", prompt: "The line of fit, a line that follows the trend, for hours studied (x) and test score (y) is y = 6x + 55. What test score does the line predict when x = 4?", hint: "Put 4 in for x and work out y.", answer: 79, explanation: "put x = 4 into the line: y = 6(4) + 55 → 6(4) = 24 → y = 24 + 55 = 79" },
         ],
       },
       {
@@ -739,7 +739,7 @@ export const units: Unit[] = [
         keyIdea: "A conditional relative frequency divides by the total of the group you are given, not the grand total.",
         video: SKILL_VIDEOS["two-way-tables"],
         problems: [
-          { id: "ds3-p1", type: "numeric", prompt: "A survey asked 9th graders and 10th graders whether they walk to school or ride the bus. 24 of the 9th graders walk and 36 ride the bus; 30 of the 10th graders walk and 20 ride the bus. What fraction of the 9th graders walk to school? Give it as a fraction.", hint: "Only the 9th graders count: divide by their total.", answer: 0.4, explanation: "all the 9th graders: 24 + 36 = 60 → the walkers out of all of them: 24/60 → divide top and bottom by 12: 2/5" },
+          { id: "ds3-p1", type: "numeric", prompt: "Students told how they get to school. [[Grade: 9th graders, 10th graders | Walk: 24, 30 | Bus: 36, 20]] What fraction of the 9th graders walk to school? Write it as a fraction.", hint: "Only the 9th graders count: divide by their total.", answer: 0.4, explanation: "all the 9th graders: 24 + 36 = 60 → the walkers out of all of them: 24/60 → divide top and bottom by 12: 2/5" },
         ],
       },
     ],
@@ -759,7 +759,7 @@ export const units: Unit[] = [
         keyIdea: "Solve for a letter the way you solve for x: undo each operation in reverse order.",
         video: SKILL_VIDEOS["literal-equations"],
         problems: [
-          { id: "mf1-p1", type: "numeric", prompt: "A rectangle's area is A = lw. Solve for w, then find w when A = 72 and l = 9.", hint: "w is multiplied by l, so divide both sides by l.", answer: 8, explanation: "divide both sides of A = lw by l: w = A/l → w = 72 ÷ 9 = 8" },
+          { id: "mf1-p1", type: "numeric", prompt: "A rectangular poster has length l and width w. Its area is A = lw. Solve for w, then find w when A = 72 and l = 9.", hint: "w is multiplied by l, so divide both sides by l.", answer: 8, explanation: "divide both sides of A = lw by l: w = A/l → w = 72 ÷ 9 = 8" },
         ],
       },
       {
@@ -781,7 +781,7 @@ export const units: Unit[] = [
         keyIdea: "Linear change adds the same amount each step; exponential change multiplies by the same factor.",
         video: SKILL_VIDEOS["linear-vs-exponential"],
         problems: [
-          { id: "mf3-p1", type: "multiple-choice", prompt: "When x is 0, 1, 2, 3, y is 3, 6, 12, 24. Is the relationship linear, exponential, or neither?", hint: "Check the differences between y-values, then the ratios.", answer: "Exponential", choices: ["Linear", "Exponential", "Neither"], explanation: "ratios: 6 ÷ 3 = 2, 12 ÷ 6 = 2, 24 ÷ 12 = 2 → every step multiplies by the same 2 → a constant ratio means Exponential" },
+          { id: "mf3-p1", type: "multiple-choice", prompt: "A channel tracked its followers. [[Month: 0, 1, 2, 3 | Followers: 3, 6, 12, 24]] Is it linear (adds the same amount each month), exponential (multiplies by the same factor), or neither?", hint: "Check the differences between y-values, then the ratios.", answer: "Exponential", choices: ["Linear", "Exponential", "Neither"], explanation: "ratios: 6 ÷ 3 = 2, 12 ÷ 6 = 2, 24 ÷ 12 = 2 → every step multiplies by the same 2 → a constant ratio means Exponential" },
         ],
       },
     ],

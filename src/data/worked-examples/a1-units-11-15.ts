@@ -13,7 +13,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We get two brackets, (x + 3) and (x + 5), and must multiply them out. Every term in the first bracket multiplies every term in the second. FOIL keeps track: First, Outer, Inner, Last. Then we combine the x terms.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (x + 3)(x + 5)",
+        prompt: "Expand (x + 3)(x + 5). Multiply it out and combine like terms.",
         choices: ["x² + 8x + 15", "x² + 15x + 8", "x² + 15", "x² + 8x + 8"],
         answer: "x² + 8x + 15",
       },
@@ -33,7 +33,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We multiply (x + 6) by (x − 4). The − 4 is a negative 4, so it carries its minus sign into every product it makes. Use FOIL, then combine the two x terms.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (x + 6)(x − 4)",
+        prompt: "Expand (x + 6)(x − 4). Multiply it out and combine like terms.",
         choices: ["x² + 2x − 24", "x² + 10x − 24", "x² + 2x + 24", "x² − 2x − 24"],
         answer: "x² + 2x − 24",
       },
@@ -54,7 +54,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We multiply (2x + 3) by (4x − 5). Each x term has a number in front, so we multiply the numbers and the x's separately. FOIL gives four products, then the two x terms combine.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (2x + 3)(4x − 5)",
+        prompt: "Expand (2x + 3)(4x − 5). Multiply it out and combine like terms.",
         choices: ["8x² + 2x − 15", "8x² + 22x − 15", "8x² − 15", "8x² + 2x + 15"],
         answer: "8x² + 2x − 15",
       },
@@ -74,7 +74,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We need only the number in front of x after multiplying (3x − 2)(4x + 5). The first product makes x² and the last makes a plain number, so only the outer and inner products matter.",
       card: {
         type: "numeric",
-        prompt: "When (3x − 2)(4x + 5) is multiplied out, what is the coefficient of x?",
+        prompt: "When (3x − 2)(4x + 5) is multiplied out, what is the coefficient of x? (That is the number in front of x.)",
         answer: 7,
       },
       steps: [
@@ -112,7 +112,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We multiply (x + 2) by a bracket with three terms. FOIL only covers two by two, so instead each term of (x + 2) multiplies all three terms of the other bracket. Then we combine terms with the same power.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (x + 2)(x² − 3x + 4)",
+        prompt: "Expand (x + 2)(x² − 3x + 4). Multiply it out and combine like terms.",
         choices: ["x³ − x² − 2x + 8", "x³ − 3x² + 4x + 8", "x³ − x² + 4x + 8", "x³ + 5x² − 2x + 8"],
         answer: "x³ − x² − 2x + 8",
       },
@@ -136,7 +136,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We expand (x + 7)², which means (x + 7) times (x + 7). This is the square of a sum, so the pattern a² + 2ab + b² gives the answer fast. The key is the middle term 2ab.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (x + 7)²",
+        prompt: "Expand (x + 7)². Multiply it out and combine like terms.",
         choices: ["x² + 14x + 49", "x² + 49", "x² + 7x + 49", "x² + 14x + 14"],
         answer: "x² + 14x + 49",
       },
@@ -156,7 +156,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We expand (x − 5)², which is (x − 5) times (x − 5). The square of a difference follows a² − 2ab + b²: the middle term is negative and the last term is positive.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (x − 5)²",
+        prompt: "Expand (x − 5)². Multiply it out and combine like terms.",
         choices: ["x² − 10x + 25", "x² − 25", "x² + 10x + 25", "x² − 10x − 25"],
         answer: "x² − 10x + 25",
       },
@@ -176,7 +176,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We expand (3x − 4)². The first term is the whole 3x, so its square is (3x)², which squares the 3 as well. Use the pattern A² − 2AB + B² with A = 3x and B = 4.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (3x − 4)²",
+        prompt: "Expand (3x − 4)². Multiply it out and combine like terms.",
         choices: ["9x² − 24x + 16", "9x² + 16", "9x² − 12x + 16", "3x² − 24x + 16"],
         answer: "9x² − 24x + 16",
       },
@@ -196,7 +196,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We multiply (2x + 9) by (2x − 9). The brackets match except for the sign in the middle, so the x terms cancel and only A² − B² is left, with A = 2x and B = 9.",
       card: {
         type: "multiple-choice",
-        prompt: "Expand (2x + 9)(2x − 9)",
+        prompt: "Expand (2x + 9)(2x − 9). Multiply it out and combine like terms.",
         choices: ["4x² − 81", "2x² − 81", "4x² + 81", "4x² − 18"],
         answer: "4x² − 81",
       },
@@ -458,6 +458,24 @@ export const EXAMPLES: WorkedExamples = {
       answer: "(x² + 4)(x + 2)(x − 2)",
       check: "Try x = 3. The original gives 81 − 16 = 65. The answer gives (9 + 4)(5)(1) = 13 × 5 = 65. They match.",
     },
+    {
+      kind: "A missing side of a rectangle from a difference of squares",
+      plan: "The area is x² − 36 and the width is (x + 6). Area is width times length, so we factor the area. x² − 36 is a difference of squares, so it splits into a sum bracket and a difference bracket.",
+      card: {
+        type: "multiple-choice",
+        prompt: "A rectangle has area x² − 36 and width (x + 6). Which expression is its length?",
+        choices: ["(x − 6)", "(x + 6)", "(x − 36)", "(x + 36)"],
+        answer: "(x − 6)",
+      },
+      steps: [
+        { work: "x² − 36 = (x + 6) × length", why: "The area of a rectangle is width times length. Factoring the area shows both sides." },
+        { work: "x² = (x)² and 36 = 6²", why: "Both terms are squares, with a minus between them: a difference of squares." },
+        { work: "x² − 36 = (x + 6)(x − 6)", why: "A² − B² = (A + B)(A − B), with A = x and B = 6." },
+        { work: "length = (x − 6)", why: "The width (x + 6) is one factor, so the length is the factor that is left." },
+      ],
+      answer: "(x − 6)",
+      check: "Multiply width by length: (x + 6)(x − 6) = x² − 6x + 6x − 36 = x² − 36. That is the given area.",
+    },
   ],
   "graphing-parabolas": [
     {
@@ -465,7 +483,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have y = −2x² + 5 and want to know if the curve opens up or down. The plan is to look at a, the number in front of x², since its sign sets the direction.",
       card: {
         type: "multiple-choice",
-        prompt: "Does y = -2x² + 5 open up or down?",
+        prompt: "A parabola is a U-shaped curve. Does y = -2x² + 5 open up (like a bowl) or down (like a hill)?",
         choices: ["Up", "Down", "Left", "Right"],
         answer: "Down",
       },
@@ -479,27 +497,28 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "Vertex from vertex form",
-      plan: "The equation is already in vertex form, y = (x − h)² + k, and we want the x-coordinate of the vertex. The plan is to match (x + 3)² with (x − h)² to find h.",
+      plan: "The cost rule is already in vertex form, y = (x − h)² + k, and we want the x-coordinate of the vertex, which tells us how many dozen muffins give the lowest cost. The plan is to match (x − 3)² with (x − h)² to find h.",
       card: {
         type: "numeric",
-        prompt: "What is the x-coordinate of the vertex of y = (x + 3)² − 4?",
-        answer: -3,
+        prompt: "A bakery's daily cost is y = (x − 3)² + 4 dollars for x dozen muffins. The vertex is the lowest point of the curve. For how many dozen muffins is the cost lowest? (That is the x-coordinate of the vertex.)",
+        answer: 3,
       },
       steps: [
         { work: "y = (x − h)² + k has vertex (h, k)", why: "The square (x − h)² is smallest, 0, when x = h. So the lowest point of the curve sits at x = h, with height k." },
-        { work: "x + 3 = x − (−3)", why: "Adding 3 is the same as subtracting −3. Writing it this way makes it look like x − h." },
-        { work: "h = −3", why: "Matching x − (−3) with x − h gives h = −3. That is why the sign inside the bracket is the opposite of h." },
-        { work: "the vertex is (−3, −4), so x = −3", why: "k is −4, from the − 4 at the end. The question asks only for the x-coordinate, which is h = −3." },
+        { work: "x − 3 = x − h", why: "Compare the bracket in the cost rule with the pattern (x − h)." },
+        { work: "h = 3", why: "Matching x − 3 with x − h gives h = 3. The number in the bracket is h itself when the sign is a minus." },
+        { work: "the vertex is (3, 4), so x = 3", why: "k is 4, from the + 4 at the end. The question asks for the x-coordinate, which is h = 3." },
+        { work: "3 dozen muffins", why: "x counts dozens of muffins, so the cost is lowest when the bakery bakes 3 dozen." },
       ],
-      answer: "-3",
-      check: "Put x = −3 in: (−3 + 3)² − 4 = 0 − 4 = −4. A nearby x, like −2, gives (1)² − 4 = −3, which is higher, so x = −3 is the lowest point.",
+      answer: "3",
+      check: "Put x = 3 in: (3 − 3)² + 4 = 4 dollars. A nearby x, like 2, gives (−1)² + 4 = 5, which costs more, so 3 dozen is the cheapest.",
     },
     {
       kind: "Axis of symmetry",
       plan: "We have y = x² − 8x + 3 in standard form and want the vertical line through the middle of the parabola. The plan is to read a and b, then use x = −b / (2a).",
       card: {
         type: "numeric",
-        prompt: "The axis of symmetry of y = x² − 8x + 3 is the line x = k. What is k?",
+        prompt: "The axis of symmetry of y = x² − 8x + 3 is the line x = k. (It splits the parabola into two mirror halves.) What is k?",
         answer: 4,
       },
       steps: [
@@ -513,61 +532,62 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "Height of the vertex from standard form",
-      plan: "We have y = 2x² − 12x + 13 and want the height of the vertex. The plan is to find the vertex's x with −b / (2a), then put that x into the equation to get y.",
+      plan: "A drone's height is y = 2x² − 12x + 22 meters after x seconds, and we want its lowest height. The plan is to find the time of the vertex with −b / (2a), then put that x into the equation to get y.",
       card: {
         type: "numeric",
-        prompt: "What is the y-coordinate of the vertex of y = 2x² − 12x + 13?",
-        answer: -5,
-      },
-      steps: [
-        { work: "a = 2, b = −12, c = 13", why: "Read the numbers with their signs: 2 goes with x², −12 goes with x, and 13 stands alone." },
-        { work: "x = −(−12) / (2 × 2)", why: "The vertex's x comes from −b / (2a). Put in b = −12 and a = 2." },
-        { work: "x = 12 / 4 = 3", why: "The opposite of −12 is 12, and 2 × 2 = 4, so x = 12 ÷ 4 = 3." },
-        { work: "y = 2(3)² − 12(3) + 13", why: "The vertex's height is the y-value at that x, so replace every x with 3." },
-        { work: "y = 2(9) − 36 + 13 = 18 − 36 + 13", why: "Square first: 3² = 9. Then multiply: 2 × 9 = 18 and 12 × 3 = 36." },
-        { work: "y = −18 + 13 = −5", why: "Work left to right: 18 − 36 = −18, then −18 + 13 = −5." },
-      ],
-      answer: "-5",
-      check: "a = 2 is positive, so the vertex is the lowest point. x = 2 gives 8 − 24 + 13 = −3 and x = 4 gives 32 − 48 + 13 = −3. Both sit above −5, as they should.",
-    },
-    {
-      kind: "Vertex from standard form",
-      plan: "We have y = x² + 4x + 1 and want the vertex as a point (x, y). The plan is to get x from −b / (2a), then put that x back in to get the height y.",
-      card: {
-        type: "multiple-choice",
-        prompt: "What is the vertex of y = x² + 4x + 1?",
-        choices: ["(-2, -3)", "(2, -3)", "(-2, 1)", "(-3, -2)"],
-        answer: "(-2, -3)",
-      },
-      steps: [
-        { work: "a = 1, b = 4", why: "x² means 1x², so a = 1, and the x term is 4x, so b = 4." },
-        { work: "x = −4 / (2 × 1) = −4 / 2 = −2", why: "The vertex's x is −b / (2a). The opposite of 4 is −4, and 2 × 1 = 2, so −4 ÷ 2 = −2." },
-        { work: "y = (−2)² + 4(−2) + 1", why: "Replace each x with −2 to find the height at the vertex. Brackets keep the negative sign with the 2." },
-        { work: "y = 4 − 8 + 1 = −3", why: "(−2)² = 4, since a negative times a negative is positive, and 4 × (−2) = −8. Then 4 − 8 + 1 = −3." },
-        { work: "vertex (−2, −3)", why: "A point is written (x, y), so the x-value −2 goes first and the height −3 goes second." },
-      ],
-      answer: "(-2, -3)",
-      check: "Points at equal distance from x = −2 should match: x = −1 gives 1 − 4 + 1 = −2 and x = −3 gives 9 − 12 + 1 = −2. Both are above −3, so (−2, −3) is the lowest point.",
-    },
-    {
-      kind: "Where it crosses the x-axis",
-      plan: "The parabola is y = x² − 2x − 8, and we want where it crosses the x-axis, keeping the larger x. The plan is to set y = 0, factor, and solve each factor.",
-      card: {
-        type: "numeric",
-        prompt: "The parabola y = x² − 2x − 8 crosses the x-axis twice. What is the larger x-intercept?",
+        prompt: "A drone dips and climbs again. Its height is y = 2x² − 12x + 22 meters after x seconds. The vertex is the lowest point of the curve. How low does it get, in meters? (That is the y-coordinate of the vertex.)",
         answer: 4,
       },
       steps: [
-        { work: "0 = x² − 2x − 8", why: "Every point on the x-axis has height 0, so the crossing points are where y = 0." },
-        { work: "need two numbers: multiply to −8, add to −2", why: "x² + bx + c factors as (x + p)(x + q) when p × q = c and p + q = b. Here c = −8 and b = −2." },
-        { work: "−4 × 2 = −8 and −4 + 2 = −2", why: "Try factor pairs of −8. The pair −4 and 2 works for both the product and the sum." },
-        { work: "0 = (x − 4)(x + 2)", why: "Put the two numbers into the brackets: x + (−4) is x − 4, and x + 2 stays as it is." },
-        { work: "x − 4 = 0 or x + 2 = 0", why: "If two numbers multiply to 0, at least one of them is 0. So one bracket or the other equals 0." },
-        { work: "x = 4 or x = −2", why: "Add 4 to both sides of the first equation, and subtract 2 from both sides of the second." },
-        { work: "the larger is 4", why: "4 is to the right of −2 on the number line, so 4 is the larger x-intercept." },
+        { work: "a = 2, b = −12, c = 22", why: "Read the numbers with their signs: 2 goes with x², −12 goes with x, and 22 stands alone." },
+        { work: "x = −(−12) / (2 × 2)", why: "The vertex's x comes from −b / (2a). Put in b = −12 and a = 2." },
+        { work: "x = 12 / 4 = 3", why: "The opposite of −12 is 12, and 2 × 2 = 4, so x = 12 ÷ 4 = 3 seconds." },
+        { work: "y = 2(3)² − 12(3) + 22", why: "The lowest height is the y-value at that x, so replace every x with 3." },
+        { work: "y = 2(9) − 36 + 22 = 18 − 36 + 22", why: "Square first: 3² = 9. Then multiply: 2 × 9 = 18 and 12 × 3 = 36." },
+        { work: "y = −18 + 22 = 4 meters", why: "Work left to right: 18 − 36 = −18, then −18 + 22 = 4." },
       ],
       answer: "4",
-      check: "Put x = 4 in: 16 − 8 − 8 = 0. Put x = −2 in: 4 + 4 − 8 = 0. Both give y = 0, so both are on the x-axis, and 4 is the larger.",
+      check: "a = 2 is positive, so the vertex is the lowest point. x = 2 gives 8 − 24 + 22 = 6 and x = 4 gives 32 − 48 + 22 = 6. Both sit above 4, as they should.",
+    },
+    {
+      kind: "Vertex from standard form",
+      plan: "A fountain's jet is y = -x² + 4x + 1 feet high, and we want its highest point as a point (x, y). The plan is to get x from −b / (2a), then put that x back in to get the height y.",
+      card: {
+        type: "multiple-choice",
+        prompt: "A fountain's water jet is y = -x² + 4x + 1 feet high at x feet from the nozzle. The vertex is the highest point of the curve. Which point (x, y) is the vertex?",
+        choices: ["(2, 5)", "(-2, 5)", "(2, 1)", "(5, 2)"],
+        answer: "(2, 5)",
+      },
+      steps: [
+        { work: "a = −1, b = 4", why: "−x² means −1x², so a = −1, and the x term is 4x, so b = 4." },
+        { work: "x = −4 / (2 × (−1)) = −4 / (−2) = 2", why: "The vertex's x is −b / (2a). The opposite of 4 is −4, and 2 × (−1) = −2, so −4 ÷ (−2) = 2." },
+        { work: "y = −(2)² + 4(2) + 1", why: "Replace each x with 2 to find the height at the vertex." },
+        { work: "y = −4 + 8 + 1 = 5", why: "2² = 4, and the minus in front makes it −4. Then 4 × 2 = 8, and −4 + 8 + 1 = 5." },
+        { work: "vertex (2, 5)", why: "A point is written (x, y), so the x-value 2 goes first and the height 5 goes second. The jet is highest, 5 feet, 2 feet from the nozzle." },
+      ],
+      answer: "(2, 5)",
+      check: "Points at equal distance from x = 2 should match: x = 1 gives −1 + 4 + 1 = 4 and x = 3 gives −9 + 12 + 1 = 4. Both are below 5, so (2, 5) is the highest point.",
+    },
+    {
+      kind: "Where it crosses the x-axis",
+      plan: "A bridge arch is y = -x² + 7x − 10 meters high, and it meets the water where y = 0. We want the right end. The plan is to set y = 0, factor out the minus sign, factor, and solve each factor.",
+      card: {
+        type: "numeric",
+        prompt: "A bridge arch is y = -x² + 7x − 10 meters high at x meters from a post on the left shore. It meets the water where y = 0 (the x-intercepts). How far from the post is its right end?",
+        answer: 5,
+      },
+      steps: [
+        { work: "0 = −x² + 7x − 10", why: "The water is at height 0, so the ends of the arch are where y = 0." },
+        { work: "0 = −(x² − 7x + 10)", why: "Factor out −1 first so the x² term has a plain 1 in front. Every sign inside the bracket flips." },
+        { work: "need two numbers: multiply to 10, add to −7", why: "x² + bx + c factors as (x + p)(x + q) when p × q = c and p + q = b. Here c = 10 and b = −7." },
+        { work: "−2 × (−5) = 10 and −2 + (−5) = −7", why: "Both numbers are negative: their product is positive and their sum is negative." },
+        { work: "0 = −(x − 2)(x − 5)", why: "Put the two numbers into the brackets: x + (−2) is x − 2, and x + (−5) is x − 5." },
+        { work: "x − 2 = 0 or x − 5 = 0", why: "If a product is 0, at least one factor is 0. The minus sign in front never makes it 0." },
+        { work: "x = 2 or x = 5", why: "Add 2 to both sides of the first equation, and add 5 to both sides of the second." },
+        { work: "the right end is 5 meters from the post", why: "5 is the larger value, so it is farther from the post on the left shore." },
+      ],
+      answer: "5",
+      check: "Put x = 5 in: −25 + 35 − 10 = 0. Put x = 2 in: −4 + 14 − 10 = 0. Both are at water level, and 5 is the right end.",
     },
     {
       kind: "Highest point of a thrown ball",
@@ -596,7 +616,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have x² − 3x − 10 = 0 and want the larger root. The plan is to factor the left side into two brackets, set each bracket to 0, and pick the larger answer.",
       card: {
         type: "numeric",
-        prompt: "Solve x² − 3x − 10 = 0. What is the larger root?",
+        prompt: "Solve x² − 3x − 10 = 0. What is the larger root? (A root is a value of x that makes the equation true.)",
         answer: 5,
       },
       steps: [
@@ -615,7 +635,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have x² − 64 = 0 and want the positive root. 64 is a perfect square, so the plan is to factor x² − 64 as a difference of squares and solve each factor.",
       card: {
         type: "numeric",
-        prompt: "Solve x² − 64 = 0. What is the positive root?",
+        prompt: "Solve x² − 64 = 0. What is the positive root? (A root is a value of x that makes the equation true.)",
         answer: 8,
       },
       steps: [
@@ -634,7 +654,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have x² + 2x = 24 and want the positive root. Factoring needs one side equal to 0, so the plan is to move the 24 over, factor, and solve each factor.",
       card: {
         type: "numeric",
-        prompt: "Solve x² + 2x = 24. What is the positive root?",
+        prompt: "Solve x² + 2x = 24. What is the positive root? (A root is a value of x that makes the equation true.)",
         answer: 4,
       },
       steps: [
@@ -654,7 +674,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have x² = 36, so some number times itself is 36, and we want the positive one. The plan is to take the square root of both sides and keep both signs, then pick the positive.",
       card: {
         type: "numeric",
-        prompt: "Solve x² = 36. What is the positive root?",
+        prompt: "Solve x² = 36. What is the positive root? (A root is a value of x that makes the equation true.)",
         answer: 6,
       },
       steps: [
@@ -671,7 +691,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have 2x² + 7x + 3 = 0, and one root is a fraction. The plan is to factor into (2x + ?)(x + ?), set each bracket to 0, and keep the root that comes out as a fraction.",
       card: {
         type: "numeric",
-        prompt: "Solve 2x² + 7x + 3 = 0. One root is a fraction. What is that root? Give it as a fraction.",
+        prompt: "Solve 2x² + 7x + 3 = 0. One root (a value of x that makes it true) is a fraction. What is that root? Give it as a fraction.",
         answer: -0.5,
       },
       steps: [
@@ -713,7 +733,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have 3x² = 12x and want the root that is not 0. The plan is to move everything to one side, pull out the common factor 3x, and set each factor to 0.",
       card: {
         type: "numeric",
-        prompt: "Solve 3x² = 12x. What is the nonzero root?",
+        prompt: "Solve 3x² = 12x. What is the nonzero root? (A root is a value of x that makes the equation true.)",
         answer: 4,
       },
       steps: [
@@ -726,6 +746,26 @@ export const EXAMPLES: WorkedExamples = {
       ],
       answer: "4",
       check: "Put 4 in: 3(4)² = 3 × 16 = 48, and 12 × 4 = 48. Both sides match, so x = 4 is right.",
+    },
+    {
+      kind: "When a thrown ball lands",
+      plan: "The height rule is h = −16t² + 16t + 32, and the ball lands when h = 0. The plan is to set h = 0, take out the common factor −16, factor, and keep the positive time.",
+      card: {
+        type: "numeric",
+        prompt: "A ball is thrown up from a balcony. Its height is h = -16t² + 16t + 32 feet after t seconds. It lands when h = 0. After how many seconds does it land?",
+        answer: 2,
+      },
+      steps: [
+        { work: "0 = −16t² + 16t + 32", why: "The ball is on the ground when its height h is 0." },
+        { work: "0 = −16(t² − t − 2)", why: "All three numbers divide by −16, so take it out. That leaves a plain 1 in front of t²." },
+        { work: "need two numbers: multiply to −2, add to −1", why: "t² + bt + c factors as (t + p)(t + q) when p × q = c and p + q = b. Here c = −2 and b = −1." },
+        { work: "−2 × 1 = −2 and −2 + 1 = −1", why: "Try factor pairs of −2. The pair −2 and 1 works for both the product and the sum." },
+        { work: "0 = −16(t − 2)(t + 1)", why: "Put the two numbers into the brackets: t + (−2) is t − 2, and t + 1 stays as it is." },
+        { work: "t = 2 or t = −1", why: "Set each bracket to 0. The −16 in front is never 0, so it adds no answer." },
+        { work: "the ball lands at t = 2 seconds", why: "A time of −1 second is before the throw, so it is set aside. The landing is at 2 seconds." },
+      ],
+      answer: "2",
+      check: "Put t = 2 in: −16(4) + 16(2) + 32 = −64 + 32 + 32 = 0. The height is 0, so the ball is on the ground.",
     },
   ],
 
@@ -790,28 +830,28 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "The minimum value",
-      plan: "We have y = x² + 6x + 2 and want its smallest possible value. The plan is to complete the square, then use the fact that a square is always 0 or more.",
+      plan: "A bakery's cost is y = x² − 6x + 14 dollars for x dozen muffins, and we want the lowest possible cost. The plan is to complete the square, then use the fact that a square is always 0 or more.",
       card: {
         type: "numeric",
-        prompt: "What is the minimum value of y = x² + 6x + 2?",
-        answer: -7,
+        prompt: "A bakery's daily cost is y = x² − 6x + 14 dollars for x dozen muffins. What is the lowest cost, in dollars? (Complete the square to find it.)",
+        answer: 5,
       },
       steps: [
-        { work: "half of 6 is 3, and 3² = 9", why: "Half the x coefficient, squared, is the number that completes the square: 3 × 3 = 9." },
-        { work: "y = (x² + 6x + 9) + 2 − 9", why: "Add 9 and take 9 away. That adds 0 in total, so y keeps its value." },
-        { work: "y = (x + 3)² − 7", why: "x² + 6x + 9 is (x + 3)², and the leftover numbers give 2 − 9 = −7." },
-        { work: "(x + 3)² ≥ 0", why: "Any number squared is 0 or positive. It equals 0 when x + 3 = 0, which is at x = −3." },
-        { work: "smallest y = 0 − 7 = −7", why: "y is smallest when the square is as small as it can be, which is 0. Then y = 0 − 7 = −7." },
+        { work: "half of −6 is −3, and (−3)² = 9", why: "Half the x coefficient, squared, is the number that completes the square: −3 × −3 = 9." },
+        { work: "y = (x² − 6x + 9) + 14 − 9", why: "Add 9 and take 9 away. That adds 0 in total, so y keeps its value." },
+        { work: "y = (x − 3)² + 5", why: "x² − 6x + 9 is (x − 3)², and the leftover numbers give 14 − 9 = 5." },
+        { work: "(x − 3)² ≥ 0", why: "Any number squared is 0 or positive. It equals 0 when x − 3 = 0, which is at x = 3 dozen muffins." },
+        { work: "lowest y = 0 + 5 = 5", why: "The cost is lowest when the square is as small as it can be, which is 0. Then y = 0 + 5 = 5 dollars." },
       ],
-      answer: "-7",
-      check: "Put x = −3 in: 9 − 18 + 2 = −7. Nearby, x = −2 gives 4 − 12 + 2 = −6 and x = −4 gives 16 − 24 + 2 = −6, both higher, so −7 is the minimum.",
+      answer: "5",
+      check: "Put x = 3 in: 9 − 18 + 14 = 5. Nearby, x = 2 gives 4 − 12 + 14 = 6 and x = 4 gives 16 − 24 + 14 = 6, both higher, so 5 is the lowest cost.",
     },
     {
       kind: "The whole vertex form",
       plan: "We have x² − 4x + 7 and want it as (x − h)² + k. The plan is to find the number that completes the square on x² − 4x, add and take it away, then combine what is left.",
       card: {
         type: "multiple-choice",
-        prompt: "Which is x² − 4x + 7 written in vertex form?",
+        prompt: "Which is x² − 4x + 7 written in vertex form? (Vertex form is (x − h)² + k.)",
         choices: ["(x − 2)² + 3", "(x − 2)² + 7", "(x + 2)² + 3", "(x − 2)² + 11"],
         answer: "(x − 2)² + 3",
       },
@@ -829,73 +869,74 @@ export const EXAMPLES: WorkedExamples = {
 
   "quadratic-formula": [
     {
-      kind: "How many real solutions",
-      plan: "We have x² + 4x + 7 = 0 and want the number of real solutions. The plan is to work out the discriminant, b² − 4ac, and look at its sign.",
+      kind: "How many times at a height",
+      plan: "A toy rocket's height is h = -16t² + 40t + 4, and we want to know at how many different times it is exactly 35 feet high. That means counting the real solutions of h = 35. The plan is to set h = 35, move everything to one side, and look at the sign of the discriminant, b² − 4ac.",
       card: {
         type: "multiple-choice",
-        prompt: "For x² + 4x + 7 = 0, how many real solutions?",
-        choices: ["0", "1", "2", "Infinitely many"],
+        prompt: "A toy rocket's height is h = -16t² + 40t + 4 feet after t seconds. At how many different times is it exactly 35 feet high?",
+        choices: ["0", "1", "2", "3"],
         answer: "0",
       },
       steps: [
-        { work: "a = 1, b = 4, c = 7", why: "Match with ax² + bx + c: 1 goes with x², 4 goes with x, and 7 stands alone." },
-        { work: "b² − 4ac = 4² − 4(1)(7)", why: "The discriminant is the part under the square root in the quadratic formula. Put in a = 1, b = 4 and c = 7." },
-        { work: "= 16 − 28 = −12", why: "4² = 16 and 4 × 1 × 7 = 28. Then 16 − 28 = −12." },
-        { work: "x = (−4 ± √(−12)) / 2", why: "In the formula, the −12 sits under the square root. Any real number squared is 0 or positive, so no real number squares to −12." },
-        { work: "negative, so 0 real solutions", why: "A positive discriminant gives 2 solutions, 0 gives 1, and a negative one gives none. Here it is −12, so the count is 0." },
+        { work: "-16t² + 40t + 4 = 35", why: "The rocket is 35 feet high when its height h equals 35." },
+        { work: "-16t² + 40t − 31 = 0", why: "Subtract 35 from both sides so one side is 0. Now a = −16, b = 40 and c = −31." },
+        { work: "b² − 4ac = 40² − 4(−16)(−31)", why: "The discriminant is the part under the square root in the quadratic formula. Put in the three numbers." },
+        { work: "= 1600 − 1984 = −384", why: "40² = 1600. Then 4 × (−16) × (−31) = 1984, since two negatives multiply to a positive." },
+        { work: "negative, so 0 times", why: "A positive discriminant gives 2 solutions, 0 gives 1, and a negative one gives none. The rocket never gets as high as 35 feet." },
       ],
       answer: "0",
-      check: "Complete the square: x² + 4x + 7 = (x + 2)² + 3. A square is at least 0, so the left side is always at least 3 and can never equal 0. That confirms 0.",
+      check: "Find the top: t = 40 / 32 = 1.25 seconds, where h = −25 + 50 + 4 = 29 feet. The rocket peaks at 29 feet, which is below 35, so it never gets that high.",
     },
     {
       kind: "Whole-number roots",
-      plan: "We have x² − 2x − 15 = 0 and want the smaller root. The plan is to read a, b and c, work out the discriminant, put everything into the quadratic formula, and take the minus case.",
+      plan: "A bridge arch is y = -2x² + 14x − 24 meters high, and it meets the water where y = 0. We want the left end. The plan is to read a, b and c, work out the discriminant, put everything into the quadratic formula, and pick the smaller answer.",
       card: {
         type: "numeric",
-        prompt: "Solve x² − 2x − 15 = 0. What is the smaller root?",
-        answer: -3,
+        prompt: "A bridge arch is y = -2x² + 14x − 24 meters high at x meters from a post on the left shore. The arch meets the water where y = 0. Use the quadratic formula to find how far from the post its left end is.",
+        answer: 3,
       },
       steps: [
-        { work: "a = 1, b = −2, c = −15", why: "Read the numbers with their signs: 1 goes with x², −2 goes with x, and −15 stands alone." },
+        { work: "a = −2, b = 14, c = −24", why: "Read the numbers with their signs: −2 goes with x², 14 goes with x, and −24 stands alone." },
         { work: "x = (−b ± √(b² − 4ac)) / (2a)", why: "The quadratic formula solves any ax² + bx + c = 0. We fill in its pieces one at a time." },
-        { work: "b² − 4ac = (−2)² − 4(1)(−15)", why: "Start with the part under the square root. Brackets keep each negative sign with its number." },
-        { work: "= 4 + 60 = 64", why: "(−2)² = 4. Then 4 × 1 × (−15) = −60, and subtracting −60 adds 60." },
-        { work: "√64 = 8", why: "8 × 8 = 64, so the square root is the whole number 8." },
-        { work: "x = (2 ± 8) / 2", why: "−b is the opposite of −2, which is 2, and 2a = 2 × 1 = 2." },
-        { work: "x = (2 + 8) / 2 = 5 or x = (2 − 8) / 2 = −3", why: "Do the plus and minus cases separately: 10 ÷ 2 = 5 and −6 ÷ 2 = −3." },
-        { work: "the smaller root is −3", why: "−3 is less than 5, so the smaller root is −3. The minus case gives it." },
+        { work: "b² − 4ac = 14² − 4(−2)(−24)", why: "Start with the part under the square root. Brackets keep each negative sign with its number." },
+        { work: "= 196 − 192 = 4", why: "14² = 196. Then 4 × (−2) × (−24) = 192." },
+        { work: "√4 = 2", why: "2 × 2 = 4, so the square root is the whole number 2." },
+        { work: "x = (−14 ± 2) / (−4)", why: "−b is the opposite of 14, which is −14, and 2a = 2 × (−2) = −4." },
+        { work: "x = (−14 + 2) / (−4) = 3 or x = (−14 − 2) / (−4) = 4", why: "Do the plus and minus cases separately: −12 ÷ (−4) = 3 and −16 ÷ (−4) = 4." },
+        { work: "the left end is 3 meters from the post", why: "3 is less than 4, so the left end, the one nearer the post, is at 3." },
       ],
-      answer: "-3",
-      check: "Put −3 in: (−3)² − 2(−3) − 15 = 9 + 6 − 15 = 0. It works. The other root also checks: 25 − 10 − 15 = 0 for x = 5.",
+      answer: "3",
+      check: "Put 3 in: −2(9) + 14(3) − 24 = −18 + 42 − 24 = 0. Put 4 in: −32 + 56 − 24 = 0. Both are at water level.",
     },
     {
       kind: "Roots that need rounding",
-      plan: "We have x² + 3x − 5 = 0, whose roots are not whole numbers, and want the larger root to the hundredths place. The plan is to use the quadratic formula with the plus sign and round only at the end.",
+      plan: "A toy rocket's height is h = -16t² + 48t + 6, and we want the time it is 16 feet high again on the way down. That is the larger of two times. The plan is to set h = 16, use the quadratic formula with the sign that gives the larger time, and round only at the end.",
       card: {
         type: "numeric",
-        prompt: "Solve x² + 3x − 5 = 0 with the quadratic formula. What is the larger root? (round to the hundredths place)",
-        answer: 1.19,
+        prompt: "A toy rocket's height is h = -16t² + 48t + 6 feet after t seconds. After how many seconds is it 16 feet high again, on the way down? (round to the hundredths place)",
+        answer: 2.77,
         decimalPlaces: 2,
       },
       steps: [
-        { work: "a = 1, b = 3, c = −5", why: "Read the numbers with their signs: 1 goes with x², 3 goes with x, and −5 stands alone." },
-        { work: "b² − 4ac = 3² − 4(1)(−5)", why: "Work out the part under the square root first, keeping the brackets around −5." },
-        { work: "= 9 + 20 = 29", why: "3² = 9 and 4 × 1 × (−5) = −20. Subtracting −20 adds 20, so we get 29." },
-        { work: "x = (−3 ± √29) / 2", why: "−b is −3 and 2a is 2 × 1 = 2. 29 is not a perfect square, so √29 stays as it is for now." },
-        { work: "x = (−3 + √29) / 2", why: "Adding √29 makes the top bigger than subtracting it, so the plus sign gives the larger root." },
-        { work: "√29 ≈ 5.385", why: "5² = 25 and 6² = 36, so √29 is between 5 and 6. A calculator gives about 5.385." },
-        { work: "x ≈ (−3 + 5.385) / 2 = 2.385 / 2 = 1.1925", why: "−3 + 5.385 = 2.385, and half of 2.385 is 1.1925." },
-        { work: "x ≈ 1.19", why: "The digit after the hundredths place is 2, so round down to 1.19. Rounding only at the end keeps the answer accurate." },
+        { work: "-16t² + 48t + 6 = 16", why: "The rocket is 16 feet high when h equals 16. It passes that height once going up and once coming down." },
+        { work: "-16t² + 48t − 10 = 0", why: "Subtract 16 from both sides so one side is 0. Now a = −16, b = 48 and c = −10." },
+        { work: "b² − 4ac = 48² − 4(−16)(−10)", why: "Work out the part under the square root first, keeping the brackets around the negatives." },
+        { work: "= 2304 − 640 = 1664", why: "48² = 2304 and 4 × (−16) × (−10) = 640." },
+        { work: "t = (−48 ± √1664) / (−32)", why: "−b is −48 and 2a is 2 × (−16) = −32. 1664 is not a perfect square, so √1664 stays as it is for now." },
+        { work: "t = (−48 − √1664) / (−32)", why: "Dividing by a negative flips the order: subtracting √1664 on top gives the larger time." },
+        { work: "√1664 ≈ 40.79", why: "40² = 1600 and 41² = 1681, so √1664 is between 40 and 41. A calculator gives about 40.79." },
+        { work: "t ≈ (−48 − 40.79) / (−32) = −88.79 / (−32) ≈ 2.775", why: "−48 − 40.79 = −88.79, and a negative divided by a negative is positive." },
+        { work: "t ≈ 2.77 seconds", why: "Keep full digits until the end, then round to the hundredths place." },
       ],
-      answer: "1.19",
-      check: "Put 1.19 in: 1.19² + 3(1.19) − 5 = 1.4161 + 3.57 − 5 = −0.0139. That is very close to 0, as expected for a rounded root.",
+      answer: "2.77",
+      check: "Put t = 2.77 in: −16(7.6729) + 48(2.77) + 6 = −122.77 + 132.96 + 6 = 16.19. That is about 16 feet, so it checks out.",
     },
     {
       kind: "The discriminant",
       plan: "We have 2x² − 5x − 3 = 0 and want only the discriminant, b² − 4ac. The plan is to read a, b and c with their signs and put them in carefully.",
       card: {
         type: "numeric",
-        prompt: "What is the discriminant of 2x² − 5x − 3 = 0?",
+        prompt: "What is the discriminant of 2x² − 5x − 3 = 0? (That is b² − 4ac, the part under the square root in the quadratic formula.)",
         answer: 49,
       },
       steps: [
@@ -935,158 +976,157 @@ export const EXAMPLES: WorkedExamples = {
   "absolute-value": [
     {
       kind: "Two solutions from one equation",
-      plan: "|x − 3| = 7 says the number x − 3 sits 7 away from zero. Two numbers do that, 7 and −7, so we write two equations, solve each one, and then pick the smaller x.",
+      plan: "The library is at mile marker 8, and the house is 5 miles away. The house could be 5 miles up the road or 5 miles back. |x − 8| = 5 says the same: x − 8 is 5 away from zero. We write two equations, solve each one, and pick the smaller mile marker.",
       card: {
         type: "numeric",
-        prompt: "Solve |x − 3| = 7. What is the smaller solution?",
-        answer: -4,
-      },
-      steps: [
-        { work: "x − 3 = 7 or x − 3 = −7", why: "Absolute value is distance from zero. Both 7 and −7 are 7 away from zero, so the inside, x − 3, could equal either one." },
-        { work: "x − 3 + 3 = 7 + 3 or x − 3 + 3 = −7 + 3", why: "Adding 3 cancels the minus 3 next to x. We add 3 to the right side too, in each equation, so both sides stay equal." },
-        { work: "x = 10 or x = −4", why: "7 + 3 = 10 and −7 + 3 = −4. These are the two solutions." },
-        { work: "the smaller solution is −4", why: "On a number line −4 is to the left of 10, so −4 is the smaller one, and that is the one the question asks for." },
-      ],
-      answer: "-4",
-      check: "Put −4 back in: |−4 − 3| = |−7| = 7. It works. The other one also works: |10 − 3| = |7| = 7.",
-    },
-    {
-      kind: "Get the absolute value alone first",
-      plan: "The bars have a 3 multiplying them and a 4 taken away. We undo those first, the same way we solve a two-step equation, so the absolute value stands alone. Then we split into two equations and pick the larger x.",
-      card: {
-        type: "numeric",
-        prompt: "Solve 3|x + 2| − 4 = 11. What is the larger solution?",
+        prompt: "The library is at mile marker 8 on a straight road. Maya's house is exactly 5 miles from it. In symbols: |x − 8| = 5. Which mile marker could the house be at? Give the smaller one.",
         answer: 3,
       },
       steps: [
-        { work: "3|x + 2| − 4 + 4 = 11 + 4", why: "Adding 4 cancels the minus 4 on the left. We add 4 to the right side too, so both sides stay equal." },
-        { work: "3|x + 2| = 15", why: "11 + 4 = 15. Now only the 3 is attached to the absolute value." },
-        { work: "3|x + 2| ÷ 3 = 15 ÷ 3", why: "The 3 multiplies the absolute value, so dividing both sides by 3 undoes it." },
-        { work: "|x + 2| = 5", why: "15 ÷ 3 = 5. The absolute value is alone, so we can split it." },
-        { work: "x + 2 = 5 or x + 2 = −5", why: "The inside, x + 2, is 5 away from zero, so it equals 5 or −5." },
-        { work: "x + 2 − 2 = 5 − 2 or x + 2 − 2 = −5 − 2", why: "Subtracting 2 cancels the plus 2 next to x. We subtract 2 from the right side of each equation too." },
-        { work: "x = 3 or x = −7, so the larger is 3", why: "5 − 2 = 3 and −5 − 2 = −7. Of the two, 3 is the larger." },
+        { work: "x − 8 = 5 or x − 8 = −5", why: "Absolute value is distance from zero. Both 5 and −5 are 5 away from zero, so the inside, x − 8, could equal either one." },
+        { work: "x − 8 + 8 = 5 + 8 or x − 8 + 8 = −5 + 8", why: "Adding 8 cancels the minus 8 next to x. We add 8 to the right side too, in each equation, so both sides stay equal." },
+        { work: "x = 13 or x = 3", why: "5 + 8 = 13 and −5 + 8 = 3. These are the two mile markers: 13 is past the library and 3 is before it." },
+        { work: "the smaller mile marker is 3", why: "3 is less than 13, and the question asks for the smaller one." },
       ],
       answer: "3",
-      check: "Put 3 back in: 3|3 + 2| − 4 = 3 × 5 − 4 = 15 − 4 = 11. That matches the right side.",
+      check: "Both are 5 miles from mile marker 8: 8 − 3 = 5 and 13 − 8 = 5. The house is 5 miles away either way.",
+    },
+    {
+      kind: "Get the absolute value alone first",
+      plan: "The bill is $12 plus $3 for each mile driven, in either direction from mile marker 10. The absolute value 3|x − 10| is not alone, so we first take away the $12 and divide by 3 to find the miles driven, then split into two equations.",
+      card: {
+        type: "numeric",
+        prompt: "A tow truck depot is at mile marker 10. A tow costs $12 plus $3 per mile, either direction. The bill is $30. In symbols: 3|x − 10| + 12 = 30. At which mile marker was the car? Give the larger one.",
+        answer: 16,
+      },
+      steps: [
+        { work: "3|x − 10| + 12 − 12 = 30 − 12", why: "The $12 fee is added to the absolute value, so subtract 12 from both sides to get it away." },
+        { work: "3|x − 10| = 18", why: "30 − 12 = 18. That is the money spent on miles." },
+        { work: "|x − 10| = 6", why: "Divide both sides by 3. The car was 6 miles from the depot." },
+        { work: "x − 10 = 6 or x − 10 = −6", why: "A distance of 6 can be on either side of the depot." },
+        { work: "x = 16 or x = 4", why: "Add 10 to both sides: 6 + 10 = 16 and −6 + 10 = 4." },
+        { work: "the larger mile marker is 16", why: "16 is more than 4, and the question asks for the larger one." },
+      ],
+      answer: "16",
+      check: "From mile marker 16 to the depot is 6 miles: 3 × 6 + 12 = 30 dollars. From mile marker 4 it is also 6 miles, so the bill matches.",
     },
     {
       kind: "A negative number in front",
-      plan: "The bars are multiplied by −2 and then 9 is added. We undo the plus 9, then divide by −2 so the absolute value stands alone. Then we split into two equations and pick the smaller x.",
+      plan: "The tent is highest in the middle, at x = 9, and gets lower on both sides. We want the spots where it is 2 feet high. The absolute value has a −3 in front, so we get it alone, dividing by a negative, then split into two equations.",
       card: {
         type: "numeric",
-        prompt: "Solve -2|x − 1| + 9 = 1. What is the smaller solution?",
-        answer: -3,
+        prompt: "A tent's height is -3|x − 9| + 14 feet at x feet along its floor. In symbols: -3|x − 9| + 14 = 2. At which x is the tent 2 feet high? Give the smaller one.",
+        answer: 5,
       },
       steps: [
-        { work: "-2|x − 1| + 9 − 9 = 1 − 9", why: "Subtracting 9 cancels the plus 9 on the left. We subtract 9 from the right side too, so both sides stay equal." },
-        { work: "-2|x − 1| = −8", why: "1 − 9 = −8. Now only the −2 is attached to the absolute value." },
-        { work: "-2|x − 1| ÷ (−2) = −8 ÷ (−2)", why: "The −2 multiplies the absolute value, so dividing both sides by −2 undoes it." },
-        { work: "|x − 1| = 4", why: "A negative divided by a negative is positive, so −8 ÷ (−2) = 4. A positive 4 is a real distance, so there are solutions." },
-        { work: "x − 1 = 4 or x − 1 = −4", why: "The inside, x − 1, is 4 away from zero, so it equals 4 or −4." },
-        { work: "x − 1 + 1 = 4 + 1 or x − 1 + 1 = −4 + 1", why: "Adding 1 cancels the minus 1 next to x. We add 1 to the right side of each equation too." },
-        { work: "x = 5 or x = −3, so the smaller is −3", why: "4 + 1 = 5 and −4 + 1 = −3. On a number line −3 is to the left of 5, so −3 is smaller." },
+        { work: "-3|x − 9| + 14 − 14 = 2 − 14", why: "Subtract 14 from both sides to move the plain number away from the absolute value." },
+        { work: "-3|x − 9| = −12", why: "2 − 14 = −12, so the absolute value term equals −12." },
+        { work: "|x − 9| = 4", why: "Divide both sides by −3. A negative divided by a negative is positive, so the absolute value is 4." },
+        { work: "x − 9 = 4 or x − 9 = −4", why: "Both 4 and −4 are 4 away from zero." },
+        { work: "x = 13 or x = 5", why: "Add 9 to both sides: 4 + 9 = 13 and −4 + 9 = 5." },
+        { work: "the smaller x is 5", why: "5 is less than 13. The tent is 2 feet high 4 feet on each side of the middle." },
       ],
-      answer: "-3",
-      check: "Put −3 back in: −2|−3 − 1| + 9 = −2 × 4 + 9 = −8 + 9 = 1. That matches the right side.",
+      answer: "5",
+      check: "Put x = 5 in: −3|5 − 9| + 14 = −3(4) + 14 = −12 + 14 = 2. It works. x = 13 gives the same: −3(4) + 14 = 2.",
     },
     {
       kind: "A number on x inside the bars",
-      plan: "The absolute value is already alone, so we split it right away: 2x − 3 equals 6 or −6. Each equation is a two-step equation. We solve both and pick the larger x, written as a fraction.",
+      plan: "The cart's distance from the line is |2x − 7|, and we want it to be 4. So 2x − 7 equals 4 or −4. Each equation is a two-step equation. We solve both and pick the later time, written as a fraction.",
       card: {
         type: "numeric",
-        prompt: "Solve |2x − 3| = 6. What is the larger solution? Give it as a whole number or a fraction.",
-        answer: 4.5,
+        prompt: "A cart is 2x − 7 meters from the start line after x seconds (negative: behind it). In symbols: |2x − 7| = 4. When is it 4 meters from the line? Give the later time as a whole number or a fraction.",
+        answer: 5.5,
       },
       steps: [
-        { work: "2x − 3 = 6 or 2x − 3 = −6", why: "The inside, 2x − 3, is 6 away from zero, so it equals 6 or −6." },
-        { work: "2x − 3 + 3 = 6 + 3 or 2x − 3 + 3 = −6 + 3", why: "Adding 3 cancels the minus 3. We add 3 to the right side of each equation too, so both sides stay equal." },
-        { work: "2x = 9 or 2x = −3", why: "6 + 3 = 9 and −6 + 3 = −3." },
-        { work: "2x ÷ 2 = 9 ÷ 2 or 2x ÷ 2 = −3 ÷ 2", why: "The 2 multiplies x, so dividing both sides by 2 undoes it." },
-        { work: "x = 9/2 or x = −3/2", why: "9 does not split evenly by 2, so we keep the answers as fractions: 9/2 and −3/2." },
-        { work: "the larger solution is 9/2", why: "9/2 is positive and −3/2 is negative, so 9/2 is the larger one." },
+        { work: "2x − 7 = 4 or 2x − 7 = −4", why: "The inside, 2x − 7, is 4 away from zero, so it equals 4 or −4." },
+        { work: "2x − 7 + 7 = 4 + 7 or 2x − 7 + 7 = −4 + 7", why: "Adding 7 cancels the minus 7. We add 7 to the right side of each equation too, so both sides stay equal." },
+        { work: "2x = 11 or 2x = 3", why: "4 + 7 = 11 and −4 + 7 = 3." },
+        { work: "2x ÷ 2 = 11 ÷ 2 or 2x ÷ 2 = 3 ÷ 2", why: "The 2 multiplies x, so dividing both sides by 2 undoes it." },
+        { work: "x = 11/2 or x = 3/2", why: "11 and 3 do not split evenly by 2, so we keep the answers as fractions." },
+        { work: "the later time is 11/2", why: "11/2 is 5.5 seconds and 3/2 is 1.5 seconds, so 11/2 is the later one." },
       ],
-      answer: "9/2",
-      check: "Put 9/2 back in: 2 × 9/2 − 3 = 9 − 3 = 6, and |6| = 6. It works. The other one: 2 × (−3/2) − 3 = −6, and |−6| = 6.",
+      answer: "11/2",
+      check: "Put 11/2 back in: 2 × 11/2 − 7 = 11 − 7 = 4. It works. The other one: 2 × 3/2 − 7 = −4, which is 4 meters behind the line.",
     },
     {
       kind: "Just |x|",
-      plan: "|x| = 12 asks which numbers are exactly 12 away from zero. There is one on each side of zero. We list both and pick the negative one.",
+      plan: "|x| = 12 says x is 12 away from zero, which is sea level. Two numbers do that, 12 and −12. Above sea level is positive and below is negative, so we pick the negative one.",
       card: {
         type: "numeric",
-        prompt: "Solve |x| = 12. What is the negative solution?",
+        prompt: "A hiker's elevation x, in meters, is exactly 12 meters from sea level. In symbols: |x| = 12. What is x when the hiker is below sea level?",
         answer: -12,
       },
       steps: [
-        { work: "|x| = 12 means x = 12 or x = −12", why: "Absolute value is distance from zero. Walking 12 steps right of zero lands on 12, and 12 steps left lands on −12." },
-        { work: "the negative solution is −12", why: "Of 12 and −12, the one with the minus sign is −12, and that is the one the question asks for." },
+        { work: "x = 12 or x = −12", why: "Absolute value is distance from zero. Both 12 and −12 are 12 away from zero." },
+        { work: "above sea level is positive, below is negative", why: "Elevation counts up as positive. A spot under the water line has a negative elevation." },
+        { work: "below sea level: x = −12", why: "The question says the hiker is below sea level, so we take the negative solution." },
       ],
       answer: "-12",
-      check: "Put −12 back in: |−12| = 12. The distance from −12 to zero is 12, so it works.",
+      check: "Put −12 back in: |−12| = 12. It works. The other one also works: |12| = 12.",
     },
     {
       kind: "How many solutions",
-      plan: "We get the absolute value alone, the same way as always: undo the plus 7, then the times 2. Then we look at what it has to equal. A distance has to be zero or more, so that number tells us how many solutions there are.",
+      plan: "The bill is $15 plus $4 per mile, and the new bill is $11. The fee alone is more than that, so we get the absolute value alone and look at the sign of what is left.",
       card: {
         type: "multiple-choice",
-        prompt: "How many solutions does 2|x − 4| + 7 = 3 have?",
-        choices: ["0", "1", "2", "Infinitely many"],
+        prompt: "A tow depot is at mile marker 6. A tow costs $15 plus $4 per mile, either direction. The bill is $11. In symbols: 4|x − 6| + 15 = 11. How many solutions does it have? (That is how many mile markers fit.)",
+        choices: ["0", "1", "2", "3"],
         answer: "0",
       },
       steps: [
-        { work: "2|x − 4| + 7 − 7 = 3 − 7", why: "Subtracting 7 cancels the plus 7 on the left. We subtract 7 from the right side too, so both sides stay equal." },
-        { work: "2|x − 4| = −4", why: "3 − 7 = −4. Now only the 2 is attached to the absolute value." },
-        { work: "2|x − 4| ÷ 2 = −4 ÷ 2", why: "The 2 multiplies the absolute value, so dividing both sides by 2 undoes it." },
-        { work: "|x − 4| = −2", why: "−4 ÷ 2 = −2. Now the absolute value is alone and equals −2." },
-        { work: "an absolute value is never negative: 0 solutions", why: "Absolute value is a distance, and a distance is always zero or more. Since −2 is less than zero, no x can make this true." },
+        { work: "4|x − 6| + 15 − 15 = 11 − 15", why: "Subtract 15 from both sides to get the absolute value term alone." },
+        { work: "4|x − 6| = −4", why: "11 − 15 = −4, so the absolute value term equals −4." },
+        { work: "|x − 6| = −1", why: "Divide both sides by 4: −4 ÷ 4 = −1." },
+        { work: "an absolute value is never negative", why: "Absolute value is a distance, and a distance is 0 or more. Nothing is −1 away from anything." },
+        { work: "0 solutions", why: "No mile marker fits: even a car broken down at the depot itself pays the $15 fee, which is more than $11." },
       ],
       answer: "0",
-      check: "Try any x, say x = 4: 2|4 − 4| + 7 = 0 + 7 = 7. The smallest the left side can be is 7, and 7 is more than 3, so it can never equal 3.",
+      check: "The smallest possible bill is the $15 fee, at the depot itself. A bill of $11 is below that, so it can never happen.",
     },
   ],
 
   "absolute-value-inequalities": [
     {
       kind: "Greater than a distance",
-      plan: "|x| > 6 asks for every number more than 6 away from zero. Those numbers are far out on both sides of zero, so the answer has two parts joined by \"or\".",
+      plan: "The runner is more than 6 meters from the start line, ahead or behind. |x| > 6 asks for every position more than 6 away from zero. Those positions are far out on both sides of zero, so the answer has two parts joined by \"or\".",
       card: {
         type: "multiple-choice",
-        prompt: "Solve |x| > 6",
+        prompt: "A runner's position x, in meters, is measured from the start line (ahead is positive, behind is negative). The runner is more than 6 meters from the line. In symbols: |x| > 6. Which values of x are possible?",
         choices: ["x < −6 or x > 6", "−6 < x < 6", "x > 6", "x < −6"],
         answer: "x < −6 or x > 6",
       },
       steps: [
-        { work: "|x| > 6 means x is more than 6 away from 0", why: "Absolute value is distance from zero, so |x| > 6 asks which numbers are farther than 6 from zero." },
-        { work: "right side: x > 6", why: "To the right of zero, being farther than 6 means passing 6, like 7 or 10." },
-        { work: "left side: x < −6", why: "To the left of zero, being farther than 6 means passing −6, like −7 or −10." },
-        { work: "x < −6 or x > 6", why: "A number only needs to be in one of the two parts, so we join them with \"or\". On a number line it looks like two rays pointing away from zero." },
+        { work: "|x| > 6 means x is more than 6 away from 0", why: "Absolute value is distance from zero, so |x| > 6 asks which positions are farther than 6 from the line." },
+        { work: "right side: x > 6", why: "Ahead of the line, being farther than 6 means passing 6, like 7 or 10." },
+        { work: "left side: x < −6", why: "Behind the line, being farther than 6 means passing −6, like −7 or −10." },
+        { work: "x < −6 or x > 6", why: "The runner only needs to be in one of the two parts, so we join them with \"or\". On a number line it looks like two rays pointing away from zero." },
       ],
       answer: "x < −6 or x > 6",
       check: "Test x = 8: |8| = 8 and 8 > 6, true. Test x = −8: |−8| = 8 > 6, true. Test x = 2: |2| = 2, and 2 > 6 is false, so 2 is correctly left out.",
     },
     {
       kind: "Within a distance of a center",
-      plan: "|x − 2| ≤ 5 says x is at most 5 away from 2. That means x − 2 is between −5 and 5. We write that as one between statement, then add 2 to all three parts.",
+      plan: "The oven is set to 350 degrees and is fine when it is at most 5 degrees off. |x − 350| ≤ 5 says x is at most 5 away from 350. That means x − 350 is between −5 and 5. We write that as one between statement, then add 350 to all three parts.",
       card: {
         type: "multiple-choice",
-        prompt: "Solve |x − 2| ≤ 5",
-        choices: ["-3 ≤ x ≤ 7", "-4 ≤ x ≤ 8", "x ≤ -3", "-5 ≤ x ≤ 5"],
-        answer: "-3 ≤ x ≤ 7",
+        prompt: "An oven is set to 350 degrees. It is fine when its temperature x is at most 5 degrees off. In symbols: |x − 350| ≤ 5. Which values of x are fine?",
+        choices: ["345 ≤ x ≤ 355", "344 ≤ x ≤ 356", "x ≤ 345", "-5 ≤ x ≤ 5"],
+        answer: "345 ≤ x ≤ 355",
       },
       steps: [
-        { work: "−5 ≤ x − 2 ≤ 5", why: "The inside, x − 2, has to be at most 5 away from zero, so it sits somewhere from −5 up to 5." },
-        { work: "−5 + 2 ≤ x − 2 + 2 ≤ 5 + 2", why: "Adding 2 cancels the minus 2 in the middle. We add 2 to the left and right parts too, so the statement stays true." },
-        { work: "−3 ≤ x ≤ 7", why: "−5 + 2 = −3 and 5 + 2 = 7. So x is anywhere from −3 to 7, which is 5 on each side of 2." },
+        { work: "−5 ≤ x − 350 ≤ 5", why: "The inside, x − 350, has to be at most 5 away from zero, so it sits somewhere from −5 up to 5." },
+        { work: "−5 + 350 ≤ x − 350 + 350 ≤ 5 + 350", why: "Adding 350 cancels the minus 350 in the middle. We add 350 to the left and right parts too, so the statement stays true." },
+        { work: "345 ≤ x ≤ 355", why: "−5 + 350 = 345 and 5 + 350 = 355. So the oven is fine anywhere from 345 to 355 degrees, which is 5 on each side of 350." },
       ],
-      answer: "-3 ≤ x ≤ 7",
-      check: "Test the ends: |−3 − 2| = |−5| = 5 and |7 − 2| = |5| = 5, both equal to 5, so they count. Test x = 0 inside: |0 − 2| = 2 ≤ 5, true.",
+      answer: "345 ≤ x ≤ 355",
+      check: "Test the ends: |345 − 350| = |−5| = 5 and |355 − 350| = |5| = 5, both equal to 5, so they count. Test x = 350 inside: |350 − 350| = 0 ≤ 5, true.",
     },
     {
       kind: "A number on x inside the bars",
       plan: "|2x − 6| ≤ 4 says 2x − 6 is at most 4 away from zero, so it sits between −4 and 4. We write that between statement, then undo the minus 6 and the times 2 in all three parts.",
       card: {
         type: "multiple-choice",
-        prompt: "Solve |2x − 6| ≤ 4",
+        prompt: "Solve |2x − 6| ≤ 4. Which values of x make it true?",
         choices: ["1 ≤ x ≤ 5", "2 ≤ x ≤ 10", "x ≤ 1 or x ≥ 5", "-2 ≤ x ≤ 2"],
         answer: "1 ≤ x ≤ 5",
       },
@@ -1105,7 +1145,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "First we undo the minus 3 and the times 2 so the absolute value stands alone, just like solving an equation. Then greater than a distance means far from zero on both sides, so we split into two inequalities joined by \"or\".",
       card: {
         type: "multiple-choice",
-        prompt: "Solve 2|x + 1| − 3 > 7",
+        prompt: "Solve 2|x + 1| − 3 > 7. Which values of x make it true?",
         choices: ["x < -6 or x > 4", "-6 < x < 4", "x < -5 or x > 5", "x < -4 or x > 6"],
         answer: "x < -6 or x > 4",
       },
@@ -1142,86 +1182,88 @@ export const EXAMPLES: WorkedExamples = {
 
   "piecewise-functions": [
     {
-      kind: "Two pieces split at 0",
-      plan: "f has two rules, and the input decides which one to use: x + 4 for inputs below 0, x² for inputs 0 and up. We check where −3 falls, then put −3 into only that rule.",
+      kind: "A phone plan with a cap",
+      plan: "The plan has two rules: a plain $30 up to 10 GB, and 5x − 20 above 10 GB. We check where 14 GB falls, then put 14 into only that rule.",
       card: {
         type: "numeric",
-        prompt: "f(x) = { x + 4 if x < 0; x² if x ≥ 0 }. Find f(-3).",
-        answer: 1,
+        prompt: "A phone plan costs $30 a month for up to 10 GB of data, then $5 for each extra GB. With x GB used, the cost is f(x) = { 30 if x ≤ 10; 5x − 20 if x > 10 }. What is f(14), in dollars?",
+        answer: 50,
       },
       steps: [
-        { work: "-3 < 0", why: "First we test the input against the conditions. −3 is less than 0, so it meets the first condition, x < 0." },
-        { work: "f(-3) = -3 + 4", why: "Since x < 0 is true, we use the first rule, x + 4, and put −3 in for x. The x² rule is for other inputs, so we skip it." },
-        { work: "f(-3) = 1", why: "−3 + 4 = 1, so the output for the input −3 is 1." },
+        { work: "14 > 10", why: "First we test the input against the conditions. 14 GB is more than 10 GB, so it meets the second condition, x > 10." },
+        { work: "f(14) = 5(14) − 20", why: "Since x > 10 is true, we use the second rule, 5x − 20, and put 14 in for x. The first rule, 30, is only for 10 GB or less." },
+        { work: "f(14) = 70 − 20", why: "5 × 14 = 70, so the first part of the cost is 70 before we subtract." },
+        { work: "f(14) = 50", why: "70 − 20 = 50, so using 14 GB costs 50 dollars: the $30 plan plus $5 for each of the 4 extra GB." },
       ],
-      answer: "1",
-      check: "−3 is in the x < 0 piece, and −3 + 4 = 1. If we had used x² by mistake we would get 9, so picking the right piece matters.",
+      answer: "50",
+      check: "Check with the story: 4 GB over the cap at $5 each is $20, and $30 + $20 = $50. It matches.",
     },
     {
-      kind: "Two pieces split at another number",
-      plan: "f uses 3x for inputs below 2 and x + 5 for inputs 2 and up. We check which side of 2 the input 4 is on, then put 4 into that one rule.",
+      kind: "Two rules that meet at a point",
+      plan: "The bike shop uses 6x for under 4 hours and 5x + 4 for 4 hours or more. We check which side of 4 the input 7 is on, then put 7 into that one rule.",
       card: {
         type: "numeric",
-        prompt: "f(x) = { 3x if x < 2; x + 5 if x ≥ 2 }. Find f(4).",
+        prompt: "A bike shop rents bikes by the hour. The price for x hours is f(x) = { 6x if x < 4; 5x + 4 if x ≥ 4 }, in dollars. What is f(7)?",
+        answer: 39,
+      },
+      steps: [
+        { work: "7 ≥ 4", why: "We test 7 against the conditions. 7 is greater than 4, so the second condition, x ≥ 4, is the true one." },
+        { work: "f(7) = 5(7) + 4", why: "Since x ≥ 4 is true, we use the second rule, 5x + 4, and put 7 in for x." },
+        { work: "f(7) = 35 + 4 = 39", why: "5 × 7 = 35, and 35 + 4 = 39, so 7 hours cost 39 dollars." },
+      ],
+      answer: "39",
+      check: "If we had used the first rule by mistake we would get 6 × 7 = 42. The second rule gives the lower price, which is the point of a rate that drops after 4 hours.",
+    },
+    {
+      kind: "Three rules and an input on an edge",
+      plan: "Shipping has three rules: 6 up to 2 pounds, 9 from over 2 up to 5 pounds, and 3x − 5 over 5 pounds. The input 5 sits exactly on an edge, so we read the conditions carefully to see which one includes 5.",
+      card: {
+        type: "numeric",
+        prompt: "A shipping company charges by weight. The price for x pounds is f(x) = { 6 if x ≤ 2; 9 if 2 < x ≤ 5; 3x − 5 if x > 5 }, in dollars. What is f(5)?",
         answer: 9,
       },
       steps: [
-        { work: "4 ≥ 2", why: "We test 4 against the conditions. 4 is greater than 2, so the second condition, x ≥ 2, is the true one." },
-        { work: "f(4) = 4 + 5", why: "Since x ≥ 2 is true, we use the second rule, x + 5, and put 4 in for x." },
-        { work: "f(4) = 9", why: "4 + 5 = 9, so the output for the input 4 is 9." },
+        { work: "5 ≤ 2? No.", why: "5 is not 2 or less, so the first rule does not apply." },
+        { work: "2 < 5 ≤ 5? Yes.", why: "5 is more than 2, and 5 ≤ 5 is true because ≤ includes the edge. So the second rule applies." },
+        { work: "5 > 5? No.", why: "5 is not more than 5, so the third rule does not apply, even though 5 is right at its edge." },
+        { work: "f(5) = 9", why: "The second rule is the plain number 9, so there is nothing to work out. A 5-pound package costs 9 dollars." },
       ],
       answer: "9",
-      check: "4 sits in the x ≥ 2 piece, and 4 + 5 = 9. The other rule would give 3 × 4 = 12, which is for inputs below 2 only.",
-    },
-    {
-      kind: "Three pieces, an input on a boundary",
-      plan: "f has three rules split at −1 and 3. The input −1 sits right on a split point, so we read the signs carefully to see which piece includes −1, then use that rule.",
-      card: {
-        type: "numeric",
-        prompt: "f(x) = { -2x if x < -1; 4 if -1 ≤ x ≤ 3; x² − 2 if x > 3 }. Find f(-1).",
-        answer: 4,
-      },
-      steps: [
-        { work: "-1 < -1 is false", why: "The first piece needs x strictly less than −1. A number is never less than itself, so −1 is left out of the first piece." },
-        { work: "-1 ≤ -1 ≤ 3 is true", why: "The ≤ sign means less than or equal to, so it includes the end. −1 equals −1, and −1 is less than 3, so −1 is in the middle piece." },
-        { work: "f(-1) = 4", why: "The middle rule is just the number 4. It has no x in it, so every input in that piece gives 4." },
-      ],
-      answer: "4",
-      check: "Only one piece can hold −1, and the ≤ in −1 ≤ x puts it in the middle. If we had used −2x by mistake we would get −2(−1) = 2, which is wrong.",
+      check: "The third rule would give 3(5) − 5 = 10, which is a different number. Only one rule includes 5, and it is the second.",
     },
     {
       kind: "Two inputs added",
-      plan: "We need two outputs, f(−2) and f(3), and then their sum. Each input picks its own rule: 2x + 1 for inputs below 1, 8 − x for 1 and up. We find each output, then add.",
+      plan: "The garage uses 7x for under 3 hours and 5x + 6 for 3 hours or more. Maya parks for 2 hours and for 5 hours, so each input picks its own rule. We work out each one, then add.",
       card: {
         type: "numeric",
-        prompt: "f(x) = { 2x + 1 if x < 1; 8 − x if x ≥ 1 }. Find f(-2) + f(3).",
-        answer: 2,
+        prompt: "A parking garage charges by the hour. The price for x hours is f(x) = { 7x if x < 3; 5x + 6 if x ≥ 3 }, in dollars. Maya uses it for 2 hours on Monday and 5 hours on Tuesday. What is f(2) + f(5)?",
+        answer: 45,
       },
       steps: [
-        { work: "-2 < 1, so f(-2) = 2(-2) + 1", why: "−2 is less than 1, so it uses the first rule, 2x + 1. We put −2 in for x." },
-        { work: "f(-2) = -4 + 1 = -3", why: "2 times −2 is −4, and −4 + 1 = −3." },
-        { work: "3 ≥ 1, so f(3) = 8 − 3", why: "3 is at least 1, so it uses the second rule, 8 − x. We put 3 in for x." },
-        { work: "f(3) = 5", why: "8 − 3 = 5, so the output for the input 3 is 5." },
-        { work: "f(-2) + f(3) = -3 + 5 = 2", why: "The question asks for the sum of the two outputs, so we add −3 and 5." },
+        { work: "2 < 3, so f(2) = 7(2)", why: "2 is less than 3, so the first rule, 7x, applies to the 2 hours." },
+        { work: "f(2) = 14", why: "7 × 2 = 14, so Monday costs 14 dollars." },
+        { work: "5 ≥ 3, so f(5) = 5(5) + 6", why: "5 is 3 or more, so the second rule, 5x + 6, applies to the 5 hours." },
+        { work: "f(5) = 25 + 6 = 31", why: "5 × 5 = 25, and 25 + 6 = 31, so Tuesday costs 31 dollars." },
+        { work: "f(2) + f(5) = 14 + 31 = 45", why: "The question asks for both days together, so we add the two outputs." },
       ],
-      answer: "2",
-      check: "Recheck each piece: −2 is below 1, and 2(−2) + 1 = −3. 3 is 1 or more, and 8 − 3 = 5. Then −3 + 5 = 2.",
+      answer: "45",
+      check: "Redo each part: 7 × 2 = 14 and 5 × 5 + 6 = 31, and 14 + 31 = 45. The two days cost 45 dollars in all.",
     },
     {
-      kind: "The opposite of a negative input",
-      plan: "f uses −x for inputs below 0 and 3x for inputs 0 and up. The input −5 is below 0, so we use −x, which means the opposite of the input.",
+      kind: "The same idea with no story",
+      plan: "A function can have a different rule for different inputs. Here f has −x for inputs below 0 and 3x for inputs 0 and up. We check where −5 falls, then put −5 into only that rule.",
       card: {
         type: "numeric",
-        prompt: "f(x) = { −x if x < 0; 3x if x ≥ 0 }. Find f(-5).",
+        prompt: "A function can use a different rule for different inputs. For f(x) = { −x if x < 0; 3x if x ≥ 0 }, find f(-5).",
         answer: 5,
       },
       steps: [
-        { work: "-5 < 0", why: "We test −5 against the conditions. It is less than 0, so the first rule, −x, is the one to use." },
-        { work: "f(-5) = −(-5)", why: "−x means the opposite of x. We put −5 in for x, inside parentheses so the two minus signs stay separate." },
-        { work: "f(-5) = 5", why: "The opposite of −5 is 5, since 5 is the same distance from zero on the other side." },
+        { work: "-5 < 0", why: "We test the input against the conditions. −5 is less than 0, so the first condition, x < 0, is the true one." },
+        { work: "f(-5) = −(−5)", why: "Since x < 0 is true, we use the first rule, −x, and put −5 in for x. The minus in the rule flips the sign of −5." },
+        { work: "f(-5) = 5", why: "The opposite of −5 is 5, so the output for the input −5 is 5." },
       ],
       answer: "5",
-      check: "−5 is in the x < 0 piece, and the opposite of −5 is 5. Using 3x by mistake would give −15, which is for inputs 0 and up only.",
+      check: "−5 is in the x < 0 piece, and −(−5) = 5. If we had used 3x by mistake we would get −15, so picking the right piece matters.",
     },
   ],
 
@@ -1231,7 +1273,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have six numbers and want the median, the middle value. With an even count there is no single middle, so we sort the list, find the two middle numbers, and take the number halfway between them.",
       card: {
         type: "numeric",
-        prompt: "Find the median of 12, 5, 9, 20, 7, 15. Write your answer as a decimal.",
+        prompt: "Six students counted their texts. [[Texts: 12, 5, 9, 20, 7, 15]] Find the median, the middle value in order. Write your answer as a decimal.",
         answer: 10.5,
       },
       steps: [
@@ -1248,22 +1290,22 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The mean is a fair share: add up all four scores, then split the total evenly by dividing by 4, the number of scores.",
       card: {
         type: "numeric",
-        prompt: "Four quiz scores are 82, 90, 75, and 89. What is the mean score?",
-        answer: 84,
+        prompt: "A student's four quiz scores, out of 50, are 38, 45, 41, and 40. What is the mean (the average)?",
+        answer: 41,
       },
       steps: [
-        { work: "82 + 90 + 75 + 89 = 336", why: "We add all the scores to get the total: 82 + 90 = 172, then 172 + 75 = 247, then 247 + 89 = 336." },
-        { work: "336 ÷ 4 = 84", why: "There are 4 scores, so dividing the total by 4 gives each score an equal share. That equal share is the mean." },
+        { work: "38 + 45 + 41 + 40 = 164", why: "We add all the scores to get the total: 38 + 45 = 83, then 83 + 41 = 124, then 124 + 40 = 164." },
+        { work: "164 ÷ 4 = 41", why: "There are 4 scores, so dividing the total by 4 gives each score an equal share. That equal share is the mean." },
       ],
-      answer: "84",
-      check: "Four scores of 84 would total 4 × 84 = 336, the same total as the real scores. So 84 is the mean.",
+      answer: "41",
+      check: "Four scores of 41 would total 4 × 41 = 164, the same total as the real scores. So 41 is the mean.",
     },
     {
       kind: "Interquartile range",
       plan: "The IQR measures how spread out the middle half of the data is. We sort the seven numbers, find the median, find Q1 and Q3 as the middles of the lower and upper halves, then subtract Q3 − Q1.",
       card: {
         type: "numeric",
-        prompt: "Find the interquartile range (IQR) of 14, 3, 22, 8, 30, 11, 17.",
+        prompt: "Seven students counted books they read. [[Books read: 14, 3, 22, 8, 30, 11, 17]] Find the interquartile range (IQR): Q3 − Q1, the spread of the middle half of the data.",
         answer: 14,
       },
       steps: [
@@ -1281,7 +1323,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We find the mean twice: once with all seven values, once with the 66 taken out. The difference between the two means is how far the mean goes down.",
       card: {
         type: "numeric",
-        prompt: "The data set is 12, 18, 15, 66, 20, 14, 23. How much does the mean go down when the outlier, 66, is removed?",
+        prompt: "Seven friends counted the texts they sent today. [[Texts sent: 12, 18, 15, 66, 20, 14, 23]] The 66 is an outlier (far from the rest). How much does the mean go down when it is removed?",
         answer: 7,
       },
       steps: [
@@ -1296,26 +1338,26 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "The score needed for a target mean",
-      plan: "A mean of 84 over five tests tells us the five scores must total a certain amount. We find that total, subtract the four scores we already have, and what is left is the fifth score.",
+      plan: "A mean of 41 over five tests tells us the five scores must total a certain amount. We find that total, subtract the four scores we already have, and what is left is the fifth score.",
       card: {
         type: "numeric",
-        prompt: "Four test scores are 80, 92, 77, and 85. What score on the fifth test makes the mean exactly 84?",
-        answer: 86,
+        prompt: "Four test scores out of 50 are 40, 38, 45, and 37. What fifth score makes the mean (average) exactly 41?",
+        answer: 45,
       },
       steps: [
-        { work: "5 × 84 = 420", why: "Mean is total ÷ count, so total = mean × count. Five tests with a mean of 84 must add up to 420." },
-        { work: "80 + 92 + 77 + 85 = 334", why: "We add the four scores we already have: 80 + 92 = 172, 172 + 77 = 249, and 249 + 85 = 334." },
-        { work: "420 − 334 = 86", why: "The fifth score has to fill the gap between the 334 we have and the 420 we need, so we subtract." },
+        { work: "5 × 41 = 205", why: "Mean is total ÷ count, so total = mean × count. Five tests with a mean of 41 must add up to 205." },
+        { work: "40 + 38 + 45 + 37 = 160", why: "We add the four scores we already have: 40 + 38 = 78, 78 + 45 = 123, and 123 + 37 = 160." },
+        { work: "205 − 160 = 45", why: "The fifth score has to fill the gap between the 160 we have and the 205 we need, so we subtract." },
       ],
-      answer: "86",
-      check: "Add all five: 80 + 92 + 77 + 85 + 86 = 420, and 420 ÷ 5 = 84. That is exactly the target mean.",
+      answer: "45",
+      check: "Add all five: 40 + 38 + 45 + 37 + 45 = 205, and 205 ÷ 5 = 41. That is exactly the target mean.",
     },
     {
       kind: "The upper fence for outliers",
       plan: "The upper fence is Q3 + 1.5 × IQR. So we sort the data, find Q1 and Q3, subtract to get the IQR, then multiply the IQR by 1.5 and add it to Q3.",
       card: {
         type: "numeric",
-        prompt: "For the data 18, 5, 24, 9, 15, 20, 12, what is the upper fence: Q3 plus 1.5 times the IQR? Values above it count as outliers. Write your answer as a decimal.",
+        prompt: "Seven students counted books they read. [[Books read: 18, 5, 24, 9, 15, 20, 12]] Find the upper fence: Q3 plus 1.5 times the IQR. Values above it are outliers. Write your answer as a decimal.",
         answer: 36.5,
       },
       steps: [
@@ -1337,7 +1379,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The line y = 5x + 55 turns hours studied into a predicted score. We are given x = 4 hours and want the predicted y, so we put 4 in for x and work it out.",
       card: {
         type: "numeric",
-        prompt: "A line of fit for hours studied, x, and test score, y, is y = 5x + 55. What does the line predict when x = 4?",
+        prompt: "The line of fit, a line that follows the trend, for hours studied (x) and test score (y) is y = 5x + 55. What test score does the line predict when x = 4?",
         answer: 75,
       },
       steps: [
@@ -1354,7 +1396,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The line y = 2.5x + 4 gives height from weeks. This time we know the height, y = 19, and want the weeks, x. We set the line equal to 19 and solve for x.",
       card: {
         type: "numeric",
-        prompt: "A line of fit for weeks since planting, x, and plant height in cm, y, is y = 2.5x + 4. For what value of x does the line predict y = 19?",
+        prompt: "The line of fit, a line that follows the trend, for weeks since planting (x) and plant height in cm (y) is y = 2.5x + 4. After how many weeks does the line predict a height of 19 cm?",
         answer: 6,
       },
       steps: [
@@ -1372,7 +1414,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The line y = -1500x + 24000 gives a car's price from its age. We want the meaning of the slope, -1,500: the change in price for each extra year, and its sign tells the direction.",
       card: {
         type: "multiple-choice",
-        prompt: "A line of fit for age of a car in years, x, and price in dollars, y, is y = -1500x + 24000. What does the slope, -1,500, mean?",
+        prompt: "The line of fit, a line that follows the trend, for car age in years (x) and price in dollars (y) is y = -1500x + 24000. The slope, -1,500, is the number multiplying x. What does it tell you?",
         choices: [
           "The price goes down about 1,500 dollars for each extra year.",
           "The price goes up about 1,500 dollars for each extra year.",
@@ -1393,7 +1435,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have the line y = 6x + 50 and a real data point: at x = 5 the actual score was 76. A residual is actual minus predicted, so we find the line's prediction first, then subtract.",
       card: {
         type: "numeric",
-        prompt: "A line of fit for hours studied, x, and test score, y, is y = 6x + 50. When x = 5, the actual value was 76. What is the residual, actual minus predicted?",
+        prompt: "The line of fit, a line that follows the trend, for hours studied (x) and test score (y) is y = 6x + 50. A student studied 5 hours and scored 76. Find the residual: actual minus predicted.",
         answer: -4,
       },
       steps: [
@@ -1410,7 +1452,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We have four correlation coefficients. The strength of r is how close it is to 1 or −1, whatever the sign, so we compare the size of each r and pick the biggest.",
       card: {
         type: "multiple-choice",
-        prompt: "Which correlation coefficient shows the strongest linear relationship: r = -0.91, r = 0.62, r = 0.18, and r = -0.45?",
+        prompt: "Four data sets have correlation coefficients (r, how closely points follow a straight line): r = -0.91, r = 0.62, r = 0.18, and r = -0.45. Which shows the strongest linear relationship?",
         choices: ["r = -0.91", "r = 0.62", "r = 0.18", "r = -0.45"],
         answer: "r = -0.91",
       },
@@ -1426,7 +1468,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We are given r = 0.89 for temperature and lemonade sales. We read two things from r: its sign gives the direction and its size gives the strength.",
       card: {
         type: "multiple-choice",
-        prompt: "The correlation coefficient between outside temperature in °F and cups of lemonade sold in a data set is r = 0.89. What does it show?",
+        prompt: "The correlation coefficient, r, tells how closely points follow a straight line. The correlation between outside temperature in °F and cups of lemonade sold in a data set is r = 0.89. What does it show?",
         choices: [
           "A strong positive linear relationship",
           "A strong negative linear relationship",
@@ -1448,7 +1490,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Ice cream sales and sunburns have r = 0.84. We read what that r shows, then decide what it can and cannot prove about one thing causing the other.",
       card: {
         type: "multiple-choice",
-        prompt: "In a data set, ice cream sales and sunburns have r = 0.84. Which conclusion is sound?",
+        prompt: "The correlation coefficient, r, tells how closely points follow a straight line. In a data set, ice cream sales and sunburns have r = 0.84. Which conclusion is sound?",
         choices: [
           "They tend to rise together; something else, like hot, sunny weather, may drive both.",
           "Raising ice cream sales will raise sunburns.",
@@ -1473,7 +1515,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The table has four counts: walkers and bus riders in each grade. We want the fraction of everyone who is a 10th grader who walks, so that one cell goes over the grand total.",
       card: {
         type: "numeric",
-        prompt: "A survey asked 9th graders and 10th graders whether they walk to school or ride the bus. 18 of the 9th graders walk and 22 ride the bus; 12 of the 10th graders walk and 28 ride the bus. What fraction of all the students surveyed are 10th graders who walk? Give it as a fraction.",
+        prompt: "Students told how they get to school. [[Grade: 9th graders, 10th graders | Walk: 18, 12 | Bus: 22, 28]] What fraction of all the students are 10th graders who walk? Write it as a fraction.",
         answer: 0.15,
       },
       steps: [
@@ -1490,7 +1532,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We want the share of all students who walk, from either grade. So we add the walkers in both grades and put that over the grand total of everyone surveyed.",
       card: {
         type: "numeric",
-        prompt: "A survey asked 9th graders and 10th graders whether they walk to school or ride the bus. 18 of the 9th graders walk and 22 ride the bus; 12 of the 10th graders walk and 28 ride the bus. What fraction of all the students surveyed walk to school? Give it as a fraction.",
+        prompt: "Students told how they get to school. [[Grade: 9th graders, 10th graders | Walk: 18, 12 | Bus: 22, 28]] What fraction of all the students walk to school? Write it as a fraction.",
         answer: 0.375,
       },
       steps: [
@@ -1507,7 +1549,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The question asks only about the juniors. So the bottom of the fraction is the juniors' total, and the top is the juniors who prefer morning practice.",
       card: {
         type: "numeric",
-        prompt: "A survey asked juniors and seniors whether they prefer morning or evening practice. 24 of the juniors prefer morning practice and 16 prefer evening practice; 15 of the seniors prefer morning practice and 25 prefer evening practice. What fraction of the juniors prefer morning practice? Give it as a fraction.",
+        prompt: "Students picked their practice time. [[Class: juniors, seniors | Morning: 24, 15 | Evening: 16, 25]] What fraction of the juniors prefer morning practice? Write it as a fraction.",
         answer: 0.6,
       },
       steps: [
@@ -1524,7 +1566,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "This time the group is the students who prefer morning practice, from both grades. We find that group's total, then put the seniors in it over that total.",
       card: {
         type: "numeric",
-        prompt: "A survey asked juniors and seniors whether they prefer morning or evening practice. 24 of the juniors prefer morning practice and 16 prefer evening practice; 15 of the seniors prefer morning practice and 25 prefer evening practice. Of the students who prefer morning practice, what fraction are seniors? Give it as a fraction.",
+        prompt: "Students picked their practice time. [[Class: juniors, seniors | Morning: 24, 15 | Evening: 16, 25]] Of the students who prefer morning practice, what fraction are seniors? Write it as a fraction.",
         answer: 15 / 39,
       },
       steps: [
@@ -1541,7 +1583,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Both grades have walkers, and we want the grade where a bigger part of the students walk. We turn each grade's walkers into a share of that grade's own total, then compare.",
       card: {
         type: "multiple-choice",
-        prompt: "A survey asked 9th graders and 10th graders whether they walk to school or ride the bus. 18 of the 9th graders walk and 22 ride the bus; 12 of the 10th graders walk and 28 ride the bus. Which group has the greater share of students who walk to school?",
+        prompt: "Students told how they get to school. [[Grade: 9th graders, 10th graders | Walk: 18, 12 | Bus: 22, 28]] Which group has the greater share of its own students who walk to school?",
         choices: ["The 9th graders", "The 10th graders", "They have the same share"],
         answer: "The 9th graders",
       },
@@ -1562,7 +1604,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "V = lwh links volume to length, width and height. We want h alone, so we undo what is done to h, then put in V = 120, l = 6 and w = 4.",
       card: {
         type: "numeric",
-        prompt: "The volume of a box is V = lwh. Solve for h, then find h when V = 120, l = 6 and w = 4.",
+        prompt: "A storage box has volume V = lwh (length × width × height). Solve for h, then find the height when V = 120, l = 6 and w = 4.",
         answer: 5,
       },
       steps: [
@@ -1577,11 +1619,29 @@ export const EXAMPLES: WorkedExamples = {
       check: "Put h = 5 back in: V = 6 × 4 × 5 = 24 × 5 = 120. That is the given volume, so h = 5 is right.",
     },
     {
+      kind: "Area, solved for the width",
+      plan: "A = lw links the area of a poster to its length and width. We want w alone, so we undo what is done to w, then put in A = 54 and l = 9.",
+      card: {
+        type: "numeric",
+        prompt: "A rectangular poster has length l and width w. Its area is A = lw. Solve for w, then find w when A = 54 and l = 9.",
+        answer: 6,
+      },
+      steps: [
+        { work: "A = lw", why: "Here w is multiplied by l. To get w alone, we undo that multiplying." },
+        { work: "A/l = lw/l", why: "Dividing by l undoes multiplying by l. We divide both sides, so the formula stays true." },
+        { work: "w = A/l", why: "On the right, l over l is 1, so only w is left. Now w is alone." },
+        { work: "w = 54 ÷ 9", why: "Put in the area, A = 54, and the length, l = 9, from the problem." },
+        { work: "w = 6", why: "54 ÷ 9 = 6, because 9 × 6 = 54." },
+      ],
+      answer: "6",
+      check: "Put w = 6 back in: A = 9 × 6 = 54. That is the given area, so w = 6 is right.",
+    },
+    {
       kind: "Rearranging a formula",
       plan: "In y = mx + b, x is multiplied by m, then b is added. To get x alone, we undo those moves in reverse order: take away b first, then divide by m.",
       card: {
         type: "multiple-choice",
-        prompt: "Solve y = mx + b for x.",
+        prompt: "A gym charges a sign-up fee b plus m dollars a month, so after x months you have paid y = mx + b. Solve for x.",
         choices: ["x = (y − b)/m", "x = (y + b)/m", "x = y − b − m", "x = m(y − b)"],
         answer: "x = (y − b)/m",
       },
@@ -1599,7 +1659,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "F = 1.8C + 32 multiplies C by 1.8, then adds 32. To get C alone we undo that in reverse: subtract 32, then divide by 1.8. Then we put in F = 77.",
       card: {
         type: "numeric",
-        prompt: "F = 1.8C + 32 changes Celsius to Fahrenheit. Solve it for C, then find C when F = 77.",
+        prompt: "Fahrenheit temperature is F = 1.8C + 32, where C is degrees Celsius. Solve for C, then find C when F = 77.",
         answer: 25,
       },
       steps: [
@@ -1618,7 +1678,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "I = Prt gives interest from the principal P, rate r and time t. We get t alone by dividing by P and r, then put in I = 150, P = 1,000 and r = 5%.",
       card: {
         type: "numeric",
-        prompt: "Simple interest is I = Prt. Solve for t, then find how many years $1,000 takes to earn $150 at 5% simple interest.",
+        prompt: "Simple interest is I = Prt: P dollars saved, r the yearly rate, t years. Solve for t, then find how many years $1,000 takes to earn $150 at 5%.",
         answer: 3,
       },
       steps: [
@@ -1637,7 +1697,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "d = rt says distance is rate times time. We want the rate r, so we divide by t to get r alone, then put in d = 135 miles and t = 2.5 hours.",
       card: {
         type: "numeric",
-        prompt: "Distance is d = rt. Solve for r, then find the average speed in miles per hour for 135 miles in 2.5 hours.",
+        prompt: "Distance is d = rt (speed × time). Solve for r, then find the average speed in miles per hour for a 135-mile trip that takes 2.5 hours.",
         answer: 54,
       },
       steps: [
@@ -1654,7 +1714,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "P = 2l + 2w adds two lengths and two widths. We get w alone by subtracting 2l, then dividing by 2. Then we put in P = 46 and l = 15.",
       card: {
         type: "numeric",
-        prompt: "A rectangle's perimeter is P = 2l + 2w. Solve for w, then find w when P = 46 and l = 15.",
+        prompt: "A garden is a rectangle with length l and width w, in meters. Its perimeter is P = 2l + 2w. Solve for w, then find w when P = 46 and l = 15.",
         answer: 8,
       },
       steps: [
@@ -1695,7 +1755,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "y = |x + 4| − 1 is y = |x| moved. The corner of y = |x| is at (0, 0), where the inside is 0. We find where x + 4 is 0, then read the x-coordinate of the corner.",
       card: {
         type: "numeric",
-        prompt: "y = |x + 4| − 1 is y = |x| moved. Where is its corner point? Type its x-coordinate.",
+        prompt: "y = |x + 4| − 1 is y = |x| moved. Its corner point is the sharp point at the bottom of the V. What is the x-coordinate of the corner point?",
         answer: -4,
       },
       steps: [
@@ -1706,6 +1766,23 @@ export const EXAMPLES: WorkedExamples = {
       ],
       answer: "-4",
       check: "Check points on each side: at x = -5, y = |-1| − 1 = 0, and at x = -3, y = |1| − 1 = 0. Both are higher than -1, so the corner is at x = -4.",
+    },
+    {
+      kind: "The top of a thrown ball",
+      plan: "The ball's height is y = -(x − 3)² + 9. The minus sign flips y = x² over the x-axis, so the vertex is the highest point. We find the vertex from the rule: where the inside is 0, and what is added at the end.",
+      card: {
+        type: "numeric",
+        prompt: "A ball's height in meters after x seconds is y = -(x − 3)² + 9, the graph of y = x² flipped and moved. At what time x, in seconds, is the ball at its highest point?",
+        answer: 3,
+      },
+      steps: [
+        { work: "-(x − 3)² is 0 or negative", why: "A square is never negative, so with the minus sign in front the first part is never above 0. The height is biggest when that part is exactly 0." },
+        { work: "x − 3 = 0, so x = 3", why: "The part -(x − 3)² is 0 when the inside x − 3 is 0. That is at x = 3." },
+        { work: "y = -(0)² + 9 = 9", why: "At x = 3 the first part is 0, so the height is the 9 at the end: the vertex is (3, 9)." },
+        { work: "the ball is highest at x = 3 seconds", why: "The question asks for the time x, which is the x-coordinate of the vertex." },
+      ],
+      answer: "3",
+      check: "Try x = 2 and x = 4. At x = 2, y = -(−1)² + 9 = 8. At x = 4, y = -(1)² + 9 = 8. Both are lower than 9, so x = 3 is the top.",
     },
     {
       kind: "Describing a flip and two moves",
@@ -1752,7 +1829,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We start with y = |x|, stretch it by 3, then move it down 4. A stretch multiplies every y-value, and moving down subtracts from every y-value. We do them in that order.",
       card: {
         type: "multiple-choice",
-        prompt: "Which function is y = |x| stretched by a factor of 3 and then moved down 4 units?",
+        prompt: "Which function is y = |x| stretched by a factor of 3 and then moved down 4 units? (Stretching by 3 multiplies every y-value by 3.)",
         choices: ["y = 3|x| − 4", "y = 3|x| + 4", "y = |x − 4| + 3", "y = (1/3)|x| − 4"],
         answer: "y = 3|x| − 4",
       },
@@ -1787,7 +1864,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The table gives y = 3, 6, 12, 24 as x goes up by 1. Linear means the same amount is added each step. Exponential means the same number is multiplied each step. We test both.",
       card: {
         type: "multiple-choice",
-        prompt: "When x is 0, 1, 2, 3, y is 3, 6, 12, 24. Is the relationship linear, exponential, or neither?",
+        prompt: "A channel tracked its followers. [[Month: 0, 1, 2, 3 | Followers: 3, 6, 12, 24]] Is it linear (adds the same amount each month), exponential (multiplies by the same factor), or neither?",
         choices: ["Linear", "Exponential", "Neither"],
         answer: "Exponential",
       },
@@ -1805,7 +1882,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The table gives y = 5, 9, 13, 17 for x = 0 to 3, and we want y at x = 8. We find the pattern first, then use it to jump ahead to x = 8.",
       card: {
         type: "numeric",
-        prompt: "When x is 0, 1, 2, 3, y is 5, 9, 13, 17. If the pattern continues, what is y when x = 8?",
+        prompt: "A student tracked the money in a savings jar. [[Week: 0, 1, 2, 3 | Savings ($): 5, 9, 13, 17]] If the pattern continues, what will the savings, in dollars, be in week 8?",
         answer: 37,
       },
       steps: [
@@ -1822,7 +1899,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Each choice describes how something changes over time. A fixed amount added each step is linear. A fixed factor multiplied each step is exponential. We sort the four stories.",
       card: {
         type: "multiple-choice",
-        prompt: "Which situation is modeled by an exponential function?",
+        prompt: "Which situation is modeled by an exponential function (multiplying by the same factor each step)?",
         choices: [
           "A colony of bacteria doubles every hour.",
           "A pool fills by 40 gallons every minute.",
@@ -1843,7 +1920,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We look for the story where the same amount is added or taken away each step. Stories that multiply by a fixed factor each step, like a percent, tripling or halving, are exponential.",
       card: {
         type: "multiple-choice",
-        prompt: "Which situation is modeled by a linear function?",
+        prompt: "Which situation is modeled by a linear function (adding the same amount each step)?",
         choices: [
           "A candle burns down 3 cm every hour.",
           "A town's population grows 4% each year.",
@@ -1881,7 +1958,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "y = 4 at x = 0 and 36 at x = 2, and y grows exponentially, so each step multiplies by the same factor. We find that factor, then use it to get y at x = 3.",
       card: {
         type: "numeric",
-        prompt: "y is 4 when x = 0 and 36 when x = 2. If y grows exponentially, what is y when x = 3?",
+        prompt: "A plant is 4 cm tall on day 0 and 36 cm tall on day 2. If it grows exponentially (the same factor each day), how many cm tall is it on day 3?",
         answer: 108,
       },
       steps: [
@@ -1898,7 +1975,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Same two points, y = 4 at x = 0 and 36 at x = 2, and this time y grows linearly, so each step adds the same amount. We find that amount, then use it to get y at x = 3.",
       card: {
         type: "numeric",
-        prompt: "y is 4 when x = 0 and 36 when x = 2. If y grows linearly, what is y when x = 3?",
+        prompt: "A plant is 4 cm tall on day 0 and 36 cm tall on day 2. If it grows linearly (the same amount each day), how many cm tall is it on day 3?",
         answer: 52,
       },
       steps: [

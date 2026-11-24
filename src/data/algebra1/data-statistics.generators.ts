@@ -49,6 +49,22 @@ import {
   NAMES,
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
+import { promptTable } from "@/lib/prompt-table";
+
+const COUNT_WORD: Record<number, string> = { 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven" };
+
+/** Small everyday data sets: what was counted, and what the numbers are called. */
+const DATA_CTX = [
+  { intro: (w: string) => `${w} students counted their texts.`, label: "Texts", noun: "number of texts" },
+  { intro: (w: string) => `${w} students counted books they read.`, label: "Books read", noun: "number of books" },
+  { intro: (w: string) => `${w} students timed their trip (min).`, label: "Trip time", noun: "trip time in minutes" },
+  { intro: (w: string) => `A bakery sold muffins on ${w.toLowerCase()} days.`, label: "Muffins sold", noun: "number of muffins sold" },
+];
+/** Data sets where one big value is believable. */
+const OUTLIER_CTX = [
+  { intro: (w: string) => `${w} friends counted the texts they sent today.`, label: "Texts sent" },
+  { intro: (w: string) => `${w} students counted the videos they watched this week.`, label: "Videos watched" },
+];
 
 /** Algebra 1, unit data-statistics: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
@@ -58,6 +74,8 @@ export const generators: Record<string, SkillGenerator> = {
   "center-spread": (seeds) =>
     fillToCount("center-spread", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 6;
+      const ctx = pick(DATA_CTX);
+      const tab = (vals: number[], label = ctx.label) => promptTable([{ label, cells: vals }]);
       if (kind === 0) {
         // A median, from data in the order it was collected.
         const n = pick([7, 9, 8, 10]);
@@ -70,7 +88,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Find the median of ${shown.join(", ")}.${whole ? "" : " Write your answer as a decimal."}`,
+          prompt: `${ctx.intro(COUNT_WORD[n])} ${tab(shown)} Find the median, the middle value in order.${whole ? "" : " Write your answer as a decimal."}`,
           hint: n % 2 ? "Put the numbers in order first. The median is the one in the middle." : "Put the numbers in order first. With an even count, the median is halfway between the two middle numbers.",
           answer: median,
           traps: trapsFor(median, [
@@ -84,11 +102,11 @@ export const generators: Record<string, SkillGenerator> = {
       if (kind === 1) {
         // A mean that comes out whole.
         const n = randInt(4, 6);
-        const target = randInt(72, 92);
-        let vals = Array.from({ length: n - 1 }, () => randInt(65, 99));
+        const target = randInt(36, 46);
+        let vals = Array.from({ length: n - 1 }, () => randInt(30, 50));
         let last = n * target - vals.reduce((s, v) => s + v, 0);
-        while (last < 55 || last > 100) {
-          vals = Array.from({ length: n - 1 }, () => randInt(65, 99));
+        while (last < 25 || last > 50) {
+          vals = Array.from({ length: n - 1 }, () => randInt(30, 50));
           last = n * target - vals.reduce((s, v) => s + v, 0);
         }
         vals = seededShuffle([...vals, last]);
@@ -98,7 +116,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `${["Four", "Five", "Six"][n - 4]} quiz scores are ${listOf(vals.map(String))}. What is the mean score?`,
+          prompt: `A student's ${COUNT_WORD[n].toLowerCase()} quiz scores, out of 50, are ${listOf(vals.map(String))}. What is the mean (the average)?`,
           hint: `Add all ${n} scores, then divide by ${n}.`,
           answer: target,
           traps: trapsFor(target, [
@@ -122,7 +140,7 @@ export const generators: Record<string, SkillGenerator> = {
           return {
             id: "",
             type: "numeric",
-            prompt: `Find the interquartile range (IQR) of ${shown.join(", ")}.`,
+            prompt: `${ctx.intro(COUNT_WORD[n])} ${tab(shown)} Find the interquartile range (IQR): Q3 − Q1, the spread of the middle half of the data.`,
             hint: "Order the data and find the median. Q1 is the median of the lower half and Q3 of the upper half (the middle value belongs to neither). IQR = Q3 − Q1.",
             answer: iqr,
             traps: trapsFor(iqr, [
@@ -138,7 +156,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `For the data ${shown.join(", ")}, what is the upper fence: Q3 plus 1.5 times the IQR? Values above it count as outliers.${whole ? "" : " Write your answer as a decimal."}`,
+          prompt: `${ctx.intro(COUNT_WORD[n])} ${tab(shown)} Find the upper fence: Q3 plus 1.5 times the IQR. Values above it are outliers.${whole ? "" : " Write your answer as a decimal."}`,
           hint: "Find Q1 and Q3 first (the middle value belongs to neither half), then the IQR, then Q3 + 1.5 × IQR.",
           answer: fence,
           traps: trapsFor(fence, [
@@ -160,10 +178,11 @@ export const generators: Record<string, SkillGenerator> = {
         const without = s6 / 6;
         const sorted = [...base, outlier].sort((a, b) => a - b);
         const shown = seededShuffle([...base, outlier]);
+        const oc = pick(OUTLIER_CTX);
         return {
           id: "",
           type: "numeric",
-          prompt: `The data set is ${shown.join(", ")}. How much does the mean go down when the outlier, ${outlier}, is removed?`,
+          prompt: `${oc.intro("Seven")} ${promptTable([{ label: oc.label, cells: shown }])} The ${outlier} is an outlier (far from the rest). How much does the mean go down when it is removed?`,
           hint: "Find the mean with all 7 values, then the mean of the other 6. Subtract.",
           answer: with7 - without,
           traps: trapsFor(with7 - without, [
@@ -175,18 +194,18 @@ export const generators: Record<string, SkillGenerator> = {
         };
       }
       // The score needed for a target mean.
-      const target = randInt(78, 90);
-      let four = Array.from({ length: 4 }, () => randInt(70, 98));
+      const target = randInt(38, 46);
+      let four = Array.from({ length: 4 }, () => randInt(32, 50));
       let need = 5 * target - four.reduce((s, v) => s + v, 0);
-      while (need < 60 || need > 100) {
-        four = Array.from({ length: 4 }, () => randInt(70, 98));
+      while (need < 25 || need > 50) {
+        four = Array.from({ length: 4 }, () => randInt(32, 50));
         need = 5 * target - four.reduce((s, v) => s + v, 0);
       }
       const sum4 = four.reduce((s, v) => s + v, 0);
       return {
         id: "",
         type: "numeric",
-        prompt: `Four test scores are ${listOf(four.map(String))}. What score on the fifth test makes the mean exactly ${target}?`,
+        prompt: `Four test scores out of 50 are ${listOf(four.map(String))}. What fifth score makes the mean (average) exactly ${target}?`,
         hint: `For a mean of ${target} over 5 tests, the five scores must add up to 5 × ${target}. Subtract what is already there.`,
         answer: need,
         traps: trapsFor(need, [
@@ -203,20 +222,20 @@ export const generators: Record<string, SkillGenerator> = {
       const kind = i % 5;
       // Each context: what x and y are, and lines of fit that read sensibly.
       const ctx = pick([
-        { x: "hours studied", y: "test score", yn: "test score", xu: "hour", yu: "points", m: pick([4, 5, 6, 7, 8]), b: randInt(48, 62), xs: [1, 6] },
-        { x: "weeks since planting", y: "plant height in cm", yn: "plant's height", xu: "week", yu: "cm", m: pick([1.5, 2, 2.5, 3]), b: randInt(3, 12), xs: [2, 10] },
-        { x: "age of a car in years", y: "price in dollars", yn: "price", xu: "year", yu: "dollars", m: -pick([1200, 1500, 1800, 2000, 2500]), b: 1000 * randInt(18, 32), xs: [1, 7] },
-        { x: "outside temperature in °F", y: "cups of lemonade sold", yn: "number of cups sold", xu: "degree", yu: "cups", m: pick([2, 3, 4]), b: -randInt(80, 140), xs: [60, 95] },
+        { x: "hours studied", y: "test score", xy: "hours studied (x) and test score (y)", ask: "What test score", yn: "test score", xu: "hour", yu: "points", m: pick([4, 5, 6, 7, 8]), b: randInt(48, 62), xs: [1, 6], back: (y: string) => `How many hours of studying does the line say gives a score of ${y}?`, miss: (x: number, a: string) => `A student studied ${x} hours and scored ${a}.` },
+        { x: "weeks since planting", y: "plant height in cm", xy: "weeks since planting (x) and plant height in cm (y)", ask: "What plant height in cm", yn: "plant's height", xu: "week", yu: "cm", m: pick([1.5, 2, 2.5, 3]), b: randInt(3, 12), xs: [2, 10], back: (y: string) => `After how many weeks does the line predict a height of ${y} cm?`, miss: (x: number, a: string) => `A plant ${x} weeks old measured ${a} cm.` },
+        { x: "age of a car in years", y: "price in dollars", xy: "car age in years (x) and price in dollars (y)", ask: "What price in dollars", yn: "price", xu: "year", yu: "dollars", m: -pick([1200, 1500, 1800, 2000, 2500]), b: 1000 * randInt(18, 32), xs: [1, 7], back: (y: string) => `At what age, in years, does the line predict a price of $${y}?`, miss: (x: number, a: string) => `A ${x}-year-old car sold for $${a}.` },
+        { x: "outside temperature in °F", y: "cups of lemonade sold", xy: "temperature in °F (x) and cups of lemonade sold (y)", ask: "How many cups sold", yn: "number of cups sold", xu: "degree", yu: "cups", m: pick([2, 3, 4]), b: -randInt(80, 125), xs: [70, 95], back: (y: string) => `At what temperature, in °F, does the line predict ${y} cups sold?`, miss: (x: number, a: string) => `On a ${x}°F day the stand sold ${a} cups.` },
       ] as const);
       const line = `y = ${lin(ctx.m, ctx.b)}`;
-      const setup = `A line of fit for ${ctx.x}, x, and ${ctx.y}, y, is ${line}.`;
+      const setup = `The line of fit, a line that follows the trend, for ${ctx.xy} is ${line}.`;
       if (kind === 0) {
         const x = randInt(ctx.xs[0], ctx.xs[1]);
         const y = ctx.m * x + ctx.b;
         return {
           id: "",
           type: "numeric",
-          prompt: `${setup} What does the line predict when x = ${x}?${Number.isInteger(y) ? "" : " Write your answer as a decimal."}`,
+          prompt: `${setup} ${ctx.ask} does the line predict when x = ${x}?${Number.isInteger(y) ? "" : " Write your answer as a decimal."}`,
           hint: `Put ${x} in for x and work out y.`,
           answer: y,
           traps: trapsFor(y, [
@@ -233,7 +252,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `${setup} For what value of x does the line predict y = ${usNum(y)}?`,
+          prompt: `${setup} ${ctx.back(usNum(y))}`,
           hint: `Set ${lin(ctx.m, ctx.b)} equal to ${usNum(y)} and solve for x.`,
           answer: x,
           traps: trapsFor(x, [
@@ -256,7 +275,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `${setup} What does the slope, ${usNum(ctx.m)}, mean?`,
+          prompt: `${setup} The slope, ${usNum(ctx.m)}, is the number multiplying x. What does it tell you?`,
           hint: "The slope is the change in y for each 1 added to x. Its sign says whether y goes up or down.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -278,7 +297,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `${setup} When x = ${x}, the actual value was ${usNum(actual)}. What is the residual, actual minus predicted?`,
+          prompt: `${setup} ${ctx.miss(x, usNum(actual))} Find the residual: actual minus predicted.`,
           hint: "Find the predicted y from the line first. Residual = actual − predicted.",
           answer: res,
           traps: trapsFor(res, [
@@ -302,7 +321,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which correlation coefficient shows the strongest linear relationship: ${listOf(rs.map((r) => `r = ${r}`))}?`,
+          prompt: `Four data sets have correlation coefficients (r, how closely points follow a straight line): ${listOf(rs.map((r) => `r = ${r}`))}. Which shows the strongest linear relationship?`,
           hint: "Strength is how close r is to 1 or −1. The sign only gives the direction.",
           answer: `r = ${strongest}`,
           choices: mcChoices(`r = ${strongest}`, rs.map((r) => `r = ${r}`)),
@@ -325,7 +344,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `The correlation coefficient between ${ctx.x} and ${ctx.y} in a data set is r = ${r}. What does it show?`,
+          prompt: `The correlation coefficient, r, tells how closely points follow a straight line. The correlation between ${ctx.x} and ${ctx.y} in a data set is r = ${r}. What does it show?`,
           hint: "The sign gives the direction. Close to 1 or −1 is strong; close to 0 is weak.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -349,7 +368,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `In a data set, ${pair.a} and ${pair.b} have r = ${r}. Which conclusion is sound?`,
+        prompt: `The correlation coefficient, r, tells how closely points follow a straight line. In a data set, ${pair.a} and ${pair.b} have r = ${r}. Which conclusion is sound?`,
         hint: "A strong correlation shows the variables move together. Ask whether a third thing could explain both.",
         answer,
         choices: mcChoices(answer, wrong),
@@ -366,10 +385,10 @@ export const generators: Record<string, SkillGenerator> = {
     fillToCount("two-way-tables", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 5;
       const ctx = pick([
-        { g: ["9th graders", "10th graders"], q: "whether they walk to school or ride the bus", c: ["walk", "ride the bus"], ask: "walk to school" },
-        { g: ["juniors", "seniors"], q: "whether they prefer morning or evening practice", c: ["prefer morning practice", "prefer evening practice"], ask: "prefer morning practice" },
-        { g: ["6th graders", "7th graders"], q: "whether they picked pizza or tacos for the class party", c: ["picked pizza", "picked tacos"], ask: "picked pizza" },
-        { g: ["band members", "athletes"], q: "whether they read e-books or paper books", c: ["read e-books", "read paper books"], ask: "read e-books" },
+        { g: ["9th graders", "10th graders"], head: "Grade", intro: "Students told how they get to school.", rows: ["Walk", "Bus"], c: ["walk", "ride the bus"], ask: "walk to school" },
+        { g: ["juniors", "seniors"], head: "Class", intro: "Students picked their practice time.", rows: ["Morning", "Evening"], c: ["prefer morning practice", "prefer evening practice"], ask: "prefer morning practice" },
+        { g: ["6th graders", "7th graders"], head: "Grade", intro: "Students voted on the class party food.", rows: ["Pizza", "Tacos"], c: ["picked pizza", "picked tacos"], ask: "picked pizza" },
+        { g: ["band members", "athletes"], head: "Group", intro: "Students told what kind of books they read.", rows: ["E-books", "Paper books"], c: ["read e-books", "read paper books"], ask: "read e-books" },
       ] as const);
       // Counts chosen so the fractions asked for reduce cleanly but not always to the same thing.
       let [a, b, c, d] = [randInt(8, 40), randInt(8, 40), randInt(8, 40), randInt(8, 40)];
@@ -384,12 +403,12 @@ export const generators: Record<string, SkillGenerator> = {
         if (a * (c + d) === c * (a + b)) d += 1;
       }
       const T = a + b + c + d;
-      const story = `A survey asked ${ctx.g[0]} and ${ctx.g[1]} ${ctx.q}. ${a} of the ${ctx.g[0]} ${ctx.c[0]} and ${b} ${ctx.c[1]}; ${c} of the ${ctx.g[1]} ${ctx.c[0]} and ${d} ${ctx.c[1]}.`;
+      const story = `${ctx.intro} ${promptTable([{ label: ctx.head, cells: [...ctx.g] }, { label: ctx.rows[0], cells: [a, c] }, { label: ctx.rows[1], cells: [b, d] }])}`;
       if (kind === 0) {
         return {
           id: "",
           type: "numeric",
-          prompt: `${story} What fraction of all the students surveyed are ${ctx.g[1]} who ${ctx.c[0]}? Give it as a fraction.`,
+          prompt: `${story} What fraction of all the students are ${ctx.g[1]} who ${ctx.c[0]}? Write it as a fraction.`,
           hint: "A joint relative frequency: one cell of the table divided by the grand total.",
           answer: c / T,
           traps: trapsFor(c / T, [
@@ -404,7 +423,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `${story} What fraction of all the students surveyed ${ctx.ask}? Give it as a fraction.`,
+          prompt: `${story} What fraction of all the students ${ctx.ask}? Write it as a fraction.`,
           hint: "A marginal relative frequency: add the column, then divide by the grand total.",
           answer: (a + c) / T,
           traps: trapsFor((a + c) / T, [
@@ -419,7 +438,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `${story} What fraction of the ${ctx.g[0]} ${ctx.ask}? Give it as a fraction.`,
+          prompt: `${story} What fraction of the ${ctx.g[0]} ${ctx.ask}? Write it as a fraction.`,
           hint: `A conditional relative frequency: only the ${ctx.g[0]} count, so divide by their total.`,
           answer: a / (a + b),
           traps: trapsFor(a / (a + b), [
@@ -434,7 +453,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `${story} Of the students who ${ctx.ask}, what fraction are ${ctx.g[1]}? Give it as a fraction.`,
+          prompt: `${story} Of the students who ${ctx.ask}, what fraction are ${ctx.g[1]}? Write it as a fraction.`,
           hint: `This time the group is the students who ${ctx.ask}: divide by their total.`,
           answer: c / (a + c),
           traps: trapsFor(c / (a + c), [
@@ -450,7 +469,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `${story} Which group has the greater share of students who ${ctx.ask}?`,
+        prompt: `${story} Which group has the greater share of its own students who ${ctx.ask}?`,
         hint: "Compare rates, not counts: divide each group's count by that group's own total.",
         answer,
         choices: mcChoices(answer, [`The ${ctx.g[0]}`, `The ${ctx.g[1]}`, "They have the same share"]),

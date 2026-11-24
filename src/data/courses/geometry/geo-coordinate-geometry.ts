@@ -33,7 +33,7 @@ export const unit: Unit = {
         {
           id: "geo-coordinate-geometry-p2",
           type: "multiple-choice",
-          prompt: "Point P is on segment AB, from A(1, 2) to B(10, -4), so that AP : PB = 2 : 1. What are the coordinates of P?",
+          prompt: "A cable runs straight from a pole at A(1, 2) to a pole at B(10, -4) on a map. A sensor P sits on it so that AP : PB = 2 : 1 (AP is 2 parts and PB is 1 part). What are the coordinates of P?",
           hint: "The ratio 2 : 1 splits AB into 3 equal parts. P is 2 of those parts from A, so move 2/3 of the way from A toward B.",
           answer: "(7, -2)",
           choices: ["(7, -2)", "(4, 0)", "(6, -4)", "(5.5, -1)"],
@@ -57,7 +57,7 @@ export const unit: Unit = {
         {
           id: "geo-coordinate-geometry-p3",
           type: "multiple-choice",
-          prompt: "What is the slope of a line perpendicular to the line 2x + 5y = 10?",
+          prompt: "What is the slope of a line perpendicular to the line 2x + 5y = 10? (Perpendicular lines cross at a right angle.)",
           hint: "Find the slope of the given line first. A perpendicular slope is its opposite reciprocal: flip the fraction and change the sign.",
           answer: "5/2",
           choices: ["5/2", "-2/5", "-5/2", "2/5"],
@@ -71,7 +71,7 @@ export const unit: Unit = {
         {
           id: "geo-coordinate-geometry-p4",
           type: "multiple-choice",
-          prompt: "Which line passes through (2, 7) and is parallel to y = 3x − 4?",
+          prompt: "A road on a map is the line y = 3x − 4. A bike path never meets it (it is parallel) and passes through the park at (2, 7). Which line is the bike path?",
           hint: "A parallel line keeps the same slope. Put the point into y = mx + b with that slope to find b.",
           answer: "y = 3x + 1",
           choices: ["y = 3x + 1", "y = 3x − 4", "y = 3x + 13", "y = 3x + 7"],

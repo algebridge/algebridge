@@ -169,11 +169,17 @@ export const generators: Record<string, SkillGenerator> = {
         const exp = randInt(2, 5);
         let outer = randInt(2, 4);
         if (exp === 2 && outer === 2) outer = 3;
+        const solid = i % 24 === 18; // the honest real use: a square's area or a cube's volume
+        if (solid) outer = pick([2, 3]);
+        if (exp === 2 && outer === 2) outer = 3;
+        const area = outer === 2;
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Simplify: (x^${exp})^${outer}`,
-          hint: "A power of a power: multiply the exponents.",
+          prompt: solid
+            ? `A ${area ? "square has sides" : "cube has edges"} of length x^${exp} meters. Which expression gives its ${area ? "area in square" : "volume in cubic"} meters?`
+            : `Simplify: (x^${exp})^${outer}`,
+          hint: solid ? `${area ? "Area is side × side" : "Volume is edge × edge × edge"}, so raise x^${exp} to the power ${outer}: a power of a power multiplies the exponents.` : "A power of a power: multiply the exponents.",
           answer: `x^${exp * outer}`,
           choices: mcChoices(`x^${exp * outer}`, [`x^${exp + outer}`, `x^${exp}`, `${outer}x^${exp}`, `x^${exp ** outer}`]),
           traps: trapsFor(`x^${exp * outer}`, [
@@ -182,7 +188,7 @@ export const generators: Record<string, SkillGenerator> = {
             trap(`${outer}x^${exp}`, "The outer exponent is not a coefficient in front. It multiplies the inner exponent.", 0),
             trap(`x^${exp ** outer}`, "Multiply the two exponents; do not raise one to the other.", 0),
           ]),
-          explanation: `a power of a power multiplies the exponents: ${exp} × ${outer} = ${exp * outer} → (x^${exp})^${outer} = x^${exp * outer}`,
+          explanation: `${solid ? `${area ? "area is side × side" : "volume is edge × edge × edge"}, so the answer is (x^${exp})^${outer} → ` : ""}a power of a power multiplies the exponents: ${exp} × ${outer} = ${exp * outer} → (x^${exp})^${outer} = x^${exp * outer}`,
         };
       }
       const base = pick([2, 3, 5, 7, 10, 11]);
@@ -347,6 +353,7 @@ export const generators: Record<string, SkillGenerator> = {
       let tenths = randInt(11, 99);
       if (tenths % 10 === 0) tenths += 1;
       const c = fmtNum(tenths / 10);
+      const SCI = "(a number from 1 up to 10, times a power of 10)";
       if (kind === 0) {
         const exp = randInt(3, 8);
         const number = tenths * 10 ** (exp - 1);
@@ -354,7 +361,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Write ${usNum(number)} in scientific notation.`,
+          prompt: `${pick(["A video was watched ${N} times", "A game was downloaded ${N} times", "A company sold ${N} pens"]).replace("${N}", usNum(number))}. Write that number in scientific notation ${SCI}.`,
           hint: "Move the decimal point until the number in front is at least 1 and less than 10.",
           answer: correct,
           // Every wrong choice is a different number, not the right one written unscientifically.
@@ -376,7 +383,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Write ${small} in scientific notation.`,
+          prompt: `A lab measures a part that is ${small} meters wide. Write that width in scientific notation ${SCI}.`,
           hint: "A number less than 1 gets a negative power of 10: count the places the decimal point moves right.",
           answer: correct,
           choices: mcChoices(correct, [`${c} × 10^${exp}`, `${c} × 10^-${exp + 1}`, `${c} × 10^-${exp - 1}`, `${tenths} × 10^-${exp}`]),
@@ -396,7 +403,7 @@ export const generators: Record<string, SkillGenerator> = {
             ? [30, pick([20, 40, 50, 60, 15, 25, 12, 35, 80, 45])]
             : pick([[60, 40], [25, 80], [50, 30], [35, 40], [45, 20], [80, 15], [75, 40], [12, 50], [24, 50], [30, 70], [90, 30], [16, 25]]);
         const m = kind === 5 ? 8 : randInt(2, 9);
-        const n = kind === 5 ? randInt(1, 4) : randInt(-6, 7);
+        const n = kind === 5 ? randInt(1, 4) : randInt(-6, 3);
         const prod = (a10 * b10) / 100; // 24, 20, 15, ...
         const bump = prod >= 10 ? 1 : 0;
         const front = fmtNum(bump ? prod / 10 : prod);
@@ -407,7 +414,9 @@ export const generators: Record<string, SkillGenerator> = {
         const prompt =
           kind === 5
             ? `Light travels about ${fmtNum(a10 / 10)} × 10^${m} meters per second. How far does it travel in ${usNum((b10 / 10) * 10 ** n)} seconds?`
-            : `Multiply: (${fmtNum(a10 / 10)} × 10^${m})(${fmtNum(b10 / 10)} × 10^${n}). Write the answer in scientific notation.`;
+            : n < 0
+              ? `A jar holds ${fmtNum(a10 / 10)} × 10^${m} grains of sand, and each grain weighs ${fmtNum(b10 / 10)} × 10^${n} grams. How many grams do all the grains weigh? Write it in scientific notation ${SCI}.`
+              : `A warehouse has ${fmtNum(a10 / 10)} × 10^${m} boxes, and each box holds ${fmtNum(b10 / 10)} × 10^${n} pens. How many pens is that in all? Write it in scientific notation ${SCI}.`;
         return {
           id: "",
           type: "multiple-choice",
@@ -422,7 +431,7 @@ export const generators: Record<string, SkillGenerator> = {
             trap(wrong[3], "Scientific notation needs a front from 1 up to 10. Move the decimal point and fix the power.", (kind === 5 ? 1 : 0) + 2),
           ]),
           explanation: [
-            kind === 5 ? `write the time in scientific notation: ${usNum((b10 / 10) * 10 ** n)} = ${fmtNum(b10 / 10)} × 10^${n}` : "",
+            kind === 5 ? `write the time in scientific notation: ${usNum((b10 / 10) * 10 ** n)} = ${fmtNum(b10 / 10)} × 10^${n}` : "how many in all means multiply the two amounts",
             `multiply the numbers in front: ${fmtNum(a10 / 10)} × ${fmtNum(b10 / 10)} = ${fmtNum(prod)}`,
             `add the powers: 10^${m} × 10^${n} = 10^${m + n}`,
             bump ? `${fmtNum(prod)} is 10 or more, so move the point and add 1 to the power: ${fmtNum(prod)} × 10^${m + n} = ${answer}` : `${fmtNum(prod)} is already between 1 and 10: ${answer}`,
@@ -444,7 +453,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Divide: (${fmtNum(a)} × 10^${m}) ÷ (${fmtNum(b10 / 10)} × 10^${n}). Write the answer in scientific notation.`,
+          prompt: `A big company earned ${fmtNum(a)} × 10^${m} dollars and has ${fmtNum(b10 / 10)} × 10^${n} shares. How many dollars is that per share? Write it in scientific notation ${SCI}.`,
           hint: "Divide the numbers in front and subtract the powers of 10. If the front comes out under 1, move the decimal point and take 1 off the power.",
           answer,
           choices: mcChoices(answer, wrong.filter((w) => !(dip === 0 && w === `${fmtNum(qv)} × 10^${m - n}`))),
@@ -454,7 +463,7 @@ export const generators: Record<string, SkillGenerator> = {
             dip ? trap(wrong[2], "Scientific notation needs a front from 1 up to 10. Move the decimal point and fix the power.", 2) : null,
             trap(wrong[3], "Divide the numbers in front; multiplying them goes the wrong way.", 0),
           ]),
-          explanation: `divide the numbers in front: ${fmtNum(a)} ÷ ${fmtNum(b10 / 10)} = ${fmtNum(qv)} → subtract the powers: 10^${m} ÷ 10^${n} = 10^${m - n} → ${dip ? `${fmtNum(qv)} is under 1, so move the point and take 1 off the power: ${fmtNum(qv)} × 10^${m - n} = ${answer}` : `${fmtNum(qv)} is already between 1 and 10: ${answer}`}`,
+          explanation: `dollars per share means divide the earnings by the shares → divide the numbers in front: ${fmtNum(a)} ÷ ${fmtNum(b10 / 10)} = ${fmtNum(qv)} → subtract the powers: 10^${m} ÷ 10^${n} = 10^${m - n} → ${dip ? `${fmtNum(qv)} is under 1, so move the point and take 1 off the power: ${fmtNum(qv)} × 10^${m - n} = ${answer}` : `${fmtNum(qv)} is already between 1 and 10: ${answer}`}`,
         };
       }
       const exp = randInt(2, 6);
@@ -462,7 +471,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `Write ${c} × 10^${exp} as a regular number.`,
+        prompt: `A website had ${c} × 10^${exp} visits in a year. How many visits is that, written as a regular number?`,
         hint: `Move the decimal point ${exp} places to the right.`,
         answer: number,
         traps: trapsFor(number, [
@@ -488,7 +497,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Simplify ${k}√${s * f}`,
+          prompt: `Simplify ${k}√${s * f}. Write it with the smallest possible number under the root.`,
           hint: `Simplify √${s * f} first: find the perfect square in ${s * f}. Then multiply what comes out by the ${k} in front.`,
           answer,
           choices: mcChoices(answer, wrong),
@@ -511,7 +520,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Simplify √${s1 * f} + √${s2 * f}`,
+          prompt: `Simplify √${s1 * f} + √${s2 * f}. Write it with the smallest possible number under the root.`,
           hint: "Simplify each radical first. If they end up with the same number under the root, they add like terms.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -539,7 +548,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Simplify √${p} · √${q}`,
+          prompt: `Simplify √${p} · √${q}. Write it with the smallest possible number under the root.`,
           hint: `Multiply under one root first: √${p} · √${q} = √${n}. Then pull out the biggest perfect square.`,
           answer,
           choices: mcChoices(answer, wrong),
@@ -562,7 +571,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Simplify √(${s * f}x²), for x > 0`,
+          prompt: `Simplify √(${s * f}x²), for x > 0. Write it with the smallest possible number under the root.`,
           hint: `Split it: √${s} · √(x²) · √${f}. The square root of x² is x when x is positive.`,
           answer,
           choices: mcChoices(answer, wrong),
@@ -617,7 +626,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `Write √${inside} in simplest radical form.`,
+        prompt: `Write √${inside} with the smallest possible number under the root.`,
         hint: `Find the largest perfect square that divides ${inside}.`,
         answer,
         choices: mcChoices(answer, wrong),

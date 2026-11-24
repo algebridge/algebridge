@@ -49,15 +49,31 @@ import {
   NAMES,
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
+import { promptTable } from "@/lib/prompt-table";
 
 /** Algebra 1, unit modeling-functions: practice generators keyed by skill id. */
+/** Things that change over time, for the linear-or-exponential tables. */
+const GROWTH_CTX = [
+  { Unit: "Week", unit: "week", label: "Savings ($)", intro: "A student tracked the money in a savings jar.", what: "the savings, in dollars," },
+  { Unit: "Day", unit: "day", label: "Plant height (cm)", intro: "A class measured a growing plant.", what: "the height, in cm," },
+  { Unit: "Hour", unit: "hour", label: "Bacteria count", intro: "A lab counted the bacteria in a dish.", what: "the bacteria count" },
+  { Unit: "Month", unit: "month", label: "Followers", intro: "A channel tracked its followers.", what: "the number of followers" },
+];
+/** Two readings of one growing thing, for the two-point cards. */
+const TWO_POINT_CTX = [
+  { unit: "day", say: (a: number, b: number) => `A plant is ${a} cm tall on day 0 and ${b} cm tall on day 2.`, ask: "how many cm tall is it on day 3?" },
+  { unit: "month", say: (a: number, b: number) => `A channel has ${a} followers in month 0 and ${b} in month 2.`, ask: "how many followers does it have in month 3?" },
+  { unit: "week", say: (a: number, b: number) => `A jar holds $${a} in week 0 and $${b} in week 2.`, ask: "how many dollars does it hold in week 3?" },
+  { unit: "hour", say: (a: number, b: number) => `A dish has ${a} thousand bacteria at hour 0 and ${b} thousand at hour 2.`, ask: "how many thousand bacteria are there at hour 3?" },
+];
+
 export const generators: Record<string, SkillGenerator> = {
 
   // ---- Unit 15: Modeling with Functions ----
 
   "literal-equations": (seeds) =>
     fillToCount("literal-equations", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 6;
+      const kind = i % 7;
       if (kind === 0) {
         // Volume, solved for the height.
         const [l, w, h] = [randInt(3, 12), randInt(2, 9), randInt(2, 15)];
@@ -65,7 +81,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `The volume of a box is V = lwh. Solve for h, then find h when V = ${V}, l = ${l} and w = ${w}.`,
+          prompt: `A storage box has volume V = lwh (length × width × height). Solve for h, then find the height when V = ${V}, l = ${l} and w = ${w}.`,
           hint: "h is multiplied by both l and w, so divide both sides by lw.",
           answer: h,
           traps: trapsFor(h, [
@@ -79,17 +95,17 @@ export const generators: Record<string, SkillGenerator> = {
       if (kind === 1) {
         // Which rearrangement is right?
         const f = pick([
-          { prompt: "Solve P = 2l + 2w for w.", answer: "w = (P − 2l)/2", wrong: ["w = (P + 2l)/2", "w = P − 2l", "w = 2(P − l)"], why: ["Moving 2l across the equals sign changes its sign.", "After subtracting 2l, divide by 2: the 2 still multiplies w.", "Subtract 2l first, then divide by 2."] },
-          { prompt: "Solve y = mx + b for x.", answer: "x = (y − b)/m", wrong: ["x = (y + b)/m", "x = y − b − m", "x = m(y − b)"], why: ["Moving b across changes its sign.", "m multiplies x, so divide by m.", "To undo multiplying by m, divide by m."] },
-          { prompt: "Solve A = (1/2)bh for h.", answer: "h = 2A/b", wrong: ["h = A/(2b)", "h = 2Ab", "h = A − b/2"], why: ["Undo the 1/2 by multiplying by 2: the 2 goes on top.", "b multiplies h, so divide by b.", "The 1/2 and b multiply h, so undo them by multiplying and dividing."] },
-          { prompt: "Solve v = u + at for t.", answer: "t = (v − u)/a", wrong: ["t = (v + u)/a", "t = v − u − a", "t = a(v − u)"], why: ["Moving u across changes its sign.", "a multiplies t, so divide by a.", "To undo multiplying by a, divide by a."] },
-          { prompt: "Solve ax + by = c for y.", answer: "y = (c − ax)/b", wrong: ["y = (c + ax)/b", "y = c − ax − b", "y = b(c − ax)"], why: ["Moving ax across changes its sign.", "b multiplies y, so divide by b.", "To undo multiplying by b, divide by b."] },
-          { prompt: "Solve C = 5(F − 32)/9 for F.", answer: "F = 9C/5 + 32", wrong: ["F = 9C/5 − 32", "F = 5C/9 + 32", "F = 9(C + 32)/5"], why: ["Undo subtracting 32 by adding 32.", "Undo multiplying by 5/9 with its reciprocal, 9/5.", "Undo the fraction first, then add 32 on its own."] },
+          { intro: "The perimeter of a rectangle is P = 2l + 2w.", prompt: "Solve P = 2l + 2w for w.", answer: "w = (P − 2l)/2", wrong: ["w = (P + 2l)/2", "w = P − 2l", "w = 2(P − l)"], why: ["Moving 2l across the equals sign changes its sign.", "After subtracting 2l, divide by 2: the 2 still multiplies w.", "Subtract 2l first, then divide by 2."] },
+          { intro: "A gym charges a sign-up fee b plus m dollars a month, so after x months you have paid y = mx + b.", prompt: "Solve y = mx + b for x.", answer: "x = (y − b)/m", wrong: ["x = (y + b)/m", "x = y − b − m", "x = m(y − b)"], why: ["Moving b across changes its sign.", "m multiplies x, so divide by m.", "To undo multiplying by m, divide by m."] },
+          { intro: "The area of a triangle with base b and height h is A = (1/2)bh.", prompt: "Solve A = (1/2)bh for h.", answer: "h = 2A/b", wrong: ["h = A/(2b)", "h = 2Ab", "h = A − b/2"], why: ["Undo the 1/2 by multiplying by 2: the 2 goes on top.", "b multiplies h, so divide by b.", "The 1/2 and b multiply h, so undo them by multiplying and dividing."] },
+          { intro: "A car starts at speed u and speeds up at rate a, so after time t its speed is v = u + at.", prompt: "Solve v = u + at for t.", answer: "t = (v − u)/a", wrong: ["t = (v + u)/a", "t = v − u − a", "t = a(v − u)"], why: ["Moving u across changes its sign.", "a multiplies t, so divide by a.", "To undo multiplying by a, divide by a."] },
+          { intro: "A snack order has x items at a dollars each and y items at b dollars each, so it costs c = ax + by.", prompt: "Solve ax + by = c for y.", answer: "y = (c − ax)/b", wrong: ["y = (c + ax)/b", "y = c − ax − b", "y = b(c − ax)"], why: ["Moving ax across changes its sign.", "b multiplies y, so divide by b.", "To undo multiplying by b, divide by b."] },
+          { intro: "Celsius temperature C comes from Fahrenheit F by C = 5(F − 32)/9.", prompt: "Solve C = 5(F − 32)/9 for F.", answer: "F = 9C/5 + 32", wrong: ["F = 9C/5 − 32", "F = 5C/9 + 32", "F = 9(C + 32)/5"], why: ["Undo subtracting 32 by adding 32.", "Undo multiplying by 5/9 with its reciprocal, 9/5.", "Undo the fraction first, then add 32 on its own."] },
         ]);
         return {
           id: "",
           type: "multiple-choice",
-          prompt: f.prompt,
+          prompt: `${f.intro} Solve for ${f.prompt.slice(-2, -1)}.`,
           hint: "Treat the other letters like numbers and undo what is done to the one you want, in reverse order.",
           answer: f.answer,
           choices: mcChoices(f.answer, f.wrong),
@@ -111,7 +127,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `F = 1.8C + 32 changes Celsius to Fahrenheit. Solve it for C, then find C when F = ${F}.`,
+          prompt: `Fahrenheit temperature is F = 1.8C + 32, where C is degrees Celsius. Solve for C, then find C when F = ${F}.`,
           hint: "Subtract 32 from both sides first, then divide by 1.8.",
           answer: C,
           traps: trapsFor(C, [
@@ -131,7 +147,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Simple interest is I = Prt. Solve for t, then find how many years $${usNum(P)} takes to earn $${usNum(I)} at ${r}% simple interest.`,
+          prompt: `Simple interest is I = Prt: P dollars saved, r the yearly rate, t years. Solve for t, then find how many years $${usNum(P)} takes to earn $${usNum(I)} at ${r}%.`,
           hint: `t = I/(Pr). Write the rate as a decimal: ${r}% = ${fmtNum(r / 100)}.`,
           answer: t,
           traps: trapsFor(t, [
@@ -149,7 +165,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Distance is d = rt. Solve for r, then find the average speed in miles per hour for ${fmtNum(d)} miles in ${fmtNum(t)} hours.`,
+          prompt: `Distance is d = rt (speed × time). Solve for r, then find the average speed in miles per hour for a ${fmtNum(d)}-mile trip that takes ${fmtNum(t)} hours.`,
           hint: "r is multiplied by t, so divide both sides by t: r = d/t.",
           answer: r,
           traps: trapsFor(r, [
@@ -160,6 +176,24 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `r = d/t → r = ${fmtNum(d)} ÷ ${fmtNum(t)} = ${r} miles per hour`,
         };
       }
+      if (kind === 6) {
+        // Area, solved for the width.
+        const [l, w] = [randInt(5, 15), randInt(4, 12)];
+        const A = l * w;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `A rectangular poster has length l and width w. Its area is A = lw. Solve for w, then find w when A = ${A} and l = ${l}.`,
+          hint: "w is multiplied by l, so divide both sides by l.",
+          answer: w,
+          traps: trapsFor(w, [
+            trap(A - l, "l multiplies w. Undo multiplying by dividing, not subtracting.", 1),
+            trap(A * l, "Undo multiplying by l by dividing both sides by l.", 1),
+            trap(Math.round((l / A) * 1000) / 1000, "That is l ÷ A, upside down. w = A ÷ l.", 1),
+          ]),
+          explanation: `A = lw → w = A/l → w = ${A} ÷ ${l} = ${w}`,
+        };
+      }
       // Perimeter, solved for the width.
       const l = randInt(5, 30);
       const w = randInt(2, 25);
@@ -167,7 +201,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `A rectangle's perimeter is P = 2l + 2w. Solve for w, then find w when P = ${P} and l = ${l}.`,
+        prompt: `A garden is a rectangle with length l and width w, in meters. Its perimeter is P = 2l + 2w. Solve for w, then find w when P = ${P} and l = ${l}.`,
         hint: "Subtract 2l from both sides, then divide by 2.",
         answer: w,
         traps: trapsFor(w, [
@@ -181,7 +215,7 @@ export const generators: Record<string, SkillGenerator> = {
 
   "function-transformations": (seeds) =>
     fillToCount("function-transformations", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 6;
+      const kind = i % 7;
       const square = randInt(0, 1) === 0;
       const parent = square ? "y = x²" : "y = |x|";
       const shape = (inside: string) => (square ? `(${inside})²` : `|${inside}|`);
@@ -214,7 +248,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `${eq} is ${parent} moved. Where is its ${square ? "vertex" : "corner point"}? Type its ${askX ? "x" : "y"}-coordinate.`,
+          prompt: `${eq} is ${parent} moved. Its ${square ? "vertex" : "corner point"} is the ${square ? "turning point at the bottom of the curve" : "sharp point at the bottom of the V"}. What is the ${askX ? "x" : "y"}-coordinate of the ${square ? "vertex" : "corner point"}?`,
           hint: `${parent} turns at (0, 0). Read the moves from the rule: inside the ${square ? "brackets" : "bars"} is left or right, at the end is up or down.`,
           answer: askX ? h : k,
           traps: trapsFor(askX ? h : k, [
@@ -277,7 +311,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which function is ${parent} stretched by a factor of ${a} and then moved down ${units1(k)}?`,
+          prompt: `Which function is ${parent} stretched by a factor of ${a} and then moved down ${units1(k)}? (Stretching by ${a} multiplies every y-value by ${a}.)`,
           hint: "A stretch multiplies the whole function by the factor. Down moves subtract at the end.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -288,6 +322,24 @@ export const generators: Record<string, SkillGenerator> = {
             trap(wrong[3], `The ${a} multiplies; it is not added.`, 0),
           ]),
           explanation: `stretch by ${a}: multiply the whole function, y = ${a}${base} → down ${Math.abs(k)}: subtract ${Math.abs(k)} at the end, ${answer}`,
+        };
+      }
+      if (kind === 6) {
+        // A real use: the top of a flipped parabola.
+        const bh = randInt(1, 5);
+        const bk = randInt(4, 12);
+        const askTime = randInt(0, 1) === 0;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `A ball's height in meters after x seconds is y = -(${shift("x", bh)})²${plusTerm(bk)}, the graph of y = x² flipped and moved. ${askTime ? "At what time x, in seconds, is the ball at its highest point?" : "How high, in meters, does the ball get?"}`,
+          hint: "The minus sign flips the parabola, so its vertex is the highest point. Read the vertex from the rule: inside the brackets is left or right, at the end is up or down.",
+          answer: askTime ? bh : bk,
+          traps: trapsFor(askTime ? bh : bk, [
+            askTime ? trap(-bh, `${shift("x", bh)} is zero when x = ${bh}: the opposite sign of the number shown.`, 0) : trap(-bk, "The number at the end is the up-down move, sign and all.", 1),
+            askTime ? trap(bk, "That is the greatest height, the number at the end. The question asks for the time x.", 1) : trap(bh, "That is the time of the highest point, from inside the brackets. The question asks for the height.", 1),
+          ]),
+          explanation: `${shift("x", bh)} = 0 at x = ${bh}, and the rule adds ${bk} at the end → the highest point is (${bh}, ${bk}): the ball is highest at ${bh} seconds, ${bk} meters up`,
         };
       }
       // Where a point lands after the moves.
@@ -311,6 +363,7 @@ export const generators: Record<string, SkillGenerator> = {
   "linear-vs-exponential": (seeds) =>
     fillToCount("linear-vs-exponential", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 6;
+      const gc = pick(GROWTH_CTX);
       if (kind === 0) {
         // A table: equal differences, equal ratios, or neither.
         const type = pick(["Linear", "Exponential", "Neither"] as const);
@@ -325,7 +378,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `When x is 0, 1, 2, 3, y is ${ys.join(", ")}. Is the relationship linear, exponential, or neither?`,
+          prompt: `${gc.intro} ${promptTable([{ label: gc.Unit, cells: [0, 1, 2, 3] }, { label: gc.label, cells: ys }])} Is it linear (adds the same amount each ${gc.unit}), exponential (multiplies by the same factor), or neither?`,
           hint: "Check the differences between y-values, then the ratios. Equal differences mean linear; equal ratios mean exponential.",
           answer: type,
           choices: mcChoices(type, ["Linear", "Exponential", "Neither"]),
@@ -353,7 +406,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `When x is 0, 1, 2, 3, y is ${ys.join(", ")}. If the pattern continues, what is y when x = ${at}?`,
+          prompt: `${gc.intro} ${promptTable([{ label: gc.Unit, cells: [0, 1, 2, 3] }, { label: gc.label, cells: ys }])} If the pattern continues, what will ${gc.what} be in ${gc.unit} ${at}?`,
           hint: "Decide first: the same difference (add) or the same ratio (multiply). Then continue to x = " + at + ".",
           answer: want,
           traps: trapsFor(want, [
@@ -385,7 +438,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Which situation is modeled by ${wantExp ? "an exponential" : "a linear"} function?`,
+          prompt: `Which situation is modeled by ${wantExp ? "an exponential function (multiplying by the same factor each step)" : "a linear function (adding the same amount each step)"}?`,
           hint: "Linear changes by the same amount each step. Exponential changes by the same factor, or the same percent, each step.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -418,11 +471,12 @@ export const generators: Record<string, SkillGenerator> = {
         const r = randInt(2, 4);
         const y2 = start * r * r;
         const exp = randInt(0, 1) === 0;
+        const tp = pick(TWO_POINT_CTX);
         const want = exp ? start * r ** 3 : start + ((y2 - start) / 2) * 3;
         return {
           id: "",
           type: "numeric",
-          prompt: `y is ${start} when x = 0 and ${y2} when x = 2. If y grows ${exp ? "exponentially" : "linearly"}, what is y when x = 3?`,
+          prompt: `${tp.say(start, y2)} If it grows ${exp ? "exponentially" : "linearly"} (the same ${exp ? "factor" : "amount"} each ${tp.unit}), ${tp.ask}`,
           hint: exp ? `Exponential: two steps multiply by ${y2 / start} in all, so each step multiplies by its square root.` : `Linear: two steps add ${y2 - start} in all, so each step adds half of that.`,
           answer: want,
           traps: trapsFor(want, [

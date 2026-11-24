@@ -41,7 +41,7 @@ export const extras: CourseExtras = {
         plan: "M starts at (-4, 7), and the vector says how far every point slides. The plan: add the vector's first number to x and its second number to y.",
         card: {
           type: "multiple-choice",
-          prompt: "Point M(-4, 7) is translated by the vector ⟨6, -9⟩. What are the coordinates of its image M′?",
+          prompt: "Point M(-4, 7) is translated by the vector ⟨6, -9⟩ (x changes by 6, y changes by -9). Where does it land? Give the coordinates of that spot, M′ (its image).",
           answer: "(2, -2)",
           choices: ["(2, -2)", "(-10, 16)", "(-13, 13)", "(2, 16)"],
         },
@@ -58,7 +58,7 @@ export const extras: CourseExtras = {
         plan: "Q is (-6, 2) and the mirror line is y = −x. The plan: use the rule for that line, which swaps the coordinates and changes both signs.",
         card: {
           type: "multiple-choice",
-          prompt: "Point Q(-6, 2) is reflected over the line y = −x. Where is its image Q′?",
+          prompt: "Point Q(-6, 2) is reflected over the line y = −x. Where does it land? That spot is Q′ (its image).",
           answer: "(-2, 6)",
           choices: ["(-2, 6)", "(2, -6)", "(-6, -2)", "(6, -2)"],
         },
@@ -76,7 +76,7 @@ export const extras: CourseExtras = {
         plan: "R is (5, -8) and it turns 90° clockwise about the origin. The plan: use the rule for that turn, (x, y) to (y, -x), and put in the numbers.",
         card: {
           type: "multiple-choice",
-          prompt: "Point R(5, -8) is rotated 90° clockwise about the origin. Where is its image R′?",
+          prompt: "Point R(5, -8) is rotated 90° clockwise about the origin (0, 0). Where does it land? That spot is R′ (its image).",
           answer: "(-8, -5)",
           choices: ["(-8, -5)", "(8, 5)", "(-5, 8)", "(-8, 5)"],
         },
@@ -94,7 +94,7 @@ export const extras: CourseExtras = {
         plan: "K is (3, -1). It is reflected first, and then the image slides. The plan: do the reflection, then apply the translation to that new point.",
         card: {
           type: "multiple-choice",
-          prompt: "Point K(3, -1) is reflected over the x-axis, and then its image is translated by ⟨-5, 2⟩. Where does K end up?",
+          prompt: "Point K(3, -1) is reflected over the x-axis, and then the new point (its image) is translated by ⟨-5, 2⟩ (x changes by -5, y changes by 2). Where does K end up?",
           answer: "(-2, 3)",
           choices: ["(-2, 3)", "(-2, -1)", "(3, 1)", "(-2, 1)"],
         },
@@ -111,7 +111,7 @@ export const extras: CourseExtras = {
         plan: "Two reflections happen one after the other. The plan: follow a test point through both, then find the single move that sends it to the same place.",
         card: {
           type: "multiple-choice",
-          prompt: "A point is reflected over the y-axis, and then its image is reflected over the x-axis. Which single move does the same job for every point?",
+          prompt: "A point is reflected over the y-axis, and then the new point (its image) is reflected over the x-axis. Which single move does the same job for every point?",
           answer: "a rotation of 180° about the origin",
           choices: ["a rotation of 180° about the origin", "a reflection over the line y = x", "a rotation of 90° clockwise about the origin", "a reflection over the line y = -x"],
         },
@@ -145,7 +145,7 @@ export const extras: CourseExtras = {
         plan: "The segment is turned 180°, and we want the new length. The plan: a rigid motion never changes a length, so find the length of PQ itself.",
         card: {
           type: "numeric",
-          prompt: "Segment PQ has endpoints P(-2, 3) and Q(10, 8). It is rotated 180° about the origin. How long is the image segment P′Q′?",
+          prompt: "Segment PQ has endpoints P(-2, 3) and Q(10, 8). It is rotated 180° about the origin (0, 0). How long is the image segment P′Q′?",
           answer: 13,
         },
         steps: [
@@ -163,7 +163,7 @@ export const extras: CourseExtras = {
         plan: "A regular octagon has 8 equal sides and angles. The plan: share a full turn of 360° equally among its 8 vertices.",
         card: {
           type: "numeric",
-          prompt: "What is the smallest rotation, more than 0°, about its center that carries a regular octagon onto itself? Give the angle in degrees.",
+          prompt: "A stop sign (a regular octagon) is turned about its center. What is the smallest turn, more than 0°, that makes it look exactly as it did before? Give the angle in degrees.",
           answer: 45,
         },
         steps: [
@@ -176,7 +176,7 @@ export const extras: CourseExtras = {
       {
         kind: "Lines of symmetry of a regular polygon",
         plan: "A regular polygon with 7 sides has an odd number of sides. The plan: see where each fold line runs and count one per vertex.",
-        card: { type: "numeric", prompt: "How many lines of symmetry does a regular polygon with 7 sides have?", answer: 7 },
+        card: { type: "numeric", prompt: "A line of symmetry is a fold line where the two halves match exactly. How many lines of symmetry does a gazebo floor (a regular polygon with 7 sides) have?", answer: 7 },
         steps: [
           { work: "each fold line runs from a vertex to the midpoint of the opposite side", why: "With an odd number of sides, every vertex sits across from a side, not from another vertex." },
           { work: "7 vertices give 7 lines", why: "Each vertex has its own fold line, and no two vertices share one." },
@@ -189,7 +189,7 @@ export const extras: CourseExtras = {
         plan: "A regular hexagon fits itself every 360° ÷ 6 = 60°. The plan: find which choice is a whole number of 60° steps.",
         card: {
           type: "multiple-choice",
-          prompt: "A regular hexagon is rotated about its center. Which of these angles of rotation carries it onto itself?",
+          prompt: "A hex nut (a regular hexagon) is turned about its center. Which of these turns leaves it looking exactly as it did before?",
           answer: "240°",
           choices: ["240°", "150°", "90°", "210°"],
         },
@@ -206,7 +206,7 @@ export const extras: CourseExtras = {
         plan: "The hexagon turns 120° clockwise. The plan: find how many one-vertex steps that is, then count that many places clockwise from B.",
         card: {
           type: "multiple-choice",
-          prompt: "Regular hexagon ABCDEF has its vertices labeled in counterclockwise order. It is rotated 120° clockwise about its center. Vertex B lands where which vertex was?",
+          prompt: "Regular hexagon ABCDEF has its corners (vertices) labeled in counterclockwise order. It is turned 120° clockwise about its center. After the turn, vertex B sits where which vertex was before?",
           answer: "F",
           choices: ["F", "D", "E", "A"],
         },
@@ -223,7 +223,7 @@ export const extras: CourseExtras = {
         plan: "We need the shape with no line of symmetry at all. The plan: for each choice, picture the folds that match the halves and count them.",
         card: {
           type: "multiple-choice",
-          prompt: "Which of these shapes has exactly 0 lines of symmetry?",
+          prompt: "Which of these shapes has exactly 0 lines of symmetry (fold lines where the two halves match exactly)?",
           answer: "a parallelogram with no right angles and two different side lengths",
           choices: ["a parallelogram with no right angles and two different side lengths", "a rectangle that is not a square", "an isosceles trapezoid", "a kite that is not a rhombus"],
         },
@@ -238,7 +238,7 @@ export const extras: CourseExtras = {
       {
         kind: "Counting the rotations",
         plan: "A square fits itself every 90°. The plan: count the turns that work from 90° up to and including the full 360° turn.",
-        card: { type: "numeric", prompt: "Counting the full 360° turn, how many different rotations about its center carry a square onto itself?", answer: 4 },
+        card: { type: "numeric", prompt: "Counting the full 360° turn, how many different turns about its center leave a square floor tile (a square) looking exactly as it did before?", answer: 4 },
         steps: [
           { work: "the smallest turn is 360° ÷ 4 = 90°", why: "The four vertices share a full turn equally." },
           { work: "the turns are 90°, 180°, 270° and 360°", why: "Keep adding 90° until you reach the full turn, which the question counts." },
@@ -254,7 +254,7 @@ export const extras: CourseExtras = {
         plan: "Vertical angles are always equal. The plan: set the two expressions equal to each other and solve for x.",
         card: {
           type: "numeric",
-          prompt: "Two lines cross at a point. One angle measures (5x − 22)° and the angle vertical to it measures (2x + 41)°. What is x?",
+          prompt: "Two streets cross at a corner. Two angles directly across from each other (vertical angles) measure (5x − 22)° and (2x + 41)°. What is x?",
           answer: 21,
         },
         steps: [
@@ -270,7 +270,7 @@ export const extras: CourseExtras = {
         plan: "Same-side interior angles add up to 180° when the lines are parallel. The plan: add the expressions, set the sum to 180, solve for x, then find both angles.",
         card: {
           type: "numeric",
-          prompt: "Lines p and q are parallel, and a transversal crosses both of them. A pair of same-side interior angles has measures (3x + 15)° and (5x − 3)°. What is the measure of the larger angle, in degrees?",
+          prompt: "Two parallel rails are cut by a line (a transversal). Two angles between the rails on the same side of the line (same-side interior angles) measure (3x + 15)° and (5x − 3)°. How big is the larger angle, in degrees?",
           answer: 102,
         },
         steps: [
@@ -285,7 +285,7 @@ export const extras: CourseExtras = {
       {
         kind: "Interior angle sum of a polygon",
         plan: "We need the total of all the inside angles of a 9-sided polygon. The plan: cut it into triangles from one vertex and add 180° for each triangle.",
-        card: { type: "numeric", prompt: "What is the sum of the interior angles of a polygon with 9 sides, in degrees?", answer: 1260 },
+        card: { type: "numeric", prompt: "A garden bed is shaped like a polygon with 9 sides. What do the angles inside it (its interior angles) add up to, in degrees?", answer: 1260 },
         steps: [
           { work: "diagonals from one vertex make 9 − 2 = 7 triangles", why: "The two sides that touch the chosen vertex do not start a new triangle, so there are 2 fewer triangles than sides." },
           { work: "7 × 180° = 1260°", why: "The angles of the triangles fill the polygon's angles exactly, and each triangle adds 180°." },
@@ -296,7 +296,7 @@ export const extras: CourseExtras = {
       {
         kind: "Sides of a regular polygon from one angle",
         plan: "Each inside angle is 156°. The plan: find the outside angle that makes a straight line with it, then see how many of those fit into 360°.",
-        card: { type: "numeric", prompt: "Each interior angle of a regular polygon measures 156°. How many sides does the polygon have?", answer: 15 },
+        card: { type: "numeric", prompt: "Each angle inside a regular polygon (each interior angle) measures 156°. How many sides does the polygon have?", answer: 15 },
         steps: [
           { work: "each exterior angle is 180° − 156° = 24°", why: "An interior angle and the exterior angle beside it make a straight line." },
           { work: "360° ÷ 24° = 15", why: "The exterior angles, one at each vertex, add up to 360°, and in a regular polygon they are all equal." },
@@ -309,7 +309,7 @@ export const extras: CourseExtras = {
         plan: "The outside angle at C equals the two inside angles at A and B added together. The plan: write that as an equation and solve for x.",
         card: {
           type: "numeric",
-          prompt: "In triangle ABC, angle A measures (2x + 10)° and angle B measures (3x − 5)°. The exterior angle at C measures (7x − 25)°. What is x?",
+          prompt: "A triangular sail is shaped like triangle ABC. Angle A measures (2x + 10)° and angle B measures (3x − 5)°. The exterior angle at C (made by extending side BC past C) measures (7x − 25)°. What is x?",
           answer: 15,
         },
         steps: [
@@ -325,7 +325,7 @@ export const extras: CourseExtras = {
         plan: "Five of the six exterior angles are known. The plan: they all add up to 360°, so subtract the known ones from 360°.",
         card: {
           type: "numeric",
-          prompt: "A convex polygon with 6 sides has one exterior angle at each vertex. 5 of them measure 48°, 75°, 52°, 66° and 70°. What does the last exterior angle measure, in degrees?",
+          prompt: "Walking around a convex polygon with 6 sides, you turn at each corner. Those turns (exterior angles) are 48°, 75°, 52°, 66° and 70° at 5 of the corners. How many degrees is the turn at the last corner?",
           answer: 49,
         },
         steps: [
@@ -341,7 +341,7 @@ export const extras: CourseExtras = {
         plan: "P is on the perpendicular bisector of AB, so it is the same distance from A and from B. The plan: set PA equal to PB and solve for x.",
         card: {
           type: "numeric",
-          prompt: "Point P lies on the perpendicular bisector of segment AB. PA = 4x + 3 and PB = 7x − 18. What is x?",
+          prompt: "Point P lies on the perpendicular bisector of segment AB (the line that crosses AB at its midpoint at a right angle). PA = 4x + 3 and PB = 7x − 18. What is x?",
           answer: 7,
         },
         steps: [
@@ -357,7 +357,7 @@ export const extras: CourseExtras = {
         plan: "The two lines are parallel and we look at alternate interior angles. The plan: picture where the pair sits and decide whether they match or fill a straight line.",
         card: {
           type: "multiple-choice",
-          prompt: "Two parallel lines are cut by a transversal. What is always true about a pair of alternate interior angles?",
+          prompt: "Two parallel rails are cut by a line (a transversal). What is always true about a pair of alternate interior angles (between the rails, opposite sides of the line)?",
           answer: "They are equal.",
           choices: ["They are equal.", "They add up to 180°.", "They add up to 90°.", "They add up to 360°."],
         },
@@ -420,7 +420,7 @@ export const extras: CourseExtras = {
       ],
     },
     "geo-angle-proofs": {
-      idea: "Many angles come in pairs with a fixed rule. Vertical angles are equal, and a linear pair adds up to 180°. When a line crosses two parallel lines, corresponding and alternate angles are equal, and same-side angles add up to 180°. Turn the rule into an equation and solve it.",
+      idea: "Many angles come in pairs with a fixed rule. Vertical angles (directly across from each other where two lines cross) are equal, and a linear pair (side by side, making a straight line) adds up to 180°. When a line (a transversal) crosses two parallel lines, corresponding angles (same spot at each crossing) and alternate angles (opposite sides of the line) are equal, and same-side angles add up to 180°. Turn the rule into an equation and solve it.",
       everyday: "Parking spaces painted at a slant along a straight curb all make the same angle with the curb, because the painted lines are parallel.",
       picture: {
         kind: "figure",
@@ -455,18 +455,18 @@ export const extras: CourseExtras = {
       { rule: "A translation by ⟨a, b⟩ adds a to x and b to y.", example: "(12, -7) translated by ⟨3, 10⟩ lands at (15, 3)" },
       { rule: "Reflect over the x-axis: (x, y) → (x, -y). Over y = x: (x, y) → (y, x).", example: "(12, 11) over the line y = x lands at (11, 12)" },
       { rule: "Turn 90° counterclockwise: (x, y) → (-y, x). Turn 180°: (x, y) → (-x, -y).", example: "(12, 11) turned 90° counterclockwise lands at (-11, 12)" },
-      { rule: "Rigid motions keep every length and every angle the same.", example: "A 41 cm side is still 41 cm after any slide, flip or turn" },
+      { rule: "Rigid motions (slides, flips and turns) keep every length and every angle the same.", example: "A 41 cm side is still 41 cm after any slide, flip or turn" },
     ],
     "geo-symmetry": [
       { rule: "A regular polygon with n sides fits itself every 360° ÷ n.", example: "A regular polygon with 50 sides fits itself every 7.2°" },
-      { rule: "Counting the full turn, a regular n-gon has n rotations and n lines of symmetry.", example: "A regular 40-gon: 40 rotations and 40 lines" },
+      { rule: "Counting the full turn, a regular polygon with n sides has n rotations and n lines of symmetry.", example: "A regular polygon with 40 sides: 40 rotations and 40 lines" },
       { rule: "A turn works only if it is a whole number of the smallest turn.", example: "A square: 270° = 3 × 90° works, 135° does not" },
     ],
     "geo-angle-proofs": [
       { rule: "Vertical angles are equal. A linear pair adds up to 180°.", example: "If one angle is 131°, its vertical angle is 131° and its neighbor is 49°" },
       { rule: "Parallel lines: corresponding and alternate angles are equal; same-side angles add up to 180°.", example: "Alternate interior angles of 104° mean same-side interior angles of 76°" },
-      { rule: "The interior angles of an n-sided polygon add up to (n − 2) × 180°.", example: "22 sides: 20 × 180° = 3600°" },
-      { rule: "The exterior angles, one at each vertex, always add up to 360°.", example: "A regular 40-gon has exterior angles of 9° each" },
+      { rule: "The angles inside a polygon with n sides (its interior angles) add up to (n − 2) × 180°.", example: "22 sides: 20 × 180° = 3600°" },
+      { rule: "The turns you make at the corners when you walk around a polygon (exterior angles) always add up to 360°.", example: "A regular polygon with 40 sides: 9° at each corner" },
     ],
   },
 

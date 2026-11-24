@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "geo-similarity-p1",
           type: "multiple-choice",
-          prompt: "Point P(5, 1) is dilated using center C(1, -1) and scale factor 3. What are the coordinates of the image P′?",
+          prompt: "Point P(5, 1) is dilated from center C(1, -1) with scale factor 3, so every distance from C is multiplied by 3. What are the coordinates of the image P′ (the new point)?",
           hint: "Find how far P is from C in x and in y, multiply both by 3, then add the results to the coordinates of C.",
           answer: "(13, 5)",
           choices: ["(13, 5)", "(15, 3)", "(12, 6)", "(17, 7)"],
@@ -35,7 +35,7 @@ export const unit: Unit = {
         {
           id: "geo-similarity-p2",
           type: "numeric",
-          prompt: "A dilation with center C(2, 3) takes P(6, 1) to P′(12, -2). What is the scale factor? If it is not a whole number, write it as a decimal.",
+          prompt: "A dilation from center C(2, 3) multiplies every distance from C by the scale factor. It takes P(6, 1) to P′(12, -2). What is the scale factor? If it is not a whole number, write it as a decimal.",
           hint: "Compare distances from the center: how far P′ is from C, divided by how far P is from C. Use the x changes, then check with the y changes.",
           answer: 2.5,
           traps: [
@@ -58,7 +58,7 @@ export const unit: Unit = {
         {
           id: "geo-similarity-p3",
           type: "multiple-choice",
-          prompt: "In triangle ABC, angle A = 40° and angle B = 75°. In triangle DEF, angle D = 40° and angle F = 65°. Are the two triangles similar?",
+          prompt: "A flag is cut as triangle ABC, with angle A = 40° and angle B = 75°. A second flag is triangle DEF, with angle D = 40° and angle F = 65°. Are the flags similar (same shape, different size)?",
           hint: "Find the third angle of each triangle (the three angles add to 180°), then compare the two lists of angles.",
           answer: "Yes, by AA similarity",
           choices: ["Yes, by AA similarity", "No, they are not similar", "Yes, by SSS similarity", "Yes, by SAS similarity"],
@@ -72,7 +72,7 @@ export const unit: Unit = {
         {
           id: "geo-similarity-p4",
           type: "numeric",
-          prompt: "In triangle ABC, point D is on side AB and point E is on side AC, and segment DE is parallel to side BC. AD = 6, DB = 9 and AE = 8. Find EC.",
+          prompt: "A roof frame is triangle ABC. A crossbeam DE joins point D on side AB to point E on side AC, parallel to the base BC. Lengths are in feet. AD = 6, DB = 9 and AE = 8. Find EC.",
           hint: "A segment parallel to one side splits the other two sides in the same ratio: AD ÷ DB = AE ÷ EC.",
           answer: 12,
           traps: [
@@ -95,7 +95,7 @@ export const unit: Unit = {
         {
           id: "geo-similarity-p5",
           type: "numeric",
-          prompt: "A rectangle has an area of 18 square cm. It is dilated by a scale factor of 3. What is the area of the image, in square cm?",
+          prompt: "A photo print covers 18 square cm. A copy is made with scale factor 3 (every length is multiplied by 3). How much area does the copy cover, in square cm?",
           hint: "Area multiplies two lengths, and each length is multiplied by the scale factor. So area is multiplied by the scale factor squared.",
           answer: 162,
           traps: [
@@ -108,7 +108,7 @@ export const unit: Unit = {
         {
           id: "geo-similarity-p6",
           type: "multiple-choice",
-          prompt: "Every length of a cylinder is multiplied by 2. The new volume is how many times the old volume?",
+          prompt: "A water tank is rebuilt with every length multiplied by 2. The new volume is how many times the old volume?",
           hint: "Count how many lengths the measure multiplies together: one for a length, two for an area, three for a volume. Use the scale factor that many times.",
           answer: "8 times",
           choices: ["8 times", "4 times", "2 times", "6 times"],

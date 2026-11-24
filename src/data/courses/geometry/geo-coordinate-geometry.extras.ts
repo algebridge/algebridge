@@ -52,9 +52,9 @@ export const extras: CourseExtras = {
       {
         kind: "A distance that rounds",
         plan: "The changes here do not make a perfect square, so the distance is a decimal. The plan is the same as always, then round to the tenth at the very end.",
-        card: { type: "numeric", prompt: "Find the length of segment PQ with P(1, -4) and Q(6, 3). Round to the nearest tenth.", answer: 8.6, decimalPlaces: 1 },
+        card: { type: "numeric", prompt: "A drone flies in a straight line from its launch pad at (1, -4) to a landing pad at (6, 3) on a map where each unit is 1 meter. How many meters does it fly? Round to the nearest tenth.", answer: 8.6, decimalPlaces: 1 },
         steps: [
-          { work: "horizontal change: 6 − 1 = 5", why: "Subtract the x-coordinates to get the left-right leg of the right triangle under PQ." },
+          { work: "horizontal change: 6 − 1 = 5", why: "Subtract the x-coordinates to get the left-right leg of the right triangle under the flight path." },
           { work: "vertical change: 3 − (-4) = 7", why: "Subtract the y-coordinates. Taking away a negative adds, so the up-down leg is 7." },
           { work: "d² = 5² + 7² = 25 + 49 = 74", why: "The Pythagorean theorem gives the square of the slanted side." },
           { work: "d = √74 ≈ 8.602, which rounds to 8.6", why: "74 is not a perfect square, so the root is a decimal. The hundredths digit is 0, so the tenths digit stays 6." },
@@ -65,7 +65,7 @@ export const extras: CourseExtras = {
       {
         kind: "Midpoint of a segment",
         plan: "The midpoint is halfway along the segment in both directions. The plan: average the two x-coordinates, then average the two y-coordinates.",
-        card: { type: "multiple-choice", prompt: "What is the midpoint of the segment from A(-7, 3) to B(5, -9)?", answer: "(-1, -3)", choices: ["(-1, -3)", "(6, -6)", "(-2, -6)", "(-3, -1)"] },
+        card: { type: "multiple-choice", prompt: "Two friends stand at (-7, 3) and (5, -9) on a map of the park. They agree to meet at the point exactly halfway between them. Where do they meet?", answer: "(-1, -3)", choices: ["(-1, -3)", "(6, -6)", "(-2, -6)", "(-3, -1)"] },
         steps: [
           { work: "add the x-coordinates: -7 + 5 = -2", why: "An average starts with a sum. Halfway between two numbers is their sum split in two." },
           { work: "halve: -2 ÷ 2 = -1", why: "Dividing the sum by 2 gives the number exactly halfway between -7 and 5." },
@@ -78,7 +78,7 @@ export const extras: CourseExtras = {
       {
         kind: "Finding the other endpoint",
         plan: "We know one end, A, and the middle, M. The other end B is as far past M as M is past A. The plan: find the step from A to M and take it again.",
-        card: { type: "multiple-choice", prompt: "M(2, -1) is the midpoint of segment AB, and A is at (-4, 3). What are the coordinates of B?", answer: "(8, -5)", choices: ["(8, -5)", "(-1, 1)", "(6, -4)", "(-10, 7)"] },
+        card: { type: "multiple-choice", prompt: "A delivery drone starts at A(-4, 3) on a map. Halfway along its straight route it passes M(2, -1). What are the coordinates of its destination, B?", answer: "(8, -5)", choices: ["(8, -5)", "(-1, 1)", "(6, -4)", "(-10, 7)"] },
         steps: [
           { work: "from A to M: x changes by 2 − (-4) = 6, y changes by -1 − 3 = -4", why: "This is the step that takes us from one end to the middle." },
           { work: "B is the same step past M: x = 2 + 6 = 8", why: "M is halfway, so the second half of the segment is the same step as the first half." },
@@ -91,7 +91,7 @@ export const extras: CourseExtras = {
       {
         kind: "Splitting a segment in a ratio",
         plan: "P cuts AB so that AP : PB = 2 : 3. The plan: turn the ratio into a fraction of the whole segment, then move that fraction of the way from A.",
-        card: { type: "multiple-choice", prompt: "Point P is on segment AB, from A(-2, 5) to B(13, -5), so that AP : PB = 2 : 3. What are the coordinates of P?", answer: "(4, 1)", choices: ["(4, 1)", "(7, -1)", "(6, -4)", "(5.5, 0)"] },
+        card: { type: "multiple-choice", prompt: "A trail runs straight from a trailhead at A(-2, 5) to a lookout at B(13, -5). A water station P is on the trail so that AP : PB = 2 : 3 (AP is 2 parts and PB is 3 parts). Where is P?", answer: "(4, 1)", choices: ["(4, 1)", "(7, -1)", "(6, -4)", "(5.5, 0)"] },
         steps: [
           { work: "AP : PB = 2 : 3 cuts AB into 2 + 3 = 5 equal parts, and P is 2 of them from A, so P is 2/5 of the way", why: "A ratio of the pieces becomes a fraction of the whole by adding the parts. AP takes 2 of the 5." },
           { work: "change from A to B: x changes by 15, y changes by -10", why: "This is the whole trip from A to B, across and up." },
@@ -104,7 +104,7 @@ export const extras: CourseExtras = {
       {
         kind: "Perimeter from coordinates",
         plan: "Perimeter is the distance all the way around. The plan: find each of the four side lengths, using a simple difference for level sides and the distance formula for slanted ones.",
-        card: { type: "numeric", prompt: "Find the perimeter of quadrilateral ABCD with A(-1, -2), B(6, -2), C(9, 2) and D(2, 2).", answer: 24 },
+        card: { type: "numeric", prompt: "A field shaped like a parallelogram has corners at A(-1, -2), B(6, -2), C(9, 2) and D(2, 2) on a map where each unit is 1 meter. How many meters is the walk around its edge?", answer: 24 },
         steps: [
           { work: "AB is level: the x-values -1 and 6 are 7 apart, and DC is level and 7 long too", why: "A and B share a y-coordinate, so AB is flat and its length is just the gap in x. The same is true for D and C." },
           { work: "BC: x changes by 3, y by 4, so BC = √(3² + 4²) = √25 = 5", why: "BC is slanted, so it is the hypotenuse of a right triangle with legs 3 and 4." },
@@ -131,8 +131,8 @@ export const extras: CourseExtras = {
       },
       {
         kind: "Perpendicular slope as a number",
-        plan: "Line k is given by two points. The plan: find k's slope as rise over run, then take its opposite reciprocal and type it in.",
-        card: { type: "numeric", prompt: "Line k passes through (3, -1) and (7, 1). What is the slope of a line perpendicular to k? Write a fraction if it is not a whole number.", answer: -2 },
+        plan: "The old road is given by two points. The plan: find its slope as rise over run, then take its opposite reciprocal and type it in.",
+        card: { type: "numeric", prompt: "A straight road on a town map passes through (3, -1) and (7, 1). A new road must cross it at a right angle. What slope should the new road have? Write a fraction if it is not a whole number.", answer: -2 },
         steps: [
           { work: "slope of k = (1 − (-1)) ÷ (7 − 3) = 2 ÷ 4 = 1/2", why: "Rise over run between the two points. The rise is 2 and the run is 4." },
           { work: "flip 1/2 and change its sign: -2", why: "The opposite reciprocal of 1/2 is -2/1, which is the whole number -2." },
@@ -144,7 +144,7 @@ export const extras: CourseExtras = {
       {
         kind: "Parallel line through a point",
         plan: "We want a line through (-2, 5) that never meets 3x + y = 8. The plan: copy the slope, then use the point to find the new b.",
-        card: { type: "multiple-choice", prompt: "Which line passes through (-2, 5) and is parallel to 3x + y = 8?", answer: "y = -3x − 1", choices: ["y = -3x − 1", "y = -3x + 8", "y = -3x + 11", "y = 3x + 11"] },
+        card: { type: "multiple-choice", prompt: "A road on a map is the line 3x + y = 8. A bike path never meets it (it is parallel) and passes through the park at (-2, 5). Which line is the bike path?", answer: "y = -3x − 1", choices: ["y = -3x − 1", "y = -3x + 8", "y = -3x + 11", "y = 3x + 11"] },
         steps: [
           { work: "3x + y = 8 is y = -3x + 8, slope -3, so the new line has slope -3", why: "Subtract 3x from both sides to see the slope. Parallel lines have the same slope." },
           { work: "put in the point: 5 = -3 × (-2) + b", why: "The new line passes through (-2, 5), so x = -2 and y = 5 must make y = -3x + b true." },
@@ -157,7 +157,7 @@ export const extras: CourseExtras = {
       {
         kind: "Perpendicular line through a point",
         plan: "We want a line through (4, -3) that crosses x − 2y = 6 at a right angle. The plan: find the given slope, take its opposite reciprocal, then find b from the point.",
-        card: { type: "multiple-choice", prompt: "Which line passes through (4, -3) and is perpendicular to x − 2y = 6?", answer: "y = -2x + 5", choices: ["y = -2x + 5", "y = 2x − 11", "y = -2x − 11", "y = -2x − 3"] },
+        card: { type: "multiple-choice", prompt: "A road on a map is the line x − 2y = 6. A new street crosses it at a right angle (it is perpendicular) and passes through the school at (4, -3). Which line is the street?", answer: "y = -2x + 5", choices: ["y = -2x + 5", "y = 2x − 11", "y = -2x − 11", "y = -2x − 3"] },
         steps: [
           { work: "x − 2y = 6 has slope −A ÷ B = −1 ÷ (-2) = 1/2", why: "For Ax + By = C, solving for y gives slope −A/B. Here A = 1 and B = -2." },
           { work: "a perpendicular slope is the opposite reciprocal of 1/2: -2", why: "Flip 1/2 to get 2, then change the sign to get -2." },
@@ -170,7 +170,7 @@ export const extras: CourseExtras = {
       {
         kind: "Parallel, perpendicular, or neither",
         plan: "We compare two lines written in different forms. The plan: get each slope, then test equal slopes and a product of -1.",
-        card: { type: "multiple-choice", prompt: "Are the lines y = -4x + 1 and x − 4y = 8 parallel, perpendicular, or neither?", answer: "Perpendicular", choices: ["Parallel", "Perpendicular", "Neither"] },
+        card: { type: "multiple-choice", prompt: "Two roads on a map are the lines y = -4x + 1 and x − 4y = 8. Do they never meet (parallel), cross at a right angle (perpendicular), or neither?", answer: "Perpendicular", choices: ["Parallel", "Perpendicular", "Neither"] },
         steps: [
           { work: "y = -4x + 1 has slope -4", why: "In slope-intercept form the number in front of x is the slope." },
           { work: "x − 4y = 8 has slope −A ÷ B = −1 ÷ (-4) = 1/4", why: "In Ax + By = C form the slope is −A/B. Here A = 1 and B = -4." },
@@ -182,7 +182,7 @@ export const extras: CourseExtras = {
       {
         kind: "Naming a quadrilateral by its slopes",
         plan: "We test ABCD with slopes. The plan: compare opposite sides for a parallelogram, then check one corner for a right angle.",
-        card: { type: "multiple-choice", prompt: "Quadrilateral ABCD has vertices A(-4, -1), B(2, 2), C(1, 4) and D(-5, 1). Use slopes to decide which name fits best.", answer: "A rectangle", choices: ["A rectangle", "A parallelogram that is not a rectangle", "Not a parallelogram"] },
+        card: { type: "multiple-choice", prompt: "A plot of land has corners A(-4, -1), B(2, 2), C(1, 4) and D(-5, 1) on a map. Use the slopes of its sides to decide what shape the plot is.", answer: "A rectangle", choices: ["A rectangle", "A parallelogram that is not a rectangle", "Not a parallelogram"] },
         steps: [
           { work: "slope of AB = 3/6 = 1/2, slope of DC = 3/6 = 1/2", why: "Opposite sides AB and DC rise 3 for every 6 across, so they are parallel." },
           { work: "slope of BC = 2/(-1) = -2, slope of AD = 2/(-1) = -2", why: "The other pair of opposite sides also has equal slopes, so they are parallel too." },
@@ -222,7 +222,7 @@ export const extras: CourseExtras = {
       {
         kind: "Equation from center and radius",
         plan: "We know the center (-3, 8) and radius 6. The plan: put them into (x − h)² + (y − k)² = r², then tidy the signs.",
-        card: { type: "multiple-choice", prompt: "Which is an equation of the circle with center (-3, 8) and radius 6?", answer: "(x + 3)² + (y − 8)² = 36", choices: ["(x + 3)² + (y − 8)² = 36", "(x − 3)² + (y + 8)² = 36", "(x + 3)² + (y − 8)² = 6", "(x + 3)² + (y − 8)² = 12"] },
+        card: { type: "multiple-choice", prompt: "A sprinkler at (-3, 8) on a lawn map waters everything within 6 feet (each unit is 1 foot). Which equation gives the edge of the watered circle?", answer: "(x + 3)² + (y − 8)² = 36", choices: ["(x + 3)² + (y − 8)² = 36", "(x − 3)² + (y + 8)² = 36", "(x + 3)² + (y − 8)² = 6", "(x + 3)² + (y − 8)² = 12"] },
         steps: [
           { work: "put h = -3 and k = 8 into (x − h)² + (y − k)²: (x − (-3))² + (y − 8)², which is (x + 3)² + (y − 8)²", why: "The form subtracts the center coordinates. Subtracting -3 is adding 3." },
           { work: "the right side is r² = 6² = 36", why: "The equation compares squared distances, so the radius goes in squared." },
@@ -234,7 +234,7 @@ export const extras: CourseExtras = {
       {
         kind: "Equation from center and a point",
         plan: "We know the center and one point on the circle. The plan: the squared distance between them is r², so find it with the changes in x and y.",
-        card: { type: "multiple-choice", prompt: "A circle has center (2, -1) and passes through (5, 3). Which is its equation?", answer: "(x − 2)² + (y + 1)² = 25", choices: ["(x − 2)² + (y + 1)² = 25", "(x − 2)² + (y + 1)² = 7", "(x + 2)² + (y − 1)² = 25", "(x − 5)² + (y − 3)² = 25"] },
+        card: { type: "multiple-choice", prompt: "A phone tower stands at (2, -1) on a map. Its signal reaches exactly as far as a house at (5, 3). Which equation gives the edge of the tower's range?", answer: "(x − 2)² + (y + 1)² = 25", choices: ["(x − 2)² + (y + 1)² = 25", "(x − 2)² + (y + 1)² = 7", "(x + 2)² + (y − 1)² = 25", "(x − 5)² + (y − 3)² = 25"] },
         steps: [
           { work: "the radius runs from the center to the point: x goes from 2 to 5, a change of 3, and y goes from -1 to 3, a change of 4", why: "Every point on a circle is one radius from the center, so the radius is this segment." },
           { work: "r² = 3² + 4² = 9 + 16 = 25", why: "The Pythagorean theorem gives the squared length. The equation needs r², so no square root is needed." },
@@ -247,7 +247,7 @@ export const extras: CourseExtras = {
       {
         kind: "Completing the square for center and radius",
         plan: "The equation is multiplied out, so the center is hidden. The plan: complete the square for x and for y to get back to (x − h)² + (y − k)² = r².",
-        card: { type: "multiple-choice", prompt: "Complete the square to find the center and radius of the circle x² + 10x + y² − 4y − 7 = 0.", answer: "center (-5, 2), radius 6", choices: ["center (-5, 2), radius 6", "center (5, -2), radius 6", "center (-5, 2), radius 36", "center (5, -2), radius 36"] },
+        card: { type: "multiple-choice", prompt: "A radar's range on a map is the circle x² + 10x + y² − 4y − 7 = 0. Complete the square to find where the radar is (the center) and how far it reaches (the radius).", answer: "center (-5, 2), radius 6", choices: ["center (-5, 2), radius 6", "center (5, -2), radius 6", "center (-5, 2), radius 36", "center (5, -2), radius 36"] },
         steps: [
           { work: "group the x terms and the y terms, constant on the right: (x² + 10x) + (y² − 4y) = 7", why: "Add 7 to both sides so the plain number is out of the way, and pair each square with its own letter." },
           { work: "half of 10 is 5, squared is 25; half of -4 is -2, squared is 4", why: "x² + 10x + 25 is (x + 5)², a perfect square. The same trick turns y² − 4y + 4 into (y − 2)²." },
@@ -273,7 +273,7 @@ export const extras: CourseExtras = {
       {
         kind: "Inside, on, or outside",
         plan: "The left side of the equation is the squared distance from the center. The plan: put the point in and compare the result with r².",
-        card: { type: "multiple-choice", prompt: "Is the point (4, -2) inside, on, or outside the circle (x − 1)² + (y − 2)² = 20?", answer: "Outside", choices: ["Inside", "On the circle", "Outside"] },
+        card: { type: "multiple-choice", prompt: "A phone tower's range on a map is the circle (x − 1)² + (y − 2)² = 20. A house is at (4, -2). Is the house inside the circle (it gets signal), on the circle, or outside the circle?", answer: "Outside", choices: ["Inside", "On the circle", "Outside"] },
         steps: [
           { work: "put the point into the left side: (4 − 1)² + (-2 − 2)²", why: "The left side measures how far the point is from the center (1, 2), squared." },
           { work: "= 3² + (-4)² = 25", why: "Square each change and add them." },

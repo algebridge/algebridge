@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "geo-transformations-p1",
           type: "multiple-choice",
-          prompt: "Point A(4, -3) is rotated 90° counterclockwise about the origin. Where is its image A′?",
+          prompt: "Point A(4, -3) is rotated 90° counterclockwise about the origin (0, 0). Where does it land? That spot is A′ (its image).",
           hint: "A rotation of 90° counterclockwise sends (x, y) to (-y, x).",
           answer: "(3, 4)",
           choices: ["(3, 4)", "(-3, -4)", "(-4, 3)", "(4, 3)"],
@@ -57,7 +57,7 @@ export const unit: Unit = {
         {
           id: "geo-transformations-p3",
           type: "numeric",
-          prompt: "What is the smallest rotation, more than 0°, about its center that carries a regular pentagon onto itself? Give the angle in degrees.",
+          prompt: "A pentagon-shaped patio (a regular pentagon) is turned about its center. What is the smallest turn, more than 0°, that makes it look exactly as it did before? Give the angle in degrees.",
           hint: "The pentagon lands on itself when each vertex moves to the next one. Share 360° among the 5 vertices.",
           answer: 72,
           traps: [
@@ -70,7 +70,7 @@ export const unit: Unit = {
         {
           id: "geo-transformations-p4",
           type: "multiple-choice",
-          prompt: "Which of these shapes has exactly 2 lines of symmetry?",
+          prompt: "Which of these shapes has exactly 2 lines of symmetry (fold lines where the two halves match exactly)?",
           hint: "For each shape, picture every fold that makes the halves match exactly, and count them.",
           answer: "a rectangle that is not a square",
           choices: ["a rectangle that is not a square", "a square", "an isosceles trapezoid", "a parallelogram with no right angles and two different side lengths"],
@@ -94,7 +94,7 @@ export const unit: Unit = {
         {
           id: "geo-transformations-p5",
           type: "numeric",
-          prompt: "Two lines cross at a point. One angle measures (4x + 12)° and the angle vertical to it measures (6x − 20)°. What is x?",
+          prompt: "Two streets cross at a corner. Two angles directly across from each other (vertical angles) measure (4x + 12)° and (6x − 20)°. What is x?",
           hint: "Vertical angles are equal. Set the two expressions equal and solve for x.",
           answer: 16,
           traps: [
@@ -106,7 +106,7 @@ export const unit: Unit = {
         {
           id: "geo-transformations-p6",
           type: "numeric",
-          prompt: "What is the measure of each interior angle of a regular polygon with 10 sides, in degrees?",
+          prompt: "A floor tile is a regular polygon (all sides and angles equal) with 10 sides. What is each angle inside the tile (each interior angle), in degrees?",
           hint: "Find the sum of the interior angles, (n − 2) × 180°, then share it equally among the angles.",
           answer: 144,
           traps: [

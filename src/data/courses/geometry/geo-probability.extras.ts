@@ -94,7 +94,7 @@ export const extras: CourseExtras = {
       {
         kind: "Coin flips and a spinner",
         plan: "First the coin is flipped twice, then a 5-section spinner is spun. The plan: count each stage and multiply.",
-        card: { type: "numeric", prompt: "A coin is flipped twice, and then a spinner with 5 equal sections is spun once. How many outcomes are in the sample space?", answer: 20 },
+        card: { type: "numeric", prompt: "A coin is flipped twice, and then a spinner with 5 equal sections is spun once. How many different results are possible in total (the sample space)?", answer: 20 },
         steps: [
           { work: "two flips: HH, HT, TH, TT, so 4 outcomes", why: "Each flip has 2 results, and 2 × 2 = 4 ordered results for the two flips." },
           { work: "4 × 5 = 20 outcomes", why: "Each coin result can be followed by any of the 5 spinner sections, so the counts multiply." },
@@ -134,7 +134,7 @@ export const extras: CourseExtras = {
         card: {
           type: "numeric",
           prompt:
-            "A made-up survey of 80 students put each one in one of four groups: 18 read for fun and play an instrument; 22 read for fun and do not play an instrument; 12 do not read for fun and play an instrument; 28 do not read for fun and do not play an instrument. One of these students is picked at random. Given that they play an instrument, what is the probability that they read for fun? Write it as a fraction.",
+            "Made-up survey of 80 students: [[Plays?: Yes, No | Read: 18, 22 | No read: 12, 28]] Pick one at random. Given that they play an instrument, what is the chance they read for fun? Give a fraction.",
           answer: 0.6,
         },
         steps: [
@@ -151,7 +151,7 @@ export const extras: CourseExtras = {
         card: {
           type: "multiple-choice",
           prompt:
-            "A made-up survey of 90 shoppers put each one in one of four groups: 20 bought a drink and bought a snack; 25 bought a drink and did not buy a snack; 15 did not buy a drink and bought a snack; 30 did not buy a drink and did not buy a snack. One of these shoppers is picked at random. Given that they bought a drink, what is the probability that they bought a snack? Write it as a fraction in lowest terms.",
+            "Made-up survey of 90 shoppers: [[Snack?: Yes, No | Drink: 20, 25 | No drink: 15, 30]] Pick one at random. Given that they bought a drink, what is the chance they bought a snack? Give a fraction in lowest terms.",
           answer: "4/9",
           choices: ["4/9", "2/9", "4/7", "7/18"],
         },
@@ -168,7 +168,7 @@ export const extras: CourseExtras = {
         plan: "Both marbles must be blue, and the first one stays out. The plan: multiply P(first blue) by P(second blue, given the first was blue).",
         card: {
           type: "numeric",
-          prompt: "A bag holds 5 blue marbles and 4 white marbles. Two marbles are drawn, one after the other, without putting the first one back. What is the probability that both are blue? Write it as a fraction.",
+          prompt: "A bag holds 5 blue and 4 white marbles. Two are drawn, one at a time, without putting the first back. What is the chance both are blue? Give a fraction.",
           answer: 5 / 18,
         },
         steps: [
@@ -184,7 +184,7 @@ export const extras: CourseExtras = {
         plan: "We want home games that are wins. The plan: P(home) times P(win, given home), changing each percent to a decimal first.",
         card: {
           type: "numeric",
-          prompt: "In a made-up model, 60% of a team's games are home games, and 70% of those home games are wins. What is the probability that a game picked at random is a home game that the team wins? Write it as a decimal.",
+          prompt: "In a made-up model, 60% of a team's games are home games and 70% of those home games are wins. What is the chance a random game is a home game that the team wins? Give a decimal.",
           answer: 0.42,
         },
         steps: [
@@ -200,7 +200,7 @@ export const extras: CourseExtras = {
         plan: "We know P(A) and P(A and B). The plan: divide P(A and B) by P(A), the event after the bar.",
         card: {
           type: "numeric",
-          prompt: "For two events A and B, P(A) = 0.5, P(B) = 0.45, and P(A and B) = 0.15. What is P(B | A)? Write it as a decimal.",
+          prompt: "In a made-up town, a student takes art with probability 0.5, takes music with 0.45, and takes both with 0.15. Given that a student takes art, what is the chance student takes music? Give a decimal.",
           answer: 0.3,
         },
         steps: [
@@ -215,7 +215,7 @@ export const extras: CourseExtras = {
         plan: "We know the sum is 9. The plan: list the pairs with that sum, then count the ones where the red die is 4.",
         card: {
           type: "numeric",
-          prompt: "Two fair six-sided dice, one red and one blue, are rolled. Given that the sum is 9, what is the probability that the red die shows 4? Write it as a fraction.",
+          prompt: "Two fair six-sided dice, one red and one blue, are rolled. Given that the sum is 9, what is the chance the red die shows 4? Give a fraction.",
           answer: 0.25,
         },
         steps: [
@@ -231,7 +231,7 @@ export const extras: CourseExtras = {
         plan: "The red die shows 3. The plan: only the blue die is left to chance, so count the blue numbers that make a sum of 7 or more.",
         card: {
           type: "numeric",
-          prompt: "Two fair six-sided dice, one red and one blue, are rolled. Given that the red die shows 3, what is the probability that the sum is at least 7? Write it as a fraction.",
+          prompt: "Two fair six-sided dice, one red and one blue, are rolled. Given that the red die shows 3, what is the chance the sum is at least 7? Give a fraction.",
           answer: 0.5,
         },
         steps: [
@@ -250,7 +250,7 @@ export const extras: CourseExtras = {
         plan: "We want families with a cat or a dog. The plan: add the two chances, then subtract the families with both, which were counted twice.",
         card: {
           type: "numeric",
-          prompt: "In a made-up town, the probability that a family has a cat is 0.35, the probability that a family has a dog is 0.45, and the probability that a family has both is 0.15. What is the probability that a family has a cat or has a dog? Write it as a decimal.",
+          prompt: "In a made-up town, a family has a cat with probability 0.35, has a dog with 0.45, and has both with 0.15. What is the chance a family has a cat or has a dog, or both? Give a decimal.",
           answer: 0.65,
         },
         steps: [
@@ -266,7 +266,7 @@ export const extras: CourseExtras = {
         plan: "We want a multiple of 4 or a multiple of 5 from 1 to 20. The plan: list both events, find the overlap, and count each card once.",
         card: {
           type: "numeric",
-          prompt: "Cards numbered 1 to 20 are shuffled and one is drawn. What is the probability that the card shows a multiple of 4 or a multiple of 5? Write it as a fraction.",
+          prompt: "Cards numbered 1 to 20 are shuffled and one is drawn. What is the chance the card shows a multiple of 4 or a multiple of 5? Give a fraction.",
           answer: 0.4,
         },
         steps: [
@@ -283,7 +283,7 @@ export const extras: CourseExtras = {
         plan: "Mutually exclusive means the events cannot happen together. The plan: list both events and look for a card in both lists.",
         card: {
           type: "multiple-choice",
-          prompt: "Cards numbered 1 to 12 are shuffled and one is drawn. Event A: the card shows an even number. Event B: the card shows a multiple of 3. Are A and B mutually exclusive?",
+          prompt: "Cards numbered 1 to 12 are shuffled and one is drawn. Event A: the card shows an even number. Event B: the card shows a multiple of 3. Are A and B mutually exclusive (no card fits both)?",
           answer: "No. Card 6 fits both events.",
           choices: ["Yes. No card fits both events.", "No. Card 6 fits both events.", "No. Card 4 fits both events.", "No. Card 9 fits both events."],
         },
@@ -301,7 +301,7 @@ export const extras: CourseExtras = {
         card: {
           type: "multiple-choice",
           prompt:
-            "A made-up survey of 100 students put each one in one of four groups: 10 play a sport and have a pet; 30 play a sport and have no pet; 15 do not play a sport and have a pet; 45 do not play a sport and have no pet. One of these students is picked at random. Event A: they have a pet. Event B: they play a sport. Are A and B independent?",
+            "Made-up survey of 100 students: [[Pet?: Yes, No | Sport: 10, 30 | No sport: 15, 45]] Pick one at random. A: they have a pet. B: they play a sport. Are A and B independent (does B change A's chance)?",
           answer: "Yes. P(A | B) = 1/4 and P(A) = 1/4.",
           choices: ["Yes. P(A | B) = 1/4 and P(A) = 1/4.", "No. P(A | B) = 1/4 and P(A) = 1/4.", "No. P(A | B) = 1/10 and P(A) = 1/4.", "No. P(A | B) = 2/5 and P(A) = 1/4."],
         },
@@ -318,7 +318,7 @@ export const extras: CourseExtras = {
         plan: "A and B are independent, so P(A and B) = P(A) · P(B). The plan: find that, then use the addition rule for \"or\".",
         card: {
           type: "numeric",
-          prompt: "Events A and B are independent. P(A) = 0.4 and P(B) = 0.7. What is P(A or B)? Write it as a decimal.",
+          prompt: "In a made-up game, Ana and Ben each spin a wheel. Ana wins with chance 0.4 and Ben wins with 0.7, and they are independent (neither affects the other). What is the chance that one or both win? Give a decimal.",
           answer: 0.82,
         },
         steps: [
@@ -334,7 +334,7 @@ export const extras: CourseExtras = {
         plan: "We know P(A), P(B) and P(A or B). The plan: solve the addition rule for P(A and B).",
         card: {
           type: "numeric",
-          prompt: "For two events A and B, P(A) = 0.55, P(B) = 0.4, and P(A or B) = 0.7. What is P(A and B)? Write it as a decimal.",
+          prompt: "In a made-up town, a student takes art with probability 0.55 and takes music with 0.4. A student takes art or takes music, or both, with 0.7. What is the chance a student takes both? Give a decimal.",
           answer: 0.25,
         },
         steps: [

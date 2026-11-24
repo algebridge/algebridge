@@ -29,7 +29,7 @@ export const checks: Record<string, Check> = {
   "exponential-functions": (p) => {
     let m;
     const fnOf = (c: string) => (x: number) => evaluate(c.replace(/^y = /, ""), { x });
-    if ((m = p.prompt.match(/passes through \(0, (\d+)\) and \(1, (\d+)\)\. Which exponential function gives y, the (?:thousand|hundred) \w+ after x (?:day|hour|week)s\?$/))) {
+    if ((m = p.prompt.match(/passes through \(0, (\d+)\) and \(1, (\d+)\)\. Which is an exponential function for y, the (?:thousand|hundred) \w+ after x (?:day|hour|week)s\?$/))) {
       const [y0, y1] = [+m[1], +m[2]];
       if (!new RegExp(`has ${y0} (?:thousand|hundred) .*? it has ${y1} `).test(p.prompt)) return "story numbers differ from the points";
       return onlyRight(p, (c) => close(fnOf(c)(0), y0) && close(fnOf(c)(1), y1));
@@ -43,13 +43,13 @@ export const checks: Record<string, Check> = {
       const f = (x: number) => +m![1] * (+m![2]) ** x;
       return expectAnswer(p, f(+m[3]) / f(+m[4]));
     }
-    if ((m = p.prompt.match(/^At (day|hour|week) 0, (?:a|an) [\w ]+? has (\d+) (?:thousand|hundred) \w+, and the \w+ are multiplied by (\d+) each (day|hour|week)\. Which exponential function gives y, the (?:thousand|hundred) \w+ after x (?:day|hour|week)s\?$/))) {
+    if ((m = p.prompt.match(/^At (day|hour|week) 0, (?:a|an) [\w ]+? has (\d+) (?:thousand|hundred) \w+, and the \w+ are multiplied by (\d+) each (day|hour|week)\. Which is an exponential function for y, the (?:thousand|hundred) \w+ after x (?:day|hour|week)s\?$/))) {
       if (m[1] !== m[4]) return "time units differ";
       const [a, b] = [+m[2], +m[3]];
       return onlyRight(p, (c) => [0, 1, 2, 3].every((x) => close(fnOf(c)(x), a * b ** x)));
     }
     if ((m = p.prompt.match(/where y = \d+\(([\d.]+)\)\^x\. Is this exponential growth \(it keeps getting bigger\) or decay \(it keeps getting smaller\)\?$/))) return onlyRight(p, (c) => c === (+m[1] > 1 ? "Growth" : "Decay"));
-    if ((m = p.prompt.match(/where y = (\d+)\((\d+)\)\^x\. How many (?:thousand|hundred) \w+ are there after (\d+) (?:day|hour|week)s?\?$/))) return expectAnswer(p, +m[1] * (+m[2]) ** +m[3]);
+    if ((m = p.prompt.match(/^(?:A video|A culture|An ant colony) has y = (\d+)\((\d+)\)\^x (?:thousand|hundred) \w+ after x (?:day|hour|week)s\. How many (?:thousand|hundred) \w+ after (\d+) (?:day|hour|week)s?\?$/))) return expectAnswer(p, +m[1] * (+m[2]) ** +m[3]);
     if ((m = p.prompt.match(/^What is the starting value \(the y-intercept\) of y = (.*)\?$/))) return expectAnswer(p, evaluate(m[1], { x: 0 }));
     if ((m = p.prompt.match(/^Evaluate f\(x\) = (.*) at x = (\d+)\.$/))) return expectAnswer(p, evaluate(m[1], { x: +m[2] }));
     return "unread";
@@ -68,7 +68,7 @@ export const checks: Record<string, Check> = {
       const people = (v * 2n + den) / (2n * den);
       return Number(p.answer) === Number(people) ? null : `key ${p.answer}, should be ${people}`;
     }
-    if ((n = p.prompt.match(/^\$(\d+) is invested at (\d+)% annual interest compounded annually\. How much interest does it earn in (\d+) years\?/))) {
+    if ((n = p.prompt.match(/^\$(\d+) is invested at (\d+)% annual interest compounded annually \(each year's interest is added to the balance\)\. How much interest does it earn in (\d+) years\?/))) {
       const [P, r, y] = [BigInt(n[1]), BigInt(n[2]), Number(n[3])];
       let v = P * 100n;
       for (let k = 0; k < y; k++) v = v * (100n + r);
@@ -76,7 +76,7 @@ export const checks: Record<string, Check> = {
       const cents = (v * 2n + den) / (2n * den) - P * 100n;
       return close(Number(p.answer), Number(cents) / 100) ? null : `key ${p.answer}, should be ${Number(cents) / 100}`;
     }
-    const m = p.prompt.match(/^\$(\d+) invested at (\d+)% annual interest compounded annually\. Value after (\d+) years\?/);
+    const m = p.prompt.match(/^\$(\d+) invested at (\d+)% annual interest compounded annually \(each year's interest is added to the balance\)\. Value after (\d+) years\?/);
     if (!m) return "unread";
     const [P, r, y] = [BigInt(m[1]), BigInt(m[2]), Number(m[3])];
     // Exact, in hundred-thousandths of a cent, then half up.

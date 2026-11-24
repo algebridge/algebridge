@@ -28,42 +28,54 @@ import type { Check } from "./harness.ts";
 export const checks: Record<string, Check> = {
   "graphing-parabolas": (p) => {
     let m;
-    if ((m = p.prompt.match(/^What is the vertex of y = (.*)\?$/))) {
+    // A scene: the equation sits between "y = " and the unit that follows it.
+    if ((m = p.prompt.match(/^.*? y = (.+?) (?:dollars|meters|feet) .*?The vertex is the (lowest|highest) point of the curve\. (.*)$/))) {
       const [a, b, c] = quadCoeffs(m[1]);
+      if (m[2] === "lowest" ? a <= 0 : a >= 0) return "the vertex is not the extreme the scene says";
       const h = -b / (2 * a);
-      return onlyRight(p, (ch) => {
-        const q = point(ch);
-        return !!q && close(q.x, h) && close(q.y, a * h * h + b * h + c);
-      });
+      const k = a * h * h + b * h + c;
+      if (c < 0 || h <= 0) return "a scene needs a start and a position that are not negative";
+      const ask = m[3].match(/\(That is the (x|y)-coordinate of the vertex\.\)$/);
+      if (ask) return expectAnswer(p, ask[1] === "x" ? h : k);
+      if (m[3] === "Which point (x, y) is the vertex?") {
+        return onlyRight(p, (ch) => {
+          const q = point(ch);
+          return !!q && close(q.x, h) && close(q.y, k);
+        });
+      }
+      return "unread";
     }
-    if ((m = p.prompt.match(/^The parabola y = (.*) crosses the x-axis twice\. What is the (larger|smaller) x-intercept\?$/))) {
+    if ((m = p.prompt.match(/^A bridge arch is y = (.*) meters high at x meters from a post on the left shore\. It meets the water where y = 0 \(the x-intercepts\)\. How far from the post is its (right|left) end\?$/))) {
       const roots: number[] = [];
       for (let x = -60; x <= 60; x++) if (close(evaluate(m[1], { x }), 0)) roots.push(x);
-      if (roots.length !== 2) return `${roots.length} whole x-intercepts`;
-      return expectAnswer(p, m[2] === "larger" ? Math.max(...roots) : Math.min(...roots));
+      if (roots.length !== 2 || Math.min(...roots) <= 0) return `${roots.length} whole x-intercepts, or one is not on the shore side`;
+      return expectAnswer(p, m[2] === "right" ? Math.max(...roots) : Math.min(...roots));
     }
     if ((m = p.prompt.match(/^A ball's height is h = (.*) feet after t seconds\. What is its greatest height, in feet\?$/))) {
       const [a, b, c] = quadCoeffs(m[1].replace(/t/g, "x"));
       const t = -b / (2 * a);
       return expectAnswer(p, a * t * t + b * t + c);
     }
-    if ((m = p.prompt.match(/^Does y = (.*) open up or down\?$/))) {
+    if ((m = p.prompt.match(/^A parabola is a U-shaped curve\. Does y = (.*) open up \(like a bowl\) or down \(like a hill\)\?$/))) {
       const [a] = quadCoeffs(m[1]);
       return onlyRight(p, (c) => c === (a > 0 ? "Up" : "Down"));
     }
-    if ((m = p.prompt.match(/^What is the (x|y)-coordinate of the vertex of y = (.*)\?$/))) {
-      const [a, b, c] = quadCoeffs(m[2]);
-      const h = -b / (2 * a);
-      return expectAnswer(p, m[1] === "x" ? h : a * h * h + b * h + c);
-    }
-    if ((m = p.prompt.match(/^The axis of symmetry of y = (.*) is the line x = k\. What is k\?$/))) {
+    if ((m = p.prompt.match(/^The axis of symmetry of y = (.*) is the line x = k\. \(It splits the parabola into two mirror halves\.\) What is k\?$/))) {
       const [a, b] = quadCoeffs(m[1]);
       return expectAnswer(p, -b / (2 * a));
     }
     return "unread";
   },
-  "solving-by-factoring": (p) => {
+  "solving-by-factoring": (p0) => {
     let m;
+    const p = { ...p0, prompt: p0.prompt.replace(/ \(A root is a value of x that makes the equation true\.\)$/, "").replace("One root (a value of x that makes it true) is a fraction", "One root is a fraction") };
+    if ((m = p.prompt.match(/^A ball is thrown up from a balcony\. Its height is h = (.*) feet after t seconds\. It lands when h = 0\. After how many seconds does it land\?$/))) {
+      const roots: number[] = [];
+      for (let x = -60; x <= 60; x++) if (close(evaluate(m[1].replace(/t/g, "x"), { x }), 0)) roots.push(x);
+      const pos = roots.filter((x) => x > 0);
+      if (roots.length !== 2 || pos.length !== 1) return `${roots.length} whole roots, ${pos.length} positive`;
+      return expectAnswer(p, pos[0]);
+    }
     if ((m = p.prompt.match(/^Solve (.*) = (-?\d+x?)\. What is the (positive|nonzero) root\?$/))) {
       const [l, r] = [m[1], m[2]];
       const roots: number[] = [];
@@ -89,6 +101,12 @@ export const checks: Record<string, Check> = {
   },
   "completing-square": (p) => {
     let n;
+    if ((n = p.prompt.match(/^.*? y = (.+?) (?:dollars|meters|feet) .*? \(Complete the square to find it\.\)$/))) {
+      const [a, b, c] = quadCoeffs(n[1]);
+      const h = -b / (2 * a);
+      if (a !== 1 || h <= 0) return "the lowest point must be at a positive x";
+      return expectAnswer(p, a * h * h + b * h + c);
+    }
     if ((n = p.prompt.match(/^Solve (.*) = 0 by completing the square\. What is the (larger|smaller) root\?$/))) {
       const roots: number[] = [];
       for (let x = -60; x <= 60; x++) if (close(evaluate(n[1], { x }), 0)) roots.push(x);
@@ -101,7 +119,7 @@ export const checks: Record<string, Check> = {
       const h = -b / (2 * a);
       return expectAnswer(p, a * h * h + b * h + c);
     }
-    if ((n = p.prompt.match(/^Which is (.*) written in vertex form\?$/))) {
+    if ((n = p.prompt.match(/^Which is (.*) written in vertex form\? \(Vertex form is \(x − h\)² \+ k\.\)$/))) {
       const target = n[1];
       return onlyRight(p, (c) => /^\(x [+−] \d+\)²( [+−] \d+)?$/.test(c) && samePoly(c, target));
     }
@@ -112,13 +130,26 @@ export const checks: Record<string, Check> = {
   },
   "quadratic-formula": (p) => {
     let n;
-    if ((n = p.prompt.match(/^Solve (.*) = 0 with the quadratic formula\. What is the (larger|smaller) root\? \(round to the hundredths place\)$/))) {
-      const [a, b, c] = quadCoeffs(n[1]);
-      const d = Math.sqrt(b * b - 4 * a * c);
-      const roots = [(-b + d) / (2 * a), (-b - d) / (2 * a)];
-      return expectAnswer(p, n[2] === "larger" ? Math.max(...roots) : Math.min(...roots));
+    if ((n = p.prompt.match(/^A toy rocket's height is h = (.*) feet after t seconds\. At how many different times is it exactly (\d+) feet high\?$/))) {
+      const [a, b, c] = quadCoeffs(n[1].replace(/t/g, "x"));
+      const d = b * b - 4 * a * (c - +n[2]);
+      return onlyRight(p, (ch) => ch === (d > 0 ? "2" : d === 0 ? "1" : "0"));
     }
-    if ((n = p.prompt.match(/^What is the discriminant of (.*) = 0\?$/))) {
+    if ((n = p.prompt.match(/^A toy rocket's height is h = (.*) feet after t seconds\. After how many seconds is it (first )?(\d+) feet high(?: again)?, on the way (up|down)\? \(round to the hundredths place\)$/))) {
+      const [a, b, c] = quadCoeffs(n[1].replace(/t/g, "x"));
+      if (!!n[2] !== (n[4] === "up")) return "the wording and the direction disagree";
+      const c2 = c - +n[3];
+      const d = Math.sqrt(b * b - 4 * a * c2);
+      const roots = [(-b + d) / (2 * a), (-b - d) / (2 * a)];
+      return expectAnswer(p, n[4] === "down" ? Math.max(...roots) : Math.min(...roots));
+    }
+    if ((n = p.prompt.match(/^A bridge arch is y = (.*) meters high at x meters from a post on the left shore\. The arch meets the water where y = 0\. Use the quadratic formula to find how far from the post its (right|left) end is\.$/))) {
+      const roots: number[] = [];
+      for (let x = -60; x <= 60; x++) if (close(evaluate(n[1], { x }), 0)) roots.push(x);
+      if (roots.length !== 2 || Math.min(...roots) <= 0) return `${roots.length} whole x-intercepts, or one is not on the shore side`;
+      return expectAnswer(p, n[2] === "right" ? Math.max(...roots) : Math.min(...roots));
+    }
+    if ((n = p.prompt.match(/^What is the discriminant of (.*) = 0\? \(That is b² − 4ac, the part under the square root in the quadratic formula\.\)$/))) {
       const [a, b, c] = quadCoeffs(n[1]);
       return expectAnswer(p, b * b - 4 * a * c);
     }
@@ -128,12 +159,12 @@ export const checks: Record<string, Check> = {
       const d = Math.sqrt(b * b - 4 * a * c);
       return expectAnswer(p, Math.max((-b + d) / (2 * a), (-b - d) / (2 * a)));
     }
-    const m = p.prompt.match(/^For (.*) = 0, how many real solutions\?$/);
-    if (m) {
-      const [a, b, c] = quadCoeffs(m[1]);
-      const d = b * b - 4 * a * c;
-      return onlyRight(p, (ch) => ch === (d > 0 ? "2" : d === 0 ? "1" : "0"));
+    if ((n = p.prompt.match(/^Solve (.*) = 0 with the quadratic formula\. What is the (larger|smaller) root\? \(round to the hundredths place\)$/))) {
+      const [a, b, c] = quadCoeffs(n[1]);
+      const d = Math.sqrt(b * b - 4 * a * c);
+      const roots = [(-b + d) / (2 * a), (-b - d) / (2 * a)];
+      return expectAnswer(p, n[2] === "larger" ? Math.max(...roots) : Math.min(...roots));
     }
-    return rootCheck(p);
+    return "unread";
   },
 };

@@ -593,7 +593,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "A hiker's distance is written down twice. The average rate of change is how many miles she walks per hour: the change in distance divided by the change in time.",
       card: {
         type: "multiple-choice",
-        prompt: "A hiker writes down how far she has walked. [[Time (hours): 1, 5 | Distance walked (miles): 4, 20]] What is the average rate of change between (1, 4) and (5, 20), in miles per hour? (Change in distance divided by change in time.)",
+        prompt: "A hiker writes down how far she has walked. [[Time (hours): 1, 5 | Distance walked (miles): 4, 20]] What is the average rate of change between (1, 4) and (5, 20), in miles per hour? (Change in distance ÷ change in time.)",
         choices: ["4", "1/4", "5", "16"],
         answer: "4",
       },
@@ -912,6 +912,23 @@ export const EXAMPLES: WorkedExamples = {
       check: "Try x = 2: (2^4)^3 = 16^3 = 4,096, and 2^12 = 4,096 ✓.",
     },
     {
+      kind: "A square's area from a power",
+      plan: "The area of a square is side × side. The side is x^3 meters, so the area is that power squared, and a power of a power multiplies the exponents.",
+      card: {
+        type: "multiple-choice",
+        prompt: "A square has sides of length x^3 meters. Which expression gives its area in square meters?",
+        choices: ["x^6", "x^5", "x^9", "2x^3"],
+        answer: "x^6",
+      },
+      steps: [
+        { work: "area = side × side = x^3 · x^3", why: "The area of a square is its side times its side." },
+        { work: "= x^(3 + 3)", why: "Same base, multiplying: add the exponents." },
+        { work: "x^6", why: "3 + 3 = 3 × 2 = 6, which is why squaring a power multiplies its exponent by 2." },
+      ],
+      answer: "x^6",
+      check: "Try x = 2: the side is 2^3 = 8, the area is 8 × 8 = 64, and 2^6 = 64 ✓.",
+    },
+    {
       kind: "Multiply and divide powers, then find the value",
       plan: "All the powers have base 2, so we combine them with the exponent rules first: add for multiplying, subtract for dividing. Then we work out the small power that is left.",
       card: { type: "numeric", prompt: "Simplify (2^5 × 2^4) ÷ 2^6, then write the answer as a number.", answer: 8 },
@@ -1067,7 +1084,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Scientific notation writes a number as a front number, at least 1 and less than 10, times a power of 10. We pick the front number, then count how many places the decimal point moved to get there.",
       card: {
         type: "multiple-choice",
-        prompt: "Write 4,500,000 in scientific notation.",
+        prompt: "A video was watched 4,500,000 times. Write that number in scientific notation (a number from 1 up to 10, times a power of 10).",
         choices: ["4.5 × 10^6", "4.5 × 10^7", "4.5 × 10^5", "45 × 10^6"],
         answer: "4.5 × 10^6",
       },
@@ -1085,7 +1102,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "0.00072 is less than 1, so its power of 10 will be negative. We pick the front number 7.2, then count how far the decimal point moved.",
       card: {
         type: "multiple-choice",
-        prompt: "Write 0.00072 in scientific notation.",
+        prompt: "A lab measures a part that is 0.00072 meters wide. Write that width in scientific notation (a number from 1 up to 10, times a power of 10).",
         choices: ["7.2 × 10^-4", "7.2 × 10^4", "7.2 × 10^-5", "72 × 10^-4"],
         answer: "7.2 × 10^-4",
       },
@@ -1100,7 +1117,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Back to a regular number",
       plan: "10^4 is 10,000, so we multiply 3.6 by 10,000. That moves the decimal point 4 places to the right.",
-      card: { type: "numeric", prompt: "Write 3.6 × 10^4 as a regular number.", answer: 36000 },
+      card: { type: "numeric", prompt: "A website had 3.6 × 10^4 visits in a year. How many visits is that, written as a regular number?", answer: 36000 },
       steps: [
         { work: "10^4 = 10 × 10 × 10 × 10 = 10,000", why: "The power 4 means four 10s multiplied." },
         { work: "3.6 × 10,000", why: "Scientific notation means the front number times the power of 10." },
@@ -1114,19 +1131,19 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Multiplication can be done in any order, so we multiply the front numbers together and the powers of 10 together. Then we fix the front number if it is 10 or more.",
       card: {
         type: "multiple-choice",
-        prompt: "Multiply: (6 × 10^3)(4 × 10^5). Write the answer in scientific notation.",
+        prompt: "A warehouse has 6 × 10^5 boxes, and each box holds 4 × 10^3 pens. How many pens is that in all? Write it in scientific notation (a number from 1 up to 10, times a power of 10).",
         choices: ["2.4 × 10^9", "2.4 × 10^8", "2.4 × 10^15", "24 × 10^8"],
         answer: "2.4 × 10^9",
       },
       steps: [
-        { work: "(6 × 4) × (10^3 × 10^5)", why: "Regroup the four factors. Multiplying in any order gives the same result." },
+        { work: "(6 × 4) × (10^5 × 10^3)", why: "How many in all means multiply boxes by pens per box. Regroup the four factors: multiplying in any order gives the same result." },
         { work: "6 × 4 = 24", why: "Multiply the front numbers." },
-        { work: "10^3 × 10^5 = 10^(3 + 5) = 10^8", why: "Same base 10, multiplying: add the exponents." },
+        { work: "10^5 × 10^3 = 10^(5 + 3) = 10^8", why: "Same base 10, multiplying: add the exponents." },
         { work: "24 × 10^8", why: "This value is right. The front number has to be less than 10, and 24 is bigger, so one more move is needed." },
         { work: "24 = 2.4 × 10, so 24 × 10^8 = 2.4 × 10^9", why: "Moving the point one place left in 24 takes out a 10, and that 10 joins the power: 10 × 10^8 = 10^9." },
       ],
       answer: "2.4 × 10^9",
-      check: "With full numbers: 6,000 × 400,000 = 2,400,000,000, and 2.4 × 10^9 = 2,400,000,000 ✓.",
+      check: "With full numbers: 600,000 × 4,000 = 2,400,000,000, and 2.4 × 10^9 = 2,400,000,000 ✓.",
     },
     {
       kind: "A word problem: how far light goes",
@@ -1148,10 +1165,10 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "Dividing in scientific notation",
-      plan: "Division splits into parts too: divide the front numbers, then divide the powers of 10. Then check that the front number is between 1 and 10.",
+      plan: "Dollars per share means divide the earnings by the shares. Division splits into parts: divide the front numbers, then divide the powers of 10. Then check that the front number is between 1 and 10.",
       card: {
         type: "multiple-choice",
-        prompt: "Divide: (7.5 × 10^9) ÷ (2.5 × 10^4). Write the answer in scientific notation.",
+        prompt: "A big company earned 7.5 × 10^9 dollars and has 2.5 × 10^4 shares. How many dollars is that per share? Write it in scientific notation (a number from 1 up to 10, times a power of 10).",
         choices: ["3 × 10^5", "3 × 10^13", "3 × 10^6", "18.75 × 10^5"],
         answer: "3 × 10^5",
       },
@@ -1172,7 +1189,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "√72 has a perfect square hiding inside 72. We split 72 into the biggest perfect square times what is left, then take the square root of the perfect square out front.",
       card: {
         type: "multiple-choice",
-        prompt: "Write √72 in simplest radical form.",
+        prompt: "Write √72 with the smallest possible number under the root.",
         choices: ["6√2", "36√2", "7√2", "2√6"],
         answer: "6√2",
       },
@@ -1190,7 +1207,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The 3 is already outside the root. We simplify √20 first, then multiply what comes out by the 3.",
       card: {
         type: "multiple-choice",
-        prompt: "Simplify 3√20",
+        prompt: "Simplify 3√20. Write it with the smallest possible number under the root.",
         choices: ["6√5", "5√5", "2√5", "12√5"],
         answer: "6√5",
       },
@@ -1208,7 +1225,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Roots add only when the same number sits under each root. So we simplify √12 and √27 first, and if both turn into √3s, we add them like like terms.",
       card: {
         type: "multiple-choice",
-        prompt: "Simplify √12 + √27",
+        prompt: "Simplify √12 + √27. Write it with the smallest possible number under the root.",
         choices: ["5√3", "√39", "6√3", "13√3"],
         answer: "5√3",
       },
@@ -1226,7 +1243,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Two roots multiplied can go under one root. We multiply 6 by 15 inside, then pull out the biggest perfect square.",
       card: {
         type: "multiple-choice",
-        prompt: "Simplify √6 · √15",
+        prompt: "Simplify √6 · √15. Write it with the smallest possible number under the root.",
         choices: ["3√10", "√21", "6√15", "9√10"],
         answer: "3√10",
       },
@@ -1244,7 +1261,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "Everything under the root is multiplied together, so we split it into perfect squares and leftovers: 18 = 9 × 2, and x² is already a perfect square.",
       card: {
         type: "multiple-choice",
-        prompt: "Simplify √(18x²), for x > 0",
+        prompt: "Simplify √(18x²), for x > 0. Write it with the smallest possible number under the root.",
         choices: ["3x√2", "3x²√2", "3√2", "9x√2"],
         answer: "3x√2",
       },
@@ -1283,7 +1300,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "An exponential function is one where the amount is multiplied by the same number each step. It has the form y = a(b)^x: a is where it starts, and b is what it is multiplied by each day. We read a and b from the story.",
       card: {
         type: "multiple-choice",
-        prompt: "At day 0, a video has 3 thousand views, and the views are multiplied by 2 each day. Which exponential function gives y, the thousand views after x days?",
+        prompt: "At day 0, a video has 3 thousand views, and the views are multiplied by 2 each day. Which is an exponential function for y, the thousand views after x days?",
         choices: ["y = 3(2)^x", "y = 2(3)^x", "y = 3x + 2", "y = 3x^2"],
         answer: "y = 3(2)^x",
       },
@@ -1297,10 +1314,10 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "Growth or decay from the base",
-      plan: "In y = a(b)^x, the base b decides growth or decay. Here b = 0.8, so we ask whether multiplying the medicine by 0.8 each hour makes it bigger or smaller.",
+      plan: "In y = a(b)^x, the base b decides growth or decay. Here b = 0.8, so we ask whether multiplying the depth by 0.8 each hour makes it bigger or smaller.",
       card: {
         type: "multiple-choice",
-        prompt: "A patient has y mg of medicine in the blood x hours after a dose, where y = 5(0.8)^x. Is this exponential growth (it keeps getting bigger) or decay (it keeps getting smaller)?",
+        prompt: "A puddle is y cm deep x hours after the rain stops, where y = 5(0.8)^x. Is this exponential growth (it keeps getting bigger) or decay (it keeps getting smaller)?",
         choices: ["Growth", "Decay", "Neither"],
         answer: "Decay",
       },
@@ -1317,7 +1334,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We want y = a(b)^x through two points. The point with x = 0 gives the start a, and comparing it with the next point gives the multiplier b.",
       card: {
         type: "multiple-choice",
-        prompt: "At hour 0, a bacteria culture has 4 thousand cells. At hour 1 it has 12 thousand cells. So its graph passes through (0, 4) and (1, 12). Which exponential function gives y, the thousand cells after x hours?",
+        prompt: "At hour 0, a bacteria culture has 4 thousand cells. At hour 1 it has 12 thousand cells. So its graph passes through (0, 4) and (1, 12). Which is an exponential function for y, the thousand cells after x hours?",
         choices: ["y = 4(3)^x", "y = 3(4)^x", "y = 4(12)^x", "y = 12(3)^x"],
         answer: "y = 4(3)^x",
       },
@@ -1361,7 +1378,7 @@ export const EXAMPLES: WorkedExamples = {
     {
       kind: "Evaluating an exponential function",
       plan: "y = 4(3)^x starts at 4 thousand and triples each hour. To find y after 2 hours, we put 2 in for x, do the power, then multiply by the 4.",
-      card: { type: "numeric", prompt: "A bacteria culture has y thousand cells x hours after it is set up, where y = 4(3)^x. How many thousand cells are there after 2 hours?", answer: 36 },
+      card: { type: "numeric", prompt: "A culture has y = 4(3)^x thousand cells after x hours. How many thousand cells after 2 hours?", answer: 36 },
       steps: [
         { work: "y = 4(3)^2", why: "Replace x with 2. The exponent 2 means two triplings." },
         { work: "3^2 = 3 × 3 = 9", why: "Order of operations: the power comes before multiplying by 4." },
@@ -1410,7 +1427,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The money grows 5% a year, so each year it is multiplied by 1.05. We find the value after 3 years, then subtract the $1000 we started with to get just the interest.",
       card: {
         type: "numeric",
-        prompt: "$1000 is invested at 5% annual interest compounded annually. How much interest does it earn in 3 years? (round to the hundredths place, the nearest cent)",
+        prompt: "$1000 is invested at 5% annual interest compounded annually (each year's interest is added to the balance). How much interest does it earn in 3 years? (round to the hundredths place, the nearest cent)",
         answer: 157.63,
         decimalPlaces: 2,
       },
@@ -1429,7 +1446,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "The account grows 4% each year, so each year multiplies it by 1.04. Two years means multiplying $800 by 1.04 twice.",
       card: {
         type: "numeric",
-        prompt: "$800 invested at 4% annual interest compounded annually. Value after 2 years? (round to the hundredths place, the nearest cent)",
+        prompt: "$800 invested at 4% annual interest compounded annually (each year's interest is added to the balance). Value after 2 years? (round to the hundredths place, the nearest cent)",
         answer: 865.28,
         decimalPlaces: 2,
       },

@@ -31,19 +31,19 @@ export const checks: Record<string, Check> = {
     let m;
     const P = String.raw`\((-?\d+), (-?\d+)\)`;
     const PLACE = String.raw`(?:the library|the park|Dani's house|the school|the pier|the lighthouse|the bakery|the bus stop|The library|The park|Dani's house|The pier|The bakery)`;
-    if ((m = p.prompt.match(new RegExp(`^On a town map, each grid square is 1 block\\. ${PLACE} is at ${P} and ${PLACE} is at ${P}\\. How many blocks apart are they\\?$`)))) {
+    if ((m = p.prompt.match(new RegExp(`^On a town map, each grid square is 1 block\\. ${PLACE} is at ${P} and ${PLACE} is at ${P}\\. How far apart are they, in blocks\\?$`)))) {
       const [x1, y1, x2, y2] = m.slice(1, 5).map(Number);
       if (x1 !== x2 && y1 !== y2) return "the places are not on one grid line";
       return expectAnswer(p, Math.abs(x2 - x1) + Math.abs(y2 - y1));
     }
-    if ((m = p.prompt.match(new RegExp(`^On a town map, each grid square is 1 block\\. ${PLACE} is at ${P} and ${PLACE} is at ${P}\\. A food truck parks exactly halfway between them\\. Where is it\\?$`)))) {
+    if ((m = p.prompt.match(new RegExp(`^On a town map, each grid square is 1 block\\. ${PLACE} is at ${P} and ${PLACE} is at ${P}\\. A food truck parks at the midpoint between them. Where is it\\?$`)))) {
       const [x1, y1, x2, y2] = m.slice(1, 5).map(Number);
       return onlyRight(p, (c) => {
         const q = point(c);
         return !!q && close(q.x, (x1 + x2) / 2) && close(q.y, (y1 + y2) / 2);
       });
     }
-    if ((m = p.prompt.match(new RegExp(`^A drone starts at ${P} on a map grid\\. It flies (\\d+) units? (right|left) and (\\d+) units? (up|down)\\. Where does it land\\?$`)))) {
+    if ((m = p.prompt.match(new RegExp(`^Start at ${P} on a map grid\\. A drone flies (\\d+) units? (right|left) and (\\d+) units? (up|down)\\. Where does it land\\?$`)))) {
       const x = +m[1] + (m[4] === "right" ? +m[3] : -m[3]);
       const y = +m[2] + (m[6] === "up" ? +m[5] : -m[5]);
       return onlyRight(p, (c) => {

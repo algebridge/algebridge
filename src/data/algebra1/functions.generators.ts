@@ -475,7 +475,7 @@ export const generators: Record<string, SkillGenerator> = {
       }
       // Two or three measurements in a real situation, shown as a table.
       const SCENES = [
-        { r: [2, 5], x: "Time (hours)", y: "Distance walked (miles)", unit: "miles per hour", yw: "distance", xw: "time", two: "A hiker writes down how far she has walked.", three: "A hiker writes down how far she has walked, three times.", up: true },
+        { r: [2, 5], x: "Time (hours)", y: "Distance walked (miles)", unit: "miles per hour", yw: "distance", xw: "time", two: "A hiker writes down her distance twice.", three: "A hiker writes down her distance three times.", up: true },
         { r: [3, 6], x: "Time (minutes)", y: "Water in tank (gallons)", unit: "gallons per minute", yw: "water", xw: "time", two: "A water tank is measured twice.", three: "A water tank is measured three times.", up: false },
         { r: [3, 12], x: "Week", y: "Savings ($)", unit: "dollars per week", yw: "savings", xw: "time", two: "Mia checks her savings account twice.", three: "Mia checks her savings account three times.", up: true },
         { r: [1, 5], x: "Hour", y: "Temperature (°F)", unit: "degrees per hour", yw: "temperature", xw: "time", two: "The outside temperature is measured twice.", three: "The outside temperature is measured three times.", up: false },

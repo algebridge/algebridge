@@ -145,7 +145,30 @@ const TRIPLES: [number, number, number][] = [
   [12, 16, 20],
 ];
 
+/** Plain words for the terms (image, origin, vector) and a real frame for some slides. */
+function gloss(prompt: string): string {
+  let t = prompt
+    .replace(/about the origin/g, "about the origin (0, 0)")
+    .replace(", and then its image is ", ", and then the new point (its image) is ")
+    .replace(/^Point ([A-Z])(\(.+?\)) slides (.+)\. Where is its image \1′\?$/, (_m, L, c, rest) =>
+      randInt(0, 2) === 0 ? `A game piece on a coordinate grid is at point ${L}${c}. It slides ${rest}. Where does it land? That spot is ${L}′ (its image).` : `Point ${L}${c} slides ${rest}. Where does it land? That spot is ${L}′ (its image).`
+    )
+    .replace(/ Where is its image ([A-Z])′\?$/, " Where does it land? That spot is $1′ (its image).")
+    .replace(/ What are the coordinates of its image ([A-Z])′\?$/, " Where does it land? Give the coordinates of that spot, $1′ (its image).")
+    .replace(/^Which rule describes (.+)\?$/, "Which rule tells where every point (x, y) lands after $1?");
+  t = t.replace(/(translated by (?:the vector )?)(⟨-?\d+, -?\d+⟩)/, (_m, a, v) => {
+    const [dx, dy] = v.slice(1, -1).split(", ");
+    return `${a}${v} (x changes by ${dx}, y changes by ${dy})`;
+  });
+  return t;
+}
+
 function rigidMotions(i: number): PracticeProblem {
+  const pr = rigidMotionsRaw(i);
+  return { ...pr, prompt: gloss(pr.prompt) };
+}
+
+function rigidMotionsRaw(i: number): PracticeProblem {
   const kind = i % 8;
   const L = pick(LABELS);
   if (kind === 0) {
@@ -398,9 +421,21 @@ const REGULAR_NAME: Record<number, string> = {
 /** Regular polygons whose smallest turn is a whole number of degrees. */
 const WHOLE_N = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36] as const;
 
+/** A real object that is a regular polygon, named first and the polygon in brackets. */
+const REAL_REGULAR: Record<number, string[]> = {
+  3: ["a yield sign"],
+  4: ["a square floor tile", "a square window"],
+  5: ["a pentagon-shaped patio"],
+  6: ["a hex nut", "a honeycomb cell"],
+  8: ["a stop sign"],
+};
+const OBJECTS = ["a gazebo floor", "a logo", "a coaster", "a garden bed", "a tile in a floor pattern"];
 function regular(n: number): string {
-  if (REGULAR_NAME[n] && randInt(0, 2) > 0) return REGULAR_NAME[n];
-  return `a regular polygon with ${n} sides`;
+  const poly = REGULAR_NAME[n] && randInt(0, 2) > 0 ? REGULAR_NAME[n] : `a regular polygon with ${n} sides`;
+  const real = REAL_REGULAR[n];
+  const thing = real ? pick(real) : pick(OBJECTS);
+  const inner = n === 4 ? "a square" : poly;
+  return `${thing} (${inner})`;
 }
 
 interface Shape {
@@ -438,7 +473,7 @@ function symmetry(i: number): PracticeProblem {
     const shape = regular(n);
     const s = 360 / n;
     return numCard(
-      `What is the smallest rotation, more than 0°, about its center that carries ${shape} onto itself? Give the angle in degrees.`,
+      `${cap(shape)} is turned about its center. What is the smallest turn, more than 0°, that makes it look exactly as it did before? Give the angle in degrees.`,
       "A regular polygon lands on itself when each vertex moves to the next one. A full turn of 360° is shared equally by the vertices.",
       s,
       [
@@ -456,7 +491,7 @@ function symmetry(i: number): PracticeProblem {
       const n = randInt(3, 20);
       const shape = regular(n);
       return numCard(
-        `How many lines of symmetry does ${shape} have?`,
+        `A line of symmetry is a fold line where the two halves match exactly. How many lines of symmetry does ${shape} have?`,
         "A line of symmetry is a fold line where the two halves match exactly. In a regular polygon, count the lines through a vertex and the lines through the middle of a side.",
         n,
         [
@@ -473,7 +508,7 @@ function symmetry(i: number): PracticeProblem {
     }
     const s = pick(SHAPES.slice(0, 8));
     return numCard(
-      `How many lines of symmetry does ${s.name} have?`,
+      `A logo is shaped like ${s.name}. A line of symmetry is a fold line where the two halves match exactly. How many lines of symmetry does the logo have?`,
       "Picture folding the shape. A fold counts only when the two halves match exactly, corner on corner.",
       s.lines,
       [trap(s.wrongLines!, s.wrongWhy!, 1)],
@@ -496,7 +531,7 @@ function symmetry(i: number): PracticeProblem {
       if (v > 0 && v < 360 && v % s !== 0) wrong.push({ value: `${v}°`, why: `${v}° is not a whole number of ${s}° steps, so the vertices do not land on vertices.`, step: 2 });
     }
     return mcCard(
-      `${cap(shape)} is rotated about its center. Which of these angles of rotation carries it onto itself?`,
+      `${cap(shape)} is turned about its center. Which of these turns leaves it looking exactly as it did before?`,
       `Find the smallest turn first: 360° ÷ ${n}. A turn works when it is a whole number of those steps.`,
       `${ans}°`,
       wrong,
@@ -509,7 +544,7 @@ function symmetry(i: number): PracticeProblem {
     const shape = regular(n);
     const s = 360 / n;
     return numCard(
-      `Counting the full 360° turn, how many different rotations about its center carry ${shape} onto itself?`,
+      `Counting the full 360° turn, how many different turns about its center leave ${shape} looking exactly as it did before?`,
       "Find the smallest turn that works. Then count its multiples up to 360°.",
       n,
       [
@@ -525,7 +560,7 @@ function symmetry(i: number): PracticeProblem {
     const n = pick(WHOLE_N);
     const s = 360 / n;
     return numCard(
-      `The smallest rotation, more than 0°, that carries a regular polygon onto itself is ${s}°. How many sides does the polygon have?`,
+      `A regular polygon (equal sides, equal angles) is turned about its center. The smallest turn, more than 0°, that leaves it looking the same is ${s}°. How many sides does it have?`,
       "The smallest turn moves each vertex to the next one, so the vertices share 360° equally.",
       n,
       [
@@ -541,7 +576,7 @@ function symmetry(i: number): PracticeProblem {
     const ans = pick(SHAPES);
     const k = ans.lines;
     return mcCard(
-      `Which of these shapes has exactly ${k} line${k === 1 ? "" : "s"} of symmetry?`,
+      `Which of these shapes has exactly ${k} line${k === 1 ? "" : "s"} of symmetry (fold lines where the two halves match exactly)?`,
       "For each shape, picture every fold that makes the halves match exactly, and count them.",
       ans.name,
       rotated(SHAPES.filter((s) => s.lines !== k)).map((s) => ({ value: s.name, why: `${cap(s.name)} has ${s.lines} line${s.lines === 1 ? "" : "s"} of symmetry: ${s.reason}.`, step: 1 })),
@@ -555,7 +590,7 @@ function symmetry(i: number): PracticeProblem {
     const ans = pick(SHAPES.filter(fits));
     const step = (s: Shape) => 360 / s.order;
     return mcCard(
-      `Which of these shapes lands exactly on itself after a rotation of ${angle}° about its center?`,
+      `Which of these shapes looks exactly the same after it is turned ${angle}° about its center?`,
       "For each shape, find the smallest turn that carries it onto itself. A turn works when it is a whole number of those smallest turns.",
       ans.name,
       rotated(SHAPES.filter((s) => !fits(s))).map((s) => ({
@@ -580,7 +615,7 @@ function symmetry(i: number): PracticeProblem {
   const dir = ccw ? "counterclockwise" : "clockwise";
   const places = `${k} place${k === 1 ? "" : "s"}`;
   return mcCard(
-    `${VERTEX_POLY[n]} has its vertices labeled in counterclockwise order. It is rotated ${k * s}° ${dir} about its center. Vertex ${letters[v]} lands where which vertex was?`,
+    `${VERTEX_POLY[n]} has its corners (vertices) labeled in counterclockwise order. It is turned ${k * s}° ${dir} about its center. After the turn, vertex ${letters[v]} sits where which vertex was before?`,
     `Each turn of 360° ÷ ${n} = ${s}° moves every vertex one place. Count the places in the direction of the turn.`,
     at(to),
     [
@@ -635,14 +670,30 @@ function solveEqual(a1: number, b1: number, a2: number, b2: number, x: number): 
 const EQUAL_PAIRS = ["corresponding", "alternate interior", "alternate exterior"] as const;
 const SUPP_PAIRS = ["same-side interior", "same-side exterior"] as const;
 
+const PAIR_WORDS: Record<string, string> = {
+  corresponding: "in the same spot at the two crossings",
+  "alternate interior": "between the rails on opposite sides of the line",
+  "alternate exterior": "outside the rails on opposite sides of the line",
+  "same-side interior": "between the rails on the same side of the line",
+  "same-side exterior": "outside the rails on the same side of the line",
+};
+const PAIR_GLOSS: Record<string, string> = {
+  "a pair of vertical angles": "angles directly across from each other",
+  "two angles that form a linear pair": "angles side by side that make a straight line",
+  "a pair of corresponding angles": "angles in the same spot at the two crossings",
+  "a pair of alternate interior angles": "between the rails, opposite sides of the line",
+  "a pair of alternate exterior angles": "outside the rails, opposite sides of the line",
+  "a pair of same-side interior angles": "between the rails, same side of the line",
+  "a pair of same-side exterior angles": "outside the rails, same side of the line",
+};
 const RELATIONS: { setup: string; pair: string; equal: boolean; reason: string }[] = [
-  { setup: "Two lines cross at a point.", pair: "a pair of vertical angles", equal: true, reason: "each one makes a straight line with the same angle between them, so both equal 180° minus that angle" },
-  { setup: "Two lines cross at a point.", pair: "two angles that form a linear pair", equal: false, reason: "they sit side by side and together make a straight line" },
-  { setup: "Two parallel lines are cut by a transversal.", pair: "a pair of corresponding angles", equal: true, reason: "a translation along the transversal slides one parallel line onto the other and one angle onto the other" },
-  { setup: "Two parallel lines are cut by a transversal.", pair: "a pair of alternate interior angles", equal: true, reason: "a half turn about the point halfway between the two crossings swaps the parallel lines and swaps the two angles" },
-  { setup: "Two parallel lines are cut by a transversal.", pair: "a pair of alternate exterior angles", equal: true, reason: "each one is vertical to one of a pair of alternate interior angles, and those are equal" },
-  { setup: "Two parallel lines are cut by a transversal.", pair: "a pair of same-side interior angles", equal: false, reason: "one of them equals the angle that makes a straight line with the other" },
-  { setup: "Two parallel lines are cut by a transversal.", pair: "a pair of same-side exterior angles", equal: false, reason: "one of them equals the angle that makes a straight line with the other" },
+  { setup: "Two streets cross at a corner.", pair: "a pair of vertical angles", equal: true, reason: "each one makes a straight line with the same angle between them, so both equal 180° minus that angle" },
+  { setup: "Two streets cross at a corner.", pair: "two angles that form a linear pair", equal: false, reason: "they sit side by side and together make a straight line" },
+  { setup: "Two parallel rails are cut by a line (a transversal).", pair: "a pair of corresponding angles", equal: true, reason: "a translation along the transversal slides one parallel line onto the other and one angle onto the other" },
+  { setup: "Two parallel rails are cut by a line (a transversal).", pair: "a pair of alternate interior angles", equal: true, reason: "a half turn about the point halfway between the two crossings swaps the parallel lines and swaps the two angles" },
+  { setup: "Two parallel rails are cut by a line (a transversal).", pair: "a pair of alternate exterior angles", equal: true, reason: "each one is vertical to one of a pair of alternate interior angles, and those are equal" },
+  { setup: "Two parallel rails are cut by a line (a transversal).", pair: "a pair of same-side interior angles", equal: false, reason: "one of them equals the angle that makes a straight line with the other" },
+  { setup: "Two parallel rails are cut by a line (a transversal).", pair: "a pair of same-side exterior angles", equal: false, reason: "one of them equals the angle that makes a straight line with the other" },
 ];
 
 function angleProofs(i: number): PracticeProblem {
@@ -655,18 +706,18 @@ function angleProofs(i: number): PracticeProblem {
     let setup: string;
     let pairName: string;
     if (kind === 0) {
-      setup = `Two lines cross at a point. One angle measures ${ang(e.a1, e.b1)} and the angle vertical to it measures ${ang(e.a2, e.b2)}.`;
+      setup = `Two streets cross at a corner. Two angles directly across from each other (vertical angles) measure ${ang(e.a1, e.b1)} and ${ang(e.a2, e.b2)}.`;
       pairName = "vertical angles";
     } else if (kind === 1) {
-      setup = `Two lines cross at a point. Two angles that form a linear pair measure ${ang(e.a1, e.b1)} and ${ang(e.a2, e.b2)}.`;
+      setup = `Two streets cross at a corner. Two angles side by side that make a straight line together (a linear pair) measure ${ang(e.a1, e.b1)} and ${ang(e.a2, e.b2)}.`;
       pairName = "the angles of a linear pair";
     } else {
       const type = kind === 2 ? pick(EQUAL_PAIRS) : pick(SUPP_PAIRS);
-      setup = `Lines p and q are parallel, and a transversal crosses both of them. A pair of ${type} angles has measures ${ang(e.a1, e.b1)} and ${ang(e.a2, e.b2)}.`;
+      setup = `Two parallel rails are cut by a line (a transversal). Two angles ${PAIR_WORDS[type]} (${type} angles) measure ${ang(e.a1, e.b1)} and ${ang(e.a2, e.b2)}.`;
       pairName = `${type} angles`;
     }
     const big = Math.max(e.A1, e.A2);
-    const ask = askAngle ? (equal ? " What is the measure of each angle, in degrees?" : " What is the measure of the larger angle, in degrees?") : " What is x?";
+    const ask = askAngle ? (equal ? " How big is each angle, in degrees?" : " How big is the larger angle, in degrees?") : " What is x?";
     const steps = equal
       ? [`${pairName} are equal, so ${lin(e.a1, e.b1)} = ${lin(e.a2, e.b2)}`, ...solveEqual(e.a1, e.b1, e.a2, e.b2, e.x)]
       : [
@@ -705,7 +756,7 @@ function angleProofs(i: number): PracticeProblem {
     const S = (n - 2) * 180;
     if (randInt(0, 1) === 0) {
       return numCard(
-        `What is the sum of the interior angles of a polygon with ${n} sides, in degrees?`,
+        `A garden bed is shaped like a polygon with ${n} sides. What do the angles inside it (its interior angles) add up to, in degrees?`,
         "Diagonals from one vertex cut the polygon into triangles. Count the triangles and use 180° for each.",
         S,
         [
@@ -717,7 +768,7 @@ function angleProofs(i: number): PracticeProblem {
       );
     }
     return numCard(
-      `The interior angles of a polygon add up to ${S}°. How many sides does the polygon have?`,
+      `The angles inside a polygon (its interior angles) add up to ${S}°. How many sides does the polygon have?`,
       "Use (n − 2) × 180 = the sum, and solve for n.",
       n,
       [
@@ -737,7 +788,7 @@ function angleProofs(i: number): PracticeProblem {
     const sub = randInt(0, 2);
     if (sub === 0) {
       return numCard(
-        `What is the measure of each interior angle of a regular polygon with ${n} sides, in degrees?`,
+        `A floor tile is a regular polygon (all sides and angles equal) with ${n} sides. What is each angle inside the tile (each interior angle), in degrees?`,
         "Find the sum of the interior angles, (n − 2) × 180°, then share it equally among the angles.",
         int,
         [trap(ext, "That is each exterior angle. Each interior angle makes a straight line with it.", 1), trap(S, "That is the sum of all the interior angles. Share it equally among them.", 1)],
@@ -746,7 +797,7 @@ function angleProofs(i: number): PracticeProblem {
     }
     if (sub === 1) {
       return numCard(
-        `What is the measure of each exterior angle of a regular polygon with ${n} sides, in degrees?`,
+        `You walk once around a regular polygon (all sides and angles equal) with ${n} sides, turning at each corner. How many degrees do you turn at each corner (its exterior angle)?`,
         "The exterior angles, one at each vertex, always add up to 360°.",
         ext,
         [trap(int, "That is each interior angle. Each exterior angle makes a straight line with it.", 1), trap(180 / n, "The exterior angles add up to 360°, not 180°.", 0), trap(S, "That is the sum of the interior angles.", 0)],
@@ -754,7 +805,7 @@ function angleProofs(i: number): PracticeProblem {
       );
     }
     return numCard(
-      `Each interior angle of a regular polygon measures ${int}°. How many sides does the polygon have?`,
+      `Each angle inside a regular polygon (each interior angle) measures ${int}°. How many sides does the polygon have?`,
       "Each exterior angle makes a straight line with an interior angle. The exterior angles add up to 360°.",
       n,
       [trap(360 / int, "Divide 360° by the exterior angle, not the interior one.", 1), trap(ext, "That is each exterior angle. The number of sides is 360° divided by it.", 1)],
@@ -773,7 +824,7 @@ function angleProofs(i: number): PracticeProblem {
         if (last < 20 || last > 120) continue;
         const list = `${known.slice(0, -1).map((v) => `${v}°`).join(", ")} and ${known[known.length - 1]}°`;
         return numCard(
-          `A convex polygon with ${n} sides has one exterior angle at each vertex. ${n - 1} of them measure ${list}. What does the last exterior angle measure, in degrees?`,
+          `Walking around a convex polygon with ${n} sides, you turn at each corner. Those turns (exterior angles) are ${list} at ${n - 1} of the corners. How many degrees is the turn at the last corner?`,
           "The exterior angles of a convex polygon, one at each vertex, always add up to 360°.",
           last,
           [
@@ -795,7 +846,7 @@ function angleProofs(i: number): PracticeProblem {
         if (last < 50 || last > 170) continue;
         const list = `${known.slice(0, -1).map((v) => `${v}°`).join(", ")} and ${known[known.length - 1]}°`;
         return numCard(
-          `A polygon with ${n} sides has interior angles of ${list}. What is its last interior angle, in degrees?`,
+          `A polygon with ${n} sides has interior angles (angles inside it) of ${list}. What is its last interior angle, in degrees?`,
           "First find the total, (n − 2) × 180°. Then take away the angles you know.",
           last,
           [
@@ -822,7 +873,7 @@ function angleProofs(i: number): PracticeProblem {
         const ta = a1 + a2 + a3;
         const tb = b1 + b2 + b3;
         return numCard(
-          `In triangle ABC, angle A measures ${ang(a1, b1)}, angle B measures ${ang(a2, b2)} and angle C measures ${ang(a3, b3)}. What is x?`,
+          `A triangular sail is shaped like triangle ABC. Angle A measures ${ang(a1, b1)}, angle B measures ${ang(a2, b2)} and angle C measures ${ang(a3, b3)}. What is x?`,
           "The three angles of a triangle add up to 180°. Add the expressions and set the sum equal to 180.",
           x,
           [trap((360 - tb) / ta, "A triangle's angles add up to 180°, not 360°.", 0), trap(-x, "When a number moves across the equals sign, its sign changes.", 2), trap(A, "That is the measure of angle A. The question asks for x.", 3)],
@@ -840,7 +891,7 @@ function angleProofs(i: number): PracticeProblem {
       const da = a3 - a1 - a2;
       const db = b1 + b2 - b3;
       return numCard(
-        `In triangle ABC, angle A measures ${ang(a1, b1)} and angle B measures ${ang(a2, b2)}. The exterior angle at C measures ${ang(a3, b3)}. What is x?`,
+        `A triangular sail is shaped like triangle ABC. Angle A measures ${ang(a1, b1)} and angle B measures ${ang(a2, b2)}. The exterior angle at C (made by extending side BC past C) measures ${ang(a3, b3)}. What is x?`,
         "An exterior angle of a triangle equals the sum of the two angles inside the triangle that are not next to it.",
         x,
         [
@@ -871,7 +922,7 @@ function angleProofs(i: number): PracticeProblem {
       const steps = ["every point on the perpendicular bisector of AB is the same distance from A as from B, so PA = PB", `${lin(a1, b1)} = ${lin(a2, b2)}`, ...solveEqual(a1, b1, a2, b2, x)];
       if (askLen) steps.push(`PA = ${a1}(${x})${plusTerm(b1)} = ${len}`);
       return numCard(
-        `Point P lies on the perpendicular bisector of segment AB. PA = ${lin(a1, b1)} and PB = ${lin(a2, b2)}. ${askLen ? "How long is PA?" : "What is x?"}`,
+        `Point P lies on the perpendicular bisector of segment AB (the line that crosses AB at its midpoint at a right angle). PA = ${lin(a1, b1)} and PB = ${lin(a2, b2)}. ${askLen ? "How long is PA?" : "What is x?"}`,
         "Every point on the perpendicular bisector of a segment is the same distance from both ends. Set PA equal to PB.",
         askLen ? len : x,
         askLen
@@ -885,7 +936,7 @@ function angleProofs(i: number): PracticeProblem {
   const EQ = "They are equal.";
   const SUP = "They add up to 180°.";
   return mcCard(
-    `${r.setup} What is always true about ${r.pair}?`,
+    `${r.setup} What is always true about ${r.pair} (${PAIR_GLOSS[r.pair]})?`,
     "Picture the two angles. Do they match in position (equal), or do they fill a straight line together (180°)?",
     r.equal ? EQ : SUP,
     [

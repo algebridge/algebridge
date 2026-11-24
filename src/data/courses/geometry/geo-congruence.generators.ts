@@ -1053,8 +1053,65 @@ function quadCard(i: number): PracticeProblem {
   );
 }
 
+/** A real thing for the triangle, and what an exterior angle is. */
+const TRI_THINGS = ["A roof gable", "A sail", "A garden bed", "A road sign"];
+function glossTriangle(prompt: string): string {
+  const m = prompt.match(/^In △([A-Z]{3}), (.*)$/);
+  if (!m) return prompt;
+  const thing = pick(TRI_THINGS);
+  const rest = m[2].charAt(0).toUpperCase() + m[2].slice(1);
+  const iso = /^(?:[A-Z]{2} = [A-Z]{2}|∠[A-Z] = ∠[A-Z])\b/.test(rest) && !/^[A-Z]{2} = [0-9(]/.test(rest);
+  const head = `${thing} is shaped like ${iso ? "isosceles " : ""}△${m[1]}${iso ? " (two equal sides)" : ""}. `;
+  const t = head + rest;
+  return t.replace(/(extended past [A-Z] to point [A-Z])/, "$1 (this makes an exterior angle)");
+}
+
+/** A real thing for each four-sided shape, with its defining fact and the word "diagonal". */
+const QUAD_THINGS: Record<string, string[]> = {
+  parallelogram: ["A folding gate panel", "A slanted shelf frame"],
+  rectangle: ["A phone screen", "A door"],
+  rhombus: ["A diamond floor tile", "A diamond-shaped sign"],
+};
+const QUAD_DEF: Record<string, string> = { parallelogram: "opposite sides parallel", rectangle: "four right angles", rhombus: "four equal sides" };
+function glossQuad(prompt: string): string {
+  let m = prompt.match(/^The diagonals of (parallelogram|rectangle|rhombus) ([A-Z]{4}) (meet at|are) (.*)$/);
+  if (m) return `${pick(QUAD_THINGS[m[1]])} is shaped like ${m[1]} ${m[2]} (${QUAD_DEF[m[1]]}). Its diagonals (lines joining opposite corners) ${m[3]} ${m[4]}`;
+  m = prompt.match(/^In (parallelogram|rectangle|rhombus) ([A-Z]{4}), (.*)$/);
+  if (!m) return prompt;
+  const rest = m[3].charAt(0).toUpperCase() + m[3].slice(1);
+  return `${pick(QUAD_THINGS[m[1]])} is shaped like ${m[1]} ${m[2]} (${QUAD_DEF[m[1]]}). ${rest.replace(/^Diagonal /, "Diagonal ").replace(/^The diagonals meet/, "Its diagonals (lines joining opposite corners) meet")}`;
+}
+
+/** Plain words for "congruent", "corresponds" and each criterion, and a real thing for the triangles. */
+const CRIT_WORDS: Record<string, string> = {
+  SSS: "all three sides match",
+  SAS: "two sides and the angle between them match",
+  ASA: "two angles and the side between them match",
+  AAS: "two angles and a side not between them match",
+  HL: "the hypotenuse and a leg of right triangles match",
+};
+function glossCriteria(prompt: string): string {
+  return prompt
+    .replace(/^In △([A-Z]{3}) and △([A-Z]{3}), (.+)\. Which criterion, if any, proves the triangles congruent\?$/, "Two roof braces are △$1 and △$2. Measured parts: $3. Which criterion, if any, proves the braces congruent (same size and shape)?")
+    .replace(/^In △([A-Z]{3}) and △([A-Z]{3}), (.+)\. Which additional fact would prove the triangles congruent by (SSS|SAS|ASA|AAS|HL)\?$/, (_m, t1, t2, g, c) => `Two roof braces are △${t1} and △${t2}. Measured parts: ${g}. Which additional fact would prove the braces congruent by ${c} (${CRIT_WORDS[c]})?`)
+    .replace(/^(△[A-Z]{3} ≅ △[A-Z]{3})\. /, "$1 means the triangles are congruent, and the letters match up in order. ")
+    .replace(/(proves △[A-Z]{3} ≅ △[A-Z]{3})\?$/, "$1 (congruent: same size and shape)?");
+}
+
 export const generators: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = {
-  "geo-congruence-criteria": (seeds) => fillToCount("geo-congruence-criteria", seeds, PROBLEMS_PER_SKILL, criteriaCard),
-  "geo-triangle-properties": (seeds) => fillToCount("geo-triangle-properties", seeds, PROBLEMS_PER_SKILL, triangleCard),
-  "geo-quadrilaterals": (seeds) => fillToCount("geo-quadrilaterals", seeds, PROBLEMS_PER_SKILL, quadCard),
+  "geo-congruence-criteria": (seeds) =>
+    fillToCount("geo-congruence-criteria", seeds, PROBLEMS_PER_SKILL, (i) => {
+      const pr = criteriaCard(i);
+      return { ...pr, prompt: glossCriteria(pr.prompt) };
+    }),
+  "geo-triangle-properties": (seeds) =>
+    fillToCount("geo-triangle-properties", seeds, PROBLEMS_PER_SKILL, (i) => {
+      const pr = triangleCard(i);
+      return { ...pr, prompt: glossTriangle(pr.prompt) };
+    }),
+  "geo-quadrilaterals": (seeds) =>
+    fillToCount("geo-quadrilaterals", seeds, PROBLEMS_PER_SKILL, (i) => {
+      const pr = quadCard(i);
+      return { ...pr, prompt: glossQuad(pr.prompt) };
+    }),
 };

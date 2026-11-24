@@ -21,7 +21,7 @@ export const unit: Unit = {
         {
           id: "geo-circles-p1",
           type: "numeric",
-          prompt: "Points A, B and C lie on a circle. Arc AC, the arc that does not contain B, measures 96°. What is the measure of inscribed angle ABC, in degrees?",
+          prompt: "You stand at B on the edge of a round pond. Posts A and C are on the edge too, and the arc from A to C that skips you measures 96°. How wide is your viewing angle ABC (an inscribed angle), in degrees?",
           hint: "The corner of angle ABC is on the circle, so it is an inscribed angle. It is half of the arc it opens onto.",
           answer: 48,
           traps: [
@@ -34,7 +34,7 @@ export const unit: Unit = {
         {
           id: "geo-circles-p2",
           type: "multiple-choice",
-          prompt: "Quadrilateral ABCD is inscribed in a circle. Angle A measures 73° and angle B measures 104°. What is the measure of angle C?",
+          prompt: "A garden bed ABCD has its four corners on the edge of a round pond (an inscribed quadrilateral). Angle A is 73° and angle B is 104°. What is angle C?",
           hint: "Find the angle across from C. In a quadrilateral inscribed in a circle, opposite angles add to 180°.",
           answer: "107°",
           choices: ["107°", "73°", "76°", "183°"],
@@ -58,7 +58,7 @@ export const unit: Unit = {
         {
           id: "geo-circles-p3",
           type: "multiple-choice",
-          prompt: "A circle has a radius of 6 cm. What is the length of the arc cut off by a central angle of 80°? Leave your answer in terms of π.",
+          prompt: "A circle has a radius of 6 cm. How long is the arc (a piece of its edge) cut off by a central angle (corner at the center) of 80°? Leave your answer in terms of π.",
           hint: "The circumference is 2πr = 12π. The arc is 80/360 of it.",
           answer: "8π/3",
           choices: ["8π/3", "8π", "4π/3", "12π"],
@@ -72,7 +72,7 @@ export const unit: Unit = {
         {
           id: "geo-circles-p4",
           type: "numeric",
-          prompt: "A circle has a radius of 10 cm. Find the area of a sector with a central angle of 72°. Use 3.14 for π and round to the nearest tenth.",
+          prompt: "A round garden has a radius of 10 feet. A path splits it so one bed has a 72° angle at the center. What is that bed's area, in square feet? Use 3.14 for π and round to the nearest tenth.",
           hint: "The sector is 72/360 of the whole circle. Find the area πr², then take that fraction of it.",
           answer: 62.8,
           decimalPlaces: 1,
@@ -81,7 +81,7 @@ export const unit: Unit = {
             { value: 314, why: "That is the area of the whole circle. The sector is only 1/5 of it.", step: 0 },
             { value: 251.2, why: "Square the radius, not the diameter.", step: 1 },
           ],
-          explanation: "the sector is 72/360 = 1/5 of the circle → whole area: 3.14 × 10² = 314 → sector = 72/360 × 314 = 62.8 → rounded to the nearest tenth: 62.8 square cm",
+          explanation: "the sector is 72/360 = 1/5 of the circle → whole area: 3.14 × 10² = 314 → sector = 72/360 × 314 = 62.8 → rounded to the nearest tenth: 62.8 square feet",
         },
       ],
     },
@@ -96,7 +96,7 @@ export const unit: Unit = {
         {
           id: "geo-circles-p5",
           type: "multiple-choice",
-          prompt: "Convert 150° to radians. Leave your answer in terms of π.",
+          prompt: "Convert 150° to radians, another unit for angles. A half turn is 180°, which is π radians. Leave your answer in terms of π.",
           hint: "180° is π radians, so multiply by π/180 and reduce: 150π/180.",
           answer: "5π/6",
           choices: ["5π/6", "5π/12", "6π/5", "5π/3"],
@@ -110,15 +110,15 @@ export const unit: Unit = {
         {
           id: "geo-circles-p6",
           type: "numeric",
-          prompt: "A central angle of 1.5 radians sits in a circle with a radius of 6 cm. How long is the arc it cuts off, in cm?",
+          prompt: "A Ferris wheel has a radius of 20 feet. A rider turns through 1.5 radians around the center. How far does the rider travel, in feet?",
           hint: "With the angle in radians, arc length is radius times angle: s = rθ.",
-          answer: 9,
+          answer: 30,
           traps: [
-            { value: 28.3, why: "The angle is already in radians, so no π goes in: s = rθ.", step: 0 },
-            { value: 4, why: "Multiply the radius by the angle; do not divide.", step: 1 },
-            { value: 18, why: "s = rθ uses the radius, not the diameter.", step: 1 },
+            { value: 94.2, why: "The angle is already in radians, so no π goes in: s = rθ.", step: 0 },
+            { value: 13.3, why: "Multiply the radius by the angle; do not divide.", step: 1 },
+            { value: 60, why: "s = rθ uses the radius, not the diameter.", step: 1 },
           ],
-          explanation: "with θ in radians, arc length s = rθ → s = 6 × 1.5 → s = 9 cm",
+          explanation: "with θ in radians, arc length s = rθ → s = 20 × 1.5 → s = 30 feet",
         },
       ],
     },

@@ -232,7 +232,7 @@ export const extras: CourseExtras = {
       },
       {
         kind: "Predicting from a table",
-        plan: "We only see two columns of a steady table, but we can find its rule. The plan: find the rate, find the starting height, then use the rule for 10 weeks.",
+        plan: "We only see two columns of a steady table, and that is enough to find its rule. The plan: find the rate, find the starting height, then use the rule for 10 weeks.",
         card: {
           type: "numeric",
           prompt: "[[Weeks: 2, 6 | Height (cm): 11, 27]] The plant grows steadily. How tall will it be after 10 weeks, in cm?",

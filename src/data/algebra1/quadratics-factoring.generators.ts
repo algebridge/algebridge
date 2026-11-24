@@ -64,7 +64,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Expand (x + ${b})(x + ${c})`,
+          prompt: `Expand (x + ${b})(x + ${c}). Multiply it out and combine like terms.`,
           hint: "Multiply each term in the first bracket by each term in the second (FOIL).",
           answer,
           choices: mcChoices(answer, [quad(1, b * c, b + c), quad(1, 0, b * c), quad(1, b + c, b + c), quad(1, b * c, b * c)]),
@@ -87,7 +87,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Expand (x + ${b})(x − ${c})`,
+          prompt: `Expand (x + ${b})(x − ${c}). Multiply it out and combine like terms.`,
           hint: "FOIL: the last term is a positive times a negative.",
           answer,
           choices: mcChoices(answer, [quad(1, b + c, -b * c), quad(1, b - c, b * c), quad(1, c - b, -b * c), quad(1, 0, -b * c), quad(1, 0, b * c)]),
@@ -120,7 +120,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Expand (${a}x + ${p})(${cc}x − ${q})`,
+          prompt: `Expand (${a}x + ${p})(${cc}x − ${q}). Multiply it out and combine like terms.`,
           hint: "Four products: first × first, outer, inner, last. Then combine the two x terms.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -151,7 +151,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `When (${a}x − ${p})(${cc}x + ${q}) is multiplied out, what is the coefficient of x?`,
+          prompt: `When (${a}x − ${p})(${cc}x + ${q}) is multiplied out, what is the coefficient of x? (That is the number in front of x.)`,
           hint: "The x term comes from the outer and inner products. Work out both and add them.",
           answer: mid,
           traps: trapsFor(mid, [
@@ -201,7 +201,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `Expand (x + ${a})(${quad(1, -bb, cc)})`,
+        prompt: `Expand (x + ${a})(${quad(1, -bb, cc)}). Multiply it out and combine like terms.`,
         hint: `Multiply x by each term of the trinomial, then multiply the ${a} by each term. Then combine like terms.`,
         answer,
         choices: mcChoices(answer, wrong),
@@ -230,7 +230,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Expand (x + ${n})²`,
+          prompt: `Expand (x + ${n})². Multiply it out and combine like terms.`,
           hint: "(a + b)² = a² + 2ab + b²: keep the middle term.",
           answer,
           choices: mcChoices(answer, [quad(1, 0, n * n), quad(1, n, n * n), quad(1, 2 * n, 2 * n), quad(1, n * n, 2 * n)]),
@@ -254,7 +254,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Expand (x − ${n})²`,
+          prompt: `Expand (x − ${n})². Multiply it out and combine like terms.`,
           hint: "(a − b)² = a² − 2ab + b²: the middle term is negative, the last is positive.",
           answer,
           choices: mcChoices(answer, [quad(1, 0, -n * n), quad(1, -n, n * n), quad(1, 2 * n, n * n), quad(1, -2 * n, -n * n)]),
@@ -282,7 +282,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Expand (${a}x − ${b})²`,
+          prompt: `Expand (${a}x − ${b})². Multiply it out and combine like terms.`,
           hint: `(A − B)² = A² − 2AB + B², with A = ${a}x and B = ${b}.`,
           answer,
           choices: mcChoices(answer, wrong),
@@ -307,7 +307,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Expand (${a}x + ${n})(${a}x − ${n})`,
+          prompt: `Expand (${a}x + ${n})(${a}x − ${n}). Multiply it out and combine like terms.`,
           hint: "A sum times a difference: square each term and subtract.",
           answer,
           choices: mcChoices(answer, [quad(a, 0, -n * n), quad(a * a, 0, n * n), quad(a * a, 0, -2 * n), quad(a * a, -2 * a * n, -n * n)]),
@@ -517,6 +517,31 @@ export const generators: Record<string, SkillGenerator> = {
     fillToCount("factoring-special", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 6;
       const n = randInt(2, 20);
+      if (kind === 0 && i % 12 === 6) {
+        // A rectangle's missing side, from a difference of squares.
+        const nn = randInt(2, 12);
+        const answer = `(x − ${nn})`;
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: `A rectangle has area x² − ${nn * nn} and width (x + ${nn}). Which expression is its length?`,
+          hint: `Area = length × width. x² − ${nn * nn} is a difference of squares, so it splits into two brackets.`,
+          answer,
+          choices: mcChoices(answer, [`(x + ${nn})`, `(x − ${nn * nn})`, `(x + ${nn * nn})`, `(x − ${nn + 1})`]),
+          traps: trapsFor(answer, [
+            trap(`(x + ${nn})`, `Both brackets would be the same, and (x + ${nn})² has a middle term. A difference of squares has one plus and one minus.`, 1),
+            trap(`(x − ${nn * nn})`, `Multiply it by (x + ${nn}): the x term would not cancel. Use ${nn}, the square root of ${nn * nn}.`, 2),
+            trap(`(x + ${nn * nn})`, `That makes a different area. The number in the bracket is the square root of ${nn * nn}.`, 2),
+            trap(`(x − ${nn + 1})`, `Check by multiplying by (x + ${nn}): the x terms would not cancel.`, 1),
+          ]),
+          explanation: [
+            `area = length × width, so x² − ${nn * nn} = (x + ${nn}) × length`,
+            `x² − ${nn * nn} is a difference of squares: A² − B² = (A + B)(A − B) with B = ${nn}`,
+            `x² − ${nn * nn} = (x + ${nn})(x − ${nn})`,
+            `the length is the other factor: ${answer}`,
+          ].join(" → "),
+        };
+      }
       if (kind === 0) {
         const answer = `(x + ${n})(x − ${n})`;
         return {

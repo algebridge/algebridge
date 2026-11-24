@@ -63,10 +63,11 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const n = (neg ? -1 : 1) * k ** (fourth ? 4 : 3);
         const sym = fourth ? "⁴√" : "∛";
         const want = neg ? -k : k;
+        const box = !fourth && !neg && i % 35 === 0; // the honest real use: a cube's edge from its volume
         return {
           id: "",
           type: "numeric",
-          prompt: `Evaluate ${sym}${neg ? `(${n})` : n}.`,
+          prompt: box ? `A cube-shaped box holds ${n} cubic inches. How long is each edge, in inches?` : `Evaluate ${sym}${neg ? `(${n})` : n}.`,
           hint: fourth ? "Which whole number, multiplied by itself four times, gives this?" : neg ? "A negative number has a negative cube root: (−2)³ = −8." : "Which whole number, multiplied by itself three times, gives this?",
           answer: want,
           traps: trapsFor(want, [
@@ -75,7 +76,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
             neg ? trap(k, "The cube of a negative number is negative, so the cube root of a negative number is negative too.", 1) : null,
           ]),
           explanation: [
-            `${sym}${neg ? `(${sn(n)})` : n} asks for the number used as a factor ${fourth ? "four" : "three"} times to make ${sn(n)}`,
+            box ? `volume = edge × edge × edge, so the edge is the cube root: ∛${n}, the number used as a factor three times to make ${n}` : `${sym}${neg ? `(${sn(n)})` : n} asks for the number used as a factor ${fourth ? "four" : "three"} times to make ${sn(n)}`,
             `${Array(fourth ? 4 : 3).fill(neg ? `(${sn(want)})` : want).join(" × ")} = ${sn(n)}`,
             `so ${sym}${neg ? `(${sn(n)})` : n} = ${sn(want)}`,
           ].join(" → "),

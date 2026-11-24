@@ -58,7 +58,7 @@ export const unit: Unit = {
         {
           id: "geo-probability-p3",
           type: "numeric",
-          prompt: "A made-up survey of 100 students put each one in one of four groups: 24 play a sport and have a pet; 16 play a sport and have no pet; 30 do not play a sport and have a pet; 30 do not play a sport and have no pet. One of these students is picked at random. Given that they play a sport, what is the probability that they have a pet? Write it as a fraction.",
+          prompt: "Made-up survey of 100 students: [[Pet?: Yes, No | Sport: 24, 16 | No sport: 30, 30]] Pick one at random. Given that they play a sport, what is the chance they have a pet? Give a fraction.",
           hint: "\"Given that they play a sport\" means only the students who play a sport count. Add those two groups for the bottom of the fraction.",
           answer: 0.6,
           traps: [
@@ -71,7 +71,7 @@ export const unit: Unit = {
         {
           id: "geo-probability-p4",
           type: "multiple-choice",
-          prompt: "A bag holds 3 red tiles and 2 blue tiles. Two tiles are drawn, one after the other, without putting the first one back. What is the probability that both are red? Write it as a fraction in lowest terms.",
+          prompt: "A bag holds 3 red and 2 blue tiles. Two are drawn, one at a time, without putting the first back. What is the chance both are red? Give a fraction in lowest terms.",
           hint: "Multiply P(first red) by P(second red, given the first was red). After one red is gone, the bag has 4 tiles and 2 of them are red.",
           answer: "3/10",
           choices: ["3/10", "9/25", "6/5", "1/2"],
@@ -95,7 +95,7 @@ export const unit: Unit = {
         {
           id: "geo-probability-p5",
           type: "multiple-choice",
-          prompt: "Cards numbered 1 to 10 are shuffled and one is drawn. Event A: the card shows an odd number. Event B: the card shows a multiple of 4. Are A and B mutually exclusive?",
+          prompt: "Cards numbered 1 to 10 are shuffled and one is drawn. Event A: the card shows an odd number. Event B: the card shows a multiple of 4. Are A and B mutually exclusive (no card fits both)?",
           hint: "List the cards in A and in B, then look for a card in both lists.",
           answer: "Yes. No card fits both events.",
           choices: ["Yes. No card fits both events.", "No. Card 4 fits both events.", "No. Card 5 fits both events.", "No. Card 8 fits both events."],
@@ -109,7 +109,7 @@ export const unit: Unit = {
         {
           id: "geo-probability-p6",
           type: "numeric",
-          prompt: "For two events A and B, P(A) = 0.5, P(B) = 0.45, and P(A and B) = 0.2. What is P(A or B)? Write it as a decimal.",
+          prompt: "In a made-up town, a student takes art with probability 0.5, takes music with 0.45, and takes both with 0.2. What is the chance a student takes art or takes music, or both? Give a decimal.",
           hint: "P(A or B) = P(A) + P(B) − P(A and B). The overlap was counted twice.",
           answer: 0.75,
           traps: [

@@ -50,6 +50,22 @@ import {
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
 
+/** Made-up everyday scenes for parabolas. The vertex is the lowest point of the first two and the highest of the last two. */
+type VertexScene = { lead: (eq: string) => string; low: boolean; xq: string; yq: string };
+const VERTEX_SCENES: VertexScene[] = [
+  { lead: (eq) => `A bakery's daily cost is y = ${eq} dollars for x dozen muffins.`, low: true, xq: "For how many dozen muffins is the cost lowest?", yq: "What is the lowest cost, in dollars?" },
+  { lead: (eq) => `A drone dips and climbs again. Its height is y = ${eq} meters after x seconds.`, low: true, xq: "After how many seconds is it lowest?", yq: "How low does it get, in meters?" },
+  { lead: (eq) => `A fountain's water jet is y = ${eq} feet high at x feet from the nozzle.`, low: false, xq: "How many feet from the nozzle is the jet highest?", yq: "How high does the jet get, in feet?" },
+  { lead: (eq) => `A toy rocket's height is y = ${eq} meters after x seconds.`, low: false, xq: "After how many seconds is it highest?", yq: "How high does it get, in meters?" },
+];
+const sceneFor = (low: boolean): VertexScene => pick(VERTEX_SCENES.filter((sc) => sc.low === low));
+/** A scene's lead and its lowest-value question, so the two always come from the same scene. */
+const lowestCard = (eq: string): string => {
+  const sc = sceneFor(true);
+  return `${sc.lead(eq)} ${sc.yq} (Complete the square to find it.)`;
+};
+const vertexDef = (sc: VertexScene) => `The vertex is the ${sc.low ? "lowest" : "highest"} point of the curve.`;
+
 /** Algebra 1, unit quadratic-functions: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
 
@@ -63,7 +79,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `Does y = ${quad(a, 0, k)} open up or down?`,
+          prompt: `A parabola is a U-shaped curve. Does y = ${quad(a, 0, k)} open up (like a bowl) or down (like a hill)?`,
           hint: "Check the sign of a, the number in front of x².",
           answer: up ? "Up" : "Down",
           choices: mcChoices(up ? "Up" : "Down", ["Up", "Down", "Left", "Right"]),
@@ -76,14 +92,15 @@ export const generators: Record<string, SkillGenerator> = {
         };
       }
       if (kind === 1) {
-        const h = nonZero(-6, 6);
-        const k = randInt(-8, 8);
-        const vertexForm = `y = (${shift("x", h)})²${plusTerm(k)}`;
+        const h = randInt(1, 6);
+        const k = randInt(1, 9);
+        const eq = `(${shift("x", h)})²${plusTerm(k)}`;
         const askX = randInt(0, 1) === 0;
+        const sc = sceneFor(true);
         return {
           id: "",
           type: "numeric",
-          prompt: `What is the ${askX ? "x" : "y"}-coordinate of the vertex of ${vertexForm}?`,
+          prompt: `${sc.lead(eq)} ${vertexDef(sc)} ${askX ? sc.xq : sc.yq} (That is the ${askX ? "x" : "y"}-coordinate of the vertex.)`,
           hint: "In y = (x − h)² + k the vertex is (h, k). Watch the sign of h.",
           answer: askX ? h : k,
           traps: trapsFor(askX ? h : k, [
@@ -102,7 +119,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `The axis of symmetry of y = ${quad(1, b, c)} is the line x = k. What is k?`,
+          prompt: `The axis of symmetry of y = ${quad(1, b, c)} is the line x = k. (It splits the parabola into two mirror halves.) What is k?`,
           hint: "The axis of symmetry is x = −b / (2a).",
           answer: -b / 2,
           traps: trapsFor(-b / 2, [
@@ -114,18 +131,21 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `a = 1 and b = ${b} → x = −b / (2a) = −(${b}) / (2 × 1) → = ${-b} / 2 = ${-b / 2}`,
         };
       }
-      const a = pick([1, 1, 2, -1, -2, 3]);
-      const h = nonZero(-5, 5);
-      const k = randInt(-9, 9);
+      // A scene: positive h, and the start (c) is never below zero, so the numbers can be heights, times and costs.
+      const a = pick([1, 1, 2, -1, -2]);
+      const h = a > 0 ? randInt(1, 4) : randInt(1, 3);
+      const k = a > 0 ? randInt(1, 9) : -a * h * h + randInt(0, 5);
       const b = -2 * a * h;
       const c = k + a * h * h;
-      const std = `y = ${quad(a, b, c)}`;
+      const eq = quad(a, b, c);
+      const std = `y = ${eq}`;
+      const sc = sceneFor(a > 0);
       if (kind === 3) {
         // The vertex's height, from standard form: two steps.
         return {
           id: "",
           type: "numeric",
-          prompt: `What is the y-coordinate of the vertex of ${std}?`,
+          prompt: `${sc.lead(eq)} ${vertexDef(sc)} ${sc.yq} (That is the y-coordinate of the vertex.)`,
           hint: `Find the vertex's x first: x = −b / (2a). Then put it into the equation to get y.`,
           answer: k,
           traps: trapsFor(k, [
@@ -142,7 +162,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `What is the vertex of ${std}?`,
+          prompt: `${sc.lead(eq)} ${vertexDef(sc)} Which point (x, y) is the vertex?`,
           hint: "x = −b / (2a) gives the vertex's x. Put it back in for its y.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -156,24 +176,24 @@ export const generators: Record<string, SkillGenerator> = {
         };
       }
       if (kind === 5) {
-        // Where it crosses the x-axis: factor and pick one.
-        const r = nonZero(-8, 9);
-        let s = nonZero(-8, 9);
-        while (s === r || s === -r) s = nonZero(-8, 9);
+        // Where an arch meets the water: factor out the minus, then pick one.
+        const r = randInt(1, 8);
+        const s2 = randInt(r + 1, 9);
         const larger = randInt(0, 1) === 0;
-        const want = larger ? Math.max(r, s) : Math.min(r, s);
+        const want = larger ? s2 : r;
+        const eq5 = quad(-1, r + s2, -r * s2);
         return {
           id: "",
           type: "numeric",
-          prompt: `The parabola y = ${quad(1, -(r + s), r * s)} crosses the x-axis twice. What is the ${larger ? "larger" : "smaller"} x-intercept?`,
-          hint: "On the x-axis, y = 0. Factor the quadratic and set each factor equal to 0.",
+          prompt: `A bridge arch is y = ${eq5} meters high at x meters from a post on the left shore. It meets the water where y = 0 (the x-intercepts). How far from the post is its ${larger ? "right" : "left"} end?`,
+          hint: "At the water, y = 0. Factor out the minus sign first, then set each factor equal to 0.",
           answer: want,
           traps: trapsFor(want, [
-            trap(larger ? Math.min(r, s) : Math.max(r, s), `That is the other x-intercept. The question asks for the ${larger ? "larger" : "smaller"} one.`, 2),
+            trap(larger ? r : s2, `That is the ${larger ? "left" : "right"} end of the arch. The question asks for the ${larger ? "right" : "left"} one.`, 2),
             trap(-want, "A factor (x − r) is 0 when x = r: the opposite sign of the number in the bracket.", 1),
-            trap(r * s, "That is the y-intercept, where x = 0.", 0),
+            trap(-r * s2, "That is the height at the post, where x = 0, not a place where the arch meets the water.", 0),
           ]),
-          explanation: `0 = ${factor(-r)}${factor(-s)} → x = ${r} or x = ${s} → the ${larger ? "larger" : "smaller"} is ${want}`,
+          explanation: `y = 0 → ${eq5} = 0 → factor out −1: −(${quad(1, -(r + s2), r * s2)}) = 0 → −${factor(-r)}${factor(-s2)} = 0 → x = ${r} or x = ${s2} → the ${larger ? "right" : "left"} end is ${want} meters from the post`,
         };
       }
       // A thrown ball's highest point.
@@ -209,7 +229,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve ${eq}. What is the ${bigger ? "larger" : "smaller"} root?`,
+          prompt: `Solve ${eq}. What is the ${bigger ? "larger" : "smaller"} root? (A root is a value of x that makes the equation true.)`,
           hint: `Factor it into two brackets, then set each one equal to 0.`,
           answer: want,
           traps: trapsFor(want, [
@@ -226,7 +246,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve x² − ${n * n} = 0. What is the ${positive ? "positive" : "negative"} root?`,
+          prompt: `Solve x² − ${n * n} = 0. What is the ${positive ? "positive" : "negative"} root? (A root is a value of x that makes the equation true.)`,
           hint: "A difference of squares, or add the number to both sides and take the square root.",
           answer: positive ? n : -n,
           traps: trapsFor(positive ? n : -n, [
@@ -247,7 +267,7 @@ export const generators: Record<string, SkillGenerator> = {
           return {
             id: "",
             type: "numeric",
-            prompt: `Solve x² = ${c}. What is the positive root?`,
+            prompt: `Solve x² = ${c}. What is the positive root? (A root is a value of x that makes the equation true.)`,
             hint: "Take the square root of both sides: there is a positive root and a negative one.",
             answer: r,
             traps: trapsFor(r, [trap(-r, "That is the negative root. The question asks for the positive one.", 2), trap(c / 2, "Halving is not a square root.", 1)]),
@@ -257,7 +277,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve ${quad(1, b, 0)} = ${c}. What is the positive root?`,
+          prompt: `Solve ${quad(1, b, 0)} = ${c}. What is the positive root? (A root is a value of x that makes the equation true.)`,
           hint: `Get 0 on one side first: ${quad(1, b, -c)} = 0. Then factor.`,
           answer: r,
           traps: trapsFor(r, [
@@ -280,7 +300,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve ${quad(a, a * q + p, p * q)} = 0. One root is a fraction. What is that root? Give it as a fraction.`,
+          prompt: `Solve ${quad(a, a * q + p, p * q)} = 0. One root (a value of x that makes it true) is a fraction. What is that root? Give it as a fraction.`,
           hint: `Factor as (${a}x + ?)(x + ?): the numbers multiply to ${p * q}, and the outer and inner products add to ${coef(a * q + p)}.`,
           answer: fracRoot,
           traps: trapsFor(fracRoot, [
@@ -310,13 +330,32 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `w(w + ${d}) = ${area} → ${quad(1, d, -area, "w")} = 0 → (w − ${w})(w + ${w + d}) = 0 → w = ${w} meters`,
         };
       }
+      if (i % 12 === 5) {
+        // A ball that lands: h = −16(t − p)(t + q), so the landing time is p and the other root is a negative time.
+        const p = randInt(2, 5);
+        const q = randInt(1, p - 1);
+        const eq = quad(-16, 16 * (p - q), 16 * p * q, "t");
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `A ball is thrown up from a balcony. Its height is h = ${eq} feet after t seconds. It lands when h = 0. After how many seconds does it land?`,
+          hint: "Set h = 0, take out the common factor −16, then factor and set each bracket to 0.",
+          answer: p,
+          traps: trapsFor(p, [
+            trap(-q, `That root is a negative time, before the throw. The ball lands at the positive root.`, 3),
+            trap(16 * p * q, "That is the starting height at t = 0, not a time.", 0),
+            trap(q, `Check it: t = ${q} puts the ball in the air, not on the ground.`, 1),
+          ]),
+          explanation: `0 = ${eq} → take out −16: 0 = −16(${quad(1, -(p - q), -p * q, "t")}) → 0 = −16(t − ${p})(t + ${q}) → t = ${p} or t = ${-q} → a time cannot be negative, so it lands at t = ${p} seconds`,
+        };
+      }
       // x on both sides with no constant: factor out x.
       const k = randInt(2, 6);
       const r = randInt(2, 9);
       return {
         id: "",
         type: "numeric",
-        prompt: `Solve ${k}x² = ${k * r}x. What is the nonzero root?`,
+        prompt: `Solve ${k}x² = ${k * r}x. What is the nonzero root? (A root is a value of x that makes the equation true.)`,
         hint: `Move everything to one side and factor out ${k}x: ${k}x(x − ${r}) = 0.`,
         answer: r,
         traps: trapsFor(r, [
@@ -380,9 +419,12 @@ export const generators: Record<string, SkillGenerator> = {
               : `${quad(1, b, 0)} = ${-c} → ${quad(1, b, 0)} + ${h * h} = ${-c} + ${h * h} → (${shift("x", -h)})² = ${rhs} → ${shift("x", -h)} = ±${Math.sqrt(rhs)} → x = ${r} or x = ${s} → the ${larger ? "larger" : "smaller"} root is ${want}`,
         };
       }
-      const half = nonZero(-8, 8);
+      // The lowest-value kind is a cost or a height, so its numbers stay realistic: the vertex is at a positive x and the lowest value is positive.
+      const half = kind === 3 ? -randInt(1, 8) : nonZero(-8, 8);
       const b = 2 * half;
-      const c = randInt(-12, 15);
+      let c = kind === 3 ? half * half + randInt(1, 12) : randInt(-12, 15);
+      // The picture shows half, half squared and b, so the asked-for k must not equal one of them.
+      while (kind === 2 && [Math.abs(half), half * half, Math.abs(b)].includes(Math.abs(c - half * half))) c += 1;
       const k = c - half * half;
       if (kind === 2 || kind === 3) {
         // The k of vertex form, or the lowest value it names.
@@ -390,7 +432,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: askMin ? `What is the minimum value of y = ${quad(1, b, c)}?` : `Write ${quad(1, b, c)} in the form (x − h)² + k. What is k?`,
+          prompt: askMin ? lowestCard(quad(1, b, c)) : `Write ${quad(1, b, c)} in the form (x − h)² + k. What is k?`,
           hint: `Half of ${b} is ${half}, and ${par(half)}² = ${half * half}. Add it to make a square, and take it away again to keep things balanced.`,
           answer: k,
           traps: trapsFor(k, [
@@ -408,7 +450,7 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "multiple-choice",
-        prompt: `Which is ${quad(1, b, c)} written in vertex form?`,
+        prompt: `Which is ${quad(1, b, c)} written in vertex form? (Vertex form is (x − h)² + k.)`,
         hint: `Half of ${b} is ${half}. (${shift("x", -half)})² makes ${quad(1, b, half * half)}, so take ${half * half} back off.`,
         answer,
         choices: mcChoices(answer, wrong),
@@ -426,67 +468,62 @@ export const generators: Record<string, SkillGenerator> = {
     fillToCount("quadratic-formula", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 5;
       if (kind === 0) {
-        // The outcome is chosen first, so 2, 1 and 0 each come up.
+        // A toy rocket and a target height: the peak is h0 + j², so 2, 1 and 0 times are all easy to build.
         const outcome = pick(["2", "1", "0"] as const);
-        let b: number;
-        let c: number;
-        const a = pick([1, 1, 2, 3]);
-        if (outcome === "2") {
-          b = nonZero(-9, 9);
-          c = Math.floor((b * b) / (4 * a)) - randInt(1, 6);
-        } else if (outcome === "1") {
-          const r = nonZero(-5, 5);
-          // a(x − r)² = ax² − 2arx + ar²
-          b = -2 * a * r;
-          c = a * r * r;
-        } else {
-          b = randInt(-6, 6);
-          c = Math.floor((b * b) / (4 * a)) + randInt(1, 8);
-        }
-        const disc = b * b - 4 * a * c;
+        const j = randInt(2, 6);
+        const v = 8 * j;
+        const h0 = randInt(2, 20);
+        const peak = h0 + j * j;
+        const target = outcome === "2" ? peak - randInt(1, j * j - 1) : outcome === "1" ? peak : peak + randInt(1, 8);
+        const a = -16;
+        const c = h0 - target;
+        const disc = v * v - 4 * a * c;
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `For ${quad(a, b, c)} = 0, how many real solutions?`,
-          hint: "Work out the discriminant, b² − 4ac: positive means 2, zero means 1, negative means 0.",
+          prompt: `A toy rocket's height is h = -16t² + ${v}t + ${h0} feet after t seconds. At how many different times is it exactly ${target} feet high?`,
+          hint: `Set h = ${target} and move everything to one side. Then work out the discriminant, b² − 4ac: positive means 2 times, zero means 1, negative means 0.`,
           answer: outcome,
-          choices: mcChoices(outcome, ["0", "1", "2", "Infinitely many"]),
+          choices: mcChoices(outcome, ["0", "1", "2", "3"]),
           traps: trapsFor(outcome, [
-            trap("Infinitely many", "A quadratic equation has at most 2 real solutions.", 1),
-            ...["0", "1", "2"].map((o) => trap(o, `Work out b² − 4ac with a = ${a}, b = ${b} and c = ${c}, then read its sign: negative means 0 solutions, zero means 1, positive means 2.`, 0)),
+            trap("3", "A quadratic equation has at most 2 real solutions, so at most 2 times.", 1),
+            ...["0", "1", "2"].map((o) => trap(o, `Set h = ${target}: -16t² + ${v}t ${c < 0 ? "−" : "+"} ${Math.abs(c)} = 0. Work out b² − 4ac with a = -16, b = ${v} and c = ${c}, then read its sign: negative means 0 times, zero means 1, positive means 2.`, 0)),
           ]),
-          explanation: `b² − 4ac = ${par(b)}² − 4(${a})(${par(c)}) = ${disc} → ${disc > 0 ? "positive, so 2 real solutions" : disc === 0 ? "zero, so exactly 1 real solution" : "negative, so 0 real solutions"}`,
+          explanation: `-16t² + ${v}t + ${h0} = ${target} → -16t² + ${v}t ${c < 0 ? "−" : "+"} ${Math.abs(c)} = 0 → b² − 4ac = ${v}² − 4(-16)(${par(c)}) = ${disc} → ${disc > 0 ? "positive, so it is that high at 2 different times" : disc === 0 ? "zero, so it is that high at exactly 1 time" : "negative, so it never gets that high (0 times)"}`,
         };
       }
       if (kind === 2) {
-        // Roots that are not whole: the formula, then rounding.
-        let a = pick([1, 2, 3]);
-        let b = nonZero(-7, 7);
-        let c = nonZero(-8, 8);
-        let disc = b * b - 4 * a * c;
-        for (let t = 0; t < 20 && (disc <= 0 || Number.isInteger(Math.sqrt(disc))); t += 1) {
-          a = pick([1, 2, 3]);
-          b = nonZero(-7, 7);
-          c = nonZero(-8, 8);
-          disc = b * b - 4 * a * c;
+        // A toy rocket passing a height: the formula, then rounding.
+        let v = 0;
+        let h0 = 0;
+        let d = 0;
+        let disc = 0;
+        for (let t = 0; t < 60; t += 1) {
+          v = randInt(24, 56);
+          h0 = randInt(2, 20);
+          d = randInt(1, Math.floor((v * v) / 64) - 1);
+          disc = v * v - 64 * d;
+          if (disc > 0 && !Number.isInteger(Math.sqrt(disc))) break;
+          [v, h0, d, disc] = [40, 5, 3, 1408];
         }
-        if (disc <= 0 || Number.isInteger(Math.sqrt(disc))) [a, b, c, disc] = [2, 3, -4, 41];
+        const target = h0 + d;
         const larger = randInt(0, 1) === 0;
-        const root = (-b + (larger ? 1 : -1) * Math.sqrt(disc)) / (2 * a);
+        const root = (v + (larger ? 1 : -1) * Math.sqrt(disc)) / 32;
         const rounded = Math.round(root * 100) / 100;
+        const other = Math.round(((v + (larger ? -1 : 1) * Math.sqrt(disc)) / 32) * 100) / 100;
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve ${quad(a, b, c)} = 0 with the quadratic formula. What is the ${larger ? "larger" : "smaller"} root? (round to the hundredths place)`,
-          hint: `x = (−b ± √(b² − 4ac)) / 2a with a = ${a}, b = ${b}, c = ${c}. Work out b² − 4ac first.`,
+          prompt: `A toy rocket's height is h = -16t² + ${v}t + ${h0} feet after t seconds. ${larger ? `After how many seconds is it ${target} feet high again, on the way down?` : `After how many seconds is it first ${target} feet high, on the way up?`} (round to the hundredths place)`,
+          hint: `Set h = ${target} and move everything to one side: -16t² + ${v}t ${h0 - target < 0 ? "−" : "+"} ${Math.abs(h0 - target)} = 0. Then use the quadratic formula with a = -16.`,
           answer: rounded,
           decimalPlaces: 2,
           traps: trapsFor(rounded, [
-            trap(Math.round(((-b + (larger ? -1 : 1) * Math.sqrt(disc)) / (2 * a)) * 100) / 100, `That is the other root: the ${larger ? "+" : "−"} in ± gives the ${larger ? "larger" : "smaller"} one.`, 1),
-            trap(Math.round(((b + (larger ? 1 : -1) * Math.sqrt(disc)) / (2 * a)) * 100) / 100, "The formula starts with −b: the sign of b flips.", 1),
-            trap(Math.round((-b + (larger ? 1 : -1) * Math.sqrt(disc)) * 100) / 100, "Divide the whole top by 2a.", 1),
+            trap(other, `That is the other time: the rocket is ${target} feet high once on the way up and once on the way down. The ${larger ? "+" : "−"} in ± gives the ${larger ? "later" : "earlier"} one.`, 1),
+            trap(Math.round((v / 32) * 100) / 100, "That is the time of the very top. The rocket is at this height earlier or later than that.", 0),
+            trap(Math.round(((v + (larger ? 1 : -1) * Math.sqrt(disc)) / 16) * 100) / 100, "The bottom of the formula is 2a = 2 × (-16) = -32.", 1),
           ]),
-          explanation: `b² − 4ac = ${par(b)}² − 4(${a})(${par(c)}) = ${disc} → x = (${-b} ${larger ? "+" : "−"} √${disc}) / ${2 * a} ≈ ${rounded.toFixed(2)}`,
+          explanation: `-16t² + ${v}t + ${h0} = ${target} → -16t² + ${v}t ${h0 - target < 0 ? "−" : "+"} ${Math.abs(h0 - target)} = 0 → b² − 4ac = ${v}² − 4(-16)(${par(h0 - target)}) = ${disc} → t = (−${v} ${larger ? "−" : "+"} √${disc}) / (-32) ≈ ${rounded.toFixed(2)} seconds`,
         };
       }
       if (kind === 3) {
@@ -497,7 +534,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: `What is the discriminant of ${quad(a, b, c)} = 0?`,
+          prompt: `What is the discriminant of ${quad(a, b, c)} = 0? (That is b² − 4ac, the part under the square root in the quadratic formula.)`,
           hint: "The discriminant is b² − 4ac. Watch the signs of a and c.",
           answer: disc,
           traps: trapsFor(disc, [
@@ -530,23 +567,28 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `0 = -16t² + ${v}t + ${h0} → t = (−${v} − √(${v * v} + ${64 * h0})) / (-32) = (−${v} − √${disc}) / (-32) ≈ ${rounded.toFixed(2)} seconds`,
         };
       }
-      const r = nonZero(-9, 11);
-      let s = nonZero(-9, 11);
-      while (s === r) s = nonZero(-9, 11);
-      const bigger = randInt(0, 1) === 0;
-      const want = bigger ? Math.max(r, s) : Math.min(r, s);
+      // A bridge arch that meets the water at two whole numbers.
+      const r = randInt(1, 8);
+      const s2 = randInt(r + 1, 9);
+      const a = pick([-1, -1, -2]);
+      const right = randInt(0, 1) === 0;
+      const want = right ? s2 : r;
+      const b = -a * (r + s2);
+      const c = a * r * s2;
+      const eq = quad(a, b, c);
+      const disc = b * b - 4 * a * c;
       return {
         id: "",
         type: "numeric",
-        prompt: `Solve ${quad(1, -(r + s), r * s)} = 0. What is the ${bigger ? "larger" : "smaller"} root?`,
-        hint: "Factor it, or use x = (−b ± √(b² − 4ac)) / 2a.",
+        prompt: `A bridge arch is y = ${eq} meters high at x meters from a post on the left shore. The arch meets the water where y = 0. Use the quadratic formula to find how far from the post its ${right ? "right" : "left"} end is.`,
+        hint: "Set y = 0 and use x = (−b ± √(b² − 4ac)) / 2a. Watch the minus signs when a is negative.",
         answer: want,
         traps: trapsFor(want, [
-          trap(bigger ? Math.min(r, s) : Math.max(r, s), `That is the other root. The question asks for the ${bigger ? "larger" : "smaller"} one.`, 2),
-          trap(-want, "A factor (x − r) is 0 when x = r: the root has the opposite sign from the number inside the bracket.", 1),
-          trap(r + s, `${r + s} is the sum of the two roots (that is −b). The question asks for one root.`, 0),
+          trap(right ? r : s2, `That is the ${right ? "left" : "right"} end of the arch. The question asks for the ${right ? "right" : "left"} one.`, 2),
+          trap(-want, "Distances from the post are positive here. Check the signs when you put b and 2a in: −b and 2a both carry the minus of a.", 1),
+          trap(c, "That is the height at the post, where x = 0, not a place where the arch meets the water.", 0),
         ]),
-        explanation: `factor: ${quad(1, -(r + s), r * s)} = ${factor(-r)}${factor(-s)} → x = ${r} or x = ${s} → the ${bigger ? "larger" : "smaller"} root is ${want}`,
+        explanation: `a = ${a}, b = ${b}, c = ${c} → b² − 4ac = ${par(b)}² − 4(${a})(${par(c)}) = ${disc} → √${disc} = ${Math.sqrt(disc)} → x = (${-b} ± ${Math.sqrt(disc)}) / ${2 * a} → x = ${r} or x = ${s2} → the ${right ? "right" : "left"} end is ${want} meters from the post`,
       };
     }),
 };

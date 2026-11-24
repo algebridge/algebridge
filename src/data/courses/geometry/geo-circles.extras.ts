@@ -43,7 +43,7 @@ export const extras: CourseExtras = {
       {
         kind: "Inscribed angle from its arc",
         plan: "The corner of angle ABC sits on the circle, so it is an inscribed angle. We know the arc it opens onto, so the plan is to take half of that arc.",
-        card: { type: "numeric", prompt: "Points A, B and C lie on a circle. Arc AC, the arc that does not contain B, measures 136°. What is the measure of inscribed angle ABC, in degrees?", answer: 68 },
+        card: { type: "numeric", prompt: "You stand at B on the edge of a round pond. Posts A and C are on the edge too, and the arc from A to C that skips you measures 136°. How wide is your viewing angle ABC (an inscribed angle), in degrees?", answer: 68 },
         steps: [
           { work: "angle ABC opens onto arc AC = 136°", why: "The two sides of angle ABC cut the circle at A and C, and the part of the circle between them, away from B, is the arc it opens onto." },
           { work: "inscribed angle = arc ÷ 2", why: "An angle with its corner on the circle sees its arc from farther away than the center does, and it always comes out half as big as the arc." },
@@ -55,7 +55,7 @@ export const extras: CourseExtras = {
       {
         kind: "Central angle from an inscribed angle",
         plan: "Angle PQR has its corner on the circle and angle POR has its corner at the center, and both open onto arc PR. The plan: find the arc from the inscribed angle, then the central angle equals the arc.",
-        card: { type: "multiple-choice", prompt: "Points P, Q and R lie on a circle with center O. Inscribed angle PQR measures 41°, and central angle POR opens onto the same arc PR. What is the measure of angle POR?", answer: "82°", choices: ["82°", "41°", "139°", "278°"] },
+        card: { type: "multiple-choice", prompt: "A round stage has center O. Spotlights at P and R and a camera at Q are on its edge. The camera's angle PQR measures 41°. What does the angle POR at the center measure?", answer: "82°", choices: ["82°", "41°", "139°", "278°"] },
         steps: [
           { work: "arc PR = 2 × 41° = 82°", why: "An inscribed angle is half of its arc, so the arc is twice the inscribed angle." },
           { work: "angle POR = arc PR", why: "A central angle has its corner at the center, and its measure is the same as the arc it cuts off." },
@@ -67,7 +67,7 @@ export const extras: CourseExtras = {
       {
         kind: "Angle inscribed on a diameter",
         plan: "DE is a diameter and F is on the circle, so triangle DEF has a right angle at F. The plan: use that 90° and the 33° angle with the triangle's angle sum.",
-        card: { type: "numeric", prompt: "Segment DE is a diameter of a circle, and F is another point on the circle. Angle FDE measures 33°. What is the measure of angle DEF, in degrees?", answer: 57 },
+        card: { type: "numeric", prompt: "DE is a straight road through the center of a round park (a diameter). A fountain F is on the park's edge. Angle FDE measures 33°. What does angle DEF measure, in degrees?", answer: 57 },
         steps: [
           { work: "angle DFE opens onto a half circle, an arc of 180°", why: "A diameter cuts the circle into two halves, so the angle at F opens onto an arc of 180°." },
           { work: "angle DFE = 180° ÷ 2 = 90°", why: "An inscribed angle is half its arc, so any angle inscribed on a diameter is a right angle." },
@@ -79,19 +79,19 @@ export const extras: CourseExtras = {
       {
         kind: "Tangent and radius: a missing length",
         plan: "A tangent line touches the circle at P, and the radius OP meets it at a right angle. The plan: O, P and Q form a right triangle, so use the Pythagorean theorem to find OQ.",
-        card: { type: "numeric", prompt: "Line t is tangent to a circle with center O at point P. Point Q is on line t, 12 cm from P. The radius of the circle is 5 cm. How far is Q from the center O, in cm?", answer: 13 },
+        card: { type: "numeric", prompt: "A straight path (line t) just touches a round fountain at P, which makes the path a tangent. The fountain's radius is 5 meters. A bench Q on the path is 12 meters from P. How far is Q from the center O?", answer: 13 },
         steps: [
           { work: "angle OPQ = 90°", why: "A tangent is perpendicular to the radius drawn to the point where it touches, so the angle at P is a right angle." },
           { work: "OQ² = 5² + 12² = 25 + 144 = 169", why: "OP and PQ are the legs of the right triangle, and OQ, across from the right angle, is the hypotenuse." },
-          { work: "OQ = √169 = 13 cm", why: "Take the square root to undo the square. 13 × 13 = 169." },
+          { work: "OQ = √169 = 13 meters", why: "Take the square root to undo the square. 13 × 13 = 169." },
         ],
-        answer: "13 cm",
+        answer: "13 meters",
         check: "OQ = 13 is longer than both legs, 5 and 12, as the hypotenuse must be, and 5² + 12² = 13² holds exactly.",
       },
       {
         kind: "Opposite angles of an inscribed quadrilateral",
         plan: "WXYZ is inscribed in a circle, so its opposite angles add to 180°. Going around W, X, Y, Z, the angle across from Z is X. The plan: subtract angle X from 180°.",
-        card: { type: "multiple-choice", prompt: "Quadrilateral WXYZ is inscribed in a circle. Angle W measures 64° and angle X measures 101°. What is the measure of angle Z?", answer: "79°", choices: ["79°", "101°", "116°", "195°"] },
+        card: { type: "multiple-choice", prompt: "A garden bed WXYZ has its four corners on the edge of a round pond (an inscribed quadrilateral). Angle W is 64° and angle X is 101°. What is angle Z?", answer: "79°", choices: ["79°", "101°", "116°", "195°"] },
         steps: [
           { work: "Z is opposite X", why: "Walking around the quadrilateral W, X, Y, Z, each corner's opposite is two steps away, so Z faces X." },
           { work: "angle Z + angle X = 180°", why: "Opposite angles of a quadrilateral inscribed in a circle open onto arcs that make the whole circle, 360°, so the angles add to half of that." },
@@ -103,7 +103,7 @@ export const extras: CourseExtras = {
       {
         kind: "Tangent and radius: a missing angle",
         plan: "The radius OP meets the tangent line at a right angle, so triangle OPQ has a 90° angle at P. The plan: subtract the two known angles from 180°.",
-        card: { type: "numeric", prompt: "Line t is tangent to a circle with center O at point P, and Q is a point on line t. Angle POQ measures 58°. What is the measure of angle PQO, in degrees?", answer: 32 },
+        card: { type: "numeric", prompt: "A straight path (line t) just touches a round fountain at P, which makes the path a tangent. O is the fountain's center and Q is on the path. Angle POQ is 58°. What is angle PQO, in degrees?", answer: 32 },
         steps: [
           { work: "angle OPQ = 90°", why: "A tangent meets the radius at the point of tangency at a right angle." },
           { work: "angle PQO = 180° − 90° − 58°", why: "The angles of triangle OPQ add to 180°, and two of them are known." },
@@ -118,7 +118,7 @@ export const extras: CourseExtras = {
       {
         kind: "Arc length with 3.14",
         plan: "A 120° angle takes 120/360 of the circle, so the arc is that fraction of the circumference. The plan: find 2πr with 3.14, take the fraction, then round.",
-        card: { type: "numeric", prompt: "A circle has a radius of 9 cm. Find the length of the arc cut off by a central angle of 120°. Use 3.14 for π and round to the nearest tenth.", answer: 18.8, decimalPlaces: 1 },
+        card: { type: "numeric", prompt: "A circle has a radius of 9 cm. How long is the arc (a piece of its edge) cut off by a central angle (corner at the center) of 120°? Use 3.14 for π and round to the nearest tenth.", answer: 18.8, decimalPlaces: 1 },
         steps: [
           { work: "120/360 = 1/3", why: "A full turn is 360°, so a 120° angle cuts off one third of the circle." },
           { work: "C = 2 × 3.14 × 9 = 56.52", why: "The distance all the way around is the circumference, 2πr, with 3.14 for π as the problem says." },
@@ -131,7 +131,7 @@ export const extras: CourseExtras = {
       {
         kind: "Arc length in terms of π",
         plan: "We need the arc for a 45° angle and should keep π as a symbol. The plan: find the circumference 2πr, then take 45/360 of it.",
-        card: { type: "multiple-choice", prompt: "A circle has a radius of 10 meters. What is the length of the arc cut off by a central angle of 45°? Leave your answer in terms of π.", answer: "5π/2", choices: ["5π/2", "25π/2", "5π/4", "20π"] },
+        card: { type: "multiple-choice", prompt: "A circle has a radius of 10 meters. How long is the arc (a piece of its edge) cut off by a central angle (corner at the center) of 45°? Leave your answer in terms of π.", answer: "5π/2", choices: ["5π/2", "25π/2", "5π/4", "20π"] },
         steps: [
           { work: "45/360 = 1/8", why: "45° is one eighth of a full 360° turn." },
           { work: "C = 2π × 10 = 20π", why: "The circumference is 2πr. Keeping π as a symbol means no rounding at all." },
@@ -156,7 +156,7 @@ export const extras: CourseExtras = {
       {
         kind: "Sector area in terms of π",
         plan: "We need the area of a 150° sector and should keep π. The plan: find the whole area πr², then take 150/360 of it.",
-        card: { type: "multiple-choice", prompt: "A circle has a radius of 6 feet. What is the area of a sector with a central angle of 150°? Leave your answer in terms of π.", answer: "15π", choices: ["15π", "5π", "36π", "30π"] },
+        card: { type: "multiple-choice", prompt: "A round garden has a radius of 6 feet. A path splits it so one bed has a 150° angle at the center. What is that bed's area, in square feet? Leave your answer in terms of π.", answer: "15π", choices: ["15π", "5π", "36π", "30π"] },
         steps: [
           { work: "150/360 = 5/12", why: "Reduce the fraction of the full turn by dividing top and bottom by 30." },
           { work: "A = π × 6² = 36π", why: "The whole circle's area is πr², and 6² is 36." },
@@ -168,7 +168,7 @@ export const extras: CourseExtras = {
       {
         kind: "The angle from an arc length",
         plan: "We know the arc and the radius and want the angle. The plan: find what fraction of the whole circumference the arc is, then take that fraction of 360°.",
-        card: { type: "numeric", prompt: "An arc of a circle with a radius of 12 cm has a length of 4π cm. What is the measure of its central angle, in degrees?", answer: 60 },
+        card: { type: "numeric", prompt: "An arc (a piece of a circle's edge) of a circle with a radius of 12 cm is 4π cm long. What central angle (corner at the center) cuts it off, in degrees?", answer: 60 },
         steps: [
           { work: "C = 2π × 12 = 24π", why: "The whole circumference is 2πr. The arc is some fraction of this." },
           { work: "4π ÷ 24π = 1/6", why: "Dividing the arc by the whole circumference gives the fraction of the circle. The π cancels." },
@@ -180,7 +180,7 @@ export const extras: CourseExtras = {
       {
         kind: "The radius from an arc length",
         plan: "A 90° angle cuts off a quarter of the circle, and that quarter is 7π inches. The plan: find the whole circumference, then solve 2πr for r.",
-        card: { type: "numeric", prompt: "A sector with a central angle of 90° has an arc length of 7π inches. What is the radius of the circle, in inches?", answer: 14 },
+        card: { type: "numeric", prompt: "A sector (a slice of a circle) has a central angle of 90° and an arc length of 7π inches. What is the radius of the circle, in inches?", answer: 14 },
         steps: [
           { work: "90/360 = 1/4", why: "A 90° angle is a quarter of a full turn, so the arc is a quarter of the circumference." },
           { work: "C = 4 × 7π = 28π", why: "If a quarter of the circumference is 7π, the whole is four times as long." },
@@ -208,7 +208,7 @@ export const extras: CourseExtras = {
       {
         kind: "Degrees to radians, exactly",
         plan: "We change 225° into radians and keep π. Since 180° is π radians, the plan is to multiply by π/180 and reduce the fraction.",
-        card: { type: "multiple-choice", prompt: "Convert 225° to radians. Leave your answer in terms of π.", answer: "5π/4", choices: ["5π/4", "5π/8", "4π/5", "5π/2"] },
+        card: { type: "multiple-choice", prompt: "Convert 225° to radians, another unit for angles. A half turn is 180°, which is π radians. Leave your answer in terms of π.", answer: "5π/4", choices: ["5π/4", "5π/8", "4π/5", "5π/2"] },
         steps: [
           { work: "180° = π radians", why: "A half turn is π radians, because a half circle's arc is π radii long." },
           { work: "225 × π/180 = 225π/180", why: "Multiplying by π/180 swaps degrees for radians, since π/180 is one degree in radians." },
@@ -220,7 +220,7 @@ export const extras: CourseExtras = {
       {
         kind: "Radians to degrees, exactly",
         plan: "We change 5π/6 radians into degrees. Since π radians is 180°, the plan is to put 180° in place of π and work out the fraction.",
-        card: { type: "numeric", prompt: "Convert 5π/6 radians to degrees.", answer: 150 },
+        card: { type: "numeric", prompt: "Convert 5π/6 radians to degrees. A half turn is π radians, which is 180°.", answer: 150 },
         steps: [
           { work: "π radians = 180°", why: "A half turn measures π radians or 180°, so each π stands for 180°." },
           { work: "5π/6 = 5 × 180° ÷ 6", why: "Put 180° where π was, keeping the 5 on top and the 6 below." },
@@ -231,8 +231,8 @@ export const extras: CourseExtras = {
       },
       {
         kind: "Radian measure as arc over radius",
-        plan: "A radian measure counts how many radii fit along the arc. The arc is 10 cm and the radius is 4 cm, so the plan is to divide the arc by the radius.",
-        card: { type: "numeric", prompt: "An arc of a circle with a radius of 4 cm has a length of 10 cm. What is the radian measure of its central angle? Write it as a decimal.", answer: 2.5 },
+        plan: "A radian measure counts how many radii fit along the arc. The arc is 10 inches and the radius is 4 inches, so the plan is to divide the arc by the radius.",
+        card: { type: "numeric", prompt: "A pizza has a radius of 4 inches. A slice's crust edge (its arc) is 10 inches long. What is the slice's angle at the center, in radians (how many radius lengths the arc is)? Write it as a decimal.", answer: 2.5 },
         steps: [
           { work: "θ = arc length ÷ radius", why: "That is what a radian means: the angle whose arc is as long as one radius is 1 radian." },
           { work: "θ = 10 ÷ 4", why: "Put in the arc length on top and the radius below." },
@@ -243,44 +243,44 @@ export const extras: CourseExtras = {
       },
       {
         kind: "Arc length with the angle in radians",
-        plan: "The angle is already in radians, so arc length is just the radius times the angle. The plan: multiply 6 by 2.5.",
-        card: { type: "numeric", prompt: "A central angle of 2.5 radians sits in a circle with a radius of 6 meters. How long is the arc it cuts off, in meters?", answer: 15 },
+        plan: "The angle is already in radians, so arc length is just the radius times the angle. The plan: multiply 30 by 2.5.",
+        card: { type: "numeric", prompt: "A runner goes around a circular track with a radius of 30 meters, turning 2.5 radians around the center. How far does she run, in meters?", answer: 75 },
         steps: [
           { work: "s = rθ", why: "Each radian of angle gives one radius of arc, so the arc is the radius times the number of radians." },
-          { work: "s = 6 × 2.5", why: "Put in r = 6 and θ = 2.5. No π is needed, because the angle is already in radians." },
-          { work: "s = 15 meters", why: "6 × 2.5 = 15, so the arc is 15 meters long." },
+          { work: "s = 30 × 2.5", why: "Put in r = 30 and θ = 2.5. No π is needed, because the angle is already in radians." },
+          { work: "s = 75 meters", why: "30 × 2.5 = 75, so she runs 75 meters." },
         ],
-        answer: "15 meters",
-        check: "Divide back: 15 ÷ 6 = 2.5, the radian measure we started with.",
+        answer: "75 meters",
+        check: "Divide back: 75 ÷ 30 = 2.5, the radian measure we started with.",
       },
       {
         kind: "Arc length with a multiple of π",
-        plan: "The angle 2π/3 is in radians, so the arc length is radius times angle. The plan: multiply 9 by 2π/3 and simplify.",
-        card: { type: "multiple-choice", prompt: "A circle has a radius of 9 inches. How long is the arc cut off by a central angle of 2π/3 radians? Leave your answer in terms of π.", answer: "6π", choices: ["6π", "2π/27", "27π", "12π"] },
+        plan: "The angle 2π/3 is in radians, so the arc length is radius times angle. The plan: multiply 30 by 2π/3 and simplify.",
+        card: { type: "multiple-choice", prompt: "A Ferris wheel has a radius of 30 feet. A rider turns through 2π/3 radians around the center. How far does the rider travel, in feet? Leave your answer in terms of π.", answer: "20π", choices: ["20π", "π/45", "45π", "40π"] },
         steps: [
           { work: "s = rθ", why: "With the angle in radians, the arc is the radius times the angle." },
-          { work: "s = 9 × 2π/3", why: "Put in r = 9 and θ = 2π/3." },
-          { work: "s = 18π/3 = 6π inches", why: "9 × 2 = 18 and 18 ÷ 3 = 6, so the arc is 6π." },
+          { work: "s = 30 × 2π/3", why: "Put in r = 30 and θ = 2π/3." },
+          { work: "s = 60π/3 = 20π feet", why: "30 × 2 = 60 and 60 ÷ 3 = 20, so the rider travels 20π." },
         ],
-        answer: "6π inches",
-        check: "2π/3 radians is 120°, a third of the circle. The circumference is 18π, and a third of that is 6π.",
+        answer: "20π feet",
+        check: "2π/3 radians is 120°, a third of the circle. The circumference is 60π, and a third of that is 20π.",
       },
       {
         kind: "Sector area with the angle in radians",
         plan: "With the angle in radians, a sector's area is (1/2)r²θ. The plan: square the radius, halve it, then multiply by 0.8.",
-        card: { type: "numeric", prompt: "A sector of a circle with a radius of 10 cm has a central angle of 0.8 radians. What is its area, in square cm?", answer: 40 },
+        card: { type: "numeric", prompt: "A lawn sprinkler sprays water 10 feet out and sweeps through 0.8 radians. How much lawn does it water, in square feet?", answer: 40 },
         steps: [
           { work: "A = (1/2)r²θ", why: "A full circle is 2π radians with area πr², so each radian holds (1/2)r² of area." },
           { work: "(1/2) × 10² = 50", why: "Square the radius first, 100, then take half." },
-          { work: "A = 50 × 0.8 = 40 square cm", why: "Multiply by the number of radians in the angle." },
+          { work: "A = 50 × 0.8 = 40 square feet", why: "Multiply by the number of radians in the angle." },
         ],
-        answer: "40 square cm",
-        check: "The whole circle is about 314 square cm and 0.8 radians is about 0.13 of a full 6.28 radian turn: 0.13 × 314 ≈ 40.",
+        answer: "40 square feet",
+        check: "The whole circle is about 314 square feet and 0.8 radians is about 0.13 of a full 6.28 radian turn: 0.13 × 314 ≈ 40.",
       },
       {
         kind: "Degrees to radians as a decimal",
         plan: "We change 50° into radians as a decimal. The plan: multiply by π/180 with 3.14 for π, then round to the nearest hundredth.",
-        card: { type: "numeric", prompt: "Convert 50° to radians. Use 3.14 for π and round to the nearest hundredth.", answer: 0.87, decimalPlaces: 2 },
+        card: { type: "numeric", prompt: "Convert 50° to radians. A half turn is 180°, which is π radians. Use 3.14 for π and round to the nearest hundredth.", answer: 0.87, decimalPlaces: 2 },
         steps: [
           { work: "50 × π/180", why: "Degrees to radians always multiplies by π/180, because 180° is π radians." },
           { work: "50 × 3.14 ÷ 180 = 0.8722...", why: "Use 3.14 for π as the problem says: 157 ÷ 180 = 0.8722..." },

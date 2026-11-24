@@ -117,6 +117,7 @@ const TRIPLES = [
 ] as const;
 
 const UNITS = ["cm", "inches", "meters", "feet"] as const;
+const SCENE_UNITS = ["meters", "feet"] as const;
 const SECTOR_ANGLES = [30, 36, 40, 45, 60, 72, 80, 90, 100, 120, 135, 150, 160, 200, 210, 225, 240, 270, 300] as const;
 const DEGREES_FOR_PI = [15, 18, 20, 30, 36, 40, 45, 60, 72, 90, 108, 120, 135, 144, 150, 210, 225, 240, 270, 300, 315, 330, 360, 450, 540] as const;
 /** Radian measures as k π / d, all with whole-degree values. */
@@ -125,6 +126,64 @@ const PI_ANGLES: [number, number][] = [
 ];
 
 const squareUnit = (u: string) => `square ${u}`;
+
+/** A situation for a circle question: the unit it lives in, a fitting radius range, and the words. */
+type Scene<A extends unknown[]> = { unit: string; r: [number, number]; say: (r: number, u: string, ...a: A) => string };
+
+/** How long is the arc, from a radius and an angle: plain, pizza, Ferris wheel, running track. */
+const ARC_SCENES: Scene<[number]>[] = [
+  { unit: "", r: [3, 20], say: (r, u, t) => `A circle has a radius of ${r} ${u}. How long is the arc (a piece of its edge) cut off by a central angle (corner at the center) of ${t}°?` },
+  { unit: "inches", r: [4, 9], say: (r, u, t) => `A round pizza has a radius of ${r} inches. A slice has a ${t}° point at the center. How long is the crust edge of the slice (its arc), in inches?` },
+  { unit: "feet", r: [15, 40], say: (r, u, t) => `A Ferris wheel has a radius of ${r} feet. A rider goes around through ${t}° of the circle (a central angle). How far does the rider travel, in feet?` },
+  { unit: "meters", r: [20, 60], say: (r, u, t) => `A curve of a circular running track has a radius of ${r} meters and spans a central angle (corner at the center) of ${t}°. How long is the curve, in meters?` },
+];
+
+/** What is the area of the slice: plain, pizza, sprinkler, garden bed. */
+const AREA_SCENES: Scene<[number, string]>[] = [
+  { unit: "", r: [3, 16], say: (r, u, t) => `A circle has a radius of ${r} ${u}. What is the area of the sector (a slice of the circle) with a central angle (corner at the center) of ${t}°?` },
+  { unit: "inches", r: [5, 9], say: (r, u, t, name) => `A round pizza has a radius of ${r} inches. ${name} cuts a slice with a ${t}° angle at the center. What is the area of the slice, in square inches?` },
+  { unit: "feet", r: [5, 30], say: (r, u, t) => `A lawn sprinkler sprays water ${r} feet out and turns through ${t}°. How much lawn does it water, in square feet?` },
+  { unit: "feet", r: [6, 20], say: (r, u, t) => `A round garden has a radius of ${r} feet. A path splits it so one bed has a ${t}° angle at the center. What is that bed's area, in square feet?` },
+];
+
+/** The angle back from an arc length or a sector area: plain, pizza, Ferris wheel / sprinkler. */
+const ARC_BACK: Scene<[string]>[] = [
+  { unit: "", r: [2, 15], say: (r, u, arc) => `An arc (a piece of a circle's edge) of a circle with a radius of ${r} ${u} is ${arc} ${u} long. What central angle (corner at the center) cuts it off, in degrees?` },
+  { unit: "inches", r: [4, 9], say: (r, u, arc) => `A pizza has a radius of ${r} inches. One slice's crust edge (its arc) is ${arc} inches long. What angle does the slice make at the center, in degrees?` },
+  { unit: "feet", r: [15, 40], say: (r, u, arc) => `A Ferris wheel has a radius of ${r} feet. A rider travels ${arc} feet along the circle. Through how many degrees at the center did the rider turn?` },
+];
+const AREA_BACK: Scene<[string]>[] = [
+  { unit: "", r: [2, 15], say: (r, u, area) => `A sector (a slice of a circle) of a circle with a radius of ${r} ${u} has an area of ${area} square ${u}. What is its central angle (corner at the center), in degrees?` },
+  { unit: "inches", r: [4, 9], say: (r, u, area) => `A pizza has a radius of ${r} inches. One slice covers ${area} square inches. What angle does the slice make at the center, in degrees?` },
+  { unit: "feet", r: [5, 30], say: (r, u, area) => `A lawn sprinkler sprays water ${r} feet out and waters ${area} square feet of lawn. Through how many degrees does it turn?` },
+];
+/** The radius back from an arc length: plain, pizza, running track. */
+const RADIUS_BACK: Scene<[number, string]>[] = [
+  { unit: "", r: [2, 20], say: (r, u, t, arc) => `A sector (a slice of a circle) has a central angle of ${t}° and an arc length of ${arc} ${u}. What is the radius of the circle, in ${u}?` },
+  { unit: "inches", r: [4, 9], say: (r, u, t, arc) => `A pizza slice has a ${t}° angle at the center and a crust edge (its arc) ${arc} inches long. What is the pizza's radius, in inches?` },
+  { unit: "meters", r: [20, 60], say: (r, u, t, arc) => `A curve of a circular running track spans a central angle of ${t}° and is ${arc} meters long. What is the track's radius, in meters?` },
+];
+
+/** Radian situations: the angle as arc length over radius. */
+const RAD_RATIO: { r: [number, number]; say: (r: number, s: number) => string }[] = [
+  { r: [4, 9], say: (r, s) => `A pizza has a radius of ${r} inches. A slice's crust edge (its arc) is ${s} inches long. What is the slice's angle at the center, in radians (how many radius lengths the arc is)?` },
+  { r: [10, 30], say: (r, s) => `A Ferris wheel has a radius of ${r} feet. A rider travels ${s} feet along the circle. What angle at the center did the rider turn through, in radians (how many radius lengths the arc is)?` },
+];
+/** Radian situations: arc length from a decimal angle, or the radius back. */
+const RAD_ARC: { r: [number, number]; say: (r: number, t: number) => string; back: (t: number, s: string) => string }[] = [
+  { r: [10, 40], say: (r, t) => `A Ferris wheel has a radius of ${r} feet. A rider turns through ${t} radians around the center. How far does the rider travel, in feet?`, back: (t, s) => `A rider on a Ferris wheel turns through ${t} radians around the center and travels ${s} feet along the circle. What is the wheel's radius, in feet?` },
+  { r: [20, 60], say: (r, t) => `A runner goes around a circular track with a radius of ${r} meters, turning ${t} radians around the center. How far does she run, in meters?`, back: (t, s) => `A runner turns ${t} radians around the center of a circular track and runs ${s} meters. What is the track's radius, in meters?` },
+];
+/** Radian situations: arc length with the angle a multiple of π. */
+const RAD_PI: { r: [number, number]; unit: string; say: (r: number, theta: string) => string }[] = [
+  { r: [10, 40], unit: "feet", say: (r, th) => `A Ferris wheel has a radius of ${r} feet. A rider turns through ${th} radians around the center. How far does the rider travel, in feet?` },
+  { r: [5, 15], unit: "cm", say: (r, th) => `The minute hand of a clock is ${r} cm long. Its tip sweeps through ${th} radians. How far does the tip travel, in cm?` },
+];
+/** Radian situations: sector area from an angle in radians. */
+const RAD_AREA: { r: [number, number]; unit: string; say: (r: number, t: number) => string }[] = [
+  { r: [10, 30], unit: "feet", say: (r, t) => `A lawn sprinkler sprays water ${r} feet out and sweeps through ${t} radians. How much lawn does it water, in square feet?` },
+  { r: [6, 10], unit: "inches", say: (r, t) => `A pizza has a radius of ${r} inches. A slice has a central angle of ${t} radians. What is the slice's area, in square inches?` },
+];
 
 export const generators: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = {
   "geo-circle-angles": (seeds) =>
@@ -136,7 +195,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const arc = 2 * randInt(20, 140);
         const ans = arc / 2;
         return numCard(
-          `Points ${a}, ${b} and ${c} lie on a circle. Arc ${a}${c}, the arc that does not contain ${b}, measures ${arc}°. What is the measure of inscribed angle ${a}${b}${c}, in degrees?`,
+          `You stand at ${b} on the edge of a round pond. Posts ${a} and ${c} are on the edge too, and the arc from ${a} to ${c} that skips you measures ${arc}°. How wide is your viewing angle ${a}${b}${c} (an inscribed angle), in degrees?`,
           `The corner of angle ${a}${b}${c} is on the circle, so it is an inscribed angle. It is half of the arc it opens onto.`,
           ans,
           [
@@ -154,8 +213,8 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const ans = toCentral ? 2 * x : x / 2;
         const deg = (n: number) => `${fmtNum(n)}°`;
         const prompt = toCentral
-          ? `Points ${a}, ${b} and ${c} lie on a circle with center O. Inscribed angle ${a}${b}${c} measures ${x}°, and central angle ${a}O${c} opens onto the same arc ${a}${c}. What is the measure of angle ${a}O${c}?`
-          : `Points ${a}, ${b} and ${c} lie on a circle with center O. Central angle ${a}O${c} measures ${x}°, and inscribed angle ${a}${b}${c} opens onto the same arc ${a}${c}. What is the measure of angle ${a}${b}${c}?`;
+          ? `A round stage has center O. Spotlights at ${a} and ${c} and a camera at ${b} are on its edge. The camera's angle ${a}${b}${c} measures ${x}°. What does the angle ${a}O${c} at the center measure?`
+          : `A round stage has center O. Spotlights at ${a} and ${c} and a camera at ${b} are on its edge. The angle ${a}O${c} at the center measures ${x}°. What does the camera's angle ${a}${b}${c} measure?`;
         const steps = [
           `both angles open onto arc ${a}${c}`,
           "the central angle equals the arc, and the inscribed angle is half the arc, so the central angle is twice the inscribed angle",
@@ -180,7 +239,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const x = randInt(12, 78);
         const ans = 90 - x;
         return numCard(
-          `Segment ${a}${b} is a diameter of a circle, and ${c} is another point on the circle. Angle ${c}${a}${b} measures ${x}°. What is the measure of angle ${a}${b}${c}, in degrees?`,
+          `${a}${b} is a straight road through the center of a round park (a diameter). A fountain ${c} is on the park's edge. Angle ${c}${a}${b} measures ${x}°. What does angle ${a}${b}${c} measure, in degrees?`,
           `Angle ${a}${c}${b} is inscribed on a diameter, so it is a right angle. Then use the angle sum of triangle ${a}${b}${c}.`,
           ans,
           [
@@ -203,10 +262,10 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const flip = randInt(0, 1) === 0;
         const r = flip ? q : p;
         const d = flip ? p : q;
-        const u = pick(UNITS);
+        const u = pick(SCENE_UNITS);
         if (randInt(0, 1) === 0) {
           return numCard(
-            `Line t is tangent to a circle with center O at point P. Point Q is on line t, ${d} ${u} from P. The radius of the circle is ${r} ${u}. How far is Q from the center O, in ${u}?`,
+            `A straight path (line t) just touches a round fountain at P, which makes the path a tangent. The fountain's radius is ${r} ${u}. A bench Q on the path is ${d} ${u} from P. How far is Q from the center O?`,
             "The radius OP meets the tangent at a right angle, so O, P and Q make a right triangle. Use the Pythagorean theorem.",
             h,
             [
@@ -223,7 +282,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           );
         }
         return numCard(
-          `Line t is tangent to a circle with center O at point P. Point Q is on line t, and Q is ${h} ${u} from the center O. The radius of the circle is ${r} ${u}. How long is segment PQ, in ${u}?`,
+          `A straight path (line t) just touches a round fountain at P, which makes the path a tangent. The fountain's radius is ${r} ${u}. A bench Q on the path is ${h} ${u} from the center O. How far is Q from P?`,
           "The radius OP meets the tangent at a right angle. OQ is the hypotenuse, so subtract squares to find the leg PQ.",
           d,
           [
@@ -255,7 +314,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const otherVal = askThird ? y : x;
         const ans = 180 - givenVal;
         return mcCard(
-          `Quadrilateral ${L.join("")} is inscribed in a circle. Angle ${L[0]} measures ${x}° and angle ${L[1]} measures ${y}°. What is the measure of angle ${asked}?`,
+          `A garden bed ${L.join("")} has its four corners on the edge of a round pond (an inscribed quadrilateral). Angle ${L[0]} is ${x}° and angle ${L[1]} is ${y}°. What is angle ${asked}?`,
           `Find the angle across from ${asked}. In a quadrilateral inscribed in a circle, opposite angles add to 180°.`,
           `${ans}°`,
           [
@@ -272,7 +331,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const x = randInt(14, 76);
         const ans = 90 - x;
         return numCard(
-          `Line t is tangent to a circle with center O at point P, and Q is a point on line t. Angle POQ measures ${x}°. What is the measure of angle PQO, in degrees?`,
+          `A straight path (line t) just touches a round fountain at P, which makes the path a tangent. O is the fountain's center and Q is on the path. Angle POQ is ${x}°. What is angle PQO, in degrees?`,
           "A tangent is perpendicular to the radius at the point where it touches the circle. That gives a 90° angle at P.",
           ans,
           [
@@ -286,7 +345,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const x = randInt(16, 88);
       const ans = 2 * x;
       return numCard(
-        `Points ${a}, ${b} and ${c} lie on a circle. Inscribed angle ${a}${b}${c} measures ${x}°. What is the measure of arc ${a}${c}, the arc that does not contain ${b}, in degrees?`,
+        `You stand at ${b} on the edge of a round pond. Posts ${a} and ${c} are on the edge too, and your viewing angle ${a}${b}${c} (an inscribed angle) is ${x}°. How many degrees is the arc from ${a} to ${c} that skips you?`,
         "An inscribed angle is half of the arc it opens onto. Work backwards to the arc.",
         ans,
         [
@@ -302,20 +361,22 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
   "geo-arcs-sectors": (seeds) =>
     fillToCount("geo-arcs-sectors", seeds, PROBLEMS_PER_SKILL, (i) => {
       const kind = i % 7;
-      const u = pick(UNITS);
+      let u: string = pick(UNITS);
       if (kind === 0) {
         // Arc length with 3.14.
-        let r = randInt(3, 20);
+        const sc = pick(ARC_SCENES);
+        u = sc.unit || u;
+        let r = randInt(...sc.r);
         let t: number = pick(SECTOR_ANGLES);
         while (onEdge((t / 360) * 2 * 3.14 * r, 1)) {
-          r = randInt(3, 20);
+          r = randInt(...sc.r);
           t = pick(SECTOR_ANGLES);
         }
         const C = 2 * 3.14 * r;
         const exact = (t / 360) * C;
         const ans = roundTo(exact, 1);
         return numCard(
-          `A circle has a radius of ${r} ${u}. Find the length of the arc cut off by a central angle of ${t}°. Use 3.14 for π and round to the nearest tenth.`,
+          `${sc.say(r, u, t)} Use 3.14 for π and round to the nearest tenth.`,
           `The arc is ${t}/360 of the whole circle. Find the circumference 2πr, then take that fraction of it.`,
           ans,
           [
@@ -330,11 +391,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 1) {
         // Arc length in terms of π.
-        const r = randInt(2, 18);
+        const sc = pick(ARC_SCENES);
+        u = sc.unit || u;
+        const r = randInt(...sc.r);
         const t: number = pick(SECTOR_ANGLES);
         const ans = piText(t * r, 180);
         return mcCard(
-          `A circle has a radius of ${r} ${u}. What is the length of the arc cut off by a central angle of ${t}°? Leave your answer in terms of π.`,
+          `${sc.say(r, u, t)} Leave your answer in terms of π.`,
           `The circumference is 2πr = ${2 * r}π. The arc is ${t}/360 of it.`,
           ans,
           [
@@ -348,26 +411,23 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         );
       }
       if (kind === 2) {
-        // Sector area with 3.14, in a few settings.
-        const setting = randInt(0, 2);
-        const radius = () => (setting === 1 ? randInt(5, 30) : setting === 2 ? randInt(5, 9) : randInt(3, 16));
-        const angle = (): number => (setting === 2 ? pick([30, 36, 40, 45, 60, 72]) : pick(SECTOR_ANGLES));
-        let r = radius();
+        // Sector area with 3.14, in a few situations.
+        const sc = pick(AREA_SCENES);
+        const setting = AREA_SCENES.indexOf(sc);
+        u = sc.unit || u;
+        const name = pick(PROBLEM_NAMES);
+        const angle = (): number => (setting === 1 ? pick([30, 36, 40, 45, 60, 72, 90, 120]) : pick(SECTOR_ANGLES));
+        let r = randInt(...sc.r);
         let t = angle();
         while (onEdge((t / 360) * 3.14 * r * r, 1)) {
-          r = radius();
+          r = randInt(...sc.r);
           t = angle();
         }
         const A = 3.14 * r * r;
         const exact = (t / 360) * A;
         const ans = roundTo(exact, 1);
-        const unit = setting === 1 ? "feet" : setting === 2 ? "inches" : u;
-        const prompt =
-          setting === 1
-            ? `A lawn sprinkler sprays water ${r} ft out and turns through an angle of ${t}°. What area of lawn does it water, in square feet? Use 3.14 for π and round to the nearest tenth.`
-            : setting === 2
-              ? `A round pizza has a radius of ${r} inches. ${pick(PROBLEM_NAMES)} cuts a slice with a ${t}° angle at the center. What is the area of the slice, in square inches? Use 3.14 for π and round to the nearest tenth.`
-              : `A circle has a radius of ${r} ${u}. Find the area of a sector with a central angle of ${t}°. Use 3.14 for π and round to the nearest tenth.`;
+        const unit = u;
+        const prompt = `${sc.say(r, u, t, name)} Use 3.14 for π and round to the nearest tenth.`;
         return numCard(
           prompt,
           `The sector is ${t}/360 of the whole circle. Find the area πr², then take that fraction of it.`,
@@ -384,11 +444,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 3) {
         // Sector area in terms of π.
-        const r = randInt(2, 15);
+        const sc = pick(AREA_SCENES);
+        u = sc.unit || u;
+        const r = randInt(...sc.r);
         const t: number = pick(SECTOR_ANGLES);
         const ans = piText(t * r * r, 360);
         return mcCard(
-          `A circle has a radius of ${r} ${u}. What is the area of a sector with a central angle of ${t}°? Leave your answer in terms of π.`,
+          `${sc.say(r, u, t, pick(PROBLEM_NAMES))} Leave your answer in terms of π.`,
           `The whole circle has area πr² = ${r * r}π. The sector is ${t}/360 of it.`,
           ans,
           [
@@ -403,12 +465,14 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 4) {
         // The angle back from an arc length or a sector area in π.
-        const r = randInt(2, 15);
         const t: number = pick(SECTOR_ANGLES);
         if (randInt(0, 1) === 0) {
+          const sc = pick(ARC_BACK);
+          u = sc.unit || u;
+          const r = randInt(...sc.r);
           const arc = piText(t * r, 180);
           return numCard(
-            `An arc of a circle with a radius of ${r} ${u} has a length of ${arc} ${u}. What is the measure of its central angle, in degrees?`,
+            sc.say(r, u, arc),
             `Compare the arc to the whole circumference, 2πr = ${2 * r}π. That fraction of 360° is the angle.`,
             t,
             [
@@ -419,9 +483,12 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
             [`whole circumference: 2π × ${r} = ${2 * r}π`, `fraction of the circle: ${arc} ÷ ${2 * r}π = ${fracText(t, 360)}`, `angle = ${fracText(t, 360)} × 360° = ${t}°`]
           );
         }
+        const sc = pick(AREA_BACK);
+        u = sc.unit || u;
+        const r = randInt(...sc.r);
         const area = piText(t * r * r, 360);
         return numCard(
-          `A sector of a circle with a radius of ${r} ${u} has an area of ${area} ${squareUnit(u)}. What is the measure of its central angle, in degrees?`,
+          sc.say(r, u, area),
           `Compare the sector to the whole area, πr² = ${r * r}π. That fraction of 360° is the angle.`,
           t,
           [
@@ -434,11 +501,13 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       }
       if (kind === 5) {
         // The radius back from an arc length.
-        const r = randInt(2, 20);
+        const sc = pick(RADIUS_BACK);
+        u = sc.unit || u;
+        const r = randInt(...sc.r);
         const t: number = pick(SECTOR_ANGLES);
         const arc = piText(t * r, 180);
         return numCard(
-          `A sector with a central angle of ${t}° has an arc length of ${arc} ${u}. What is the radius of the circle, in ${u}?`,
+          sc.say(r, u, t, arc),
           `The arc is ${t}/360 of the circumference. Find the whole circumference, then use C = 2πr.`,
           r,
           [
@@ -483,7 +552,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const d: number = pick(DEGREES_FOR_PI);
         const ans = piText(d, 180);
         return mcCard(
-          `Convert ${d}° to radians. Leave your answer in terms of π.`,
+          `Convert ${d}° to radians, another unit for angles. A half turn is 180°, which is π radians. Leave your answer in terms of π.`,
           `180° is π radians, so multiply by π/180 and reduce: ${d}π/180.`,
           ans,
           [
@@ -501,7 +570,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const text = piText(k, d);
         const ans = (180 * k) / d;
         return numCard(
-          `Convert ${text} radians to degrees.`,
+          `Convert ${text} radians to degrees. A half turn is π radians, which is 180°.`,
           "π radians is 180°, so replace π with 180° and work out the fraction.",
           ans,
           [
@@ -515,15 +584,16 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 2) {
         // Radian measure as arc length over radius.
         const THETAS = [0.5, 1.5, 2, 2.5, 3, 4, 1.25, 0.75, 1, 5] as const;
-        let r = randInt(2, 12);
+        const sc = pick(RAD_RATIO);
+        let r = randInt(...sc.r);
         let t: number = pick(THETAS);
         while (!Number.isInteger(r * t)) {
-          r = randInt(2, 12);
+          r = randInt(...sc.r);
           t = pick(THETAS);
         }
         const s = r * t;
         return numCard(
-          `An arc of a circle with a radius of ${r} ${u} has a length of ${s} ${u}. What is the radian measure of its central angle?${Number.isInteger(t) ? "" : " Write it as a decimal."}`,
+          `${sc.say(r, s)}${Number.isInteger(t) ? "" : " Write it as a decimal."}`,
           "A radian measure says how many radii long the arc is: divide the arc length by the radius.",
           t,
           [
@@ -537,11 +607,12 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 3) {
         // Arc length s = rθ with θ in radians, or the radius back.
         const t: number = pick([0.4, 0.6, 0.8, 1.2, 1.5, 1.6, 2, 2.4, 2.5, 3, 3.5]);
-        const r = randInt(2, 14);
+        const sc = pick(RAD_ARC);
+        const r = randInt(...sc.r);
         const s = roundTo(r * t, 1);
         if (randInt(0, 1) === 0) {
           return numCard(
-            `A central angle of ${t} radians sits in a circle with a radius of ${r} ${u}. How long is the arc it cuts off, in ${u}?${Number.isInteger(s) ? "" : " Write it as a decimal."}`,
+            `${sc.say(r, t)}${Number.isInteger(s) ? "" : " Write it as a decimal."}`,
             "With the angle in radians, arc length is radius times angle: s = rθ.",
             s,
             [
@@ -553,7 +624,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           );
         }
         return numCard(
-          `A central angle of ${t} radians cuts off an arc ${fmtNum(s)} ${u} long. What is the radius of the circle, in ${u}?`,
+          sc.back(t, fmtNum(s)),
           "Start from s = rθ and divide the arc length by the angle.",
           r,
           [
@@ -567,11 +638,12 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       if (kind === 4) {
         // Arc length with θ a multiple of π.
         const [k, d] = pick(PI_ANGLES);
-        const r = randInt(2, 15);
+        const sc = pick(RAD_PI);
+        const r = randInt(...sc.r);
         const theta = piText(k, d);
         const ans = piText(r * k, d);
         return mcCard(
-          `A circle has a radius of ${r} ${u}. How long is the arc cut off by a central angle of ${theta} radians? Leave your answer in terms of π.`,
+          `${sc.say(r, theta)} Leave your answer in terms of π.`,
           `With the angle in radians, arc length is s = rθ = ${r} × ${theta}.`,
           ans,
           [
@@ -580,17 +652,18 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
             { value: piText(2 * r * k, d), why: "s = rθ uses the radius, not the diameter.", step: 1 },
             { value: piText(r * k, 2 * d), why: "There is no half in arc length: s = rθ.", step: 0 },
           ],
-          ["with θ in radians, arc length s = rθ", `s = ${r} × ${theta}`, `s = ${ans} ${u}`].join(" → ")
+          ["with θ in radians, arc length s = rθ", `s = ${r} × ${theta}`, `s = ${ans} ${sc.unit}`].join(" → ")
         );
       }
       if (kind === 5) {
         // Sector area (1/2)r²θ with θ in radians.
-        const r = 2 * randInt(1, 7);
-        const t: number = pick([0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 2, 2.4, 3]);
+        const sc = pick(RAD_AREA);
+        const r = 2 * randInt(Math.ceil(sc.r[0] / 2), Math.floor(sc.r[1] / 2));
+        const t: number = pick([0.4, 0.6, 0.8, 1.2, 1.4, 1.6, 2, 2.4, 3]);
         const half = (r * r) / 2;
         const ans = roundTo(half * t, 1);
         return numCard(
-          `A sector of a circle with a radius of ${r} ${u} has a central angle of ${t} radians. What is its area, in ${squareUnit(u)}?${Number.isInteger(ans) ? "" : " Write it as a decimal."}`,
+          `${sc.say(r, t)}${Number.isInteger(ans) ? "" : " Write it as a decimal."}`,
           "With the angle in radians, the sector area is (1/2)r²θ.",
           ans,
           [
@@ -598,7 +671,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
             trap(roundTo(r * t, 1), "That is the arc length rθ. Area uses r².", 0),
             trap(roundTo(0.5 * r * t, 1), "Square the radius: area = (1/2)r²θ.", 1),
           ],
-          ["with θ in radians, sector area = (1/2)r²θ", `(1/2) × ${r}² = ${half}`, `area = ${half} × ${t} = ${fmtNum(ans)} ${squareUnit(u)}`]
+          ["with θ in radians, sector area = (1/2)r²θ", `(1/2) × ${r}² = ${half}`, `area = ${half} × ${t} = ${fmtNum(ans)} ${squareUnit(sc.unit)}`]
         );
       }
       // Kind 6: decimal conversions with 3.14.
@@ -608,7 +681,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const exact = (d * 3.14) / 180;
         const ans = roundTo(exact, 2);
         return numCard(
-          `Convert ${d}° to radians. Use 3.14 for π and round to the nearest hundredth.`,
+          `Convert ${d}° to radians. A half turn is 180°, which is π radians. Use 3.14 for π and round to the nearest hundredth.`,
           "Multiply the degrees by π/180, using 3.14 for π.",
           ans,
           [
@@ -626,7 +699,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
       const exact = (t * 180) / 3.14;
       const ans = roundTo(exact, 1);
       return numCard(
-        `Convert ${t} radians to degrees. Use 3.14 for π and round to the nearest tenth.`,
+        `Convert ${t} radians to degrees. A half turn is π radians, which is 180°. Use 3.14 for π and round to the nearest tenth.`,
         "Multiply the radians by 180/π, using 3.14 for π.",
         ans,
         [

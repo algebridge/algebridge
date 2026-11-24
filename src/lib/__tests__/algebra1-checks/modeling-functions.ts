@@ -23,23 +23,26 @@ import {
   rootCheck,
 } from "./harness.ts";
 import type { Check } from "./harness.ts";
+import { tablesIn } from "../../prompt-table.ts";
 
 /** Algebra 1, unit modeling-functions: an independent solver per skill. */
 export const checks: Record<string, Check> = {
   "literal-equations": (p) => {
     let m;
     const n = (t: string) => +t.replace(/,/g, "");
-    if ((m = p.prompt.match(/^The volume of a box is V = lwh\. Solve for h, then find h when V = (\d+), l = (\d+) and w = (\d+)\.$/))) return expectAnswer(p, +m[1] / (+m[2] * +m[3]));
-    if ((m = p.prompt.match(/^F = 1\.8C \+ 32 changes Celsius to Fahrenheit\. Solve it for C, then find C when F = (-?\d+)\.$/))) return expectAnswer(p, (+m[1] - 32) / 1.8);
-    if ((m = p.prompt.match(/^Simple interest is I = Prt\. Solve for t, then find how many years \$([\d,]+) takes to earn \$([\d,]+) at (\d+)% simple interest\.$/))) return expectAnswer(p, n(m[2]) / ((n(m[1]) * +m[3]) / 100));
-    if ((m = p.prompt.match(/^Distance is d = rt\. Solve for r, then find the average speed in miles per hour for ([\d.]+) miles in ([\d.]+) hours\.$/))) return expectAnswer(p, +m[1] / +m[2]);
-    if ((m = p.prompt.match(/^A rectangle's perimeter is P = 2l \+ 2w\. Solve for w, then find w when P = (\d+) and l = (\d+)\.$/))) return expectAnswer(p, (+m[1] - 2 * +m[2]) / 2);
-    if ((m = p.prompt.match(/^Solve (.+) for ([a-zA-Z])\.$/))) {
+    if ((m = p.prompt.match(/^A storage box has volume V = lwh \(length × width × height\)\. Solve for h, then find the height when V = (\d+), l = (\d+) and w = (\d+)\.$/))) return expectAnswer(p, +m[1] / (+m[2] * +m[3]));
+    if ((m = p.prompt.match(/^Fahrenheit temperature is F = 1\.8C \+ 32, where C is degrees Celsius\. Solve for C, then find C when F = (-?\d+)\.$/))) return expectAnswer(p, (+m[1] - 32) / 1.8);
+    if ((m = p.prompt.match(/^Simple interest is I = Prt: P dollars saved, r the yearly rate, t years\. Solve for t, then find how many years \$([\d,]+) takes to earn \$([\d,]+) at (\d+)%\.$/))) return expectAnswer(p, n(m[2]) / ((n(m[1]) * +m[3]) / 100));
+    if ((m = p.prompt.match(/^Distance is d = rt \(speed × time\)\. Solve for r, then find the average speed in miles per hour for a ([\d.]+)-mile trip that takes ([\d.]+) hours\.$/))) return expectAnswer(p, +m[1] / +m[2]);
+    if ((m = p.prompt.match(/^A garden is a rectangle with length l and width w, in meters\. Its perimeter is P = 2l \+ 2w\. Solve for w, then find w when P = (\d+) and l = (\d+)\.$/))) return expectAnswer(p, (+m[1] - 2 * +m[2]) / 2);
+    if ((m = p.prompt.match(/^A rectangular poster has length l and width w\. Its area is A = lw\. Solve for w, then find w when A = (\d+) and l = (\d+)\.$/))) return expectAnswer(p, +m[1] / +m[2]);
+    // A formula in a sentence, then "Solve for v.": the first "X = ..." is the formula.
+    if ((m = p.prompt.match(/(?:^| )([A-Za-z]) = (.*?)\. Solve for ([a-zA-Z])\.$/))) {
       // Any rearrangement is right if, with the other letters set, it makes the original formula true.
-      const eq = m[1].toLowerCase();
-      const v = m[2].toLowerCase();
-      const [L, R] = eq.split("=");
-      const letters = [...new Set(eq.match(/[a-z]/g) ?? [])].filter((l) => l !== v);
+      const L = m[1].toLowerCase();
+      const R = m[2].toLowerCase();
+      const v = m[3].toLowerCase();
+      const letters = [...new Set((L + R).match(/[a-z]/g) ?? [])].filter((l) => l !== v);
       return onlyRight(p, (c) => {
         const f = c.toLowerCase().match(/^([a-z]) = (.*)$/);
         if (!f || f[1] !== v) return false;
@@ -76,7 +79,11 @@ export const checks: Record<string, Check> = {
       const k = m[4] === "up" ? +m[5] : -m[5];
       return onlyRight(p, (c) => same(c, (x) => S(x - h) + k));
     }
-    if ((m = p.prompt.match(/^y = (.*) is y = (x²|\|x\|) moved\. Where is its (?:vertex|corner point)\? Type its (x|y)-coordinate\.$/))) {
+    if ((m = p.prompt.match(/^A ball's height in meters after x seconds is y = -(\(x [−+] \d+\)²)( [+−] \d+), the graph of y = x² flipped and moved\. (At what time x, in seconds, is the ball at its highest point|How high, in meters, does the ball get)\?$/))) {
+      const t = turn(`-(${m[1]})${m[2]}`, false);
+      return expectAnswer(p, m[3].startsWith("At what") ? t.x : t.y);
+    }
+    if ((m = p.prompt.match(/^y = (.*) is y = (x²|\|x\|) moved\. Its (?:vertex|corner point) is the .+\. What is the (x|y)-coordinate of the (?:vertex|corner point)\?$/))) {
       const t = turn(m[1]);
       return expectAnswer(p, m[3] === "x" ? t.x : t.y);
     }
@@ -95,7 +102,7 @@ export const checks: Record<string, Check> = {
       const outer = m[3] ? evaluate(`0${m[3]}`) : 0;
       return expectAnswer(p, evaluate(m[1], { x: inner }) + outer);
     }
-    if ((m = p.prompt.match(/^Which function is y = (x²|\|x\|) stretched by a factor of (\d+) and then moved down (\d+) units?\?$/))) {
+    if ((m = p.prompt.match(/^Which function is y = (x²|\|x\|) stretched by a factor of (\d+) and then moved down (\d+) units?\? \(Stretching by \d+ multiplies every y-value by \d+\.\)$/))) {
       const S = base(m[1]);
       return onlyRight(p, (c) => same(c, (x) => +m![2] * S(x) - +m![3]));
     }
@@ -118,18 +125,27 @@ export const checks: Record<string, Check> = {
       if (ratios.every((r) => close(r, ratios[0]))) return "Exponential";
       return "Neither";
     };
-    if ((m = p.prompt.match(/^When x is 0, 1, 2, 3, y is (.*)\. Is the relationship linear, exponential, or neither\?$/))) {
-      const want = kindOf(m[1].split(", ").map(n));
+    // The table: a row of 0, 1, 2, 3 over a row of values.
+    const ysOf = () => {
+      const t = tablesIn(p.prompt)[0];
+      if (!t || t.length !== 2 || t[0].cells.join() !== "0,1,2,3") return null;
+      return t[1].cells.map(n);
+    };
+    if (/ Is it linear \(adds the same amount each \w+\), exponential \(multiplies by the same factor\), or neither\?$/.test(p.prompt)) {
+      const ys = ysOf();
+      if (!ys) return "the table is not read";
+      const want = kindOf(ys);
       return onlyRight(p, (c) => c === want);
     }
-    if ((m = p.prompt.match(/^When x is 0, 1, 2, 3, y is (.*)\. If the pattern continues, what is y when x = (\d+)\?$/))) {
-      const ys = m[1].split(", ").map(n);
-      const at = +m[2];
+    if ((m = p.prompt.match(/ If the pattern continues, what will .+ be in (?:week|day|hour|month) (\d+)\?$/))) {
+      const ys = ysOf();
+      if (!ys) return "the table is not read";
+      const at = +m[1];
       const kind = kindOf(ys);
       if (kind === "Neither") return "the table follows neither pattern";
       return expectAnswer(p, kind === "Linear" ? ys[0] + (ys[1] - ys[0]) * at : ys[0] * (ys[1] / ys[0]) ** at);
     }
-    if ((m = p.prompt.match(/^Which situation is modeled by (an exponential|a linear) function\?$/))) {
+    if ((m = p.prompt.match(/^Which situation is modeled by (an exponential|a linear) function \((?:multiplying by the same factor|adding the same amount) each step\)\?$/))) {
       const wantExp = m[1] === "an exponential";
       const isExp = (c: string) => /%|double|triple|halve/.test(c);
       return onlyRight(p, (c) => isExp(c) === wantExp);
@@ -139,9 +155,10 @@ export const checks: Record<string, Check> = {
       while (2 ** (day - 1) <= n(m[1])) day++;
       return expectAnswer(p, day);
     }
-    if ((m = p.prompt.match(/^y is (\d+) when x = 0 and (\d+) when x = 2\. If y grows (exponentially|linearly), what is y when x = 3\?$/))) {
-      const [y0, y2] = [+m[1], +m[2]];
-      return expectAnswer(p, m[3] === "linearly" ? y0 + ((y2 - y0) / 2) * 3 : y0 * Math.sqrt(y2 / y0) ** 3);
+    if ((m = p.prompt.match(/^(.*?)\. If it grows (exponentially|linearly) \(the same (?:factor|amount) each (?:day|month|week|hour)\), how many .+ (?:day|month|week|hour) 3\?$/))) {
+      // The two readings, with "day 0" and "week 2" labels set aside.
+      const [y0, y2] = (m[1].replace(/(?:day|month|week|hour) \d/g, "").match(/\d+/g) ?? []).map(Number);
+      return expectAnswer(p, m[2] === "linearly" ? y0 + ((y2 - y0) / 2) * 3 : y0 * Math.sqrt(y2 / y0) ** 3);
     }
     if ((m = p.prompt.match(/^Two towns each have ([\d,]+) people\. Town A gains ([\d,]+) people a year\. Town B grows (\d+)% a year\. How many more people does Town B have after (\d+) years\? \(round to the nearest whole number\)$/))) {
       const [P, add, r, y] = [BigInt(n(m[1])), n(m[2]), BigInt(m[3]), Number(m[4])];

@@ -36,7 +36,7 @@ export const extras: CourseExtras = {
       {
         kind: "45-45-90: leg to hypotenuse",
         plan: "Two 45° angles mean an isosceles right triangle. We know a leg is 9 and want the hypotenuse, so we use the 1 : 1 : √2 pattern.",
-        card: { type: "multiple-choice", prompt: "A right triangle has two 45° angles, and each leg is 9 cm long. How long is the hypotenuse, in cm?", answer: "9√2", choices: ["9√2", "18", "9√3", "9"] },
+        card: { type: "multiple-choice", prompt: "A right triangle has two 45° angles, and each leg is 9 cm long. How long is the hypotenuse (the longest side), in cm?", answer: "9√2", choices: ["9√2", "18", "9√3", "9"] },
         steps: [
           { work: "legs: 9 cm and 9 cm", why: "Two equal angles sit across from two equal sides, so both legs are 9 cm." },
           { work: "hypotenuse = leg × √2", why: "Every 45-45-90 triangle is a half square, and its sides always come in the ratio 1 : 1 : √2." },
@@ -46,9 +46,21 @@ export const extras: CourseExtras = {
         check: "Pythagoras agrees: 9² + 9² = 162, and (9√2)² = 81 × 2 = 162. The hypotenuse is also longer than each leg, as it should be.",
       },
       {
+        kind: "A square's diagonal",
+        plan: "A square patio has sides of 6 m. Its diagonal cuts it into two 45-45-90 triangles, so the sides are the legs and the diagonal is the hypotenuse.",
+        card: { type: "multiple-choice", prompt: "A square patio has sides of 6 m. How long is its diagonal (corner to opposite corner), in m?", answer: "6√2", choices: ["6√2", "12", "6√3", "6"] },
+        steps: [
+          { work: "the diagonal splits the square into two 45-45-90 triangles with legs of 6 m", why: "A square has four right angles and equal sides, and a diagonal cuts one right angle into two 45° angles." },
+          { work: "hypotenuse = leg × √2", why: "Every 45-45-90 triangle has sides in the ratio 1 : 1 : √2." },
+          { work: "diagonal = 6 × √2 = 6√2 m", why: "Multiply the side by √2 and keep the root so the answer stays exact." },
+        ],
+        answer: "6√2",
+        check: "Pythagoras: 6² + 6² = 72, and (6√2)² = 36 × 2 = 72. The diagonal is longer than a side, as it should be.",
+      },
+      {
         kind: "45-45-90: hypotenuse to leg",
         plan: "We know the hypotenuse, 6√2, and want a leg. Going from the long side to a short side means dividing by √2.",
-        card: { type: "numeric", prompt: "In an isosceles right triangle, the hypotenuse is 6√2 ft long. How long is each leg, in ft?", answer: 6 },
+        card: { type: "numeric", prompt: "In an isosceles right triangle (two equal legs), the hypotenuse (the longest side) is 6√2 ft long. How long is each leg, in ft?", answer: 6 },
         steps: [
           { work: "hypotenuse = leg × √2", why: "An isosceles right triangle is a 45-45-90 triangle, with sides in the ratio 1 : 1 : √2." },
           { work: "leg = 6√2 ÷ √2", why: "Undo the multiplication by √2 to get back to the leg." },
@@ -70,8 +82,8 @@ export const extras: CourseExtras = {
       },
       {
         kind: "30-60-90: hypotenuse to shorter leg",
-        plan: "We know the hypotenuse, 26, and want the side across from 30°. In a 30-60-90 triangle that side is exactly half the hypotenuse.",
-        card: { type: "numeric", prompt: "In a 30-60-90 triangle, the hypotenuse is 26 ft long. How long is the shorter leg (across from the 30° angle), in ft?", answer: 13 },
+        plan: "The ladder is the hypotenuse, 26 ft, and the foot of the ladder is the side across from the 30° angle at the top. In a 30-60-90 triangle that side is exactly half the hypotenuse.",
+        card: { type: "numeric", prompt: "A ladder leans against a wall. Ladder, wall and ground make a 30-60-90 triangle, with the ladder meeting the ground at 60°. The ladder is 26 ft long. How far is its foot from the wall, in ft?", answer: 13 },
         steps: [
           { work: "hypotenuse = 2 × shorter leg", why: "The ratio 1 : √3 : 2 puts the hypotenuse at twice the shorter leg." },
           { work: "shorter leg = 26 ÷ 2 = 13 ft", why: "Undo the doubling by halving the hypotenuse." },
@@ -82,7 +94,7 @@ export const extras: CourseExtras = {
       {
         kind: "30-60-90: longer leg to hypotenuse",
         plan: "We know the longer leg, 5√3, and want the hypotenuse. First get the shorter leg, then double it.",
-        card: { type: "numeric", prompt: "In a 30-60-90 triangle, the longer leg (across from the 60° angle) is 5√3 m long. How long is the hypotenuse, in m?", answer: 10 },
+        card: { type: "numeric", prompt: "In a 30-60-90 triangle, the longer leg (across from the 60° angle) is 5√3 m long. How long is the hypotenuse (the longest side), in m?", answer: 10 },
         steps: [
           { work: "shorter leg = 5√3 ÷ √3 = 5", why: "The longer leg is the shorter leg times √3, so dividing by √3 gives the shorter leg." },
           { work: "hypotenuse = 2 × 5 = 10 m", why: "The hypotenuse is always twice the shorter leg in a 30-60-90 triangle." },
@@ -105,7 +117,7 @@ export const extras: CourseExtras = {
       {
         kind: "Height of an equilateral triangle",
         plan: "Dropping the height splits the equilateral triangle into two 30-60-90 triangles. The half side is the shorter leg and the height is the longer leg.",
-        card: { type: "multiple-choice", prompt: "An equilateral triangle has sides of 8 ft. How tall is it, measured from one corner straight down to the middle of the opposite side, in ft?", answer: "4√3", choices: ["4√3", "8√3", "4", "4√2"] },
+        card: { type: "multiple-choice", prompt: "A sign is an equilateral triangle (three equal sides), each 8 ft long. How tall is it, measured from one corner straight down to the middle of the opposite side, in ft?", answer: "4√3", choices: ["4√3", "8√3", "4", "4√2"] },
         steps: [
           { work: "each half: hypotenuse 8, shorter leg 8 ÷ 2 = 4", why: "The height meets the opposite side at its middle, so the bottom of each half is 4 ft." },
           { work: "height = 4 × √3 = 4√3 ft", why: "The height is across from the 60° angle, so it is the longer leg: shorter leg times √3." },
@@ -119,7 +131,7 @@ export const extras: CourseExtras = {
       {
         kind: "A ratio from three sides",
         plan: "We stand at angle D and want its cosine. First find the hypotenuse, then the side next to D, and put them in a fraction.",
-        card: { type: "multiple-choice", prompt: "In right triangle DEF with the right angle at F, DF = 12, EF = 5, DE = 13. What is cos D?", answer: "12/13", choices: ["12/13", "5/13", "5/12", "13/12"] },
+        card: { type: "multiple-choice", prompt: "Ladder DE leans on a wall, foot D, top E. F is the ground below E. DF = 12, EF = 5, DE = 13 (ft). What is cos D (side next to D ÷ hypotenuse, the longest side)?", answer: "12/13", choices: ["12/13", "5/13", "5/12", "13/12"] },
         steps: [
           { work: "hypotenuse: DE = 13", why: "The hypotenuse is the side across from the right angle F, and it is always the longest side." },
           { work: "from D: adjacent DF = 12, opposite EF = 5", why: "DF touches angle D and is a leg, so it is adjacent. EF is the side that does not touch D." },
@@ -131,7 +143,7 @@ export const extras: CourseExtras = {
       {
         kind: "A ratio typed as a fraction",
         plan: "We want tan Q, which uses the two legs and no hypotenuse. Name the legs from angle Q, then write opposite over adjacent.",
-        card: { type: "numeric", prompt: "In right triangle PQR with the right angle at R, PR = 15, QR = 8, PQ = 17. What is tan Q? Write it as a fraction in lowest terms.", answer: 1.875 },
+        card: { type: "numeric", prompt: "Ladder PQ leans on a wall, foot P, top Q. R is the ground below Q. PR = 15, QR = 8, PQ = 17 (ft). What is tan Q (side across from Q ÷ side next to Q)? Write it as a fraction in lowest terms.", answer: 1.875 },
         steps: [
           { work: "from Q: opposite PR = 15, adjacent QR = 8", why: "PR is the leg that does not touch Q, so it is opposite. QR touches Q, so it is adjacent." },
           { work: "tan Q = opposite / adjacent = 15/8", why: "Tangent is opposite over adjacent, the TOA in SOH CAH TOA. 15 and 8 share no factor, so this is lowest terms." },
@@ -142,7 +154,7 @@ export const extras: CourseExtras = {
       {
         kind: "Two sides given",
         plan: "Only two sides are given, and sin X needs the side opposite X. Find the missing side with the Pythagorean theorem first.",
-        card: { type: "multiple-choice", prompt: "In right triangle XYZ with the right angle at Z, XZ = 9 and XY = 15. What is sin X?", answer: "4/5", choices: ["4/5", "3/5", "4/3", "5/4"] },
+        card: { type: "multiple-choice", prompt: "Ladder XY leans on a wall, foot X, top Y. Z is the ground below Y. XZ = 9 and XY = 15 (ft). What is sin X (side across from X ÷ hypotenuse, the longest side)?", answer: "4/5", choices: ["4/5", "3/5", "4/3", "5/4"] },
         steps: [
           { work: "YZ² = 15² − 9² = 225 − 81 = 144, so YZ = 12", why: "XY is across from the right angle, so it is the hypotenuse. A leg squared is the hypotenuse squared minus the other leg squared." },
           { work: "from X: opposite YZ = 12, hypotenuse XY = 15", why: "YZ is the side that does not touch X." },
@@ -154,7 +166,7 @@ export const extras: CourseExtras = {
       {
         kind: "Sine and cosine of the two acute angles",
         plan: "We know sin A and want cos B. The side opposite A is the side adjacent to B, and both use the same hypotenuse.",
-        card: { type: "multiple-choice", prompt: "In right triangle ABC with the right angle at C, sin A = 7/25. What is cos B?", answer: "7/25", choices: ["7/25", "24/25", "7/24", "25/7"] },
+        card: { type: "multiple-choice", prompt: "In right triangle ABC with the right angle at C, sin A = 7/25. What is cos B? (Sine is the side across from the angle divided by the hypotenuse; cosine uses the side next to the angle.)", answer: "7/25", choices: ["7/25", "24/25", "7/24", "25/7"] },
         steps: [
           { work: "sin A = BC / AB = 7/25", why: "BC is opposite A and AB is the hypotenuse, so sin A is BC over AB." },
           { work: "cos B = BC / AB", why: "From B, the side BC touches B, so it is adjacent. The hypotenuse is still AB." },
@@ -166,7 +178,7 @@ export const extras: CourseExtras = {
       {
         kind: "Complementary angles",
         plan: "cos 38° equals sin of some angle. Cosine of an angle is sine of its complement, so x is what 38 needs to reach 90.",
-        card: { type: "numeric", prompt: "cos 38° = sin x°, where x is between 0 and 90. What is x?", answer: 52 },
+        card: { type: "numeric", prompt: "cos 38° = sin x°, where x is between 0 and 90 (sine and cosine are side ratios in a right triangle). What is x?", answer: 52 },
         steps: [
           { work: "the two acute angles of a right triangle add to 90°", why: "The three angles add to 180°, and the right angle uses 90° of that." },
           { work: "cos 38° = sin (90° − 38°)", why: "The side next to the 38° angle is across from the other acute angle, so the two ratios match." },
@@ -178,7 +190,7 @@ export const extras: CourseExtras = {
       {
         kind: "Which ratio is it?",
         plan: "KL/JK has the hypotenuse JK on the bottom, so it is a sine or a cosine. Check from each acute angle whether KL is opposite or adjacent.",
-        card: { type: "multiple-choice", prompt: "In right triangle JKL with the right angle at L, which ratio equals KL/JK?", answer: "cos K", choices: ["cos K", "sin K", "cos J", "tan J"] },
+        card: { type: "multiple-choice", prompt: "Ladder JK leans on a wall, foot J, top K. L is the ground below K. Which ratio equals KL/JK? (sin is across ÷ hypotenuse, cos is next to ÷ hypotenuse, tan is across ÷ next to.)", answer: "cos K", choices: ["cos K", "sin K", "cos J", "tan J"] },
         steps: [
           { work: "JK is the hypotenuse", why: "JK is across from the right angle at L." },
           { work: "from J, KL is opposite; from K, KL is adjacent", why: "KL does not touch J, and it does touch K." },
@@ -258,7 +270,7 @@ export const extras: CourseExtras = {
       {
         kind: "Angle of depression",
         plan: "From the cliff top we look down 20° to the boat. The angle of elevation from the boat up to the cliff top is also 20°, and that is the triangle's corner we use.",
-        card: { type: "numeric", prompt: "From the top of a cliff 50 meters above the water, the angle of depression to a boat is 20°. How far is the boat from the base of the cliff? Round to the nearest tenth of a meter.", answer: 137.4, decimalPlaces: 1 },
+        card: { type: "numeric", prompt: "From the top of a cliff 50 meters above the water, the angle of depression (looking down from level) to a boat is 20°. How far is the boat from the base of the cliff? Round to the nearest tenth of a meter.", answer: 137.4, decimalPlaces: 1 },
         steps: [
           { work: "angle at the boat = 20°", why: "The level line at the top and the water are parallel, so the angle down from the top equals the angle up from the boat." },
           { work: "tan 20° = 50 / d", why: "From the boat, the cliff height is opposite and the distance d along the water is adjacent." },
@@ -267,6 +279,32 @@ export const extras: CourseExtras = {
         ],
         answer: "137.4",
         check: "A shallow 20° angle means the boat is far out compared with the height. 137.4 m is almost 3 times 50 m, which fits.",
+      },
+      {
+        kind: "A distance from a wall (cosine)",
+        plan: "A ladder is a hypotenuse, and we want the distance from the wall to its foot. That side is next to the angle at the ground, so we use cosine.",
+        card: { type: "numeric", prompt: "An 18-foot ladder leans against a wall and makes a 72° angle with the level ground. How far is the foot of the ladder from the wall? Round to the nearest tenth of a foot.", answer: 5.6, decimalPlaces: 1 },
+        steps: [
+          { work: "the ladder (18 ft) is the hypotenuse; the distance from the wall is next to the 72° angle", why: "The ladder is across from the right angle where the wall meets the ground, and the foot-to-wall distance touches the 72° corner." },
+          { work: "cos 72° = distance / 18", why: "Adjacent over hypotenuse is cosine." },
+          { work: "distance = 18 × cos 72° = 18 × 0.3090 ≈ 5.562", why: "Multiply both sides by 18 to get the distance alone." },
+          { work: "distance ≈ 5.6 ft", why: "The digit after the tenths place is 6, so round the tenths up." },
+        ],
+        answer: "5.6",
+        check: "A ladder this steep stands close to the wall, and 5.6 ft is much shorter than the 18 ft ladder. Pythagoras: 5.6² + height² = 18² gives a height near 17.1 ft, which fits a steep ladder.",
+      },
+      {
+        kind: "A length on the bottom (ramp)",
+        plan: "A ramp is the hypotenuse, and its rise is the side across from the angle at the ground. That is sine, with the ramp length on the bottom, so we divide.",
+        card: { type: "numeric", prompt: "A wheelchair ramp rises 2 feet and makes a 8° angle with the ground. How long is the ramp? Round to the nearest tenth of a foot.", answer: 14.4, decimalPlaces: 1 },
+        steps: [
+          { work: "the ramp is the hypotenuse; the rise (2 ft) is opposite the 8° angle", why: "The rise does not touch the 8° corner, and the ramp is across from the right angle." },
+          { work: "sin 8° = 2 / ramp", why: "Opposite over hypotenuse is sine." },
+          { work: "ramp = 2 ÷ sin 8° = 2 ÷ 0.1392 ≈ 14.371", why: "The ramp is on the bottom, so swap it with sin 8° and divide." },
+          { work: "ramp ≈ 14.4 ft", why: "The digit after the tenths place is 7, so round the tenths up." },
+        ],
+        answer: "14.4",
+        check: "The ramp must be longer than the 2 ft rise, and a gentle 8° slope needs a long ramp, so 14.4 ft is sensible.",
       },
       {
         kind: "Choosing the equation",

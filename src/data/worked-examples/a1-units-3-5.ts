@@ -8,6 +8,18 @@ import type { WorkedExamples } from "./types";
 export const EXAMPLES: WorkedExamples = {
   "coordinate-plane": [
     {
+      kind: "A drone on a map grid",
+      plan: "Each move changes one coordinate: right or left changes x, up or down changes y. We apply the two moves to the starting point one at a time.",
+      card: { type: "multiple-choice", prompt: "Start at (-2, 3) on a map grid. A drone flies 4 units right and 5 units down. Where does it land?", answer: "(2, -2)", choices: ["(2, -2)", "(-6, 8)", "(2, 8)", "(-6, -2)"] },
+      steps: [
+        { work: "flying right changes x: -2 + 4 = 2", why: "Right means x gets bigger, so the 4 units are added to the x-value." },
+        { work: "flying down changes y: 3 − 5 = -2", why: "Down means y gets smaller, so the 5 units are taken from the y-value." },
+        { work: "the drone lands at (2, -2)", why: "Write the new x first, then the new y." },
+      ],
+      answer: "(2, -2)",
+      check: "Go back: from (2, -2) move 4 left and 5 up. x: 2 − 4 = -2 and y: -2 + 5 = 3, which is the start.",
+    },
+    {
       kind: "Distance along a horizontal line",
       plan: "Both points sit at the same height, y = 4, so the distance between them is how far apart their x-values are. We count from x = -3 to x = 5 along that flat line.",
       card: { type: "numeric", prompt: "How far apart are the points (-3, 4) and (5, 4)?", answer: 8 },
@@ -263,6 +275,30 @@ export const EXAMPLES: WorkedExamples = {
 
   "graphing-lines": [
     {
+      kind: "A bill from a fee plus a rate",
+      plan: "The equation says how the bill grows with the hours. To find the bill for 3 hours, put x = 3 into it: multiply first, then add the call-out fee.",
+      card: { type: "numeric", prompt: "A plumber charges a call-out fee plus an hourly rate. The bill in dollars is y = 40x + 25, where x is the hours worked. What is the bill for 3 hours?", answer: 145 },
+      steps: [
+        { work: "put x = 3 into y = 40x + 25", why: "x is the hours worked, and the question gives 3 hours." },
+        { work: "multiply first: 40 × 3 = 120", why: "The 40 is the price for each hour, so 3 hours cost 120 dollars before the fee." },
+        { work: "add the fee: 120 + 25 = 145", why: "The 25 is the call-out fee, charged once, so it is added after the hours." },
+      ],
+      answer: "145",
+      check: "Work backwards: 145 − 25 = 120 dollars for hours, and 120 ÷ 40 = 3 hours. That matches.",
+    },
+    {
+      kind: "When a draining line reaches zero",
+      plan: "The pool is empty when y = 0. We set y to 0 in the equation and solve for x: that number is the x-intercept.",
+      card: { type: "numeric", prompt: "A pool is draining at a steady rate. The water left in gallons is y = -25x + 300, where x is the minutes since draining began. After how many minutes is the water left 0? (That number is the x-intercept.)", answer: 12 },
+      steps: [
+        { work: "set y = 0: 0 = -25x + 300", why: "Empty means 0 gallons left, so y is 0." },
+        { work: "take away the start: -300 = -25x", why: "Subtract 300 from both sides to get the x term alone." },
+        { work: "divide by -25: x = -300 ÷ (-25) = 12", why: "A negative divided by a negative is positive: the pool is empty after 12 minutes." },
+      ],
+      answer: "12",
+      check: "Drain 25 gallons a minute for 12 minutes: 25 × 12 = 300, the whole starting amount.",
+    },
+    {
       kind: "Reading the y-intercept",
       plan: "The y-intercept is where the line crosses the y-axis. In y = mx + b form it is the number b standing alone, and we confirm it by putting x = 0 in.",
       card: {
@@ -356,6 +392,31 @@ export const EXAMPLES: WorkedExamples = {
 
   intercepts: [
     {
+      kind: "All of one item in a budget",
+      plan: "An intercept is where one of the two amounts is 0. With no caps, y = 0, so only the T-shirts cost money.",
+      card: { type: "numeric", prompt: "A club spends exactly $120 on T-shirts (x, $10 each) and caps (y, $6 each), so 10x + 6y = 120. With no caps, how many T-shirts? (That is the x-intercept.)", answer: 12 },
+      steps: [
+        { work: "no caps means y = 0", why: "y is the number of caps, and the club buys none." },
+        { work: "10x = 120", why: "With y = 0 the cap term disappears, so only 10x is left." },
+        { work: "x = 120 ÷ 10 = 12", why: "Each shirt costs 10 dollars, so 120 dollars buys 12 shirts." },
+      ],
+      answer: "12",
+      check: "12 shirts at $10 each cost 12 × 10 = 120 dollars, the whole budget.",
+    },
+    {
+      kind: "Slope from the two intercepts",
+      plan: "The two crossing points are two points on the line. The slope is the change in y over the change in x between them.",
+      card: { type: "numeric", prompt: "A candle starts at 36 cm and is down to 0 after 6 hours. Its graph crosses the y-axis at (0, 36) and the x-axis at (6, 0). What is its slope, in cm per hour? (It drops, so it is negative.)", answer: -6 },
+      steps: [
+        { work: "the points are (0, 36) and (6, 0)", why: "The candle's height is 36 at hour 0 and 0 at hour 6." },
+        { work: "change in cm: from 36 down to 0 is -36", why: "The height goes down, so the change is negative." },
+        { work: "change in hours: from 0 to 6 is 6", why: "Six hours pass between the two readings." },
+        { work: "slope = -36 ÷ 6 = -6 cm per hour", why: "The candle loses 6 cm every hour." },
+      ],
+      answer: "-6",
+      check: "Burn 6 cm an hour for 6 hours: 6 × 6 = 36 cm, the whole candle.",
+    },
+    {
       kind: "The x-intercept from standard form",
       plan: "The x-intercept is where the line crosses the x-axis, and there the height y is 0. We put 0 in for y and solve for x.",
       card: { type: "numeric", prompt: "Find the x-intercept of 3x + 2y = 12. Type its x-value.", answer: 4 },
@@ -419,6 +480,30 @@ export const EXAMPLES: WorkedExamples = {
   ],
 
   "slope-intercept": [
+    {
+      kind: "Find the starting amount from a rate and a point",
+      plan: "The y-intercept is the joining fee, the amount when x = 0. We put the point and the slope into y = mx + b and solve for b.",
+      card: { type: "numeric", prompt: "A gym charges a joining fee plus a monthly price. Its graph (x = months, y = total paid in dollars) has slope 20 (the price per month) and passes through (3, 90). What is the y-intercept (the joining fee)?", answer: 30 },
+      steps: [
+        { work: "put in the point and slope: 90 = 20(3) + b", why: "In y = mx + b, m is 20 and the point gives x = 3 and y = 90." },
+        { work: "20 × 3 = 60, so 90 = 60 + b", why: "Three months at 20 dollars each is 60 dollars." },
+        { work: "b = 90 − 60 = 30", why: "What is left of the 90 after the months is the joining fee." },
+      ],
+      answer: "30",
+      check: "Joining fee 30 plus 3 months at 20 is 30 + 60 = 90 dollars, the total given.",
+    },
+    {
+      kind: "Write the equation from a slope and a y-intercept in a story",
+      plan: "The price per hour is the slope m and the call-out fee is the y-intercept b. We put both into y = mx + b.",
+      card: { type: "multiple-choice", prompt: "A plumber charges a call-out fee plus an hourly rate. Its graph (x = hours, y = bill in dollars) has slope 40 (the price per hour) and y-intercept 25 (the call-out fee). Which equation is it?", answer: "y = 40x + 25", choices: ["y = 40x + 25", "y = 25x + 40", "y = -40x + 25", "y = 40x − 25"] },
+      steps: [
+        { work: "slope-intercept form is y = mx + b", why: "m multiplies x and b stands on its own." },
+        { work: "m = 40, the price for each hour", why: "The slope is how much the bill grows for one more hour." },
+        { work: "b = 25, the fee at 0 hours: y = 40x + 25", why: "The y-intercept is the bill when x = 0, the call-out fee." },
+      ],
+      answer: "y = 40x + 25",
+      check: "At 0 hours the equation gives 25, the fee, and each extra hour adds 40.",
+    },
     {
       kind: "Writing y = mx + b from m and b",
       plan: "Slope-intercept form, y = mx + b, has a slot for the slope (m, in front of x) and a slot for the y-intercept (b, on its own). We fill in m = -2 and b = 5.",
@@ -544,6 +629,29 @@ export const EXAMPLES: WorkedExamples = {
 
   "point-slope": [
     {
+      kind: "Point-slope form from one reading and a rate",
+      plan: "One reading gives the point (3, 90) and the price per month is the slope 20. Point-slope form is y − y₁ = m(x − x₁).",
+      card: { type: "multiple-choice", prompt: "A gym charges a joining fee plus a monthly price. Its graph (x = months, y = total paid in dollars) has slope 20 (the price per month) and passes through (3, 90). Which equation is it, in point-slope form?", answer: "y − 90 = 20(x − 3)", choices: ["y − 90 = 20(x − 3)", "y + 90 = 20(x + 3)", "y − 3 = 20(x − 90)", "y − 90 = -20(x − 3)"] },
+      steps: [
+        { work: "point-slope form is y − y₁ = m(x − x₁)", why: "The point's y goes with y and the point's x goes with x." },
+        { work: "the point is (3, 90) and m = 20", why: "The reading is 90 dollars after 3 months, and each month adds 20." },
+        { work: "y − 90 = 20(x − 3)", why: "Write the numbers in with minus signs, as the form shows." },
+      ],
+      answer: "y − 90 = 20(x − 3)",
+      check: "Put x = 3 into the equation: y − 90 = 20(0) = 0, so y = 90, the reading given.",
+    },
+    {
+      kind: "When a draining line reaches zero",
+      plan: "From the point (3, 240) the slope -20 takes away 20 gallons every minute. We find how many more minutes use up the 240 gallons, then add the 3 already gone.",
+      card: { type: "numeric", prompt: "A pool is draining at a steady rate. Its graph (x = minutes, y = gallons left) has slope -20 (change in gallons per minute) and passes through (3, 240). After how many minutes does it reach 0? (That is the x-intercept.)", answer: 15 },
+      steps: [
+        { work: "240 gallons ÷ 20 per minute = 12 more minutes", why: "The pool loses 20 gallons each minute, so it takes 12 minutes to lose the 240 left." },
+        { work: "add the 3 minutes already gone: 3 + 12 = 15", why: "The point was at minute 3, so the pool is empty at minute 15." },
+      ],
+      answer: "15",
+      check: "At minute 0 the pool held 240 + 3 × 20 = 300 gallons, and 300 ÷ 20 = 15 minutes to empty.",
+    },
+    {
       kind: "Point-slope form from a point and a slope",
       plan: "Point-slope form, y − y₁ = m(x − x₁), is built from one point and the slope. We put x₁ = 2, y₁ = -3 and m = 4 into their places.",
       card: {
@@ -625,6 +733,18 @@ export const EXAMPLES: WorkedExamples = {
   ],
 
   "standard-form": [
+    {
+      kind: "The slope of a budget line",
+      plan: "The equation 3x + 2y = 30 is a budget. To read its slope we solve for y: the number multiplying x is the slope, and it says how many cookies you give up for each extra muffin.",
+      card: { type: "numeric", prompt: "Muffins (x) cost $3 each and cookies (y) cost $2 each. Spending exactly $30 gives 3x + 2y = 30. What is this line's slope (the change in cookies for each extra muffin)? Give it as a whole number or a fraction.", answer: -1.5 },
+      steps: [
+        { work: "2y = -3x + 30", why: "Take the 3x term from both sides, which changes its sign." },
+        { work: "divide every term by 2: y = -(3/2)x + 15", why: "y needs to be alone, so everything is divided by its coefficient, 2." },
+        { work: "the slope is -3/2", why: "The number multiplying x is the slope: each extra muffin means 1.5 fewer cookies." },
+      ],
+      answer: "-3/2",
+      check: "Try 2 more muffins: that costs 6 dollars, which is 3 cookies. 2 muffins × (-3/2) = -3 cookies, the same.",
+    },
     {
       kind: "Standard form to slope-intercept form",
       plan: "Slope-intercept form has y alone on one side. We undo what is done to y: subtract 6x from both sides, then divide every term by 3.",
@@ -715,6 +835,19 @@ export const EXAMPLES: WorkedExamples = {
 
   "parallel-perpendicular": [
     {
+      kind: "A parallel street on a map",
+      plan: "A parallel street has the same slope as the road. We find the road's slope, then use the fire station's point to find the new street's y-intercept.",
+      card: { type: "multiple-choice", prompt: "On a city map, Pine Road is the line 2x + y = 7. A new street runs parallel to it through the fire station at (1, 3). Which equation is the new street?", answer: "y = -2x + 5", choices: ["y = -2x + 5", "y = 2x + 1", "y = -2x + 3", "y = -2x + 7"] },
+      steps: [
+        { work: "get y alone: y = -2x + 7", why: "Take 2x from both sides to read the slope: it is -2." },
+        { work: "a parallel street has the same slope, -2", why: "Parallel lines never meet because they go up or down at the same rate." },
+        { work: "put (1, 3) in: 3 = -2(1) + b, so b = 5", why: "-2 × 1 is -2, and 3 + 2 = 5." },
+        { work: "y = -2x + 5", why: "Slope -2 and y-intercept 5 make the new street." },
+      ],
+      answer: "y = -2x + 5",
+      check: "At x = 1 the new street gives -2 + 5 = 3, so it passes through the fire station (1, 3).",
+    },
+    {
       kind: "A perpendicular slope",
       plan: "Perpendicular lines meet at a square corner, and their slopes are negative reciprocals: flip the fraction and change its sign. We do that to 2/3.",
       card: {
@@ -804,6 +937,31 @@ export const EXAMPLES: WorkedExamples = {
 
   "graphing-systems": [
     {
+      kind: "When two plans cost the same",
+      plan: "The two prices are equal where the lines cross. We set the two right sides equal and solve for x.",
+      card: { type: "numeric", prompt: "Gym A charges y = 5x + 40 dollars for x months. Gym B charges y = 10x + 10 dollars for x months. After how many months do they cost the same?", answer: 6 },
+      steps: [
+        { work: "set them equal: 5x + 40 = 10x + 10", why: "They cost the same when the two totals match." },
+        { work: "take 5x and 10 from both sides: 30 = 5x", why: "Gather the x terms on one side and the numbers on the other." },
+        { work: "x = 30 ÷ 5 = 6", why: "Gym B costs 5 more each month and starts 30 lower, so they meet after 6 months." },
+      ],
+      answer: "6",
+      check: "After 6 months, Gym A is 5(6) + 40 = 70 and Gym B is 10(6) + 10 = 70.",
+    },
+    {
+      kind: "The crossing point of two plans",
+      plan: "The crossing point is the (months, dollars) where both plans cost the same. We find the months first, then the cost.",
+      card: { type: "multiple-choice", prompt: "Phone plan A charges y = 2x + 26 dollars for x months. Phone plan B charges y = 4x + 10 dollars for x months. Where do the two lines cross? Give the point (months, dollars).", answer: "(8, 42)", choices: ["(8, 42)", "(42, 8)", "(9, 44)", "(0, 26)"] },
+      steps: [
+        { work: "set them equal: 2x + 26 = 4x + 10", why: "On the crossing point both plans cost the same." },
+        { work: "16 = 2x, so x = 8", why: "Take 2x and 10 from both sides, then divide by 2." },
+        { work: "y = 2(8) + 26 = 42", why: "Put x = 8 into either line to find the cost." },
+        { work: "the lines cross at (8, 42)", why: "Months first, then dollars." },
+      ],
+      answer: "(8, 42)",
+      check: "Plan B at 8 months: 4(8) + 10 = 42. Both plans give 42.",
+    },
+    {
       kind: "Where two lines intersect",
       plan: "Each equation draws a line, and the solution is the point on both lines, where they cross. There both lines have the same y, so we set 2x + 1 equal to -x + 7.",
       card: {
@@ -862,6 +1020,18 @@ export const EXAMPLES: WorkedExamples = {
   ],
 
   substitution: [
+    {
+      kind: "A ratio in a ticket story",
+      plan: "The ratio gives y = 3x, so we put 3x in for y in the sales equation and solve for x.",
+      card: { type: "numeric", prompt: "Adult tickets (x) cost $10 each and student tickets (y) cost $5 each. There were 3 times as many student tickets as adult tickets, so y = 3x. Sales were $250: 10x + 5y = 250. How many adult tickets were sold?", answer: 10 },
+      steps: [
+        { work: "put 3x in for y: 10x + 5(3x) = 250", why: "y is 3x, so every y in the sales equation can be swapped for 3x, in brackets." },
+        { work: "10x + 15x = 250, so 25x = 250", why: "5 times 3x is 15x, and 10x + 15x is 25x." },
+        { work: "x = 250 ÷ 25 = 10", why: "Ten adult tickets were sold." },
+      ],
+      answer: "10",
+      check: "10 adult tickets and 30 student tickets: 10(10) + 5(30) = 100 + 150 = 250 dollars.",
+    },
     {
       kind: "Swapping in an expression for y",
       plan: "The first equation says y is the same as 2x + 1. So in the second equation we can swap y out for 2x + 1, leaving one equation with only x in it.",
@@ -925,6 +1095,18 @@ export const EXAMPLES: WorkedExamples = {
   ],
 
   elimination: [
+    {
+      kind: "Two receipts",
+      plan: "Two orders give two equations. We multiply them so the x terms match, subtract to cancel x, and find the price of one juice.",
+      card: { type: "numeric", prompt: "3 sandwiches (x) and 2 juices (y) cost $19, so 3x + 2y = 19. 2 sandwiches and 4 juices cost $18, so 2x + 4y = 18. How many dollars does one juice cost?", answer: 2 },
+      steps: [
+        { work: "multiply the first equation by 2 and the second by 3: 6x + 4y = 38 and 6x + 12y = 54", why: "Now both equations have 6x, so subtracting will cancel x." },
+        { work: "subtract the first from the second: 8y = 16", why: "6x − 6x is 0, 12y − 4y is 8y, and 54 − 38 is 16." },
+        { work: "y = 16 ÷ 8 = 2", why: "One juice costs 2 dollars." },
+      ],
+      answer: "2",
+      check: "Put y = 2 into the first equation: 3x + 4 = 19 gives x = 5. Check the second: 2(5) + 4(2) = 18.",
+    },
     {
       kind: "Adding to cancel y",
       plan: "The first equation has +y and the second has −y. Adding the two equations makes the y's cancel, which leaves one equation with only x.",

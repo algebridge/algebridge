@@ -44,7 +44,7 @@ function solidIn(text: string): string | null {
 
 /** The shape a described cut leaves, worked out from the solid and the kind of cut. */
 function sliceShape(prompt: string): string | null | "bad" {
-  const m = prompt.match(/^(.*?),? (is sliced|is cut|has one corner)(.*)\. What shape is the cross section\?$/);
+  const m = prompt.match(/^(.*?),? (is sliced|is cut|has one corner)(.*)\. What shape is the cross section \(the flat face of the cut\)\?$/);
   if (!m) return null;
   const desc = m[1];
   const cut = m[2] + m[3];
@@ -98,14 +98,14 @@ export default function checks(h: CheckHelpers): Checks {
         return onlyRight(p, (c) => c === "cone");
       }
       if (/^A (semicircle|circle) with a (diameter|radius) of \d+ \w+ is spun all the way around (its|one of its) diameters?\./.test(p.prompt)) return onlyRight(p, (c) => c === "sphere");
-      if ((m = p.prompt.match(/^Which flat shape traces out a (cone|cylinder) when it is spun all the way around one of its sides\?$/))) {
+      if ((m = p.prompt.match(/^Which flat shape makes a (cone|cylinder) when it is spun all the way around one of its sides\?$/))) {
         const want = m[1];
         return onlyRight(p, (c) => SPUN[c] === want);
       }
-      if (p.prompt === "Which flat shape traces out a sphere when it is spun all the way around its straight edge?") return onlyRight(p, (c) => SPUN[c] === "sphere");
-      if (p.prompt === "Which solid has a circle as every one of its cross sections, however it is sliced?")
+      if (p.prompt === "Which flat shape makes a sphere when it is spun all the way around its straight edge?") return onlyRight(p, (c) => SPUN[c] === "sphere");
+      if (p.prompt === "Which solid leaves a circle as the cross section (the flat face of a cut) with every cut, however it is sliced?")
         return onlyRight(p, (c) => !!SECTIONS[c] && SECTIONS[c].every((s) => s === "circle"));
-      if ((m = p.prompt.match(/^Which solid can have both a (\w+) and a (\w+) as cross sections\?$/))) {
+      if ((m = p.prompt.match(/^Which solid can show both a (\w+) and a (\w+) as cross sections \(flat faces of a cut\) when you cut it different ways\?$/))) {
         const [x, y] = [m[1], m[2]];
         return onlyRight(p, (c) => !!SECTIONS[c] && SECTIONS[c].includes(x) && SECTIONS[c].includes(y));
       }
@@ -114,60 +114,59 @@ export default function checks(h: CheckHelpers): Checks {
 
     "geo-volume": (p) => {
       let m;
-      if ((m = p.prompt.match(re("^A .+ is a rectangular prism (\\d+) ~ long, (\\d+) ~ wide and (\\d+) ~ (?:tall|deep)\\. What is its volume in cubic ~\\?$"))))
+      if ((m = p.prompt.match(re("^A .+ is a rectangular prism (\\d+) ~ long, (\\d+) ~ wide and (\\d+) ~ (?:tall|deep)\\. What is its volume \\(the space it takes up\\) in cubic ~\\?$"))))
         return expectAnswer(p, +m[1] * +m[2] * +m[3]);
-      if ((m = p.prompt.match(re("^A .+ is a triangular prism\\. Each triangle end has a base of (\\d+) ~ and a height of (\\d+) ~, and the prism is (\\d+) ~ long\\. What is its volume in cubic ~\\?$"))))
-        return expectAnswer(p, ((+m[1] * +m[2]) / 2) * +m[3]);
-      if ((m = p.prompt.match(re("^A pyramid has a (?:square base (\\d+) ~ on each side|rectangular base (\\d+) ~ by (\\d+) ~) and a height of (\\d+) ~\\. What is its volume in cubic ~\\?$")))) {
+      if ((m = p.prompt.match(re("^A .+ is a triangular prism (\\d+) ~ long\\. Each triangle end has a base of (\\d+) ~ and a height of (\\d+) ~\\. What is its volume \\(the space it takes up\\) in cubic ~\\?$"))))
+        return expectAnswer(p, ((+m[2] * +m[3]) / 2) * +m[1]);
+      if ((m = p.prompt.match(re("^An? .+ is a pyramid with a (?:square base (\\d+) ~ on each side|rectangular base (\\d+) ~ by (\\d+) ~) and a height of (\\d+) ~\\. What is its volume \\(the space it takes up\\) in cubic ~\\?$")))) {
         const B = m[1] ? +m[1] * +m[1] : +m[2] * +m[3];
         return expectAnswer(p, (B * +m[4]) / 3);
       }
-      if ((m = p.prompt.match(re("^A .+ is a cylinder with a (radius|diameter) of (\\d+) ~ and a height of (\\d+) ~\\. What is its volume in cubic ~\\? Use 3\\.14 for π and round to the nearest tenth\\.$")))) {
+      if ((m = p.prompt.match(re("^An? .+ is a cylinder with a (radius|diameter) of (\\d+) ~ and a height of (\\d+) ~\\. What is its volume \\(the space it takes up\\) in cubic ~\\? Use 3\\.14 for π and round to the nearest tenth\\.$")))) {
         const r = m[1] === "radius" ? +m[2] : +m[2] / 2;
         return tenth(p, 3.14 * r * r * +m[3]);
       }
-      if ((m = p.prompt.match(re("^A cone has a radius of (\\d+) ~ and a height of (\\d+) ~(?:, and its slant height is (\\d+) ~)?\\. What is its volume in cubic ~\\? Leave your answer in terms of π\\.$")))) {
+      if ((m = p.prompt.match(re("^An? .+ is a cone with radius (\\d+) ~ and height (\\d+) ~\\.(?: Its slanted side is (\\d+) ~ long\\.)? What is its volume \\(the space it takes up\\) in cubic ~\\? Leave your answer in terms of π\\.$")))) {
         const [r, ht] = [+m[1], +m[2]];
         if (m[3] && r * r + ht * ht !== +m[3] * +m[3]) return "the slant height does not fit the radius and height";
         return piKey(p, (r * r * ht) / 3);
       }
-      if ((m = p.prompt.match(re("^A rectangular prism has a volume of (\\d+) cubic ~\\. Its base is (\\d+) ~ by (\\d+) ~\\. What is its height in ~\\?$"))))
+      if ((m = p.prompt.match(re("^An? .+ holds (\\d+) cubic ~ when full\\. Its floor is (\\d+) ~ by (\\d+) ~\\. How tall is it, in ~\\?$"))))
         return expectAnswer(p, +m[1] / (+m[2] * +m[3]));
-      if ((m = p.prompt.match(re("^A (cylinder|cone) has a volume of (\\d+)π cubic ~ and a radius of (\\d+) ~\\. What is its height in ~\\?$")))) {
-        const k = m[1] === "cone" ? 3 : 1;
+      if ((m = p.prompt.match(re("^An? (soup can|oil drum|water tank|paper cup|funnel|grain hopper) holds (\\d+)π cubic ~ and has a radius of (\\d+) ~\\. How tall is it, in ~\\?$")))) {
+        const k = /paper cup|funnel|grain hopper/.test(m[1]) ? 3 : 1;
         return expectAnswer(p, (k * +m[2]) / (+m[3] * +m[3]));
       }
-      if ((m = p.prompt.match(re("^A pyramid has a volume of (\\d+) cubic ~ and a base area of (\\d+) square ~\\. What is its height in ~\\?$"))))
+      if ((m = p.prompt.match(re("^An? .+ is a pyramid with a volume of (\\d+) cubic ~ and a base area of (\\d+) square ~\\. How tall is it, in ~\\?$"))))
         return expectAnswer(p, (3 * +m[1]) / +m[2]);
-      if ((m = p.prompt.match(re("^Solid A is a straight (prism|cylinder|pyramid|cone) and solid B is a slanted \\(oblique\\) (\\w+)\\. Each has a base area of (\\d+) square ~ and a height of (\\d+) ~, and the slanted side of B is (\\d+) ~ long\\. What is the volume of solid B in cubic ~\\?$")))) {
-        if (m[1] !== m[2]) return "the two solids are different kinds";
-        if (+m[5] <= +m[4]) return "a slanted side must be longer than the height";
-        const pointed = m[1] === "pyramid" || m[1] === "cone";
-        return expectAnswer(p, (+m[3] * +m[4]) / (pointed ? 3 : 1));
+      if ((m = p.prompt.match(re("^Two (stacks of sticky notes|stacks of coins|glass pyramids|glass cones), one straight and one leaning, each have a base area of (\\d+) square ~ and a height of (\\d+) ~\\. The leaning one's slanted side is (\\d+) ~\\. What is its volume in cubic ~\\?$")))) {
+        if (+m[4] <= +m[3]) return "a slanted side must be longer than the height";
+        const pointed = /pyramids|cones/.test(m[1]);
+        return expectAnswer(p, (+m[2] * +m[3]) / (pointed ? 3 : 1));
       }
-      if ((m = p.prompt.match(re("^Every length of a (.+) is multiplied by (\\d+)\\. Its volume was (\\d+) cubic ~\\. What is its new volume in cubic ~\\?$"))))
-        return expectAnswer(p, +m[3] * Number(m[2]) ** 3);
-      if ((m = p.prompt.match(re("^Only the height of a (.+) is multiplied by (\\d+), and its base stays the same\\. Its volume was (\\d+) cubic ~\\. What is its new volume in cubic ~\\?$"))))
-        return expectAnswer(p, +m[3] * +m[2]);
-      if ((m = p.prompt.match(re("^Only the radius of a (cylinder|cone) is multiplied by (\\d+), and its height stays the same\\. Its volume was (\\d+) cubic ~\\. What is its new volume in cubic ~\\?$"))))
-        return expectAnswer(p, +m[3] * Number(m[2]) ** 2);
-      if ((m = p.prompt.match(re("^A (cylinder|rectangular prism) and a (cone|pyramid) have the same base and the same height\\. The (.+) has a volume of (\\d+) cubic ~\\. What is the volume of the (.+) in cubic ~\\?$")))) {
-        const pointed = (s: string) => s === "cone" || s === "pyramid";
-        if (pointed(m[3]) === pointed(m[5])) return "the question names the same kind of solid twice";
-        return expectAnswer(p, pointed(m[3]) ? 3 * +m[4] : +m[4] / 3);
+      if ((m = p.prompt.match(re("^An? (.+) has a volume of (\\d+) cubic ~\\. A bigger one is made with every length (\\d+) times as long\\. What is the volume of the bigger one in cubic ~\\?$"))))
+        return expectAnswer(p, +m[2] * Number(m[3]) ** 3);
+      if ((m = p.prompt.match(re("^An? (.+) has a volume of (\\d+) cubic ~\\. A taller one is made with the same base and (\\d+) times the height\\. What is the volume of the taller one in cubic ~\\?$"))))
+        return expectAnswer(p, +m[2] * +m[3]);
+      if ((m = p.prompt.match(re("^An? (soup can|water tank|paper cup|funnel) has a volume of (\\d+) cubic ~\\. A wider one is made with (\\d+) times the radius and the same height\\. What is the volume of the wider one in cubic ~\\?$"))))
+        return expectAnswer(p, +m[2] * Number(m[3]) ** 2);
+      if ((m = p.prompt.match(re("^An? (tin can|box) \\(a (cylinder|rectangular prism)\\) and an? (paper cup|toy pyramid) \\(a (cone|pyramid)\\) have the same base and the same height\\. The (.+) has a volume of (\\d+) cubic ~\\. What is the volume of the (.+) in cubic ~\\?$")))) {
+        if (m[5] === m[7]) return "the question names the same solid twice";
+        if (m[5] !== m[1] && m[5] !== m[3]) return "the question names a different solid";
+        return expectAnswer(p, m[5] === m[3] ? 3 * +m[6] : +m[6] / 3);
       }
       return "unread";
     },
 
     "geo-spheres-density": (p) => {
       let m;
-      if ((m = p.prompt.match(re("^An? (.+) has a (radius|diameter) of (\\d+) ~\\. What is its volume in cubic ~\\? (Leave your answer in terms of π\\.|Use 3\\.14 for π and round to the nearest tenth\\.)$")))) {
+      if ((m = p.prompt.match(re("^An? (.+) has a (radius|diameter) of (\\d+) ~\\. What is its volume \\(the space it takes up\\) in cubic ~\\? (Leave your answer in terms of π\\.|Use 3\\.14 for π and round to the nearest tenth\\.)$")))) {
         if (!/sphere|ball/.test(m[1])) return "unread";
         const f = /hemisphere/.test(m[1]) ? 2 / 3 : 4 / 3;
         const r = m[2] === "radius" ? +m[3] : +m[3] / 2;
         return m[4].startsWith("Leave") ? piKey(p, f * r ** 3) : tenth(p, f * 3.14 * r ** 3);
       }
-      if ((m = p.prompt.match(/^An ice cream cone is a cone with a radius of (\d+) centimeters and a height of (\d+) centimeters, filled with ice cream and topped with a hemisphere of ice cream with the same radius\. What is the total volume of ice cream in cubic centimeters\? Leave your answer in terms of π\.$/))) {
+      if ((m = p.prompt.match(/^An ice cream cone \(radius (\d+) centimeters, height (\d+) centimeters\) is full of ice cream, with a half sphere of ice cream on top\. What is the total volume of ice cream in cubic centimeters\? Leave your answer in terms of π\.$/))) {
         const [r, ht] = [+m[1], +m[2]];
         return piKey(p, (r * r * ht) / 3 + (2 * r ** 3) / 3);
       }
@@ -175,15 +174,15 @@ export default function checks(h: CheckHelpers): Checks {
         const [r, ht] = [+m[1], +m[2]];
         return piKey(p, r * r * ht + (2 * r ** 3) / 3);
       }
-      if ((m = p.prompt.match(re("^A medicine capsule is a cylinder with a radius of (\\d+) ~ and a length of (\\d+) ~, with a hemisphere of the same radius on each end\\. What is its total volume in cubic ~\\? Leave your answer in terms of π\\.$")))) {
+      if ((m = p.prompt.match(re("^A medicine capsule is a cylinder \\(radius (\\d+) ~, length (\\d+) ~\\) with a half sphere of the same radius on each end\\. What is its total volume in cubic ~\\? Leave your answer in terms of π\\.$")))) {
         const [r, ht] = [+m[1], +m[2]];
         return piKey(p, r * r * ht + 2 * ((2 * r ** 3) / 3));
       }
-      if ((m = p.prompt.match(re("^A (sphere|hemisphere \\(half of a sphere\\)) has a volume of (\\d+)π cubic ~\\. What is its radius in ~\\?$")))) {
-        const f = m[1] === "sphere" ? 4 / 3 : 2 / 3;
+      if ((m = p.prompt.match(re("^An? (.+) has a volume of (\\d+)π cubic ~\\. What is its radius in ~\\?$")))) {
+        const f = /hemisphere/.test(m[1]) ? 2 / 3 : 4 / 3;
         return expectAnswer(p, Math.cbrt(+m[2] / f));
       }
-      if ((m = p.prompt.match(/^In a science lab, a block of an unknown material is (?:a cube with edges (\d+) centimeters long|a rectangular prism (\d+) centimeters by (\d+) centimeters by (\d+) centimeters)\. Its mass is (\d+) grams\. What is its density in grams per cubic centimeter\?$/))) {
+      if ((m = p.prompt.match(/^A lab block of unknown material is (?:a cube with edges (\d+) centimeters long|a rectangular prism (\d+) centimeters by (\d+) centimeters by (\d+) centimeters)\. Its mass is (\d+) grams\. What is its density \(the mass in each cubic centimeter\), in grams per cubic centimeter\?$/))) {
         const V = m[1] ? Number(m[1]) ** 3 : +m[2] * +m[3] * +m[4];
         return expectAnswer(p, +m[5] / V);
       }
@@ -193,13 +192,13 @@ export default function checks(h: CheckHelpers): Checks {
         return expectAnswer(p, +m[1] / +m[2]);
       if ((m = p.prompt.match(/^A ball is made of a material with a density of (\d+) grams per cubic centimeter, and its radius is (\d+) centimeters\. What is its mass in grams\? Use 3\.14 for π and round to the nearest tenth\.$/)))
         return tenth(p, +m[1] * (4 / 3) * 3.14 * Number(m[2]) ** 3);
-      if ((m = p.prompt.match(/^In a made-up town called [A-Z][a-z]+(?: [A-Z][a-z]+)?, (\d+) people live on a rectangle of land (\d+) miles by (\d+) miles\. What is the population density, in people per square mile\?$/)))
+      if ((m = p.prompt.match(/^In a made-up town called [A-Z][a-z]+(?: [A-Z][a-z]+)?, (\d+) people live on a rectangle of land (\d+) miles by (\d+) miles\. What is the population density \(the people on each square mile\), in people per square mile\?$/)))
         return expectAnswer(p, +m[1] / (+m[2] * +m[3]));
       if ((m = p.prompt.match(/^A made-up county called [A-Z][a-z]+(?: [A-Z][a-z]+)? County covers (\d+) square miles and has a population density of (\d+) people per square mile\. How many people live there\?$/)))
         return expectAnswer(p, +m[1] * +m[2]);
-      if ((m = p.prompt.match(/^A made-up island called [A-Z][a-z]+(?: [A-Z][a-z]+)? Island is a circle with a radius of (\d+) miles, and (\d+) people live on it\. What is its population density, in people per square mile\? Use 3\.14 for π and round to the nearest whole number\.$/))) {
+      if ((m = p.prompt.match(/^On a made-up island, (\d+) people live on a circle of land with a radius of (\d+) miles\. What is the population density \(people on each square mile\)\? Use 3\.14 for π and round to the nearest whole number\.$/))) {
         if (p.decimalPlaces !== 0) return "the prompt asks for a whole number, the key has no decimalPlaces 0";
-        return expectAnswer(p, +m[2] / (3.14 * Number(m[1]) ** 2));
+        return expectAnswer(p, +m[1] / (3.14 * Number(m[2]) ** 2));
       }
       return "unread";
     },

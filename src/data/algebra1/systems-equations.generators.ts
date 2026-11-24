@@ -55,7 +55,52 @@ export const generators: Record<string, SkillGenerator> = {
 
   "graphing-systems": (seeds) =>
     fillToCount("graphing-systems", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 4;
+      // 7 in 10 cards are a real comparison (two plans, two candles); the plain symbol cards fill the rest.
+      const slot = ["G1", "P", "C", "G2", "P", "G1", "C", "G2", "G1", "P"][i % 10];
+      const kind = slot === "C" ? 2 : slot === "P" ? [0, 3, 1][(Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) % 3] : -1;
+      if (slot === "G1" || slot === "G2") {
+        const [nameA, nameB, unit, what] = pick([["Gym A", "Gym B", "months", "dollars"], ["Phone plan A", "Phone plan B", "months", "dollars"], ["Bike shop A", "Bike shop B", "hours", "dollars"], ["Car rental A", "Car rental B", "days", "dollars"]]);
+        const a1 = randInt(2, 6);
+        const a2 = a1 + randInt(1, 4);
+        const t = randInt(2, 8);
+        const f2 = randInt(0, 3) * 5;
+        const f1 = f2 + (a2 - a1) * t;
+        const yv = f1 + a1 * t;
+        const eq1 = lin(a1, f1);
+        const eq2 = lin(a2, f2);
+        const lines = `${nameA} charges y = ${eq1} ${what} for x ${unit}. ${nameB} charges y = ${eq2} ${what} for x ${unit}.`;
+        if (slot === "G1") {
+          return {
+            id: "",
+            type: "numeric",
+            prompt: `${lines} After how many ${unit} do they cost the same?`,
+            hint: `They cost the same where the two lines cross: set ${eq1} equal to ${eq2} and solve for x.`,
+            answer: t,
+            traps: trapsFor(t, [
+              trap(yv, `That is what they cost when they match. The question asks how many ${unit} it takes.`, 3),
+              trap(f1 - f2, `That is the difference in starting fees. It closes by ${a2 - a1} each ${unit.replace(/s$/, "")}: divide.`, 2),
+              trap(Math.round(((f1 - f2) / (a1 + a2)) * 100) / 100, "Moving a term across the equals sign changes its sign: the rates are subtracted, not added.", 1),
+            ]),
+            explanation: [`set them equal: ${eq1} = ${eq2}`, `collect x on one side: ${f1 - f2} = ${coef(a2 - a1)}`, `x = ${f1 - f2} ÷ ${a2 - a1} = ${t}`, `they cost the same after ${t} ${unit}`].join(" → "),
+          };
+        }
+        const answer = `(${t}, ${yv})`;
+        return {
+          id: "",
+          type: "multiple-choice",
+          prompt: `${lines} Where do the two lines cross? Give the point (${unit}, ${what}).`,
+          hint: "Set the two right sides equal, solve for x, then find y.",
+          answer,
+          choices: mcChoices(answer, [`(${yv}, ${t})`, `(${t + 1}, ${a1 * (t + 1) + f1})`, `(0, ${f1})`, `(0, ${f2})`]),
+          traps: trapsFor(answer, [
+            trap(`(${yv}, ${t})`, "The coordinates are in the wrong order: x (the number of " + unit + ") first.", 3),
+            trap(`(${t + 1}, ${a1 * (t + 1) + f1})`, "That point is on one line only. The crossing point has to be on both.", 2),
+            trap(`(0, ${f1})`, "That is where one line starts on the y-axis, not where the two lines cross.", 0),
+            trap(`(0, ${f2})`, "That is where one line starts on the y-axis, not where the two lines cross.", 0),
+          ]),
+          explanation: [`set them equal: ${eq1} = ${eq2}`, `x = ${f1 - f2} ÷ ${a2 - a1} = ${t}`, `put x into the first line: y = ${yv}`, `they cross at ${answer}`].join(" → "),
+        };
+      }
       if (kind === 2) {
         // Two candles burning down: when are they the same height?
         const t = randInt(2, 8);
@@ -160,7 +205,38 @@ export const generators: Record<string, SkillGenerator> = {
 
   substitution: (seeds) =>
     fillToCount("substitution", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 4;
+      // 7 in 10 cards are a real story (tickets with a ratio, ages); the plain "Solve" cards fill the rest.
+      const slot = ["S", "P", "S", "A", "P", "S", "A", "S", "P", "A"][i % 10];
+      const kind = slot === "A" ? 3 : slot === "P" ? [1, 2, 0][(Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) % 3] : -1;
+      if (slot === "S") {
+        const [xn, yn, pas, pbs] = pick<[string, string, number[], number[]]>([
+          ["adult tickets", "student tickets", [8, 10, 12], [4, 5, 6]],
+          ["T-shirts", "caps", [10, 12, 15], [5, 6, 8]],
+          ["pizzas", "salads", [9, 10, 12], [4, 5, 6]],
+          ["notebooks", "pens", [3, 4, 5], [2, 3]],
+        ]);
+        const pa = pick(pas);
+        const pb = pick(pbs);
+        const k = randInt(2, 4);
+        const sx = randInt(4, 20);
+        const sy = k * sx;
+        const total = pa * sx + pb * sy;
+        const askX = i % 2 === 0;
+        const cn = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `${cn(xn)} (x) cost $${pa} each and ${yn} (y) cost $${pb} each. There were ${k} times as many ${yn} as ${xn}, so y = ${k}x. Sales were $${total}: ${pa}x + ${pb}y = ${total}. How many ${askX ? xn : yn} were sold?`,
+          hint: `Put ${k}x in for y in the sales equation: ${pa}x + ${pb}(${k}x) = ${total}.`,
+          answer: askX ? sx : sy,
+          traps: trapsFor(askX ? sx : sy, [
+            trap(askX ? sy : sx, askX ? `That is the number of ${yn}. The question asks for ${xn}.` : `That is the number of ${xn}. Multiply by ${k} to get the ${yn}.`, 2),
+            trap(Math.round((total / (pa + pb)) * 100) / 100, `The ${pb} multiplies the whole ${k}x, not just y: ${pa}x + ${pb * k}x.`, 0),
+            trap(Math.round((total / (pa + pb + k)) * 100) / 100, `Put ${k}x in for y and multiply: ${pb} × ${k}x = ${pb * k}x. Do not add the ${k} on its own.`, 0),
+          ]),
+          explanation: [`put ${k}x in for y: ${pa}x + ${pb}(${k}x) = ${total}`, `${pa}x + ${pb * k}x = ${total}, so ${pa + pb * k}x = ${total}`, `x = ${total} ÷ ${pa + pb * k} = ${sx}`, askX ? null : `y = ${k} × ${sx} = ${sy}`].filter(Boolean).join(" → "),
+        };
+      }
       if (kind === 1) {
         // x already alone: put it into the other equation.
         const y = nonZero(-6, 8);
@@ -281,7 +357,50 @@ export const generators: Record<string, SkillGenerator> = {
 
   elimination: (seeds) =>
     fillToCount("elimination", seeds, PROBLEMS_PER_SKILL, (i) => {
-      const kind = i % 5;
+      // 7 in 10 cards are a real story (two receipts, two orders); the plain "Solve" and step cards fill the rest.
+      const slot = ["E", "P", "K4", "E", "P", "E", "K4", "E", "P", "E"][i % 10];
+      const kind = slot === "K4" ? 4 : slot === "P" ? [1, 0, 2, 3][(Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) % 4] : -1;
+      if (slot === "E") {
+        const [xn, yn, xs, ys] = pick<[string, string, number[], number[]]>([
+          ["sandwiches", "juices", [5, 6, 7, 8], [2, 3, 4]],
+          ["slices of pizza", "sodas", [3, 4, 5], [2, 3]],
+          ["movie tickets", "popcorns", [8, 9, 10, 12], [4, 5, 6]],
+          ["notebooks", "pens", [3, 4, 5], [2, 3]],
+        ]);
+        const px = pick(xs);
+        const py = pick(ys);
+        let a1 = randInt(2, 5);
+        let b1 = randInt(2, 5);
+        let a2 = randInt(2, 5);
+        let b2 = randInt(2, 5);
+        while (a1 * b2 === a2 * b1) {
+          a2 = randInt(2, 5);
+          b2 = randInt(2, 5);
+        }
+        const t1 = a1 * px + b1 * py;
+        const t2 = a2 * px + b2 * py;
+        const askX = i % 2 === 0;
+        const one = (s: string) => (s === "slices of pizza" ? "slice of pizza" : s.replace(/ies$/, "y").replace(/s$/, ""));
+        const d = b1 * a2 - b2 * a1;
+        return {
+          id: "",
+          type: "numeric",
+          prompt: `${a1} ${xn} (x) and ${b1} ${yn} (y) cost $${t1}, so ${a1}x + ${b1}y = ${t1}. ${a2} ${xn} and ${b2} ${yn} cost $${t2}, so ${a2}x + ${b2}y = ${t2}. How many dollars does one ${one(askX ? xn : yn)} cost?`,
+          hint: "Make the x terms the same size in both equations, then subtract to cancel x.",
+          answer: askX ? px : py,
+          traps: trapsFor(askX ? px : py, [
+            trap(askX ? py : px, `That is the price of one ${one(askX ? yn : xn)}. The question asks about the other item.`, 3),
+            trap(Math.round((t1 / (a1 + b1)) * 100) / 100, "The items have different prices, so the total cannot be shared evenly. Cancel one item first.", 0),
+            trap(Math.abs(t1 - t2), "That is the difference between the two totals, not a price. Cancel one item and divide.", 1),
+          ]),
+          explanation: [
+            `multiply the first equation by ${a2} and the second by ${a1}: ${a1 * a2}x + ${b1 * a2}y = ${t1 * a2} and ${a1 * a2}x + ${b2 * a1}y = ${t2 * a1}`,
+            `subtract the second from the first: ${coef(d, "y")} = ${d * py}`,
+            `y = ${d * py} ÷ ${par(d)} = ${py}`,
+            `put y into the first equation: ${a1}x + ${b1}(${py}) = ${t1}, so x = ${px}`,
+          ].join(" → "),
+        };
+      }
       const x = nonZero(-5, 9);
       const y = nonZero(-6, 8);
       if (kind === 0) {

@@ -166,7 +166,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
-          prompt: story ? `On a town map, each grid square is 1 block. ${cap(placeA)} is at ${p} and ${placeB} is at ${q}. How many blocks apart are they?` : `How far apart are the points ${p} and ${q}?`,
+          prompt: story ? `On a town map, each grid square is 1 block. ${cap(placeA)} is at ${p} and ${placeB} is at ${q}. How far apart are they, in blocks?` : `How far apart are the points ${p} and ${q}?`,
           hint: `The ${across ? "y" : "x"}-values match, so count along the ${across ? "x" : "y"}-axis: from ${a} up to 0, then on to ${b}.`,
           answer: b - a,
           traps: trapsFor(b - a, [
@@ -191,7 +191,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: story ? `On a town map, each grid square is 1 block. ${cap(placeA)} is at (${x1}, ${y1}) and ${placeB} is at (${x2}, ${y2}). A food truck parks exactly halfway between them. Where is it?` : `What is the midpoint of (${x1}, ${y1}) and (${x2}, ${y2})?`,
+          prompt: story ? `On a town map, each grid square is 1 block. ${cap(placeA)} is at (${x1}, ${y1}) and ${placeB} is at (${x2}, ${y2}). A food truck parks at the midpoint between them. Where is it?` : `What is the midpoint of (${x1}, ${y1}) and (${x2}, ${y2})?`,
           hint: "Average the x-values, and average the y-values: add each pair and divide by 2.",
           answer,
           choices: mcChoices(answer, [`(${my}, ${mx})`, `(${x2 - x1}, ${y2 - y1})`, `(${(x2 - x1) / 2}, ${(y2 - y1) / 2})`, `(${x1 + x2}, ${y1 + y2})`]),
@@ -241,7 +241,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: story ? `A drone starts at (${x}, ${y}) on a map grid. It flies ${moves}. Where does it land?` : `Start at (${x}, ${y}). Move ${moves}. Where do you land?`,
+          prompt: story ? `Start at (${x}, ${y}) on a map grid. A drone flies ${moves}. Where does it land?` : `Start at (${x}, ${y}). Move ${moves}. Where do you land?`,
           hint: "Right and left change x; up and down change y. Right and up add, left and down subtract.",
           answer,
           choices: mcChoices(answer, [`(${x + dy}, ${y + dx})`, `(${x - dx}, ${y + dy})`, `(${x + dx}, ${y - dy})`, `(${x - dx}, ${y - dy})`]),

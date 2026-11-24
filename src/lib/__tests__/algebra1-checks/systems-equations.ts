@@ -28,6 +28,19 @@ import type { Check } from "./harness.ts";
 export const checks: Record<string, Check> = {
   "graphing-systems": (p) => {
     let n;
+    if ((n = p.prompt.match(/^(.+?) charges (y = .*?) dollars for x ([a-z]+)\. (.+?) charges (y = .*?) dollars for x \3\. (After how many \3 do they cost the same\?|Where do the two lines cross\? Give the point \(\3, dollars\)\.)$/))) {
+      const l1 = lineOf(n[2]);
+      const l2 = lineOf(n[5]);
+      if (!l1 || !l2 || l1.m === l2.m) return "cannot read two crossing plans";
+      const x = (l2.b - l1.b) / (l1.m - l2.m);
+      const y = l1.m * x + l1.b;
+      if (x <= 0 || y <= 0) return "the plans never match for a positive time";
+      if (n[6].startsWith("After")) return expectAnswer(p, x);
+      return onlyRight(p, (c) => {
+        const q = point(c);
+        return !!q && close(q.x, x) && close(q.y, y);
+      });
+    }
     if ((n = p.prompt.match(/^Candle A is (\d+) cm tall and burns down (\d+) cm an hour\. Candle B is (\d+) cm tall and burns down (\d+) cm an hour\. After how many hours are they the same height\?$/))) {
       const [h1, r1, h2, r2] = n.slice(1, 5).map(Number);
       const t = (h1 - h2) / (r1 - r2);
@@ -50,6 +63,14 @@ export const checks: Record<string, Check> = {
     });
   },
   substitution: (p) => {
+    const t = p.prompt.match(/^[A-Za-z -]+ \(x\) cost \$(\d+) each and ([a-z ]+) \(y\) cost \$(\d+) each\. There were (\d+) times as many \2 as ([a-z -]+), so y = (\d+)x\. Sales were \$(\d+): (\d+)x \+ (\d+)y = \7\. How many ([a-z -]+) were sold\?$/i);
+    if (t) {
+      const [pa, pb, k, k2, total, ca, cb] = [+t[1], +t[3], +t[4], +t[6], +t[7], +t[8], +t[9]];
+      if (k !== k2 || ca !== pa || cb !== pb) return "the equations do not match the story";
+      const x = total / (pa + pb * k);
+      if (!Number.isInteger(x)) return "the counts do not come out whole";
+      return expectAnswer(p, t[10] === t[5] ? x : k * x);
+    }
     const m = p.prompt.match(/^(\w+) is (\d+) times as old as (\w+)\. In (\d+) years, their ages will add up to (\d+)\. How old is \1 now\?$/);
     if (m) {
       const [k, later, sum] = [+m[2], +m[4], +m[5]];
@@ -59,6 +80,19 @@ export const checks: Record<string, Check> = {
     return systemCheck(p);
   },
   elimination: (p) => {
+    const e = p.prompt.match(/^(\d+) ([a-z ]+) \(x\) and (\d+) ([a-z ]+) \(y\) cost \$(\d+), so (\d+)x \+ (\d+)y = \5\. (\d+) \2 and (\d+) \4 cost \$(\d+), so (\d+)x \+ (\d+)y = \10\. How many dollars does one ([a-z ]+) cost\?$/);
+    if (e) {
+      const [a1, b1, t1, ca1, cb1, a2, b2, t2, ca2, cb2] = [+e[1], +e[3], +e[5], +e[6], +e[7], +e[8], +e[9], +e[10], +e[11], +e[12]];
+      if (a1 !== ca1 || b1 !== cb1 || a2 !== ca2 || b2 !== cb2) return "the equations do not match the receipts";
+      const det = a1 * b2 - a2 * b1;
+      if (det === 0) return "the two orders do not pin down the prices";
+      const x = (t1 * b2 - t2 * b1) / det;
+      const y = (a1 * t2 - a2 * t1) / det;
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x <= 0 || y <= 0) return "the prices do not come out whole";
+      const word = e[13];
+      const singular = (s: string) => (s === "slices of pizza" ? "slice of pizza" : s.replace(/ies$/, "y").replace(/s$/, ""));
+      return expectAnswer(p, word === singular(e[2]) ? x : word === singular(e[4]) ? y : NaN);
+    }
     if (p.type === "step-order") {
       const m = p.prompt.match(/x \+ y = (-?\d+) and x − y = (-?\d+)/);
       if (!m) return "unread";

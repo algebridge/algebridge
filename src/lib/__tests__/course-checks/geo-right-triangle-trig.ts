@@ -79,11 +79,27 @@ export default function checks(h: CheckHelpers): Checks {
 
   return {
     "geo-special-right-triangles": (p) => {
-      const s = norm(p.prompt);
+      const s = norm(p.prompt).replace(/ \((?:the longest side|corner to opposite corner|two equal legs|three equal sides)\)/g, "");
       let m;
+      const LAD = /^A ladder leans against a wall\. Ladder, wall and ground make a 30-60-90 triangle, with the ladder meeting the ground at 60°\. (.*)$/;
+      if ((m = s.match(LAD))) {
+        const q = m[1];
+        let r;
+        // The ladder is the hypotenuse; the foot is at 60° to the ground, so foot = ladder cos 60° and height = ladder sin 60°.
+        if ((r = q.match(/^Its foot is (\d+) (\w+) from the wall\. How long is the ladder, in \2\?$/))) return length(p, Number(r[1]) / Math.cos(60 * RAD));
+        if ((r = q.match(/^Its foot is (\d+) (\w+) from the wall\. How high up the wall does it reach, in \2\?$/))) return length(p, (Number(r[1]) / Math.cos(60 * RAD)) * Math.sin(60 * RAD));
+        if ((r = q.match(/^The ladder is (\d+) (\w+) long\. How far is its foot from the wall, in \2\?$/))) return length(p, Number(r[1]) * Math.cos(60 * RAD));
+        if ((r = q.match(/^The ladder is (\d+) (\w+) long\. How high up the wall does it reach, in \2\?$/))) return length(p, Number(r[1]) * Math.sin(60 * RAD));
+        if ((r = q.match(/^Its top reaches (\d+(?:√3)?) (\w+) up the wall\. How (long is the ladder|far is its foot from the wall), in \2\?$/))) {
+          const ladderLen = val(r[1]) / Math.sin(60 * RAD);
+          return length(p, r[3] === "long is the ladder" ? ladderLen : ladderLen * Math.cos(60 * RAD));
+        }
+        return "unread";
+      }
       if ((m = s.match(/^A right triangle has two 45° angles, and each leg is (\d+) (\w+) long\. How long is the hypotenuse, in \2\?$/))) return length(p, Number(m[1]) / Math.cos(45 * RAD));
-      if ((m = s.match(/^A square has sides of (\d+) (\w+)\. How long is its diagonal, in \2\?$/))) return length(p, Math.hypot(Number(m[1]), Number(m[1])));
+      if ((m = s.match(/^A square patio has sides of (\d+) (\w+)\. How long is its diagonal, in \2\?$/))) return length(p, Math.hypot(Number(m[1]), Number(m[1])));
       if ((m = s.match(/^In an isosceles right triangle, the hypotenuse is (\d+(?:√2)?) (\w+) long\. How long is each leg, in \2\?$/))) return length(p, val(m[1]) * Math.sin(45 * RAD));
+      if ((m = s.match(/^A square window has a diagonal of (\d+(?:√2)?) (\w+)\. How long is each side, in \2\?$/))) return length(p, val(m[1]) * Math.sin(45 * RAD));
       if ((m = s.match(/^In a 30-60-90 triangle, the shorter leg \(across from the 30° angle\) is (\d+) (\w+) long\. How long is the (hypotenuse|longer leg), in \2\?$/))) {
         const sh = Number(m[1]);
         return length(p, m[3] === "hypotenuse" ? sh / Math.sin(30 * RAD) : sh / Math.tan(30 * RAD));
@@ -96,7 +112,7 @@ export default function checks(h: CheckHelpers): Checks {
         const L = val(m[1]);
         return length(p, m[3] === "hypotenuse" ? L / Math.sin(60 * RAD) : L * Math.tan(30 * RAD));
       }
-      if ((m = s.match(/^An equilateral triangle has sides of (\d+) (\w+)\. How tall is it, measured from one corner straight down to the middle of the opposite side, in \2\?$/))) {
+      if ((m = s.match(/^A sign is an equilateral triangle, each (\d+) (\w+) long\. How tall is it, measured from one corner straight down to the middle of the opposite side, in \2\?$/))) {
         const side = Number(m[1]);
         // Height from the side and half the base, by Pythagoras.
         return length(p, Math.sqrt(side * side - (side / 2) ** 2));
@@ -105,8 +121,24 @@ export default function checks(h: CheckHelpers): Checks {
     },
 
     "geo-trig-ratios": (p) => {
-      const s = norm(p.prompt);
+      let s = norm(p.prompt);
       let m;
+      // A real setting (ladder or kite string) says the same thing as "In right triangle XYZ with the right angle at Z".
+      if ((m = s.match(/^(?:Ladder ([A-Z])([A-Z]) leans on a wall, foot \1, top \2\. ([A-Z]) is the ground below \2\.|Kite string ([A-Z])([A-Z]) runs from \4 on the ground to kite \5\. ([A-Z]) is the ground below \5\.) /))) {
+        const [a, b, c] = m[1] ? [m[1], m[2], m[3]] : [m[4], m[5], m[6]];
+        s = `In right triangle ${a}${b}${c} with the right angle at ${c}, ` + s.slice(m[0].length);
+        s = s.replace(/^(.*), Which ratio/, "$1, which ratio").replace(/ \((?:ft|m)\)(?=\. )/, "");
+      }
+      // Plain-word reminders of what the ratios mean: check each one says the right thing, then drop it.
+      const HYP = "hypotenuse, the longest side";
+      const glossOf = (fn: string, X: string) => (fn === "sin" ? `side across from ${X} ÷ ${HYP}` : fn === "cos" ? `side next to ${X} ÷ ${HYP}` : `side across from ${X} ÷ side next to ${X}`);
+      if ((m = s.match(/What is (sin|cos|tan) ([A-Z]) \((.*?)\)\?/))) {
+        if (m[3] !== glossOf(m[1], m[2])) return "the reminder does not say what " + m[1] + " means";
+        s = s.replace(m[0], `What is ${m[1]} ${m[2]}?`);
+      }
+      s = s.replace(" (Sine is the side across from the angle divided by the hypotenuse; cosine uses the side next to the angle.)", "");
+      s = s.replace(" (sine and cosine are side ratios in a right triangle)", "");
+      s = s.replace(" (sin is across ÷ hypotenuse, cos is next to ÷ hypotenuse, tan is across ÷ next to.)", "");
       if ((m = s.match(/^(sin|cos) (\d+)° = (sin|cos) x°, where x is between 0 and 90\. What is x\?$/))) {
         const f = (fn: string, d: number) => (fn === "sin" ? Math.sin(d * RAD) : Math.cos(d * RAD));
         const target = f(m[1], Number(m[2]));
@@ -197,21 +229,29 @@ export default function checks(h: CheckHelpers): Checks {
         return "unread";
       }
       // Stories: each one is a right triangle with the ground as one leg.
-      if ((m = s.match(/^A (\d+)-foot ladder leans against a wall\. It makes a (\d+)° angle with the level ground\. How high up the wall does the top of the ladder reach\? Round to the nearest tenth of a foot\.$/)))
+      if ((m = s.match(/^An? (\d+)-foot ladder leans against a wall\. It makes a (\d+)° angle with the level ground\. How high up the wall does the top of the ladder reach\? Round to the nearest tenth of a foot\.$/)))
         return expectAnswer(p, Number(m[1]) * Math.sin(Number(m[2]) * RAD));
-      if ((m = s.match(/^The angle of elevation of the sun is (\d+)°, and a flagpole casts a shadow (\d+) meters long on flat ground\. How tall is the flagpole\? Round to the nearest tenth of a meter\.$/)))
+      if ((m = s.match(/^The angle of elevation of the sun \(the angle between its rays and the ground\) is (\d+)°, and a flagpole casts a shadow (\d+) meters long on flat ground\. How tall is the flagpole\? Round to the nearest tenth of a meter\.$/)))
         return expectAnswer(p, Number(m[2]) * Math.tan(Number(m[1]) * RAD));
-      if ((m = s.match(/^From the top of a cliff (\d+) meters above the water, the angle of depression to a boat is (\d+)°\. How far is the boat from the base of the cliff\? Round to the nearest tenth of a meter\.$/)))
+      if ((m = s.match(/^From the top of a cliff (\d+) meters above the water, the angle of depression \(looking down from level\) to a boat is (\d+)°\. How far is the boat from the base of the cliff\? Round to the nearest tenth of a meter\.$/)))
         // The angle at the cliff top between the cliff face and the line of sight is 90° minus the depression.
         return expectAnswer(p, Number(m[1]) * Math.tan((90 - Number(m[2])) * RAD));
-      if ((m = s.match(/^A drone hovers (\d+) meters above flat ground\. From the drone, the angle of depression to a parked car is (\d+)°\. How far is the car from the point on the ground right below the drone\? Round to the nearest tenth of a meter\.$/)))
+      if ((m = s.match(/^A drone hovers (\d+) meters above flat ground\. Its angle of depression \(looking down from level\) to a car is (\d+)°\. How far is the car from the spot on the ground below the drone\? Round to the nearest tenth of a meter\.$/)))
         return expectAnswer(p, Number(m[1]) * Math.tan((90 - Number(m[2])) * RAD));
       if ((m = s.match(/^A ramp rises (\d+) feet over a level distance of (\d+) feet\. What angle does the ramp make with the ground\? Round to the nearest degree\.$/)))
         return expectAnswer(p, Math.atan2(Number(m[1]), Number(m[2])) / RAD);
       if ((m = s.match(/^(\w+) flies a kite on a string (\d+) meters long, pulled tight\. The string makes a (\d+)° angle with the level ground\. How high is the kite above \1's hand\? Round to the nearest tenth of a meter\.$/)))
         return expectAnswer(p, Number(m[2]) * Math.sin(Number(m[3]) * RAD));
-      if ((m = s.match(/^(\w+) stands on level ground (\d+) meters from the base of a building that is (\d+) meters tall\. What is the angle of elevation from where \1 stands to the top of the building\? Round to the nearest degree\.$/)))
+      if ((m = s.match(/^(\w+) stands on level ground (\d+) meters from the base of a building that is (\d+) meters tall\. What is the angle of elevation \(looking up from level\) from \1 to the top of the building\? Round to the nearest degree\.$/)))
         return expectAnswer(p, Math.atan2(Number(m[3]), Number(m[2])) / RAD);
+      if ((m = s.match(/^A wheelchair ramp rises (\d+) feet and makes a (\d+)° angle with the ground\. How long is the ramp\? Round to the nearest tenth of a foot\.$/)))
+        return expectAnswer(p, Number(m[1]) / Math.sin(Number(m[2]) * RAD));
+      if ((m = s.match(/^An? (\d+)-foot ladder leans against a wall and makes a (\d+)° angle with the level ground\. How far is the foot of the ladder from the wall\? Round to the nearest tenth of a foot\.$/)))
+        return expectAnswer(p, Number(m[1]) * Math.cos(Number(m[2]) * RAD));
+      if ((m = s.match(/^A guy wire is tied to the top of an? (\d+)-meter pole and pulled tight to the ground\. It makes a (\d+)° angle with the ground\. How long is the wire\? Round to the nearest tenth of a meter\.$/)))
+        return expectAnswer(p, Number(m[1]) / Math.sin(Number(m[2]) * RAD));
+      if ((m = s.match(/^The foot of an? (\d+)-foot ladder is (\d+) feet from a wall\. What angle does the ladder make with the level ground\? Round to the nearest degree\.$/)))
+        return expectAnswer(p, Math.acos(Number(m[2]) / Number(m[1])) / RAD);
       return "unread";
     },
   };

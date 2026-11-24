@@ -484,7 +484,8 @@ export const extras: CourseExtras = {
     "pa-triangle-angles": [
       { rule: "The three angles inside any triangle add to 180°.", example: "Angles of 100° and 70° leave 10° for the third." },
       { rule: "An exterior angle equals the two inside angles far from it, added together.", example: "Far angles of 15° and 150° make an exterior angle of 165°." },
-      { rule: "A right triangle has one 90° angle, so its other two angles add to 90°. An isosceles triangle has two equal sides, and the two angles at the ends of the third side (the base angles) are equal.", example: "A right triangle with a 5° angle has 85° as its last angle." },
+      { rule: "A right triangle has one 90° angle, so its other two angles add to 90°.", example: "A right triangle with a 5° angle has 85° as its last angle." },
+      { rule: "An isosceles triangle has two equal sides, and the two angles at the ends of the third side (the base angles) are equal.", example: "Base angles of 70° each leave 180° − 140° = 40° at the top." },
       { rule: "Angles in a ratio: add the parts, divide 180° by that total, then multiply by each part.", example: "1 : 1 : 4 is 6 parts of 30°, so the angles are 30°, 30° and 120°." },
     ],
   },
