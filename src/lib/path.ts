@@ -67,9 +67,16 @@ export function hasWorkOn(p: SkillProgress | undefined): boolean {
   return !!p && (p.problemsAttempted > 0 || p.videoWatched || isSkillComplete(p) || p.openedBy === "check");
 }
 
+/**
+ * On a development server (npm run dev, localhost) every unit and skill is
+ * open, so any lesson can be reviewed without working through the path.
+ * Production builds keep the path; the tests run without NODE_ENV, so they do too.
+ */
+const OPEN_ALL_LOCALLY = process.env.NODE_ENV === "development";
+
 export function skillAccess(progress: UserProgress, skillId: string, ctx: AccessContext = {}): SkillAccess {
   const at = pathIndex.get(skillId);
-  if (at === undefined || ctx.staff) return { open: true, why: "staff" };
+  if (at === undefined || ctx.staff || OPEN_ALL_LOCALLY) return { open: true, why: "staff" };
   const { path, i } = at;
   const own = progress.skills[skillId];
   if (ctx.blocked?.has(skillId)) return { open: false, after: path[i], byTeacher: true };
