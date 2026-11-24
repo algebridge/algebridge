@@ -3,7 +3,7 @@
 import { Icon } from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import type { Video } from "@/types";
-import { parseDurationToSeconds, youtubeEmbedUrl, youtubeWatchUrl } from "@/data/videos";
+import { clipSeconds, formatSeconds, parseDurationToSeconds, youtubeEmbedUrl, youtubeWatchUrl } from "@/data/videos";
 import { loadYouTubeApi, type YTPlayer } from "@/lib/youtubeApi";
 
 interface VideoPlayerProps {
@@ -47,9 +47,12 @@ export function VideoPlayer({ video, backupVideo, onWatched }: VideoPlayerProps)
   const knownDurationRef = useRef(0);
   const iframeId = `yt-iframe-${activeVideo.id}`;
 
-  const watchUrl = youtubeWatchUrl(activeVideo.youtubeId);
+  const isClip = !!(activeVideo.start || activeVideo.end);
+  const watchUrl = youtubeWatchUrl(activeVideo.youtubeId) + (activeVideo.start ? `&t=${Math.floor(activeVideo.start)}s` : "");
 
   function requiredSeconds() {
+    // A clip is watched when most of the clip has played, not most of the whole video.
+    if (isClip) return Math.max(clipSeconds(activeVideo), 1) * WATCH_THRESHOLD;
     const fromApi = knownDurationRef.current;
     const fromLabel = parseDurationToSeconds(activeVideo.duration);
     const duration = fromApi > 0 ? fromApi : fromLabel > 0 ? fromLabel : FALLBACK_DURATION_SECONDS;
@@ -192,7 +195,7 @@ export function VideoPlayer({ video, backupVideo, onWatched }: VideoPlayerProps)
         <iframe
           id={iframeId}
           key={activeVideo.youtubeId}
-          src={youtubeEmbedUrl(activeVideo.youtubeId)}
+          src={youtubeEmbedUrl(activeVideo.youtubeId, { start: activeVideo.start, end: activeVideo.end })}
           title={activeVideo.title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
@@ -204,7 +207,10 @@ export function VideoPlayer({ video, backupVideo, onWatched }: VideoPlayerProps)
       <div className="bg-ink-900 px-4 py-3">
         <p className="font-medium text-white">{activeVideo.title}</p>
         <p className="text-sm text-ink-300">
-          {activeVideo.channel} · {activeVideo.duration}
+          {activeVideo.channel} ·{" "}
+          {isClip
+            ? `${formatSeconds(clipSeconds(activeVideo))} clip (${formatSeconds(activeVideo.start ?? 0)} to ${formatSeconds(activeVideo.end ?? parseDurationToSeconds(activeVideo.duration))})`
+            : activeVideo.duration}
         </p>
         <div className="mt-2 flex flex-wrap gap-3">
           <a

@@ -1851,6 +1851,11 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok("lesson videos: no video serves two skills", dup.length === 0, dup.join(", "));
   ok("lesson videos: the lesson's main video is the list's first", lists.every(([id, l]) => V.getVideoForSkill(id) === l[0] && V.lessonVideosFor(id)[0] === l[0]));
   console.log(`  lesson videos: ${lists.length} of ${ids.length} skills have a picked list, ${all.length} videos`);
+  const badClip = all.filter((v) => (v.start !== undefined || v.end !== undefined) && !((v.start ?? 0) >= 0 && (v.end ?? V.parseDurationToSeconds(v.duration)) <= V.parseDurationToSeconds(v.duration) + 1 && V.clipSeconds(v) >= 30));
+  ok("lesson videos: a clip starts before it ends, fits in its video, and runs 30 seconds or more", badClip.length === 0, badClip.map((v) => `${v.youtubeId} ${v.start}-${v.end}`).join(", "));
+  const perLesson = lists.map(([id, l]) => [id, l.reduce((n, v) => n + V.clipSeconds(v), 0)] as const);
+  const longest = [...perLesson].sort((a, b) => b[1] - a[1])[0];
+  console.log(`  lesson videos: ${Math.round(perLesson.reduce((n, [, s]) => n + s, 0) / perLesson.length / 6) / 10} min to watch per lesson on average, longest ${longest?.[0]} ${Math.round((longest?.[1] ?? 0) / 6) / 10} min`);
   // As a student sees them: every lesson's videos (picked list, else its one video), no video in two lessons.
   const servedBy = new Map<string, string[]>();
   for (const id of ids) for (const v of V.lessonVideosFor(id)) servedBy.set(v.youtubeId, [...(servedBy.get(v.youtubeId) ?? []), id]);

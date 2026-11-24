@@ -493,7 +493,7 @@ export function parseDurationToSeconds(duration: string): number {
   return parts[0] ?? 0;
 }
 
-export function youtubeEmbedUrl(youtubeId: string): string {
+export function youtubeEmbedUrl(youtubeId: string, clip: { start?: number; end?: number } = {}): string {
   // NOTE: deliberately no `origin` param. It depends on window.location, which
   // differs between the server render ("http://localhost:3000") and the real
   // client origin, that produced a React hydration mismatch on every lesson
@@ -504,5 +504,20 @@ export function youtubeEmbedUrl(youtubeId: string): string {
     modestbranding: "1",
     enablejsapi: "1",
   });
+  // A clip: the player starts at the useful part and stops at the end of it.
+  if (clip.start) params.set("start", String(Math.floor(clip.start)));
+  if (clip.end) params.set("end", String(Math.ceil(clip.end)));
   return `https://www.youtube-nocookie.com/embed/${youtubeId}?${params}`;
+}
+
+/** How long the part of a video a lesson plays runs, in seconds: the clip when there is one, else the whole video. */
+export function clipSeconds(video: Pick<Video, "duration" | "start" | "end">): number {
+  const full = parseDurationToSeconds(video.duration);
+  return Math.max(0, (video.end ?? full) - (video.start ?? 0));
+}
+
+/** "4:05" for 245 seconds. */
+export function formatSeconds(seconds: number): string {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }

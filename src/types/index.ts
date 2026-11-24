@@ -16,6 +16,10 @@ export interface Video {
   youtubeId: string;
   /** What this video explains, in plain words, written from its transcript (one sentence). */
   covers?: string;
+  /** Play only the useful part: start here (seconds into the video)... */
+  start?: number;
+  /** ...and stop here (seconds into the video). */
+  end?: number;
 }
 
 export interface PracticeProblem {
