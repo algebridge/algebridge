@@ -9,7 +9,7 @@
  * nothing assigned there is no grade yet.
  */
 
-import { units } from "@/data/curriculum";
+import { courseOfUnit, visibleCourses } from "@/data/curriculum";
 import { assignmentCompletedAt, assignmentProgress, assignmentTitle } from "@/lib/assignments";
 import { isSkillComplete } from "@/lib/path";
 import type { ClassAssignment, SkillProgress, UserProgress } from "@/types";
@@ -98,6 +98,8 @@ export interface SkillRow {
 
 export interface UnitRow {
   id: string;
+  /** The course the unit belongs to, e.g. "Geometry". */
+  courseTitle: string;
   number: number;
   title: string;
   completed: number;
@@ -106,9 +108,23 @@ export interface UnitRow {
   skills: SkillRow[];
 }
 
-/** Every Algebra 1 unit with the student's work on each skill. */
-export function unitReport(progress: UserProgress | null): UnitRow[] {
-  return units.map((u) => {
+/**
+ * Every unit with the student's work on each skill: all of Algebra 1, plus
+ * Pre-Algebra and Geometry when the student has started a skill there or the
+ * class has an assignment in that course.
+ */
+export function unitReport(progress: UserProgress | null, assignments: ClassAssignment[] = []): UnitRow[] {
+  const assignedCourses = new Set(assignments.map((a) => courseOfUnit(a.unitId)?.id));
+  const courses = visibleCourses().filter(
+    (c) =>
+      c.id === "algebra-1" ||
+      assignedCourses.has(c.id) ||
+      c.units.some((u) => u.skills.some((s) => {
+        const p = progress?.skills[s.id];
+        return !!p && (p.problemsAttempted > 0 || p.videoWatched);
+      }))
+  );
+  return courses.flatMap((c) => c.units.map((u) => {
     const skills = u.skills.map((s) => {
       const p = progress?.skills[s.id];
       return {
@@ -122,6 +138,7 @@ export function unitReport(progress: UserProgress | null): UnitRow[] {
     });
     return {
       id: u.id,
+      courseTitle: c.title,
       number: u.number,
       title: u.title,
       completed: skills.filter((s) => s.complete).length,
@@ -129,7 +146,7 @@ export function unitReport(progress: UserProgress | null): UnitRow[] {
       accuracy: accuracyOf(u.skills.map((s) => progress?.skills[s.id])),
       skills,
     };
-  });
+  }));
 }
 
 /** Accuracy across every skill the student has touched, either course. */

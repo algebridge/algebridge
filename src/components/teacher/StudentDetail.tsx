@@ -43,7 +43,7 @@ export function StudentDetail({
   const progress = student.progress;
   const grade = classGrade(progress, assignments);
   const accuracy = overallAccuracy(progress);
-  const unitRows = unitReport(progress);
+  const unitRows = unitReport(progress, assignments);
   const name = student.displayName ?? "Unnamed student";
   const stats = student.stats;
   const log = progress?.problemLog ?? [];
@@ -186,10 +186,14 @@ export function StudentDetail({
               <h3 className="panel-title">Skills</h3>
             </div>
             <ul className="divide-y divide-slate-100">
-              {unitRows.map((u) => {
+              {unitRows.map((u, i) => {
                 const expanded = openUnit === u.id;
+                const courseStart = i === 0 || unitRows[i - 1].courseTitle !== u.courseTitle;
                 return (
                   <li key={u.id}>
+                    {courseStart && (
+                      <p className="bg-slate-50 px-5 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{u.courseTitle}</p>
+                    )}
                     <button
                       type="button"
                       onClick={() => setOpenUnit(expanded ? null : u.id)}

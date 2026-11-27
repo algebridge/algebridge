@@ -101,5 +101,17 @@ check("unfinished past due is late", g.assignments[0].late);
 check("nothing assigned, no grade", R.classGrade(prog, []).letter === null);
 check("unit report covers every unit", R.unitReport(prog).length > 10 && R.unitReport(prog)[0].completed === 1);
 
+// Pre-Algebra and Geometry: assignable, graded and in the report.
+const CU = await import("../../data/curriculum.ts");
+const geo = CU.getCourse("geometry").units[0];
+const geoSkill = geo.skills[0].id;
+const geoAsg = [{ ...asg[0], id: "g1", unitId: geo.id, skillId: geoSkill }];
+const geoProg = { skills: { [geoSkill]: sp(5, 5, "proficient") } } as unknown as typeof empty;
+check("a geometry skill assignment is graded", R.classGrade(geoProg, geoAsg as never).percent === 100);
+check("report leaves out untouched courses", !R.unitReport(prog).some((u) => u.courseTitle === "Geometry"));
+check("report shows a course the student worked in", R.unitReport(geoProg).some((u) => u.id === geo.id && u.completed === 1));
+check("report shows an assigned course", R.unitReport(prog, geoAsg as never).some((u) => u.courseTitle === "Geometry"));
+check("a geometry skill opens when assigned only", P.skillAccess(empty, geo.skills[1].id, { assignedOnly: true, assigned: new Set([geo.skills[1].id]) }).open);
+
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { units } from "@/data/curriculum";
+import { courseOfUnit, getCourse, getUnit } from "@/data/curriculum";
+import { UnitOptions } from "@/components/teacher/UnitOptions";
 import {
   addStudentsByEmail,
   createAssignment,
@@ -302,7 +303,7 @@ export default function TeacherDashboardPage() {
 
 /** The standards a skill, or a whole unit when no skill is picked, teaches. */
 function scopeStandardCodes(unitId: string, skillId: string): string[] {
-  const unit = units.find((u) => u.id === unitId);
+  const unit = getUnit(unitId);
   const skills = skillId ? [skillId] : unit?.skills.map((s) => s.id) ?? [];
   return [...new Set(skills.flatMap((id) => standardsForSkill(id).map((s) => s.code)))];
 }
@@ -1047,7 +1048,7 @@ function AssignmentsTab({
   onChanged: () => void;
   otherClasses: ClassInfo[];
 }) {
-  const [unitId, setUnitId] = useState(units[0]?.id ?? "");
+  const [unitId, setUnitId] = useState(getCourse("algebra-1").units[0]?.id ?? "");
   const [unitTouched, setUnitTouched] = useState(false);
   const [skillId, setSkillId] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -1060,11 +1061,14 @@ function AssignmentsTab({
   // yet: the next thing to assign, most weeks.
   useEffect(() => {
     if (unitTouched) return;
-    const next = units.find((u) => !assignments.some((a) => a.unitId === u.id));
+    // Stay in the course of the latest assignment (Algebra 1 with none yet).
+    const last = assignments[assignments.length - 1];
+    const course = (last && courseOfUnit(last.unitId)) || getCourse("algebra-1");
+    const next = course.units.find((u) => !assignments.some((a) => a.unitId === u.id));
     if (next) setUnitId(next.id);
   }, [assignments, unitTouched]);
 
-  const selectedUnit = units.find((u) => u.id === unitId);
+  const selectedUnit = getUnit(unitId);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -1149,11 +1153,7 @@ function AssignmentsTab({
                 }}
                 className="field mt-1"
               >
-                {units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    Unit {u.number}: {u.title}
-                  </option>
-                ))}
+                <UnitOptions />
               </select>
             </div>
             <div>

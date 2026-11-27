@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { units } from "@/data/curriculum";
+import { getUnit } from "@/data/curriculum";
+import { UnitOptions } from "@/components/teacher/UnitOptions";
 import { Icon } from "@/components/Icon";
 import { showToast } from "@/lib/notify";
 import { assignmentCompletedAt, assignmentProgress, assignmentSubtitle, assignmentTitle, dueLabel } from "@/lib/assignments";
@@ -66,7 +67,7 @@ export function AssignmentCard({
   const progress = roster.map((s) => ({ s, p: assignmentProgress(s.progress, a) }));
   const done = progress.filter((r) => r.p.complete);
   const notDone = progress.filter((r) => !r.p.complete).sort((x, y) => y.p.percent - x.p.percent);
-  const unit = units.find((u) => u.id === unitId);
+  const unit = getUnit(unitId);
 
   function startEdit() {
     setTitle(a.title ?? "");
@@ -256,11 +257,7 @@ export function AssignmentCard({
                 }}
                 className="field mt-1"
               >
-                {units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    Unit {u.number}: {u.title}
-                  </option>
-                ))}
+                <UnitOptions />
               </select>
             </div>
             <div>

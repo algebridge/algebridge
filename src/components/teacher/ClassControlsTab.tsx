@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { units } from "@/data/curriculum";
+import { visibleCourses } from "@/data/curriculum";
 import { Icon } from "@/components/Icon";
 import {
   CLASS_FEATURES,
@@ -149,12 +149,13 @@ export function ClassControlsTab({ classInfo, assignmentCount }: { classInfo: Cl
           </span>
         </div>
         <ul className="divide-y divide-slate-100">
-          {units.map((u) => {
+          {visibleCourses().flatMap((c) => c.units.map((u, i) => ({ c, u, first: i === 0 }))).map(({ c, u, first }) => {
             const unitClosed = draft.blockedUnits.includes(u.id);
             const skillsClosed = u.skills.filter((s) => draft.blockedSkills.includes(s.id)).length;
             const expanded = openUnit === u.id;
             return (
               <li key={u.id} className="px-5 py-2.5">
+                {first && <p className="pb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{c.title}</p>}
                 <div className="flex items-center gap-3">
                   <input
                     type="checkbox"
