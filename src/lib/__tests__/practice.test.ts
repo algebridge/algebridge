@@ -2674,6 +2674,32 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok("pictures: a rate conversion gets no chain either", rate === null);
 }
 
+// --- Figures on geometry cards ----------------------------------------------------
+{
+  const { figureFor, FIGURE_SKILLS } = await import("../geo-figures.ts");
+  const Ck = await import("../../data/skill-ideas/check.ts");
+  const { allUnits } = await import("../../data/curriculum.ts");
+  const { generateProblemBank } = await import("../../data/skill-problem-generators.ts");
+  const all = allUnits().flatMap((u) => u.skills);
+  const wrong: string[] = [];
+  for (const id of FIGURE_SKILLS) {
+    const skill = all.find((s) => s.id === id)!;
+    let cards = 0;
+    let drawn = 0;
+    for (let seed = 0; seed < 6; seed++) for (const p of generateProblemBank(id, skill.problems, seed * 7919)) {
+      cards++;
+      const f = figureFor(id, p.prompt);
+      if (!f) continue;
+      drawn++;
+      // The lesson-picture checker, on the figure alone: to scale, inside its box, angles as labelled.
+      const idea = { idea: "", everyday: "", picture: f, caption: "", why: [] } as never;
+      for (const e of Ck.checkIdea(id, idea)) if (/figure|polygon|circle runs|segment runs|right-angle|labelled|zero-length|numbered lengths/.test(e.slice(id.length + 1))) wrong.push(`${e} :: ${p.prompt.slice(0, 70)}`);
+      if (!JSON.stringify(f).includes("?") && id !== "geo-trig-ratios") wrong.push(`${id}: a figure marks nothing to find :: ${p.prompt.slice(0, 70)}`);
+    }
+    ok(`figures: ${id} draws at least half its cards`, drawn * 2 >= cards, `${drawn} of ${cards}`);
+  }
+  ok("figures: every geometry card figure is drawn to scale", !wrong.length, wrong.slice(0, 5).join("\n"));
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

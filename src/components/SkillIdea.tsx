@@ -115,7 +115,7 @@ export function IdeaPicture({ picture }: { picture: Picture }) {
 
 /* ── Geometry figure ─────────────────────────────────────────── */
 
-function FigureView({ p }: { p: Figure }) {
+export function FigureView({ p }: { p: Figure }) {
   // Fit the figure's box into a 320-wide drawing, keeping its shape.
   const PAD = 26;
   const W = 320;

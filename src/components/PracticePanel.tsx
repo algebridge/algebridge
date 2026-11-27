@@ -40,6 +40,8 @@ import { replyToSubmit, SUBMIT_EVENT } from "@/lib/answer-bridge";
 import { SlipSteps } from "@/components/SlipSteps";
 import { ProblemPicture } from "@/components/ProblemPicture";
 import { pictureFor } from "@/lib/pictures";
+import { figureFor } from "@/lib/geo-figures";
+import { FigureView } from "@/components/SkillIdea";
 import { HUES, hueVars, topicHue } from "@/lib/hues";
 import { SkillDone, type SkillDoneFacts } from "@/components/SkillDone";
 import { MathText, PromptText } from "@/components/PromptText";
@@ -1090,6 +1092,9 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     [pending, problem, skill.id, displayPrompt]
   );
 
+  // A geometry card's figure is part of the question, so it shows from the start.
+  const figure = useMemo(() => (pending || !problem ? null : figureFor(skill.id, displayPrompt)), [pending, problem, skill.id, displayPrompt]);
+
   // A wrong answer, read for where it went wrong: shown under the retry
   // message (with the answer left out) and again on the worked answer.
   const mistake = lastTry && (feedback === "wrong" || revealed) ? diagnoseMistake(problem, lastTry) : null;
@@ -1318,6 +1323,15 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               </figure>
             )}
           </div>
+        )}
+
+        {figure && (
+          <figure className="mt-3 rounded-xl border border-slate-200 bg-surface p-3">
+            <FigureView p={figure} />
+            <figcaption className="mt-1 text-center text-xs text-slate-500">
+              Drawn to scale.{JSON.stringify(figure).includes("?") ? " ? marks what you are finding." : ""}
+            </figcaption>
+          </figure>
         )}
 
         {/* Visualize it: the problem drawn, like graph paper under the question. A drawing that
