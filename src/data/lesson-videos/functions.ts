@@ -7,7 +7,7 @@ export const LESSON_VIDEOS: Record<string, Video[]> = {
     { id: "function-notation-v2", title: "Function notation in context example", channel: "Khan Academy", duration: "2:13", youtubeId: "IXRMVcoqRRQ", covers: "A story where volume is a function of radius: putting 3 inches into V(r) and reading the units of the answer." },
   ],
   "domain-range": [
-    { id: "domain-range-v1", title: "What is the domain of a function?", channel: "Khan Academy", duration: "6:44", youtubeId: "-DTMakGDZAw", covers: "Finding the domain of 2/x and of a square root function by asking which inputs are not allowed." },
+    { id: "domain-range-v1", title: "What is the domain of a function?", channel: "Khan Academy", duration: "6:44", youtubeId: "-DTMakGDZAw", covers: "Finding the domain of 2/x and of a square root function by asking which inputs are not allowed.", start: 37, end: 330 },
     { id: "domain-range-v2", title: "Domain and range of a relation", channel: "Khan Academy", duration: "2:43", youtubeId: "g3LrOw1JMi8", covers: "Reading the domain (inputs) and range (outputs) from a table of pairs, listing each value as a set." },
   ],
   "function-graphs": [
