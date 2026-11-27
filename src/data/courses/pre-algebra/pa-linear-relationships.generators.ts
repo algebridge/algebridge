@@ -658,7 +658,8 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
           );
         }
         // How long the story can run before the amount reaches zero.
-        const xMax = c.down ? Math.min(9, Math.floor((b - 1) / m)) : 9;
+        // Down stories stop at 2 or more, so no card asks about "1 centimeters".
+        const xMax = c.down ? Math.min(9, Math.floor((b - 2) / m)) : 9;
         const x = randInt(2, xMax);
         const y = ms * x + b;
         if (randInt(0, 1) === 0) {

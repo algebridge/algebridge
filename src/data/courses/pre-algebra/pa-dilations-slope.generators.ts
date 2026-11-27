@@ -157,6 +157,8 @@ function scaleFromSides(): PracticeProblem {
   const d = denomOf(k);
   const L = d * randInt(1, Math.max(1, Math.floor(24 / d)));
   const M = r4(L * k);
+  // "1 inches" reads wrong; pick other numbers.
+  if (M === 1 || L === 1) return scaleFromSides();
   const { name, dim, unit } = aThing();
   const note = Number.isInteger(k) ? "" : " Write it as a decimal.";
   const steps = [

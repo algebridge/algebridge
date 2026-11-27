@@ -785,7 +785,7 @@ function story(): PracticeProblem {
     );
   }
   if (kind === 4) {
-    const rise = randInt(1, 6);
+    const rise = randInt(2, 6); // never "1 feet", and never a ramp flatter than about 3°
     const run = randInt(12, 40);
     const x = (Math.atan(rise / run) * 180) / Math.PI;
     return num(
@@ -810,7 +810,7 @@ function story(): PracticeProblem {
     );
   }
   if (kind === 7) {
-    const rise = randInt(1, 4);
+    const rise = randInt(2, 4);
     const A7 = randInt(5, 12);
     const r7 = deg(A7);
     const x = rise / Math.sin(r7);

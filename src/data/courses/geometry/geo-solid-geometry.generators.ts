@@ -492,7 +492,7 @@ function reverseCase(): Asked {
 const BOX = [
   { obj: "fish tank", u: "inches", L: [10, 30], W: [6, 15], H: [8, 18] },
   { obj: "shipping box", u: "inches", L: [6, 24], W: [4, 15], H: [3, 12] },
-  { obj: "sandbox", u: "feet", L: [4, 10], W: [3, 8], H: [1, 3], deep: true },
+  { obj: "sandbox", u: "feet", L: [4, 10], W: [3, 8], H: [2, 3], deep: true },
   { obj: "storage bin", u: "centimeters", L: [20, 60], W: [10, 40], H: [10, 30] },
   { obj: "swimming pool", u: "meters", L: [8, 25], W: [4, 12], H: [2, 4], deep: true },
 ] as const;
@@ -985,7 +985,7 @@ export const generators: Record<string, (seeds: PracticeProblem[]) => PracticePr
         const s = randInt(2, 6);
         const l = cube ? s : randInt(2, 8);
         const w = cube ? s : randInt(2, 6);
-        const h = cube ? s : randInt(1, 5);
+        const h = cube ? s : randInt(2, 5);
         const V = l * w * h;
         const d = randInt(2, 12);
         const m = d * V;
