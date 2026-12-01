@@ -13,6 +13,9 @@ function normalizeName(name: string | null | undefined): string {
     .trim();
 }
 
+// Open to everyone since Dec 1 2026. The list stays for a quick roll-back.
+const OPEN_TO_ALL = true;
+
 export function isArcadeTester(displayName: string | null | undefined): boolean {
-  return TESTERS.includes(normalizeName(displayName));
+  return OPEN_TO_ALL || TESTERS.includes(normalizeName(displayName));
 }
