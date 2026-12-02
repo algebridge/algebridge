@@ -129,3 +129,28 @@ export function formatDuration(seconds: number): string {
   if (h === 0) return `${m} min`;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
+
+export interface WrappedPersona {
+  name: string;
+  line: string;
+}
+
+/** The one title a student's numbers earn. First match wins, so the order is the ranking. */
+export function wrappedPersona(s: WrappedStats): WrappedPersona {
+  if (s.accuracy != null && s.accuracy >= 85 && s.problemsAttempted >= 20) {
+    return { name: "The Sharpshooter", line: `${s.accuracy}% of your answers hit the mark.` };
+  }
+  if (s.streak >= 7) {
+    return { name: "The Streak Keeper", line: `${s.streak} days in a row. You keep showing up.` };
+  }
+  if (s.problemsAttempted >= 100) {
+    return { name: "The Grinder", line: `${s.problemsAttempted.toLocaleString("en-US")} answers given. You do the reps.` };
+  }
+  if (s.unitsComplete >= 2) {
+    return { name: "The Bridge Builder", line: `${s.unitsComplete} units finished, one skill at a time.` };
+  }
+  if (s.bridgeysEarned >= 500) {
+    return { name: "The Collector", line: `${s.bridgeysEarned.toLocaleString("en-US")} Bridgeys earned the honest way.` };
+  }
+  return { name: "The Explorer", line: "Every expert started exactly where you are." };
+}

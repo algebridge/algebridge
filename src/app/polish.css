@@ -128,7 +128,51 @@ iframe {
   max-width: 100%;
 }
 
-/* Wrapped: each card rises in. */
-@keyframes wrapped-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
-.wrapped-in { animation: wrapped-in 0.35s ease-out; }
-@media (prefers-reduced-motion: reduce) { .wrapped-in { animation: none; } }
+/* Wrapped: a tall story card, flat colour, big type, shapes that move. */
+.wr-card { aspect-ratio: 9 / 16; max-height: min(82vh, 780px); width: auto; max-width: 100%; height: min(82vh, 780px); container-type: size; }
+@keyframes wr-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.wr-rise { animation: wr-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes wr-fill { from { width: 0%; } to { width: 100%; } }
+.wr-fill { animation: wr-fill linear forwards; }
+.wr-shapes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.wr-shapes i { position: absolute; display: block; }
+@keyframes wr-spin { to { transform: rotate(360deg); } }
+@keyframes wr-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-14px, 18px); } }
+@keyframes wr-grow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes wr-bar { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+
+/* rings: circles inside circles, breathing */
+.wr-rings i { border-radius: 50%; border: 14px solid var(--wr-accent); right: -28%; top: -12%; width: 78%; aspect-ratio: 1; animation: wr-grow 7s ease-in-out infinite; }
+.wr-rings i:nth-child(2) { right: -14%; top: -2%; width: 50%; border-width: 12px; opacity: 0.6; animation-delay: -2s; }
+.wr-rings i:nth-child(3) { right: -12%; top: auto; bottom: -8%; width: 28%; border: 0; background: var(--wr-accent); opacity: 0.9; animation: wr-float 9s ease-in-out infinite; }
+
+/* orbit: a dashed ring turning, a planet riding it */
+.wr-orbit i { border-radius: 50%; right: -30%; top: -14%; width: 90%; aspect-ratio: 1; border: 6px dashed var(--wr-accent); animation: wr-spin 40s linear infinite; }
+.wr-orbit i:nth-child(2) { right: 6%; top: 9%; width: 18%; border: 0; background: var(--wr-accent); animation: wr-float 8s ease-in-out infinite; }
+.wr-orbit i:nth-child(3) { right: auto; left: -20%; top: auto; bottom: -16%; width: 56%; border: 22px solid var(--wr-accent); opacity: 0.35; animation: wr-grow 9s ease-in-out infinite; }
+
+/* dots: a grid of points drifting */
+.wr-dots i { inset: -10%; background-image: radial-gradient(var(--wr-accent) 22%, transparent 24%); background-size: 46px 46px; opacity: 0.16; animation: wr-float 12s ease-in-out infinite; }
+.wr-dots i:nth-child(2) { inset: auto; right: -18%; top: -10%; width: 56%; aspect-ratio: 1; border-radius: 50%; background: var(--wr-accent); opacity: 1; animation: wr-grow 8s ease-in-out infinite; }
+.wr-dots i:nth-child(3) { display: none; }
+
+/* steps: a staircase climbing the corner */
+.wr-steps i { right: 0; bottom: 0; width: 12%; height: 9%; background: var(--wr-accent); transform-origin: bottom; animation: wr-bar 5s ease-in-out infinite; }
+.wr-steps i:nth-child(1) { right: 24%; }
+.wr-steps i:nth-child(2) { right: 12%; height: 17%; animation-delay: -1.2s; }
+.wr-steps i:nth-child(3) { height: 26%; animation-delay: -2.4s; }
+
+/* burst: a sun of rays turning */
+.wr-burst i { right: -38%; top: -22%; width: 104%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(var(--wr-accent) 0 9deg, transparent 9deg 18deg); opacity: 0.55; animation: wr-spin 60s linear infinite; }
+.wr-burst i:nth-child(2) { right: -8%; top: 0; width: 44%; background: var(--wr-accent); opacity: 1; animation: wr-grow 7s ease-in-out infinite; }
+.wr-burst i:nth-child(3) { display: none; }
+
+/* bars: an equaliser along the top */
+.wr-bars i { top: 7%; right: 8%; width: 12%; height: 30%; background: var(--wr-accent); transform-origin: top; animation: wr-bar 3.2s ease-in-out infinite; }
+.wr-bars i:nth-child(2) { right: 24%; height: 20%; animation-delay: -0.9s; }
+.wr-bars i:nth-child(3) { right: 40%; height: 12%; animation-delay: -1.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-rise, .wr-shapes i { animation: none; }
+  .wr-fill { animation: none; width: 100%; }
+}
