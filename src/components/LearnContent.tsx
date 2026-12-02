@@ -231,7 +231,6 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
   const studentState = access.staff ? access.forStudents(skill.id) : null;
   const lessonVideos = lessonVideosFor(skill.id, skill.video);
   const video = lessonVideos[0] ?? getVideoForSkill(skill.id, skill.video);
-  const moreVideos = lessonVideos.slice(1);
   const backupVideo = getBackupVideoForSkill(skill.id) ?? skill.backupVideo;
   const unitProgress = mounted
     ? getUnitCompletion(unit.skills.map((s) => s.id))
@@ -434,16 +433,6 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
                   onWatched={looking ? () => setVideoWatched(true) : handleVideoWatched}
                 />
                 {video.covers && <p className="mt-2 text-sm text-slate-600">{video.covers}</p>}
-                {/* The rest of the skill: videos picked so that, together, every kind of problem in practice is explained. */}
-                {moreVideos.map((v, i) => (
-                  <div key={v.youtubeId} className="mt-6">
-                    <p className="mb-2 text-sm font-semibold text-slate-800">
-                      Part {i + 2}
-                      {v.covers ? <span className="font-normal text-slate-600">: {v.covers}</span> : null}
-                    </p>
-                    <VideoPlayer video={v} />
-                  </div>
-                ))}
               </>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">

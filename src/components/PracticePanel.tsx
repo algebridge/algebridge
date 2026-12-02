@@ -141,8 +141,8 @@ export const FAST_SECONDS = 45;
  * where a draft failed, written once more. Most students are still watching
  * the lesson video by then.
  */
-const FIRST_WAIT_MS = 15_000;
-const LATER_WAIT_MS = 8_000;
+const FIRST_WAIT_MS = 20_000;
+const LATER_WAIT_MS = 12_000;
 
 /** Moves problems with a story ahead of the rest, from `from` on, keeping order within each group. */
 function storiesFirst<T extends { id: string }>(list: T[], from: number, hasStory: (p: T) => boolean): T[] {
@@ -384,7 +384,11 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     setSessionRight(0);
     setSeed(next);
     // Questions this browser already showed for the skill go to the back.
-    setSessionProblems(getFreshProblemsForSkill(skill.id, seedProblemsRef.current, next, { seen: loadSeen(skill.id) }));
+    const bank = getFreshProblemsForSkill(skill.id, seedProblemsRef.current, next, { seen: loadSeen(skill.id) });
+    // A student with interests only gets problems that can be written into them.
+    const hasTopics = (getInterests()?.topics ?? []).length > 0;
+    const storyable = hasTopics ? bank.filter((p) => canPersonalize(p as PersonalizableProblem)) : bank;
+    setSessionProblems(storyable.length >= 3 ? storyable : bank);
     setProblemIndex(0);
   }, [skill.id, resetStories]);
 
@@ -408,6 +412,10 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   const problem = allProblems[problemIndex % allProblems.length];
   const problemIndexRef = useRef(0);
   problemIndexRef.current = problemIndex;
+  const sessionProblemsRef = useRef(sessionProblems);
+  sessionProblemsRef.current = sessionProblems;
+  const scenesRef = useRef(scenes);
+  scenesRef.current = scenes;
 
   useEffect(() => {
     setMastery(getSkillProgress(skill.id).level);
@@ -443,7 +451,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     // Never-asked problems first; then a second chance for ones that came back plain.
     let ids = upcoming.filter((p) => !requestedRef.current.get(p.id)).slice(0, size).map((p) => p.id);
     if (!ids.length) {
-      ids = upcoming.filter((p) => (requestedRef.current.get(p.id) ?? 0) < 2).slice(0, size).map((p) => p.id);
+      ids = upcoming.filter((p) => (requestedRef.current.get(p.id) ?? 0) < 3).slice(0, size).map((p) => p.id);
     }
     if (!ids.length) return;
     ids.forEach((id) => requestedRef.current.set(id, (requestedRef.current.get(id) ?? 0) + 1));
@@ -529,7 +537,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   // one of a visit, while its batch is still being written.
   const tries = problem ? requestedRef.current.get(problem.id) ?? 0 : 0;
   const storyCouldCome =
-    asking || (tries < 2 && Date.now() >= quietUntilRef.current);
+    asking || (tries < 3 && Date.now() >= quietUntilRef.current);
   const waitingOn =
     topics.length > 0 &&
     problem &&
@@ -543,7 +551,20 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   useEffect(() => {
     if (!waitingOn) return;
     const ms = shownRef.current.size === 0 ? FIRST_WAIT_MS : LATER_WAIT_MS;
-    const timer = window.setTimeout(() => setExpiredFor(waitingOn), ms);
+    const timer = window.setTimeout(() => {
+      // Out of time: bring a problem whose story is ready forward instead of
+      // showing this one plain. Plain only when no story is ready at all.
+      const list = sessionProblemsRef.current;
+      const i = problemIndexRef.current;
+      const j = list.findIndex((p, k) => k > i && !shownRef.current.has(p.id) && scenesRef.current[p.id]);
+      if (j > i) {
+        setSessionProblems((l) => {
+          const copy = l.slice();
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+          return copy;
+        });
+      } else setExpiredFor(waitingOn);
+    }, ms);
     return () => window.clearTimeout(timer);
   }, [waitingOn]);
 
