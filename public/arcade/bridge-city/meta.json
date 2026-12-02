@@ -1,0 +1,11 @@
+{
+  "slug": "bridge-city",
+  "name": "Bridge City",
+  "tagline": "One scooter, one island. Drive anything, take jobs, build your business.",
+  "genre": "open city",
+  "math": "Money, rates and percents",
+  "players": "1",
+  "is3d": true,
+  "color": "#0ea5e9",
+  "controls": "WASD or arrows, E, Space, Shift"
+}

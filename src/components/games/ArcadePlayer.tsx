@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { FriendsRoom } from "@/components/games/FriendsRoom";
 import { ArcadeTile } from "@/components/games/ArcadeTile";
 import { ARCADE_RECENT_KEY, readRecent } from "@/components/games/ArcadeHub";
 import { useArcadeTester } from "@/components/games/HideForArcadeTesters";
@@ -92,6 +93,8 @@ export function ArcadePlayer({ game }: { game: ArcadeGame }) {
           <div className="aspect-video w-full" />
         )}
       </div>
+
+      <FriendsRoom slug={game.slug} gameName={game.name} />
 
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-surface p-4 shadow-panel">
         <div className="min-w-0">

@@ -8,12 +8,12 @@ const SK = ["#f3c9a5", "#c98f63", "#8a5a3c", "#e8b48c", "#a86f48", "#f1d2b6"];
 const mk = (name, num, role, skin, hair, style) => ({ name, num, role, skin: SK[skin], hair, style });
 const HOME = { name: "Comets", abbr: "BCC", jersey: "#2563eb", trim: "#fde047", shorts: "#1d4ed8", roster: [mk("Juno", 7, "G", 0, "#3b2416", "puffs"), mk("Milo", 14, "F", 2, "#111827", "flat"), mk("Tessa", 31, "C", 1, "#7c2d12", "pony")] };
 const RIVALS = [
-  { name: "Herons", jersey: "#0d9488", trim: "#ffffff", shorts: "#0f766e", skill: 0.08, roster: [mk("Benny", 4, "G", 3, "#92400e", "buzz"), mk("Priya", 22, "F", 4, "#1c1917", "bun"), mk("Otto", 50, "C", 0, "#facc15", "spikes")] },
-  { name: "Owls", jersey: "#7c3aed", trim: "#fde68a", shorts: "#5b21b6", skill: 0.24, roster: [mk("Marcus", 10, "G", 2, "#0f172a", "afro"), mk("Sofia", 15, "F", 5, "#facc15", "pony"), mk("Dre", 42, "C", 4, "#1c1917", "band")] },
-  { name: "Foxes", jersey: "#dc2626", trim: "#ffffff", shorts: "#991b1b", skill: 0.4, roster: [mk("Theo", 2, "G", 0, "#dc2626", "spikes"), mk("Lena", 21, "F", 1, "#3b2416", "bun"), mk("Bo", 34, "C", 2, "#111827", "flat")] },
-  { name: "Otters", jersey: "#16a34a", trim: "#fef9c3", shorts: "#166534", skill: 0.56, roster: [mk("Nia", 9, "G", 4, "#1c1917", "puffs"), mk("Cal", 17, "F", 3, "#92400e", "band"), mk("Gus", 45, "C", 5, "#78350f", "buzz")] },
-  { name: "Yaks", jersey: "#475569", trim: "#fbbf24", shorts: "#334155", skill: 0.72, roster: [mk("Ravi", 6, "G", 1, "#111827", "flat"), mk("June", 20, "F", 0, "#7c2d12", "pony"), mk("Tank", 55, "C", 2, "#0f172a", "bald")] },
-  { name: "Moths", jersey: "#be185d", trim: "#f5f5f4", shorts: "#831843", skill: 0.88, roster: [mk("Zed", 1, "G", 3, "#e2e8f0", "spikes"), mk("Ivy", 13, "F", 4, "#1c1917", "afro"), mk("Moe", 40, "C", 1, "#3b2416", "band")] },
+  { name: "Herons", jersey: "#0d9488", trim: "#ffffff", shorts: "#0f766e", skill: 0.07, roster: [mk("Benny", 4, "G", 3, "#92400e", "buzz"), mk("Priya", 22, "F", 4, "#1c1917", "bun"), mk("Otto", 50, "C", 0, "#facc15", "spikes")] },
+  { name: "Owls", jersey: "#7c3aed", trim: "#fde68a", shorts: "#5b21b6", skill: 0.2, roster: [mk("Marcus", 10, "G", 2, "#0f172a", "afro"), mk("Sofia", 15, "F", 5, "#facc15", "pony"), mk("Dre", 42, "C", 4, "#1c1917", "band")] },
+  { name: "Foxes", jersey: "#dc2626", trim: "#ffffff", shorts: "#991b1b", skill: 0.34, roster: [mk("Theo", 2, "G", 0, "#dc2626", "spikes"), mk("Lena", 21, "F", 1, "#3b2416", "bun"), mk("Bo", 34, "C", 2, "#111827", "flat")] },
+  { name: "Otters", jersey: "#16a34a", trim: "#fef9c3", shorts: "#166534", skill: 0.5, roster: [mk("Nia", 9, "G", 4, "#1c1917", "puffs"), mk("Cal", 17, "F", 3, "#92400e", "band"), mk("Gus", 45, "C", 5, "#78350f", "buzz")] },
+  { name: "Yaks", jersey: "#475569", trim: "#fbbf24", shorts: "#334155", skill: 0.66, roster: [mk("Ravi", 6, "G", 1, "#111827", "flat"), mk("June", 20, "F", 0, "#7c2d12", "pony"), mk("Tank", 55, "C", 2, "#0f172a", "bald")] },
+  { name: "Moths", jersey: "#be185d", trim: "#f5f5f4", shorts: "#831843", skill: 0.82, roster: [mk("Zed", 1, "G", 3, "#e2e8f0", "spikes"), mk("Ivy", 13, "F", 4, "#1c1917", "afro"), mk("Moe", 40, "C", 1, "#3b2416", "band")] },
 ];
 const JERSEYS = { home: { jersey: "#2563eb", trim: "#fde047", shorts: "#1d4ed8" }, sunset: { jersey: "#e11d48", trim: "#ffedd5", shorts: "#9f1239" }, mint: { jersey: "#10b981", trim: "#ecfdf5", shorts: "#047857" }, midnight: { jersey: "#312e81", trim: "#a5b4fc", shorts: "#1e1b4b" } };
 const UNLOCKS = [
@@ -27,7 +27,15 @@ const UNLOCKS = [
   { id: "ball_gold", name: "Gold ball", need: 720, kind: "ball", v: "gold" },
   { id: "jersey_midnight", name: "Midnight jerseys", need: 880, kind: "jersey", v: "midnight" },
 ];
-const DIFFS = [{ name: "Easy", k: 0.1, win: 0.115 }, { name: "Normal", k: 0.45, win: 0.09 }, { name: "Hard", k: 0.82, win: 0.07 }];
+const DIFFS = [{ name: "Easy", k: 0.08, win: 0.132 }, { name: "Normal", k: 0.38, win: 0.104 }, { name: "Hard", k: 0.82, win: 0.07 }];
+// What a computer team gives up when it plays a person (not in 2 players, where both sides are people).
+const EASE = { make: 0.88, steal: 0.85, block: 0.85, icept: 0.85, react: 0.88, late: 1.15, onBall: 0.96 };
+const HUMAN_STEAL = 0.19;
+// Team upgrades: four ratings for each of your three players, bought with arcade coins.
+const STATS = [{ id: "sh", name: "Shooting", tip: "Makes more shots" }, { id: "sp", name: "Speed", tip: "Runs faster" }, { id: "df", name: "Defense", tip: "More steals and blocks" }, { id: "hd", name: "Handles", tip: "Harder to steal from" }];
+const MAXLV = 5, COST = [30, 60, 100, 150, 220];
+const RATE = { make: 0.03, speed: 0.02, steal: 0.12, block: 0.1, contest: 0.05, icept: 0.06, keep: 0.1, passKeep: 0.08 }; // per level
+const RIVAL_PACE = 0.5; // computer teams train at half the pace of your team average
 const KEYS1 = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyS"], shoot: ["KeyD", "Space"], ans: ["Digit1", "Digit2", "Digit3"], n: { move: "Arrows", pass: "S", shoot: "D", ans: ["1", "2", "3"] } };
 const KEYSA = { l: ["KeyA"], r: ["KeyD"], u: ["KeyW"], d: ["KeyS"], pass: ["KeyF"], shoot: ["KeyG"], ans: ["Digit1", "Digit2", "Digit3"], n: { move: "WASD", pass: "F", shoot: "G", ans: ["1", "2", "3"] } };
 const KEYSB = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyK"], shoot: ["KeyL"], ans: ["Digit8", "Digit9", "Digit0"], n: { move: "Arrows", pass: "K", shoot: "L", ans: ["8", "9", "0"] } };
@@ -38,6 +46,17 @@ const SPOTS = [{ d: 560, z: 220 }, { d: 430, z: 70 }, { d: 430, z: 370 }, { d: 1
 const ld = (k, fb) => { try { const v = localStorage.getItem("arcade:hoop-duel:" + k); return v == null ? fb : JSON.parse(v); } catch { return fb; } };
 const sv = (k, v) => { try { localStorage.setItem("arcade:hoop-duel:" + k, JSON.stringify(v)); } catch {} };
 const cfg = { mode: "season", diff: 0 };
+const coinsNow = () => { try { return Number(localStorage.getItem("arcade:coins")) || 0; } catch { return 0; } };
+const flat = (v) => ({ sh: v, sp: v, df: v, hd: v });
+function teamSave() { const t = ld("team", null); return [0, 1, 2].map((i) => { const o = {}; for (const st of STATS) o[st.id] = clamp(Math.round(Number(t && t[i] && t[i][st.id]) || 0), 0, MAXLV); return o; }); }
+const teamSum = (t) => t.reduce((a, o) => a + STATS.reduce((b, st) => b + o[st.id], 0), 0);
+const rivalLevel = (t) => (teamSum(t) / (3 * STATS.length)) * RIVAL_PACE;
+function payout(o) {
+  if (o.mode === "two") return { base: 20, win: 0, margin: 0, math: Math.min(40, 5 * o.right), total: 20 + Math.min(40, 5 * o.right) };
+  const p = { base: 20, win: o.won ? 30 + (o.mode === "season" ? 5 * o.si : 0) : 0, margin: o.won ? Math.min(20, o.margin) : 0, math: Math.min(40, 5 * o.right) };
+  p.total = p.base + p.win + p.margin + p.math;
+  return p;
+}
 let P = [], B = null, S = null, camX = L / 2 - W / 2, posterOn = false, mute = false, TEAMS = [HOME, RIVALS[0]], dbg = { auto: null };
 const g = createGame({
   slug: "hoop-duel", title: "Hoop Duel", tagline: "Three on three. Full court. Get the hot hand.",
@@ -82,7 +101,9 @@ function buildMenu(el) {
       <button data-m="season" style="${seg}${cfg.mode === "season" ? on : off}">Season: game ${si + 1} of ${RIVALS.length}, ${RIVALS[si].name}</button>
       <button data-m="quick" style="${seg}${cfg.mode === "quick" ? on : off}">Quick game</button>
       <button data-m="two" style="${seg}${cfg.mode === "two" ? on : off}">2 players</button>
+      <button data-t="1" style="${seg}${off}">Team</button>
       <button data-k="1" style="${seg}${off}">Locker</button></div>
+      <p style="margin:.2em 0;font-weight:900;color:#fde047;text-shadow:0 2px 0 rgb(15 23 42 / .7);font-size:clamp(11px,1.5cqw,16px)">Coins: ${coinsNow()}. Team level ${teamSum(teamSave())} of ${3 * STATS.length * MAXLV}.</p>
       ${cfg.mode === "quick" ? `<div style="${row}">${DIFFS.map((d, i) => `<button data-d="${i}" style="${seg}${cfg.diff === i ? on : off}">${d.name}</button>`).join("")}</div>` : ""}
       ${cfg.mode === "two" ? `<p style="margin:.2em 0;font-weight:800;color:#e2e8f0;font-size:clamp(11px,1.4cqw,15px)">Player 1: WASD, F pass, G shoot. Player 2: arrows, K pass, L shoot.</p>` : ""}
       ${cfg.mode === "season" && cups ? `<p style="margin:.2em 0;font-weight:800;color:#fde047;font-size:clamp(11px,1.4cqw,15px)">Season trophies: ${cups}</p>` : ""}`;
@@ -94,6 +115,7 @@ function buildMenu(el) {
     e.stopPropagation();
     snd("click");
     if (b.dataset.k) return locker();
+    if (b.dataset.t) return teamScreen();
     if (b.dataset.m) { cfg.mode = b.dataset.m; sv("mode", cfg.mode); }
     if (b.dataset.d) { cfg.diff = +b.dataset.d; sv("diff", cfg.diff); }
     paint(); setupScene(); g.redraw();
@@ -124,28 +146,76 @@ function locker() {
   draw();
 }
 
+function teamScreen() {
+  const draw = () => {
+    const t = teamSave(), coins = g.coins;
+    const col = (r, i) => `<div style="flex:1 1 0;min-width:0;background:#eff6ff;border:2px solid #bfdbfe;border-radius:14px;padding:.45em .5em">
+      <p style="margin:0 0 .25em;font-weight:900;color:#1e3a8a">${r.num} ${r.name} <span style="font-weight:700;color:#64748b">${r.role === "G" ? "Guard" : r.role === "F" ? "Forward" : "Center"}</span></p>
+      ${STATS.map((st) => {
+        const lv = t[i][st.id], max = lv >= MAXLV, cost = COST[lv], can = !max && coins >= cost;
+        return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.25em .35em;margin:.22em 0" title="${st.tip}">
+          <span style="flex:0 0 4.6em;text-align:left;font-weight:800;color:#334155;font-size:.82em">${st.name}</span>
+          <span data-bar="${i}-${st.id}" style="flex:1 1 4.5em;min-width:4.2em;display:flex;gap:2px">${[0, 1, 2, 3, 4].map((n) => `<i style="flex:1;height:.62em;border-radius:3px;background:${n < lv ? "#f97316" : "#cbd5e1"}"></i>`).join("")}</span>
+          <button data-p="${i}" data-s="${st.id}" ${can ? "" : "disabled"} style="flex:0 0 3.8em;font:inherit;font-weight:900;font-size:.78em;border-radius:999px;padding:.25em 0;border:0;cursor:${can ? "pointer" : "default"};background:${max ? "#dcfce7" : can ? "#2563eb" : "#e2e8f0"};color:${max ? "#166534" : can ? "#fff" : "#64748b"}">${max ? "Max" : "+ " + cost}</button></div>`;
+      }).join("")}</div>`;
+    const el = g.panel(`<h2 style="margin:.1em 0">Your team</h2>
+      <p style="margin:.1em 0 .45em;font-weight:800;color:#475569">Coins: <b data-coins="1" style="color:#c2410c">${coins}</b>. Team level ${teamSum(t)} of ${3 * STATS.length * MAXLV}.</p>
+      <div style="display:flex;gap:.5em;font-size:clamp(11px,1.55cqw,17px)">${HOME.roster.map(col).join("")}</div>
+      <p style="margin:.5em 0 0;font-weight:700;color:#475569;font-size:clamp(10px,1.35cqw,15px)">${STATS.map((st) => `${st.name}: ${st.tip.toLowerCase()}`).join(". ")}.</p>
+      <p style="margin:.2em 0 0;font-weight:700;color:#475569;font-size:clamp(10px,1.35cqw,15px)">Every game pays coins. Wins, big margins and right answers pay more. Rivals train too, at half your pace. 2 player games use equal ratings.</p>
+      <div style="display:flex;gap:.6em;justify-content:center"><button class="ak-btn" data-a="play" style="margin:.5em 0 0">Play</button><button class="ak-btn ak-ghost" data-close="1" style="margin:.5em 0 0;width:auto">Back to menu</button></div>`, "ak-wide");
+    el.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.disabled || b.dataset.a) return;
+      e.stopPropagation();
+      if (b.dataset.close) { snd("click"); g.menu(); setupScene(); g.redraw(); return; }
+      if (b.dataset.s) { if (buyUpgrade(+b.dataset.p, b.dataset.s)) { sfx.play("coin"); draw(); } }
+    };
+  };
+  draw();
+}
+function buyUpgrade(i, id) {
+  const t = teamSave(), lv = t[i] && t[i][id];
+  if (lv == null || lv >= MAXLV || g.coins < COST[lv]) return false;
+  g.addCoins(-COST[lv]);
+  t[i][id] = lv + 1;
+  g.save("team", t);
+  return true;
+}
+// T opens the Team screen from the title and from the final score (before the kit reads the key as "play")
+addEventListener("keydown", (e) => {
+  if (e.code !== "KeyT" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((g.state !== "menu" && g.state !== "over") || g.stage.querySelector(".ak-overlay .ak-card")) return;
+  e.stopImmediatePropagation(); e.preventDefault(); teamScreen();
+}, true);
+
 // ---------- setup ----------
 function teamLook(t, r) { return { skin: r.skin, hair: r.hair, style: r.style, jersey: t.jersey, trim: t.trim, shorts: t.shorts, num: r.num, shoe: "#f8fafc" }; }
 function setupScene() {
   const auto = dbg.auto, pk = pick();
   const home = { ...HOME, ...JERSEYS[pk.jersey] };
   let rival, k1, win;
-  if (cfg.mode === "season") { const si = clamp(ld("season", 0), 0, RIVALS.length - 1); rival = RIVALS[si]; k1 = rival.skill; win = lerp(0.115, 0.07, si / 5); }
+  if (cfg.mode === "season") { const si = clamp(ld("season", 0), 0, RIVALS.length - 1); rival = RIVALS[si]; k1 = rival.skill; win = lerp(0.132, 0.082, si / 5); }
   else if (cfg.mode === "quick") { rival = choose(RIVALS); k1 = DIFFS[cfg.diff].k; win = DIFFS[cfg.diff].win; }
   else { rival = RIVALS[2]; k1 = 0.5; win = 0.095; }
   TEAMS = [home, rival];
   const tut = ld("tut", {});
+  // ratings: your saved team against the computer, equal base ratings in 2 players
+  const mine = teamSave(), vsAi = cfg.mode !== "two" && !auto;
+  const rl = vsAi ? rivalLevel(mine) : 0;
+  const rate = (team, i) => (auto ? flat(auto.lv ? auto.lv[team] : 0) : !vsAi ? flat(0) : team === 0 ? mine[i] : flat(rl));
   const first = !tut.shoot && cfg.mode !== "two" && !auto;
   S = {
     mode: cfg.mode, ph: "tip", period: 1, clock: PERIOD, shot: SHOT, score: [0, 0], poss: -1, arrow: 0, flipped: false, t: 0, clockHold: true, front: false,
     human: auto ? [null, null] : cfg.mode === "two" ? [KEYSA, KEYSB] : [KEYS1, null], ctrl: [null, null], pt: [null, null], inp: [null, null], k: auto ? auto.k : [0.5, k1], win, auto: !!auto,
+    soft: auto ? auto.soft || [false, false] : [false, vsAi], rl,
     hot: [false, false], hotP: [false, false], banner: null, right: 0, hots: 0, dead: null, ft: null, tip: null, foul: null, big: null, hype: 0, buzz: false, looseT: 0, shotId: 0,
     gentle: first, first, tut, moved: 0, pk, breakT: 0, finalT: 0, inbT: 0,
     stats: { tips: 0, pass: 0, icept: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, dunk: 0, layup: 0, oreb: 0, dreb: 0, steal: 0, block: 0, foul: 0, fta: 0, ftm: 0, shotclock: 0, oob: 0, backcourt: 0, inbound: 0, periods: 0, ot: 0, banners: 0, hot: 0, perfect: 0, andone: 0, jumpball: 0 },
   };
   P = [];
   for (const team of [0, 1]) TEAMS[team].roster.forEach((r, i) => P.push({
-    team, idx: i, name: r.name, num: r.num, role: r.role, look: teamLook(TEAMS[team], r), spd: r.role === "G" ? 300 : r.role === "F" ? 286 : 270,
+    team, idx: i, name: r.name, num: r.num, role: r.role, look: teamLook(TEAMS[team], r), rt: rate(team, i), spd: (r.role === "G" ? 300 : r.role === "F" ? 286 : 270) * (1 + RATE.speed * rate(team, i).sp),
     x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, mvx: 0, mvz: 0, grav: 1500, face: 1, act: "", actT: 0, anim: i * 2, drib: 0, cd: 0, stun: 0, shotT: 0, fin: null, free: false, three: false,
     ai: { t: 0, spot: -1, think: 0, held: 0, tx: 0, tz: 0, side: i % 2 ? 1 : -1, st: 1, cShot: -1, rel: 0, cut: 0, jmpAt: -1, probeT: 0, driveT: 0 },
   }));
@@ -214,10 +284,16 @@ function contest(p) {
   let f = 1;
   for (const q of P) if (q.team !== p.team) {
     const d = dist(p, q);
-    if (d < 88) f *= 1 - (1 - d / 88) * (q.y > 12 ? 0.62 : q.act === "" ? 0.36 : 0.22);
+    if (d < 88) f *= 1 - Math.min(0.9, (1 - d / 88) * (q.y > 12 ? 0.62 : q.act === "" ? 0.36 : 0.22) * (1 + RATE.contest * q.rt.df));
   }
   return f;
 }
+// ratings and the gentler default, in one place each
+const ease = (team, v) => (S.soft[team] ? v : 1);
+const makeMul = (p) => (1 + RATE.make * p.rt.sh) * ease(p.team, EASE.make);
+const blockChance = (q, bp) => bp * (human(q.team) ? 1 : lerp(0.55, 1, S.k[q.team]) * ease(q.team, EASE.block)) * (1 + RATE.block * q.rt.df);
+const stealChance = (q, o) => (human(q.team) ? HUMAN_STEAL : S.gentle ? 0 : lerp(0.04, 0.13, S.k[q.team]) * ease(q.team, EASE.steal)) * (1 + RATE.steal * q.rt.df) * (1 - RATE.keep * o.rt.hd);
+const iceptChance = (q, from) => (isCtrl(q) ? 0.6 : lerp(0.05, 0.22, S.k[q.team]) * ease(q.team, EASE.icept)) * (1 + RATE.icept * q.rt.df) * (1 - RATE.passKeep * (from ? from.rt.hd : 0));
 function winOf(team) { return (human(team) ? S.win : 0.085) * (S.hot[team] ? 1.7 : 1); }
 function estShot(p) { const h = atk(p.team); return shotBase(hd(p, h)) * contest(p) * 0.97 * (isThree(p, h) ? 1.5 : 1); }
 function startShot(p) {
@@ -234,7 +310,7 @@ function shotDefense(p, range, bp) {
   let block = null, foul = null;
   for (const q of P) if (q.team !== p.team) {
     const d = dist(p, q);
-    if (q.y > 14 && d < range && !block && Math.random() < bp * (human(q.team) ? 1 : lerp(0.55, 1, S.k[q.team]))) block = q;
+    if (q.y > 14 && d < range && !block && Math.random() < blockChance(q, bp)) block = q;
     if (!foul && ((q.act === "steal" && d < 56 && Math.random() < 0.55) || (q.y > 8 && d < 50 && Math.random() < 0.13))) foul = q;
   }
   return { block, foul };
@@ -255,7 +331,7 @@ function releaseShot(p) {
   const df = shotDefense(p, 56, 0.32);
   if (df.block) return blocked(p, df.block);
   const tm = green ? 1.18 : clamp(1 - (err - w) / 0.2, 0.22, 1);
-  const pr = clamp(shotBase(d) * contest(p) * tm + (S.hot[p.team] ? 0.08 : 0), 0.02, 0.97);
+  const pr = clamp(shotBase(d) * contest(p) * tm * makeMul(p) + (S.hot[p.team] ? 0.08 : 0), 0.02, 0.97);
   if (human(p.team)) { say(p, green ? "Perfect" : p.shotT < T_TOP ? "Early" : "Late", green ? "#4ade80" : "#fca5a5", green ? 26 : 20); if (green) { S.stats.perfect++; fx.ring(p.x, sy(p.z, p.y + 60), { color: "#4ade80", radius: 50 }); } }
   S.stats.fga++; if (three) S.stats.tpa++;
   launch(p, h, Math.random() < pr, three ? 3 : 2, three ? "three" : "jumper", clamp(d / 540, 0.55, 1.15), !green && err > w + 0.19 && Math.random() < 0.5);
@@ -321,7 +397,7 @@ function stepFinish(p, dt) {
     const df = shotDefense(p, 52, 0.2);
     if (df.block) return blocked(p, df.block);
     S.stats.layup++;
-    launch(p, h, Math.random() < clamp(0.84 * contest(p) + (S.hot[p.team] ? 0.08 : 0), 0.05, 0.97), 2, "layup", 0.36, false);
+    launch(p, h, Math.random() < clamp(0.84 * contest(p) * makeMul(p) + (S.hot[p.team] ? 0.08 : 0), 0.05, 0.97), 2, "layup", 0.36, false);
     if (df.foul) callFoul(p, df.foul);
   }
   if (k >= 1) {
@@ -357,7 +433,7 @@ function doPass(p, m) {
   if (!m || B.owner !== p) return;
   const d = dist(p, m), T = clamp(d / 840, 0.15, 0.7);
   p.act = "pass"; p.actT = 0.22; p.face = m.x > p.x ? 1 : -1;
-  B.st = "pass"; B.owner = null; B.to = m; B.t = 0; B.T = T; B.x0 = B.x; B.z0 = B.z; B.y0 = Math.max(B.y, p.y + 66); B.last = p.team; B.ic = new Set(); B.lob = 10 + d * 0.06;
+  B.st = "pass"; B.owner = null; B.to = m; B.t = 0; B.T = T; B.x0 = B.x; B.z0 = B.z; B.y0 = Math.max(B.y, p.y + 66); B.last = p.team; B.from = p; B.ic = new Set(); B.lob = 10 + d * 0.06;
   const lead = m.act === "" ? 0.85 : 0;
   B.tx = clamp(m.x + m.vx * T * lead, 14, L - 14); B.tz = clamp(m.z + m.vz * T * lead, 14, D - 14);
   S.stats.pass++; S.passN = (S.passN || 0) + 1;
@@ -371,7 +447,7 @@ function stepPass(dt) {
   B.x = lerp(B.x0, B.tx, k); B.z = lerp(B.z0, B.tz, k); B.y = lerp(B.y0, 76, k) + Math.sin(k * Math.PI) * B.lob; B.spin += dt * 9;
   if (k > 0.12 && k < 0.94 && !S.gentle) for (const q of P) if (q.team !== B.last && !B.ic.has(q) && q.stun <= 0 && Math.hypot(q.x - B.x, q.z - B.z) < 24 && B.y < q.y + 122) {
     B.ic.add(q);
-    if (Math.random() < (isCtrl(q) ? 0.6 : lerp(0.05, 0.22, S.k[q.team]))) { S.stats.icept++; say(q, "Picked off", "#fde047"); snd("power"); S.hype = Math.max(S.hype, 0.6); return give(q); }
+    if (Math.random() < iceptChance(q, B.from)) { S.stats.icept++; say(q, "Picked off", "#fde047"); snd("power"); S.hype = Math.max(S.hype, 0.6); return give(q); }
   }
   if (k >= 1) {
     if (m && m.stun <= 0 && Math.hypot(m.x - B.tx, m.z - B.tz) < 52) { give(m); tone(220, 0.05, { vol: 0.2 }); }
@@ -385,7 +461,7 @@ function trySteal(q) {
   noise(0.06, { freq: 1500, vol: 0.2 });
   if (!o || o.team === q.team || S.ph !== "live" || dist(q, o) > 54 || o.act !== "" || o.stun > 0) return;
   q.face = o.x > q.x ? 1 : -1;
-  if (Math.random() < (human(q.team) ? 0.17 : S.gentle ? 0 : lerp(0.04, 0.13, S.k[q.team]))) {
+  if (Math.random() < stealChance(q, o)) {
     S.stats.steal++; say(q, "Steal", "#fde047", 30); snd("power"); g.hitstop(0.04); S.hype = Math.max(S.hype, 0.7);
     fx.burst(B.x, sy(B.z, B.y), { n: 10, color: "#fff", speed: 200 });
     o.stun = 0.55; o.act = "stun"; o.actT = 0.55;
@@ -512,12 +588,18 @@ function finish() {
   const final = `Final: ${TEAMS[0].name} ${me}, ${rival.name} ${them}`;
   if (S.auto) return g.over({ score: Math.max(me, them), title: `${TEAMS[won ? 0 : 1].name} win`, lines: [final] });
   sv("tut", S.tut);
+  const pay = payout({ mode: S.mode, won, margin: Math.abs(me - them), right: S.hots, si: S.mode === "season" ? clamp(ld("season", 0), 0, RIVALS.length - 1) : 0 });
+  g.addCoins(pay.total);
+  g.save("games", ld("games", 0) + 1); // also tells the page to copy the new coins to the account
+  S.pay = pay;
+  const payLine = `Coins: +${pay.total} (game ${pay.base}${pay.win ? `, win ${pay.win}` : ""}${pay.margin ? `, margin ${pay.margin}` : ""}${pay.math ? `, math ${pay.math}` : ""}). You have ${g.coins}.`;
   if (S.mode === "two") {
     g.addXp(Math.round((me + them) / 3));
-    return g.over({ score: Math.max(me, them), won: true, title: `${TEAMS[won ? 0 : 1].name} win`, lines: [final], again: "Space for a rematch" });
+    g.over({ score: Math.max(me, them), won: true, title: `${TEAMS[won ? 0 : 1].name} win`, lines: [final, payLine], again: "Space for a rematch" });
+    return teamButton();
   }
   g.addXp(me + (won ? 12 : 0) + S.hots * 2);
-  const lines = [final];
+  const lines = [final, payLine];
   if (S.mode === "season") {
     if (won) {
       const si = clamp(ld("season", 0), 0, RIVALS.length - 1) + 1;
@@ -527,6 +609,17 @@ function finish() {
   }
   if (S.hots) lines.push(`Hot hands: ${S.hots}`);
   g.over({ score: me, won, title: won ? `${TEAMS[0].name} win` : `${rival.name} win`, lines, again: won && S.mode === "season" ? "Space for the next game" : "Space to play again" });
+  teamButton();
+}
+// the final score strip gets one more button: spend the coins
+function teamButton() {
+  const strip = g.stage.querySelector(".ak-overlay .ak-mini"), go = strip && strip.querySelector(".ak-go");
+  if (!strip) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.team = "1"; b.textContent = g.coarse ? "Upgrade your team" : "Upgrade your team (T)";
+  b.style.cssText = "display:block;margin:.5em auto 0;font:inherit;font-weight:900;font-size:clamp(12px,1.7cqw,18px);color:#fff;background:#f97316;border:0;border-bottom:.25em solid #c2410c;border-radius:999px;padding:.35em 1.1em;cursor:pointer";
+  b.onclick = (e) => { e.stopPropagation(); snd("click"); teamScreen(); };
+  strip.insertBefore(b, go);
 }
 function violation(kind, msg) {
   const team = 1 - (B.st === "held" ? B.owner.team : S.poss);
@@ -559,7 +652,7 @@ function stepTip(dt) {
     snd("hit"); fx.burst(B.x - 0, sy(B.z, B.y), { n: 10, color: "#fff", speed: 220 }); say(P[w * 3 + 2], "Tip won", "#fde047", 22);
     S.ph = "live"; S.clockHold = true; setPoss(w);
     for (const p of P) { if (p.act === "ready") p.act = ""; p.ai.jmpAt = -1; }
-    B.st = "pass"; B.to = m; B.t = 0; B.T = 0.45; B.x0 = B.x; B.z0 = B.z; B.y0 = B.y; B.tx = m.x; B.tz = m.z; B.last = w; B.ic = new Set(P); B.lob = 20;
+    B.st = "pass"; B.to = m; B.t = 0; B.T = 0.45; B.x0 = B.x; B.z0 = B.z; B.y0 = B.y; B.tx = m.x; B.tz = m.z; B.last = w; B.from = null; B.ic = new Set(P); B.lob = 20;
   }
 }
 
@@ -649,14 +742,14 @@ function defend(q, dt) {
   }
   const dd = Math.hypot(tx - h.x, tz - HZ);
   if (dd > 700) { tx = h.x + (tx - h.x) * 700 / dd; tz = HZ + (tz - HZ) * 700 / dd; }
-  goTo(q, clamp(tx, 12, L - 12), clamp(tz, 12, D - 12), onBall ? lerp(0.88, 0.99, k) : 1);
+  goTo(q, clamp(tx, 12, L - 12), clamp(tz, 12, D - 12), onBall ? lerp(0.88, 0.99, k) * ease(q.team, EASE.onBall) : 1);
   q.face = B.x > q.x ? 1 : -1;
   if (S.gentle || S.ph !== "live") return;
   // contest a shot
   const sh = hl && B.st === "held" && ["wind", "air", "dunk", "layup"].includes(hl.act) ? hl : null;
   if (sh && sh.team !== q.team && dist(q, sh) < 78 && a.cShot !== S.shotId) {
     a.cShot = S.shotId;
-    if (Math.random() < lerp(0.3, 0.85, k)) a.jmpAt = S.t + rand(0.03, lerp(0.3, 0.14, k));
+    if (Math.random() < lerp(0.3, 0.85, k) * ease(q.team, EASE.react)) a.jmpAt = S.t + rand(0.03, lerp(0.3, 0.14, k) * ease(q.team, EASE.late));
   }
   if (a.jmpAt > 0 && S.t >= a.jmpAt) { a.jmpAt = -1; jumpAct(q); }
   // reach for a steal
@@ -1126,6 +1219,9 @@ g.debug = {
     return false;
   },
   give(i) { S.ph = "live"; B.dead = false; give(P[i]); return P[i].name; },
+  /** The live numbers the ratings feed, for player indexes 0 to 2 (home) and 3 to 5 (rival). */
+  odds(i = 0, j = 3) { const p = P[i], q = P[j]; return { rt: p.rt, spd: p.spd, makeMul: makeMul(p), stealBy: stealChance(p, q), stolenBy: stealChance(q, p), block: blockChance(p, 0.32), iceptOfMyPass: iceptChance(q, p), rivalLevel: S.rl, soft: S.soft, k: S.k, win: S.win }; },
+  payout, buy: buyUpgrade, team: teamSave, teamScreen, EASE, RATE, COST,
   until(fn, max = 60) { let t = 0; while (!fn() && t < max && g.state === "playing") { g.advance(0.1); t += 0.1; } return !!fn(); },
   poster() {
     setupScene(); posterOn = true; g.closePanel();

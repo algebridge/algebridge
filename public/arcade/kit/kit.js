@@ -249,7 +249,9 @@ export function createGame(opts) {
     const t = String(value);
     if (el.lastChild.textContent !== t) el.lastChild.textContent = t;
   };
-  g.setScore = (n) => { g.score = n; g.setHud("Score", n); };
+  // Live score for a friends room around the game, at most four times a second.
+  let scoreT = 0;
+  g.setScore = (n) => { g.score = n; g.setHud("Score", n); if (!scoreT) scoreT = setTimeout(() => { scoreT = 0; tell("score", { score: g.score }); }, 250); };
   g.toast = (text, ms = 1400, tone = "") => {
     const el = document.createElement("div");
     el.className = "ak-toast " + tone;
@@ -467,7 +469,7 @@ export function createGame(opts) {
     const isBest = typeof score === "number" && (score > 0 || !hib) && (prev == null || (hib ? score > prev : score < prev)) && (o.won !== false || hib);
     if (isBest) g.best = score;
     sfx.play(o.won ? "win" : o.won === false ? "lose" : isBest ? "win" : "lose");
-    tell("over", { score, won: !!o.won });
+    tell("over", { score, won: !!o.won, higherIsBetter: hib });
     drawOnce();
     overAt = performance.now();
     if (opts.instant) {

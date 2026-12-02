@@ -1,0 +1,11 @@
+{
+  "slug": "five-a-side",
+  "name": "Five a Side",
+  "tagline": "Small pitch. Quick feet. Climb the park league.",
+  "genre": "sports",
+  "math": "Quick math to get fired up",
+  "players": "1-2",
+  "is3d": false,
+  "color": "#16a34a",
+  "controls": "Arrows + S D. 2 players: WASD + F G, arrows + K L"
+}

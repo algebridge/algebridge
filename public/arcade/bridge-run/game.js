@@ -37,7 +37,8 @@ const chaserParts = {};
 let chaserX = 0, sirenT = 0;
 
 const GRAV = 34, JUMP_V = 10.6, SPRING_V = 15.2, SLIDE_T = 0.6, FLY_Y = 7.4;
-const CAM_Y = 3.5, CAM_Z = 6.4, REF = 12.5;
+const CAM_Y = 3.25, CAM_Z = 6.2, REF = 12.5;
+const LANE_T = 0.115; // a lane change is a fixed, eased tween: quick off the mark, settled in about seven frames
 const laneX = (i) => (i - 1) * LANE;
 // Hit shapes match the drawing: Archie's body is about 1 unit wide, each obstacle has its own half width (KIND.hw).
 // Shapes that only graze by less than EASE do not count.
@@ -113,7 +114,7 @@ const coinLine = (lane, s, n, y = 0.8, step = 1.7) => { for (let j = 0; j < n; j
 const coinArc = (lane, sc, v, base = 0) => { for (let j = -2; j <= 2; j++) { const u = j / 2.3; coin(laneX(lane), base + 0.8 + 1.25 * (1 - u * u), sc + u * v * 0.31); } };
 const coinSwerve = (a, b, s, n = 4, y = 0.8) => { for (let j = 0; j < n; j++) coin(lerp(laneX(a), laneX(b), (j + 0.5) / n), y, s + j * 1.7); };
 // A bit easier (owner, Nov 20): slower start, a longer ramp, wider gaps, later tiers. Obstacles are still random from the first one.
-const V0 = 13.5, V1 = 13, RAMP_T = 75, GAP_MIN = 12, GAP_A = 1.42, GAP_B = 0.55, FIRST_S = 82, TIER3 = 300, TIER4 = 700;
+const V0 = 13.5, V1 = 13, RAMP_T = 75, GAP_MIN = 12, GAP_A = 1.42, GAP_B = 0.55, FIRST_S = 100, TIER3 = 300, TIER4 = 700;
 const vAt = (s) => V0 + V1 * clamp(s / 1500, 0, 1) ** 0.85;
 const other = (a) => (a === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1);
 const block = () => (Math.random() < 0.55 ? "crate" : "cone");
@@ -127,11 +128,12 @@ function reset() {
   Object.assign(S, {
     t: 0, dist: 0, base: V0, speed: firstRun ? 9 : 12, lane: 1, prevLane: 1, laneD: -99, x: 0, vx: 0, y: 0, vy: 0, camY: 0, ground: true, fast: false,
     slide: 0, slideAge: 9, slideBuf: 0, jumpBuf: 0, coyote: 0, sq: 1, phase: 0, step: 0,
+    x0: 0, laneT: 1, laneQ: 0, edgeX: 0, lean: 0,
     mult: baseMult(), maxMult: 1, streak: 0, coins: 0, chain: 0, coinT: -9, score: 0,
     shield: false, shieldPop: 0, safe: 0, boost: 0, wob: 0, danger: 0, gullK: 0, edge: 0, kick: 0, speedTier: 0, closeT: -9,
-    magnet: 0, spring: 0, x2: 0, glide: 0, hudT: 0,
+    magnet: 0, spring: 0, x2: 0, glide: 0, hudT: 0, pmax: {},
     dead: false, deadT: 0, fell: false, spin: 0, cause: "",
-    nextS: 0, nextPick: 520, pickN: randInt(0, 4), last: "", tierSeen: 1, gateS: 0, gatePassed: false, gateRight: 0, gateFlash: 0, gatesRight: 0, gatesTotal: 0,
+    nextS: 0, nextPick: 260, pickN: randInt(0, 4), last: "", tierSeen: 1, gateS: 0, gatePassed: false, gateRight: 0, gateFlash: 0, gatesRight: 0, gatesTotal: 0,
     bestD: g.load("bestDist", 0), bestPassed: false, intro: firstRun ? 1 : 0.4, taught: g.load("taught", 0), hintJ: null, hintS: null, gustT: 0, gustDir: 0,
     wordI: wordStart % WORDS.length, got: 0, wordsDone: 0, lettersGot: 0, nextLetterS: 70, letterY: 1.25, wordPop: 0, pinX: null, sink: false,
     auto: S.auto || false, autoErr: S.autoErr ?? 0.06, autoSkill: S.autoSkill ?? 0.75, autoCd: 0, autoWant: 1,
@@ -171,7 +173,7 @@ function setGate(s) {
 function layIntro() {
   // No scripted lesson: coins to chase for about seven seconds, then random patterns.
   const A = randInt(0, 2), B = other(A);
-  coinLine(A, 14, 6); coinSwerve(A, B, 25.5, 4); coinLine(B, 33, 8); coinSwerve(B, 1, 48, 3); coinLine(1, 54, 6);
+  coinLine(A, 14, 6); coinSwerve(A, B, 25.5, 4); coinLine(B, 33, 8); coinSwerve(B, 1, 48, 3); coinLine(1, 54, 6); coinSwerve(1, A, 65.5, 3); coinLine(A, 71.5, 7);
   S.nextS = FIRST_S + rand(0, 8);
 }
 const PAT = {
@@ -369,27 +371,57 @@ function sideHeight(lane) {
   }
   return h;
 }
-function tryLane(dir) {
+function tryLane(dir, queued) {
+  // a second tap in the first half of a lane change is kept and fires the moment the first one is far enough along
+  if (!queued && S.laneT < 0.5) { S.laneQ = dir; return; }
   const nl = S.lane + dir;
   if (nl < 0 || nl > 2) { S.edge = dir * 0.5; sfx.play("tick"); return; }
   S.prevLane = S.lane; S.lane = nl; S.laneD = S.dist;
+  S.x0 = S.x - S.edgeX; S.laneT = 0;
   sfx.noise(0.12, { freq: 1800 + S.speed * 60, type: "bandpass", vol: 0.3 });
   if (S.ground) puff(S.x, S.y + 0.08, 0.1, 3, trail.c[0], 1.4, 0.07, 0.3);
 }
 const PNAME = { magnet: "Magnet", spring: "Spring shoes", x2: "Double score", glider: "Glider", shield: "Shield" };
+// ---------- the shop: coins buy longer power-ups and a shield to start a run with. Saved between runs. ----------
+const UP = { magnet: 9, x2: 10, spring: 9, glider: 8 }; // seconds before any upgrade
+const UP_COST = [100, 250, 500, 900], UP_STEP = 1.5, START_COST = 75, START_MAX = 9;
+const shop = Object.assign({ lv: {}, starts: 0 }, g.load("shop", null) || {});
+const dur = (k) => UP[k] + (shop.lv[k] || 0) * UP_STEP;
+// ---------- power-up timers: one chip with a draining bar for each power-up that is running ----------
+const PBAR = ["magnet", "x2", "spring", "glider", "shield"], PT = { magnet: "magnet", x2: "x2", spring: "spring", glider: "glide" };
+const barEl = document.createElement("div");
+barEl.style.cssText = "position:absolute;left:1.5cqw;top:max(6.6cqw,54px);display:none;flex-direction:column;align-items:flex-start;gap:.35em;pointer-events:none;z-index:3;font-weight:800;font-size:clamp(9px,1.45cqw,15px);color:#fff";
+const chips = {};
+for (const k of PBAR) {
+  const c = document.createElement("div");
+  c.style.cssText = "display:none;align-items:center;gap:.5em;background:rgb(15 23 42 / .78);border-radius:99px;padding:.32em .8em .32em .45em";
+  c.innerHTML = `<i style="width:1em;height:1em;border-radius:50%;background:${PICK_COL[k]};flex:none"></i><span style="min-width:6.6em">${PNAME[k]}</span><i style="width:5.5em;height:.5em;border-radius:99px;background:rgb(255 255 255 / .25);overflow:hidden;flex:none"><i style="display:block;height:100%;width:100%;background:${PICK_COL[k]};border-radius:99px"></i></i>`;
+  barEl.appendChild(c);
+  chips[k] = { el: c, fill: c.lastElementChild.firstElementChild, on: false, w: -1 };
+}
+g.stage.appendChild(barEl);
+function paintBars() {
+  for (const k of PBAR) {
+    const c = chips[k];
+    const f = k === "shield" ? (S.shield ? 1 : 0) : clamp(S[PT[k]] / (S.pmax[k] || 1), 0, 1);
+    const on = f > 0;
+    if (on !== c.on) { c.on = on; c.el.style.display = on ? "flex" : "none"; }
+    if (on) { const w = Math.round(f * 100); if (w !== c.w) { c.w = w; c.fill.style.width = w + "%"; } }
+  }
+}
 function grab(type) {
   S.st.power++;
   sfx.play("power"); g.hitstop(0.04);
   puff(S.x, S.y + 1, -0.4, 16, PICK_COL[type], 4.5, 0.12);
   say(PNAME[type], S.x, S.y + 2.4, S.dist + 1, "#ffffff", 1.2, 1.1);
-  if (type === "magnet") S.magnet = 9;
-  else if (type === "spring") S.spring = 9;
-  else if (type === "x2") S.x2 = 10;
-  else if (type === "shield") { S.shield = true; g.setHud("Shield", "on"); }
+  if (type === "magnet") S.pmax.magnet = S.magnet = dur("magnet");
+  else if (type === "spring") S.pmax.spring = S.spring = dur("spring");
+  else if (type === "x2") S.pmax.x2 = S.x2 = dur("x2");
+  else if (type === "shield") S.shield = true;
   else {
-    S.glide = 8; S.ground = false; S.slide = 0; S.vy = 0; S.fast = false;
+    S.pmax.glider = S.glide = dur("glider"); S.ground = false; S.slide = 0; S.vy = 0; S.fast = false;
     let l = S.lane, n = 0;
-    const end = S.dist + S.speed * 1.15 * 7.3;
+    const end = S.dist + S.speed * 1.15 * (S.glide - 0.7);
     for (let s = S.dist + 14; s < end; s += 1.9) {
       if (++n % 7 === 0) l = l === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1;
       coin(laneX(l), FLY_Y + 0.7, s);
@@ -447,7 +479,17 @@ function finish() {
   g.addXp(xp);
   firstRun = false;
   wordEl.style.display = "none";
+  barEl.style.display = "none";
   g.over({ score, title: S.fell ? "Splash!" : record && S.bestD > 0 ? "New record" : "Bumped", lines });
+  const strip = g.stage.querySelector(".ak-mini");
+  if (strip) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `Shop${g.coarse ? "" : " (B)"}: ${g.coins} coins`;
+    b.style.cssText = BTN + ";margin-top:.6em;background:#fef3c7";
+    b.onclick = (e) => { e.stopPropagation(); sfx.play("click"); openShop(); };
+    strip.insertBefore(b, strip.querySelector(".ak-go"));
+  }
 }
 
 g.onPause = (paused) => { if (paused) music.stop(); else if (!S.dead) music.start(false); };
@@ -458,7 +500,10 @@ g.onStart = () => {
   wordStart = (g.load("word", -1) + 1) % WORDS.length; // a new word every run
   g.save("word", wordStart);
   reset();
+  if (shop.starts > 0) { shop.starts--; g.save("shop", shop); S.shield = true; } // a starting shield from the shop
   wordEl.style.display = "flex";
+  barEl.style.display = "flex";
+  paintBars();
   music.start(true);
   g.setScore(0);
   g.setHud("Coins", 0);
@@ -526,6 +571,7 @@ function update(dt) {
     S.vy -= GRAV * dt; S.y += S.vy * dt;
     if (!S.fell && S.y < 0) S.y = 0;
     S.spin += dt * 14;
+    S.lean = damp(S.lean, 0, 9, dt);
     stepParticles(dt);
     if (S.deadT <= 0) finish();
     return;
@@ -550,6 +596,7 @@ function update(dt) {
   if (S.auto) pilot(dt);
   if (IN.L) tryLane(-1);
   if (IN.R) tryLane(1);
+  if (S.laneQ && S.laneT >= 0.5) { const q = S.laneQ; S.laneQ = 0; tryLane(q, true); }
   if (S.dead) return;
   if (IN.U) S.jumpBuf = 0.15;
   S.jumpBuf -= dt;
@@ -598,11 +645,13 @@ function update(dt) {
   S.dist += ds;
   S.score += ds * S.mult * (S.x2 > 0 ? 2 : 1);
   const d = S.dist, ln = S.lane;
-  const tx = laneX(ln) + S.edge * 0.5, px = S.x;
-  S.x = damp(S.x, tx, 30, dt);
-  if (Math.abs(S.x - tx) < 0.004) S.x = tx;
+  const px = S.x;
+  if (S.laneT < 1) S.laneT = Math.min(1, S.laneT + dt / LANE_T);
+  S.edgeX = damp(S.edgeX, S.edge * 0.5, 30, dt);
+  S.x = lerp(S.x0, laneX(ln), 1 - (1 - S.laneT) ** 3) + S.edgeX;
   if (S.pinX != null) S.x = S.pinX; // hit test only
   S.vx = (S.x - px) / dt;
+  S.lean = damp(S.lean, clamp(S.vx * 0.0035, -0.07, 0.07), 9, dt);
 
   // ----- obstacles -----
   let floor = 0, hole = false, hit = null;
@@ -625,7 +674,7 @@ function update(dt) {
       if (d > o.s0) {
         o.on = false;
         const nl = ln + (o.lane === 0 ? -1 : 1);
-        if (S.glide <= 0 && nl >= 0 && nl <= 2 && sideHeight(nl) <= S.y + 0.5) { S.prevLane = nl; S.lane = nl; S.laneD = -99; }
+        if (S.glide <= 0 && nl >= 0 && nl <= 2 && sideHeight(nl) <= S.y + 0.5) { S.prevLane = nl; S.lane = nl; S.laneD = -99; S.x0 = S.x - S.edgeX; S.laneT = 0; S.laneQ = 0; }
       }
       continue;
     }
@@ -649,8 +698,8 @@ function update(dt) {
         if (Math.abs(px - ox) >= reach - EASE) {
           // came in from the side: a bump. Archie bounces back to the lane he came from.
           const sg = px >= ox ? 1 : -1;
-          S.x = ox + sg * (reach - EASE + 0.02); S.vx = 0; S.edge = sg * 0.5;
-          S.lane = clamp(o.lane + sg, 0, 2); S.prevLane = S.lane;
+          S.x = ox + sg * (reach - EASE + 0.02); S.vx = 0; S.edge = sg * 0.5; S.edgeX = 0;
+          S.lane = clamp(o.lane + sg, 0, 2); S.prevLane = S.lane; S.x0 = S.x; S.laneT = 0; S.laneQ = 0;
           if (!stumble(false)) return;
         } else hit = o;
       }
@@ -775,12 +824,9 @@ function update(dt) {
   // ----- HUD (a few times a second) -----
   S.hudT -= dt;
   if (S.hudT <= 0) {
-    S.hudT = 0.2;
+    S.hudT = 0.1;
     g.setScore(Math.round(S.score) + S.coins * 5);
-    g.setHud("Magnet", S.magnet > 0 ? Math.ceil(S.magnet) : null);
-    g.setHud("Springs", S.spring > 0 ? Math.ceil(S.spring) : null);
-    g.setHud("Double", S.x2 > 0 ? Math.ceil(S.x2) : null);
-    g.setHud("Glider", S.glide > 0 ? Math.ceil(S.glide) : null);
+    paintBars();
   }
 }
 function gotLetter(l) {
@@ -802,7 +848,7 @@ function gotLetter(l) {
   puff(S.x - 1.4, S.y + 2.2, -1, 18, "#ffd84a", 6, 0.14, 3); puff(S.x + 1.4, S.y + 2.2, -1, 18, "#f472b6", 6, 0.14, 3);
   const base = S.glide > 0 ? FLY_Y : 0;
   for (let j = 0; j < 36; j++) coin(laneX(j % 3) + rand(-0.5, 0.5), base + rand(2.2, 6.5), S.dist + 5 + j * 0.8);
-  S.magnet = Math.max(S.magnet, 3.2); // the shower pours into Archie
+  if (S.magnet < 3.2) S.pmax.magnet = S.magnet = 3.2; // the shower pours into Archie
   S.wordI = (S.wordI + 1) % WORDS.length; S.got = 0;
   paintWord();
 }
@@ -832,7 +878,7 @@ function stepParticles(dt) {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _one = new THREE.Vector3(1, 1, 1);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 const BIRDS = [[-0.6, 0.1, 1.2], [0.5, 0.35, 0.5], [-0.2, -0.1, -0.3], [0.65, 0.05, -1.1], [-0.7, 0.3, -1.6]];
-const axisY = (dc) => CAM_Y - (2.3 / 12.4) * dc;
+const axisY = (dc) => CAM_Y - ((CAM_Y - 1.2) / (CAM_Z + 6)) * dc;
 const POSTER = { cam: [1.7, 1.3, -5.6], look: [-0.55, 2.45, 0], fov: 44 };
 function render() {
   const t = menuT + S.t, d = S.dist;
@@ -1035,7 +1081,7 @@ function render() {
   }
 
   // camera: the title pose looks at Archie's face, then swings behind him
-  let fov = 62 + boost * 8 + S.kick * 6 + clamp((S.speed - 12) / 15, 0, 1) * 5;
+  let fov = 62 + boost * 8 + S.kick * 6 + clamp((S.speed - 12) / 15, 0, 1) * 7;
   _a.set(S.x * 0.55 + g.shakeX * 0.02, CAM_Y + S.camY * 0.55 + g.shakeY * 0.02, CAM_Z - boost * 0.5);
   _b.set(S.x * 0.4, 1.2 + S.camY * 0.5, -6);
   if (posterOn) { _a.set(POSTER.cam[0], POSTER.cam[1], POSTER.cam[2]); _b.set(POSTER.look[0], POSTER.look[1], POSTER.look[2]); fov = POSTER.fov; }
@@ -1047,6 +1093,7 @@ function render() {
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   camera.position.copy(_a);
   camera.lookAt(_b);
+  if (!posterOn && title < 1) camera.rotateZ(-S.lean * (1 - title)); // lean into the lane change
   renderer.render(scene, camera);
 }
 
@@ -1060,17 +1107,19 @@ function menuTick(now) {
   menuRaf = requestAnimationFrame(menuTick);
 }
 function buildMenu(el) {
-  el.innerHTML = `<div style="display:flex;gap:.6em;justify-content:center;margin:.3em 0 .2em"><button type="button" data-k="look" style="${BTN}"></button><button type="button" data-k="trail" style="${BTN}"></button></div>`;
+  el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;margin:.3em 0 .2em"><button type="button" data-k="look" style="${BTN}"></button><button type="button" data-k="trail" style="${BTN}"></button><button type="button" data-k="shop" style="${BTN};background:#fef3c7"></button></div>`;
   const paint = () => {
     const nl = LOOKS.filter((l) => g.unlocked(l.id)).length, nt = TRAILS.filter((l) => g.unlocked(l.id)).length;
     el.querySelector("[data-k=look]").textContent = `Look: ${curLook().name} (${nl}/${LOOKS.length})`;
     el.querySelector("[data-k=trail]").textContent = `Trail: ${curTrail().name} (${nt}/${TRAILS.length})`;
+    el.querySelector("[data-k=shop]").textContent = `Shop: ${g.coins} coins`;
   };
   paint();
   el.onclick = (e) => {
     const k = e.target.closest("button")?.dataset.k;
     if (!k) return;
     e.stopPropagation();
+    if (k === "shop") { sfx.play("click"); openShop(); return; }
     const list = (k === "look" ? LOOKS : TRAILS).filter((l) => g.unlocked(l.id));
     const cur = k === "look" ? curLook() : curTrail();
     const nx = list[(list.indexOf(cur) + 1) % list.length];
@@ -1081,8 +1130,56 @@ function buildMenu(el) {
   };
   if (!firstRun) { reset(); S.intro = 1; }
   wordEl.style.display = "none";
+  barEl.style.display = "none";
   if (!menuRaf) menuRaf = requestAnimationFrame(menuTick);
 }
+
+// ---------- the shop card (opened from the title or the result strip) ----------
+let shopOpen = false;
+function openShop() {
+  shopOpen = true;
+  const card = g.panel("", "ak-small");
+  const SB = "font:inherit;font-weight:900;font-size:.95em;border:0;border-radius:99px;padding:.4em .9em;min-width:5.6em;flex:none;";
+  const row = (id, name, sub, cost, lv, max) => {
+    const can = cost != null && g.coins >= cost;
+    const pips = max ? `<span style="display:inline-flex;gap:.2em;margin-left:.5em;vertical-align:middle">${Array.from({ length: max }, (_, i) => `<i style="width:.55em;height:.55em;border-radius:50%;background:${i < lv ? "#f59e0b" : "#e2e8f0"}"></i>`).join("")}</span>` : "";
+    const btn = cost == null ? `<span style="${SB}background:#e2e8f0;color:#64748b;text-align:center">Max</span>`
+      : `<button type="button" data-k="${id}" ${can ? "" : "disabled"} style="${SB}${can ? "background:#f59e0b;color:#fff;cursor:pointer;box-shadow:0 3px 0 #b45309" : "background:#e2e8f0;color:#94a3b8"}">${cost} coins</button>`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:.8em;text-align:left;padding:.45em 0;border-top:1px solid #e2e8f0"><div><div style="font-weight:900;color:#0f172a">${name}${pips}</div><div style="color:#64748b;font-weight:700;font-size:.85em">${sub}</div></div>${btn}</div>`;
+  };
+  const paint = () => {
+    let h = `<h2>Shop</h2><p class="ak-line" style="margin:0 0 .5em">You have <b style="color:#b45309">${g.coins}</b> coins</p><div style="font-size:clamp(11px,1.5cqw,16px)">`;
+    for (const k in UP) {
+      const lv = shop.lv[k] || 0, max = lv >= UP_COST.length;
+      h += row(k, PNAME[k], max ? `Lasts ${dur(k)} s` : `Lasts ${dur(k)} s. Next: ${dur(k) + UP_STEP} s`, max ? null : UP_COST[lv], lv, UP_COST.length);
+    }
+    h += row("start", "Starting shield", shop.starts ? `Ready for your next ${shop.starts === 1 ? "run" : shop.starts + " runs"}` : "Begin a run with a shield on", shop.starts >= START_MAX ? null : START_COST, 0, 0);
+    card.innerHTML = h + `</div><button type="button" class="ak-btn" data-k="close">Back</button>`;
+  };
+  paint();
+  card.onclick = (e) => {
+    const k = e.target.closest("button")?.dataset.k;
+    if (!k) return;
+    if (k === "close") { closeShop(); return; }
+    if (k === "start") {
+      if (shop.starts >= START_MAX || g.coins < START_COST) return;
+      g.addCoins(-START_COST); shop.starts++;
+    } else {
+      const lv = shop.lv[k] || 0;
+      if (!(k in UP) || lv >= UP_COST.length || g.coins < UP_COST[lv]) return;
+      g.addCoins(-UP_COST[lv]); shop.lv[k] = lv + 1;
+    }
+    g.save("shop", shop);
+    sfx.play("power");
+    paint();
+  };
+}
+function closeShop() { if (!shopOpen) return; shopOpen = false; sfx.play("click"); g.menu(); }
+addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  if (shopOpen && e.code === "Escape") closeShop();
+  else if (!shopOpen && e.code === "KeyB" && g.state === "over") openShop();
+});
 
 // ---------- poster: one composed hero shot, no HUD, no words ----------
 function poster() {
@@ -1103,6 +1200,7 @@ function poster() {
   g.closePanel();
   hideProps();
   wordEl.style.display = "none";
+  barEl.style.display = "none";
   g.stage.style.setProperty("--ak-aspect", String(innerWidth / innerHeight));
   g.redraw();
   setTimeout(() => g.redraw(), 150);
@@ -1178,7 +1276,7 @@ function hitTest() {
 }
 g.debug = {
   hitTest, music: music.info, letters, WORDS,
-  S, obs, coins, KIND, PAT, meta, poster, POSTER, add,
+  S, obs, coins, KIND, PAT, meta, poster, POSTER, add, shop, openShop, tryLane,
   auto(on = true, err = 0.06, skill = 0.75) { S.auto = on; S.autoErr = err; S.autoSkill = skill; return on; },
   pick(right = true) { S.lane = right ? S.gateRight : (S.gateRight + 1) % 3; },
   grab(type) { grab(type); return type; },
