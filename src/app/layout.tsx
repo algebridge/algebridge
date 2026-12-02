@@ -1,3 +1,4 @@
+import { ActiveTimeTracker } from "@/components/ActiveTimeTracker";
 import type { Metadata } from "next";
 import { Anton, Inter } from "next/font/google";
 import "./globals.css";
@@ -99,6 +100,7 @@ export default function RootLayout({
             <SmoothScroll />
             <AppInit />
             <Analytics />
+            <ActiveTimeTracker />
             <IncomingCall />
             <SideNav />
 

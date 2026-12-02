@@ -65,6 +65,7 @@ export function buildNav({
     { href: "/house", label: "Bridgey House", icon: "house" },
     { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard" },
     { href: "/achievements", label: "Achievements", icon: "trophy" },
+    { href: "/wrapped", label: "Your Wrapped", icon: "spark", tag: "New" },
   ];
 
   const classroom: NavItem[] = [];

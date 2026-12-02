@@ -127,3 +127,8 @@
 iframe {
   max-width: 100%;
 }
+
+/* Wrapped: each card rises in. */
+@keyframes wrapped-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+.wrapped-in { animation: wrapped-in 0.35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .wrapped-in { animation: none; } }

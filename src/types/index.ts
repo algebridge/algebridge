@@ -198,6 +198,12 @@ export interface UserProgress {
   gameBest?: Record<string, number>;
   /** When this copy was last written, so the newer of two copies can be kept. */
   updatedAt?: string;
+  /** Seconds spent active on the platform (tab visible, input within the last minute). Counted from activeSince. */
+  activeSeconds?: number;
+  /** When active-time counting began for this save (ISO). Wrapped shows it so the number is honest. */
+  activeSince?: string;
+  /** Days (YYYY-MM-DD) with any active time, the latest 400. */
+  activeDays?: string[];
   /** Today's right answers toward the daily goal, and whether its Bridgeys were paid. */
   daily?: { day: string; right: number; paid: boolean; /** Bridgeys today's answers paid, toward ANSWER_PAY_CAP. */ coins?: number };
   /** The days the daily goal was reached (YYYY-MM-DD, the latest 30): the house's plants grow with them. */
