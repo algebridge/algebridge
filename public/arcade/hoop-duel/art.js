@@ -254,6 +254,7 @@ export function poseOf(p, o) {
   else if (act === "hang") { P.armB = [2.9, 3.0]; P.armA = [-0.6, 0.1]; P.legA = [0.5 + Math.sin(t * 14) * 0.2, -0.5]; P.legB = [0.1 + Math.sin(t * 14) * 0.2, -0.8]; P.mouth = 1; P.lean = -0.1; }
   else if (act === "layup") { P.one = true; P.ball = o.ball; P.armB = [0.6, 1.4]; P.legA = [0.95, -0.4]; P.legB = [-0.2, -0.55]; }
   else if (act === "cele") { const w = Math.sin(t * 13) * 0.25; P.armA = [2.75 + w, 3.0 + w]; P.armB = [2.5 - w, 2.9 - w]; P.mouth = 1; P.bob = -Math.abs(Math.sin(t * 9)) * 7; P.ground = false; }
+  else if (act === "ankle") { const k = clamp(p.actT / 1.0, 0, 1), f = 1 - k; P.lean = -0.25 - 0.9 * Math.min(1, f * 4) * (k > 0.25 ? 1 : k * 4); P.legA = [1.25, 0.2]; P.legB = [-0.2, -1.4]; P.armA = [2.4 + Math.sin(t * 22) * 0.4, 2.9]; P.armB = [-1.6, -1.0 + Math.sin(t * 19) * 0.4]; P.mouth = 1; }
   else if (act === "stun") { P.lean = -0.26; P.armA = [1.3, 0.7]; P.armB = [-0.9, -0.35]; P.mouth = 0.7; }
   else if (act === "ready") { P.legA = [0.55, -0.35]; P.legB = [-0.3, -0.8]; P.armA = [1.0, 2.0]; P.armB = [0.6, 1.7]; P.lean = 0.12; }
   return P;

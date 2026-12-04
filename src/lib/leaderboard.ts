@@ -33,6 +33,8 @@ export function publicLeaderboardName(name: string | null | undefined): string {
   return `${parts[0]} ${last[0].toUpperCase()}.`;
 }
 
+const staffCache = new Map<string, boolean>();
+
 export async function syncLeaderboardStats(
   userId: string,
   displayName: string | null,
@@ -52,6 +54,14 @@ export async function syncLeaderboardStats(
   const supabase = createClient();
   if (!supabase) return;
 
+  // Tutors and teachers stay off the board: they started with a head start
+  // on Bridgeys, so ranking them beside students is not a fair race.
+  if (!staffCache.has(userId)) {
+    const { data: me } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+    staffCache.set(userId, !!me && (me as { role?: string }).role !== undefined && (me as { role?: string }).role !== "student");
+  }
+  const staff = staffCache.get(userId) === true;
+
   const row = {
     user_id: userId,
     display_name: publicLeaderboardName(displayName),
@@ -61,7 +71,7 @@ export async function syncLeaderboardStats(
     best_furniture_name: snapshot.bestFurnitureName,
     equipped_title: snapshot.equippedTitle,
     // Opt-in, off by default; a school build keeps everyone off the board.
-    leaderboard_opt_in: snapshot.leaderboardOptIn === true && !schoolOffNow("leaderboard"),
+    leaderboard_opt_in: snapshot.leaderboardOptIn === true && !staff && !schoolOffNow("leaderboard"),
     updated_at: new Date().toISOString(),
   };
   const style = snapshot.houseStyle && STREET_STYLES.has(snapshot.houseStyle) ? snapshot.houseStyle : null;

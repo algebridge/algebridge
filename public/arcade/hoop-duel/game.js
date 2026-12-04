@@ -36,9 +36,9 @@ const STATS = [{ id: "sh", name: "Shooting", tip: "Makes more shots" }, { id: "s
 const MAXLV = 5, COST = [30, 60, 100, 150, 220];
 const RATE = { make: 0.03, speed: 0.02, steal: 0.12, block: 0.1, contest: 0.05, icept: 0.06, keep: 0.1, passKeep: 0.08 }; // per level
 const RIVAL_PACE = 0.5; // computer teams train at half the pace of your team average
-const KEYS1 = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyS"], shoot: ["KeyD", "Space"], ans: ["Digit1", "Digit2", "Digit3"], n: { move: "Arrows", pass: "S", shoot: "D", ans: ["1", "2", "3"] } };
-const KEYSA = { l: ["KeyA"], r: ["KeyD"], u: ["KeyW"], d: ["KeyS"], pass: ["KeyF"], shoot: ["KeyG"], ans: ["Digit1", "Digit2", "Digit3"], n: { move: "WASD", pass: "F", shoot: "G", ans: ["1", "2", "3"] } };
-const KEYSB = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyK"], shoot: ["KeyL"], ans: ["Digit8", "Digit9", "Digit0"], n: { move: "Arrows", pass: "K", shoot: "L", ans: ["8", "9", "0"] } };
+const KEYS1 = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyS"], shoot: ["KeyD", "Space"], dr: ["KeyA"], ans: ["Digit1", "Digit2", "Digit3"], n: { move: "Arrows", pass: "S", shoot: "D", dr: "A", ans: ["1", "2", "3"] } };
+const KEYSA = { l: ["KeyA"], r: ["KeyD"], u: ["KeyW"], d: ["KeyS"], pass: ["KeyF"], shoot: ["KeyG"], dr: ["KeyE"], ans: ["Digit1", "Digit2", "Digit3"], n: { move: "WASD", pass: "F", shoot: "G", dr: "E", ans: ["1", "2", "3"] } };
+const KEYSB = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyK"], shoot: ["KeyL"], dr: ["KeyJ"], ans: ["Digit8", "Digit9", "Digit0"], n: { move: "Arrows", pass: "K", shoot: "L", dr: "J", ans: ["8", "9", "0"] } };
 
 const PERIOD = 60, OT = 30, SHOT = 14, T_WIND = 0.16, JV = 360, JG = 1100, T_TOP = T_WIND + JV / JG, BG = 900, BR = 9.5;
 const SPOTS = [{ d: 560, z: 220 }, { d: 430, z: 70 }, { d: 430, z: 370 }, { d: 120, z: 20 }, { d: 120, z: 420 }, { d: 215, z: 118 }, { d: 215, z: 322 }, { d: 345, z: 220 }];
@@ -46,6 +46,22 @@ const SPOTS = [{ d: 560, z: 220 }, { d: 430, z: 70 }, { d: 430, z: 370 }, { d: 1
 const ld = (k, fb) => { try { const v = localStorage.getItem("arcade:hoop-duel:" + k); return v == null ? fb : JSON.parse(v); } catch { return fb; } };
 const sv = (k, v) => { try { localStorage.setItem("arcade:hoop-duel:" + k, JSON.stringify(v)); } catch {} };
 const cfg = { mode: "season", diff: 0 };
+// house rules, set from the Rules card on the title screen and saved per device
+const RULE_DEF = { banner: "normal", penalty: true, meter: true, length: 60, fouls: true, shotClock: true, ankles: true, tips: true };
+const RULE_UI = [
+  ["banner", "Math questions", [["normal", "Normal"], ["more", "More"]]],
+  ["penalty", "Wrong answer makes you cold", [[true, "On"], [false, "Off"]]],
+  ["meter", "Shot meter", [[true, "On"], [false, "Off (auto release)"]]],
+  ["length", "Quarter length", [[45, "45 s"], [60, "60 s"], [90, "90 s"]]],
+  ["fouls", "Fouls", [[true, "On"], [false, "Off"]]],
+  ["shotClock", "Shot clock", [[true, "On"], [false, "Off"]]],
+  ["ankles", "Ankle breakers", [[true, "On"], [false, "Off"]]],
+  ["tips", "Tips on screen", [[true, "On"], [false, "Off"]]],
+];
+const loadRules = () => { const o = { ...RULE_DEF, ...ld("rules", {}) }; for (const [k, , opts] of RULE_UI) if (!opts.some((x) => x[0] === o[k])) o[k] = RULE_DEF[k]; return o; };
+let RU = { ...RULE_DEF };
+const COLD_T = 8, COLD_MUL = 0.72, LOCK_T = 2, MOVE_CD = 0.9, SPAM_T = 2.2;
+const MOVES = ["Crossover", "Behind the back", "Spin move"];
 const coinsNow = () => { try { return Number(localStorage.getItem("arcade:coins")) || 0; } catch { return 0; } };
 const flat = (v) => ({ sh: v, sp: v, df: v, hd: v });
 function teamSave() { const t = ld("team", null); return [0, 1, 2].map((i) => { const o = {}; for (const st of STATS) o[st.id] = clamp(Math.round(Number(t && t[i] && t[i][st.id]) || 0), 0, MAXLV); return o; }); }
@@ -61,7 +77,7 @@ let P = [], B = null, S = null, camX = L / 2 - W / 2, posterOn = false, mute = f
 const g = createGame({
   slug: "hoop-duel", title: "Hoop Duel", tagline: "Three on three. Full court. Get the hot hand.",
   instant: true, prompt: "Press any key for the tip-off", keepF: true, aspect: 16 / 9, bg: "#0b1024",
-  controls: [{ keys: "Arrows", does: "Move" }, { keys: "S", does: "Pass, switch" }, { keys: "D", does: "Shoot, steal, block" }],
+  controls: [{ keys: "Arrows", does: "Move" }, { keys: "S", does: "Pass, switch" }, { keys: "D", does: "Shoot, steal, block" }, { keys: "A", does: "Crossover" }],
   onMenu: buildMenu,
 });
 const c = g.canvas2d(W, H), ctx = c.ctx;
@@ -102,10 +118,11 @@ function buildMenu(el) {
       <button data-m="quick" style="${seg}${cfg.mode === "quick" ? on : off}">Quick game</button>
       <button data-m="two" style="${seg}${cfg.mode === "two" ? on : off}">2 players</button>
       <button data-t="1" style="${seg}${off}">Team</button>
-      <button data-k="1" style="${seg}${off}">Locker</button></div>
+      <button data-k="1" style="${seg}${off}">Locker</button>
+      <button data-r="1" style="${seg}${off}">Rules</button></div>
       <p style="margin:.2em 0;font-weight:900;color:#fde047;text-shadow:0 2px 0 rgb(15 23 42 / .7);font-size:clamp(11px,1.5cqw,16px)">Coins: ${coinsNow()}. Team level ${teamSum(teamSave())} of ${3 * STATS.length * MAXLV}.</p>
       ${cfg.mode === "quick" ? `<div style="${row}">${DIFFS.map((d, i) => `<button data-d="${i}" style="${seg}${cfg.diff === i ? on : off}">${d.name}</button>`).join("")}</div>` : ""}
-      ${cfg.mode === "two" ? `<p style="margin:.2em 0;font-weight:800;color:#e2e8f0;font-size:clamp(11px,1.4cqw,15px)">Player 1: WASD, F pass, G shoot. Player 2: arrows, K pass, L shoot.</p>` : ""}
+      ${cfg.mode === "two" ? `<p style="margin:.2em 0;font-weight:800;color:#e2e8f0;font-size:clamp(11px,1.4cqw,15px)">Player 1: WASD, F pass, G shoot, E crossover. Player 2: arrows, K pass, L shoot, J crossover.</p>` : ""}
       ${cfg.mode === "season" && cups ? `<p style="margin:.2em 0;font-weight:800;color:#fde047;font-size:clamp(11px,1.4cqw,15px)">Season trophies: ${cups}</p>` : ""}`;
   };
   paint();
@@ -115,11 +132,30 @@ function buildMenu(el) {
     e.stopPropagation();
     snd("click");
     if (b.dataset.k) return locker();
+    if (b.dataset.r) return rulesScreen();
     if (b.dataset.t) return teamScreen();
     if (b.dataset.m) { cfg.mode = b.dataset.m; sv("mode", cfg.mode); }
     if (b.dataset.d) { cfg.diff = +b.dataset.d; sv("diff", cfg.diff); }
     paint(); setupScene(); g.redraw();
   };
+}
+function rulesScreen() {
+  const draw = () => {
+    const r = loadRules();
+    const btn = (k, v, name) => { const sel = r[k] === v; return `<button data-rk="${k}" data-rv='${JSON.stringify(v)}' style="font:inherit;font-weight:800;border-radius:999px;padding:.3em .85em;margin:.1em;cursor:pointer;border:2px solid ${sel ? "#1e3a8a" : "#bfdbfe"};background:${sel ? "#2563eb" : "#eff6ff"};color:${sel ? "#fff" : "#1e3a8a"}">${name}</button>`; };
+    const rows = RULE_UI.map(([k, label, opts]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.25em 0;border-bottom:1px solid #e2e8f0"><span style="font-weight:900;color:#1e3a8a;text-align:left">${label}</span><span>${opts.map(([v, n]) => btn(k, v, n)).join("")}</span></div>`).join("");
+    const el = g.panel(`<h2 style="margin:.1em 0">Rules</h2><div style="max-width:34em;margin:0 auto .5em">${rows}</div>
+      <button class="ak-btn ak-ghost" data-reset="1">Reset</button> <button class="ak-btn" data-close="1">Done</button>`, "ak-wide");
+    el.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      e.stopPropagation(); snd("click");
+      if (b.dataset.close) { g.menu(); setupScene(); g.redraw(); return; }
+      if (b.dataset.reset) { sv("rules", {}); return draw(); }
+      const o = loadRules(); o[b.dataset.rk] = JSON.parse(b.dataset.rv); sv("rules", o); draw();
+    };
+  };
+  draw();
 }
 function locker() {
   const draw = () => {
@@ -193,6 +229,7 @@ addEventListener("keydown", (e) => {
 function teamLook(t, r) { return { skin: r.skin, hair: r.hair, style: r.style, jersey: t.jersey, trim: t.trim, shorts: t.shorts, num: r.num, shoe: "#f8fafc" }; }
 function setupScene() {
   const auto = dbg.auto, pk = pick();
+  RU = auto && auto.rules ? { ...RULE_DEF, ...auto.rules } : loadRules();
   const home = { ...HOME, ...JERSEYS[pk.jersey] };
   let rival, k1, win;
   if (cfg.mode === "season") { const si = clamp(ld("season", 0), 0, RIVALS.length - 1); rival = RIVALS[si]; k1 = rival.skill; win = lerp(0.132, 0.082, si / 5); }
@@ -206,17 +243,17 @@ function setupScene() {
   const rate = (team, i) => (auto ? flat(auto.lv ? auto.lv[team] : 0) : !vsAi ? flat(0) : team === 0 ? mine[i] : flat(rl));
   const first = !tut.shoot && cfg.mode !== "two" && !auto;
   S = {
-    mode: cfg.mode, ph: "tip", period: 1, clock: PERIOD, shot: SHOT, score: [0, 0], poss: -1, arrow: 0, flipped: false, t: 0, clockHold: true, front: false,
+    mode: cfg.mode, ph: "tip", period: 1, clock: RU.length, shot: SHOT, score: [0, 0], poss: -1, arrow: 0, flipped: false, t: 0, clockHold: true, front: false,
     human: auto ? [null, null] : cfg.mode === "two" ? [KEYSA, KEYSB] : [KEYS1, null], ctrl: [null, null], pt: [null, null], inp: [null, null], k: auto ? auto.k : [0.5, k1], win, auto: !!auto,
     soft: auto ? auto.soft || [false, false] : [false, vsAi], rl,
-    hot: [false, false], hotP: [false, false], banner: null, right: 0, hots: 0, dead: null, ft: null, tip: null, foul: null, big: null, hype: 0, buzz: false, looseT: 0, shotId: 0,
+    hot: [false, false], hotP: [false, false], cold: [0, 0], sayAt: -9, banner: null, right: 0, hots: 0, dead: null, ft: null, tip: null, foul: null, big: null, hype: 0, buzz: false, looseT: 0, shotId: 0,
     gentle: first, first, tut, moved: 0, pk, breakT: 0, finalT: 0, inbT: 0,
-    stats: { tips: 0, pass: 0, icept: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, dunk: 0, layup: 0, oreb: 0, dreb: 0, steal: 0, block: 0, foul: 0, fta: 0, ftm: 0, shotclock: 0, oob: 0, backcourt: 0, inbound: 0, periods: 0, ot: 0, banners: 0, hot: 0, perfect: 0, andone: 0, jumpball: 0 },
+    stats: { tips: 0, pass: 0, icept: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, dunk: 0, layup: 0, oreb: 0, dreb: 0, steal: 0, block: 0, foul: 0, fta: 0, ftm: 0, shotclock: 0, oob: 0, backcourt: 0, inbound: 0, periods: 0, ot: 0, banners: 0, hot: 0, perfect: 0, andone: 0, jumpball: 0, moves: 0, ankles: 0, poke: 0, wrong: 0 },
   };
   P = [];
   for (const team of [0, 1]) TEAMS[team].roster.forEach((r, i) => P.push({
     team, idx: i, name: r.name, num: r.num, role: r.role, look: teamLook(TEAMS[team], r), rt: rate(team, i), spd: (r.role === "G" ? 300 : r.role === "F" ? 286 : 270) * (1 + RATE.speed * rate(team, i).sp),
-    x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, mvx: 0, mvz: 0, grav: 1500, face: 1, act: "", actT: 0, anim: i * 2, drib: 0, cd: 0, stun: 0, shotT: 0, fin: null, free: false, three: false,
+    x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, mvx: 0, mvz: 0, mvCd: 0, mvLast: -9, mvN: 0, mv: null, burstT: 0, grav: 1500, face: 1, act: "", actT: 0, anim: i * 2, drib: 0, cd: 0, stun: 0, shotT: 0, fin: null, free: false, three: false,
     ai: { t: 0, spot: -1, think: 0, held: 0, tx: 0, tz: 0, side: i % 2 ? 1 : -1, st: 1, cShot: -1, rel: 0, cut: 0, jmpAt: -1, probeT: 0, driveT: 0 },
   }));
   B = { x: L / 2, z: HZ, y: 104, vx: 0, vz: 0, vy: 0, st: "tip", owner: null, spin: 0, last: -1, dead: false, free: 0, reb: -1, t: 0, T: 1, made: false, pts: 2, shooter: null, hoop: null, to: null, ic: null, ft: false, air: false, kind: "", lob: 10 };
@@ -240,7 +277,7 @@ g.onStart = () => {
   setupScene();
   if (S.human[0] && !S.human[1]) g.touchButtons([
     { code: "ArrowLeft", label: "◀", side: "left" }, { code: "ArrowUp", label: "▲", side: "left" }, { code: "ArrowDown", label: "▼", side: "left" }, { code: "ArrowRight", label: "▶", side: "left" },
-    { code: "KeyS", label: "Pass", side: "right" }, { code: "KeyD", label: "Shoot", side: "right" },
+    { code: "KeyA", label: "Move", side: "right" }, { code: "KeyS", label: "Pass", side: "right" }, { code: "KeyD", label: "Shoot", side: "right" },
   ]); else g.touchButtons([]);
   S.big = { text: "Tip-off", sub: `${TEAMS[0].name} vs ${TEAMS[1].name}`, t: 1.3 };
 };
@@ -269,25 +306,33 @@ function give(p) {
   S.looseT = 0;
 }
 function looseBall(vx, vz, vy) { B.st = "loose"; B.owner = null; B.vx = vx; B.vz = vz; B.vy = vy; B.free = 0.14; B.to = null; S.looseT = 0; S.front = false; for (const t of [0, 1]) if (human(t)) autoSwitch(t); }
-function say(p, text, color = "#fff", size = 26) { fx.text(p.x, sy(p.z, p.y + 130), text, { color, size, life: 1 }); }
+// one floating word at a time: a new one waits until the last is readable, unless it matters (force)
+function say(p, text, color = "#fff", size = 26, force = false) {
+  if (!force && S.t - S.sayAt < 0.5) return;
+  S.sayAt = S.t; fx.text(p.x, sy(p.z, p.y + 130), text, { color, size, life: 0.9 });
+}
 
 // ---------- shooting ----------
+// Make chance = distance x openness x release timing x cold, then pushed away from 50/50 so skill decides, not dice.
 function shotBase(d) {
-  if (d < 70) return 0.86;
-  if (d < 200) return lerp(0.66, 0.55, (d - 70) / 130);
-  if (d < THREE_R) return lerp(0.55, 0.48, (d - 200) / 135);
-  if (d < 430) return lerp(0.42, 0.34, (d - THREE_R) / 95);
-  if (d < 620) return lerp(0.34, 0.08, (d - 430) / 190);
-  return 0.04;
+  if (d < 70) return 0.97;
+  if (d < 200) return lerp(0.92, 0.84, (d - 70) / 130);
+  if (d < THREE_R) return lerp(0.84, 0.76, (d - 200) / (THREE_R - 200));
+  if (d < 430) return lerp(0.7, 0.6, (d - THREE_R) / (430 - THREE_R));
+  if (d < 620) return lerp(0.6, 0.14, (d - 430) / 190);
+  return 0.05;
 }
+// openness: 1 is wide open. A defender on the floor (stumbling) does not count.
 function contest(p) {
   let f = 1;
-  for (const q of P) if (q.team !== p.team) {
+  for (const q of P) if (q.team !== p.team && q.stun <= 0 && q.act !== "ankle") {
     const d = dist(p, q);
-    if (d < 88) f *= 1 - Math.min(0.9, (1 - d / 88) * (q.y > 12 ? 0.62 : q.act === "" ? 0.36 : 0.22) * (1 + RATE.contest * q.rt.df));
+    if (d < 100) f *= 1 - Math.min(0.75, (1 - d / 100) * (q.y > 12 ? 0.85 : q.act === "" ? 0.6 : 0.4) * (1 + RATE.contest * q.rt.df));
   }
   return f;
 }
+const coldMul = (team) => (S.cold[team] > S.t ? COLD_MUL : 1);
+const sharp = (x) => clamp(0.5 + (x - 0.5) * 1.6, 0.02, 0.98);
 // ratings and the gentler default, in one place each
 const ease = (team, v) => (S.soft[team] ? v : 1);
 const makeMul = (p) => (1 + RATE.make * p.rt.sh) * ease(p.team, EASE.make);
@@ -295,7 +340,7 @@ const blockChance = (q, bp) => bp * (human(q.team) ? 1 : lerp(0.55, 1, S.k[q.tea
 const stealChance = (q, o) => (human(q.team) ? HUMAN_STEAL : S.gentle ? 0 : lerp(0.04, 0.13, S.k[q.team]) * ease(q.team, EASE.steal)) * (1 + RATE.steal * q.rt.df) * (1 - RATE.keep * o.rt.hd);
 const iceptChance = (q, from) => (isCtrl(q) ? 0.6 : lerp(0.05, 0.22, S.k[q.team]) * ease(q.team, EASE.icept)) * (1 + RATE.icept * q.rt.df) * (1 - RATE.passKeep * (from ? from.rt.hd : 0));
 function winOf(team) { return (human(team) ? S.win : 0.085) * (S.hot[team] ? 1.7 : 1); }
-function estShot(p) { const h = atk(p.team); return shotBase(hd(p, h)) * contest(p) * 0.97 * (isThree(p, h) ? 1.5 : 1); }
+function estShot(p) { const h = atk(p.team); return shotBase(hd(p, h)) * contest(p) * 0.9 * coldMul(p.team) * (isThree(p, h) ? 1.5 : 1); }
 function startShot(p) {
   if (p.act !== "" || p.y > 0 || B.owner !== p || S.ph !== "live") return;
   const h = atk(p.team), d = hd(p, h), inFront = (p.x - (h.x - h.dir * 26)) * h.dir > 0;
@@ -311,7 +356,7 @@ function shotDefense(p, range, bp) {
   for (const q of P) if (q.team !== p.team) {
     const d = dist(p, q);
     if (q.y > 14 && d < range && !block && Math.random() < blockChance(q, bp)) block = q;
-    if (!foul && ((q.act === "steal" && d < 56 && Math.random() < 0.55) || (q.y > 8 && d < 50 && Math.random() < 0.13))) foul = q;
+    if (RU.fouls && !foul && ((q.act === "steal" && d < 56 && Math.random() < 0.55) || (q.y > 8 && d < 50 && Math.random() < 0.13))) foul = q;
   }
   return { block, foul };
 }
@@ -325,17 +370,27 @@ function blocked(p, q) {
 }
 function releaseShot(p) {
   const h = atk(p.team), err = Math.abs(p.shotT - T_TOP), w = winOf(p.team), d = hd(p, h);
-  const three = p.three, green = err <= w;
+  const assist = !RU.meter && !!human(p.team);
+  const three = p.three, green = !assist && err <= w;
   p.act = "follow"; p.actT = 0;
   if (human(p.team) && !S.tut.shoot) { S.tut.shoot = true; sv("tut", S.tut); }
   const df = shotDefense(p, 56, 0.32);
   if (df.block) return blocked(p, df.block);
-  const tm = green ? 1.18 : clamp(1 - (err - w) / 0.2, 0.22, 1);
-  const pr = clamp(shotBase(d) * contest(p) * tm * makeMul(p) + (S.hot[p.team] ? 0.08 : 0), 0.02, 0.97);
-  if (human(p.team)) { say(p, green ? "Perfect" : p.shotT < T_TOP ? "Early" : "Late", green ? "#4ade80" : "#fca5a5", green ? 26 : 20); if (green) { S.stats.perfect++; fx.ring(p.x, sy(p.z, p.y + 60), { color: "#4ade80", radius: 50 }); } }
+  const tm = assist ? 0.9 : green ? 1 : clamp(1 - ((err - w) / 0.16) * 0.55, 0.3, 1);
+  const base = shotBase(d), open = contest(p), cold = coldMul(p.team);
+  const pr = sharp(base * open * tm * cold * makeMul(p) + (S.hot[p.team] ? 0.06 : 0));
+  if (human(p.team) && green) { S.stats.perfect++; say(p, "Perfect", "#4ade80", 24, true); fx.ring(p.x, sy(p.z, p.y + 60), { color: "#4ade80", radius: 50 }); }
   S.stats.fga++; if (three) S.stats.tpa++;
-  launch(p, h, Math.random() < pr, three ? 3 : 2, three ? "three" : "jumper", clamp(d / 540, 0.55, 1.15), !green && err > w + 0.19 && Math.random() < 0.5);
+  const made = Math.random() < pr;
+  launch(p, h, made, three ? 3 : 2, three ? "three" : "jumper", clamp(d / 540, 0.55, 1.15), !green && err > w + 0.19 && Math.random() < 0.5);
+  B.why = made || !human(p.team) ? null : missWhy({ tm, open, base, cold, early: p.shotT < T_TOP });
   if (df.foul) callFoul(p, df.foul);
+}
+// the one biggest reason a shot missed, in one word
+function missWhy(f) {
+  const opts = [[f.tm, f.early ? "EARLY" : "LATE"], [f.open, "CONTESTED"], [f.base / 0.85, "TOO FAR"], [f.cold, "COLD"]];
+  opts.sort((a, b) => a[0] - b[0]);
+  return opts[0][0] < 0.9 ? opts[0][1] : null;
 }
 function callFoul(p, q) { S.foul = { p, by: q }; S.stats.foul++; whistle(); say(q, "Foul", "#fca5a5", 22); }
 function launch(p, h, made, pts, kind, T, air) {
@@ -357,7 +412,6 @@ function scoreIt(team, pts, p, kind) {
   if (kind !== "ft") {
     S.stats.fgm++;
     if (p.act !== "hang") { p.act = "cele"; p.actT = 1.1; }
-    S.big = { text: `${p.name} ${kind === "dunk" ? "slams it" : kind === "three" ? "for three" : kind === "layup" ? "lays it in" : "scores"}`, t: 1.3, small: true };
   }
 }
 function resolveShot() {
@@ -371,6 +425,7 @@ function resolveShot() {
     return deadBall(1 - team, baseSpot(h), 2.6, { banner: true });
   }
   if (B.air) { looseBall((B.tx - B.x0) / B.T * 0.6, 0, -120); B.reb = team; if (S.foul) { B.dead = true; startFT(S.foul.p, B.pts); } else if (S.clock <= 0) endPeriod(); return; }
+  if (B.why && !ft) say(p, B.why, "#fca5a5", 22, true);
   hoopFx[h.i].rattle = 0.8; snd("bounce"); tone(300, 0.12, { type: "square", vol: 0.2 });
   looseBall(h.dir * rand(40, 230) + rand(-40, 40), rand(-170, 170), rand(170, 330));
   B.reb = team; B.free = 0.2;
@@ -397,7 +452,9 @@ function stepFinish(p, dt) {
     const df = shotDefense(p, 52, 0.2);
     if (df.block) return blocked(p, df.block);
     S.stats.layup++;
-    launch(p, h, Math.random() < clamp(0.84 * contest(p) * makeMul(p) + (S.hot[p.team] ? 0.08 : 0), 0.05, 0.97), 2, "layup", 0.36, false);
+    const open = contest(p), cold = coldMul(p.team), made = Math.random() < sharp(0.95 * open * cold * makeMul(p) + (S.hot[p.team] ? 0.06 : 0));
+    launch(p, h, made, 2, "layup", 0.36, false);
+    B.why = made || !human(p.team) ? null : missWhy({ tm: 1, open, base: 0.95, cold, early: false });
     if (df.foul) callFoul(p, df.foul);
   }
   if (k >= 1) {
@@ -405,7 +462,7 @@ function stepFinish(p, dt) {
       const df = shotDefense(p, 50, 0.2);
       if (df.block) return blocked(p, df.block);
       S.stats.dunk++;
-      const made = Math.random() < clamp(0.96 * (0.6 + 0.4 * contest(p)), 0.1, 0.98);
+      const made = Math.random() < clamp(0.96 * (0.6 + 0.4 * contest(p)) * (0.5 + 0.5 * coldMul(p.team)), 0.1, 0.98);
       B.st = "shot"; B.owner = null; B.shooter = p; B.hoop = h; B.made = made; B.pts = 2; B.kind = "dunk"; B.air = false; B.ft = false; B.last = p.team;
       B.x = h.x; B.z = HZ; B.y = RIM_Y + (made ? 0 : 8);
       hoopFx[h.i].rattle = 1; g.shake(9, 0.3); g.hitstop(0.07); snd("crash");
@@ -454,6 +511,43 @@ function stepPass(dt) {
     else looseBall((B.tx - B.x0) / B.T * 0.5, (B.tz - B.z0) / B.T * 0.5, 40);
   }
 }
+// dribble moves: a burst of speed. Done while the defender leans the wrong way, reaches or jumps, he falls.
+function dribbleMove(p, inp) {
+  if (p.act !== "" || p.y > 0 || B.owner !== p || B.st !== "held" || S.ph !== "live" || p.mvCd > 0) return false;
+  const h = atk(p.team), nf = nearFoe(p), q = nf.q;
+  const spam = S.t - p.mvLast < SPAM_T; p.mvLast = S.t; p.mvCd = MOVE_CD;
+  let dx = inp && inp.mx ? inp.mx : h.dir * 0.6, dz = inp && inp.mz ? inp.mz : q && q.z > p.z ? -1 : 1;
+  const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+  const kind = MOVES[p.mvN++ % MOVES.length];
+  p.mv = { t: 0, T: 0.3, kind, f0: p.face }; p.burstT = 0.5;
+  p.vx = dx * p.spd * 1.5; p.vz = dz * p.spd * 1.5 * 0.85; if (Math.abs(dx) > 0.2) p.face = dx > 0 ? 1 : -1;
+  S.stats.moves++; if (human(p.team)) S.tut.cross = true;
+  noise(0.07, { freq: 2400, vol: 0.2 }); tone(140, 0.05, { vol: 0.3 });
+  fx.burst(p.x, sy(p.z), { n: 6, color: "rgba(255,255,255,.6)", speed: 120, life: 0.3, gravity: 0, size: 3 });
+  if (!q || nf.d > 80 || q.stun > 0 || q.act === "ankle") return true;
+  // committed: reaching, in the air, charging in, or sliding the other way
+  const qvx = q.vx, qvz = q.vz, toward = ((p.x - q.x) * qvx + (p.z - q.z) * qvz) / (nf.d || 1), against = qvx * dx + qvz * dz;
+  const committed = q.act === "steal" || q.y > 8 || toward > 110 || against < -70;
+  // the computer only reads the defender some of the time; a player reads it every time they time it right
+  if (committed && RU.ankles && !spam && !S.gentle && (human(p.team) || Math.random() < lerp(0.12, 0.3, S.k[p.team]))) return ankles(p, q, kind);
+  if (!committed && nf.d < 60 && !S.gentle && Math.random() < (spam ? 0.5 : 0.22) * (human(q.team) ? 1 : lerp(0.6, 1.2, S.k[q.team]) * ease(q.team, EASE.steal))) {
+    S.stats.poke++; say(q, "Poked", "#fde047", 24, true); snd("power"); g.hitstop(0.04);
+    q.act = "steal"; q.actT = 0.3; q.face = p.x > q.x ? 1 : -1;
+    p.mv = null; p.burstT = 0;
+    looseBall((q.x > p.x ? -1 : 1) * rand(60, 160), rand(-80, 80), 120); B.last = q.team;
+  }
+  return true;
+}
+function ankles(p, q, kind) {
+  S.stats.ankles++; S.hype = 1;
+  q.act = "ankle"; q.actT = 1.0; q.stun = 1.0; q.vx *= 0.4; q.vz *= 0.4; q.mvx = q.mvz = 0; q.cd = 1.2;
+  S.big = { text: "ANKLES!", sub: kind, t: 1.0 };
+  g.hitstop(0.09); g.shake(11, 0.35); g.slowmo(0.45, 0.5);
+  snd("crash"); tone(90, 0.3, { type: "square", vol: 0.3, slide: 50 });
+  fx.burst(q.x, sy(q.z), { n: 18, colors: ["#fde047", "#fff", "#fb923c"], speed: 260, life: 0.6, shape: "star", gravity: 300 });
+  fx.ring(q.x, sy(q.z), { color: "#fde047", radius: 60 });
+  return true;
+}
 function trySteal(q) {
   if (q.act !== "" || q.cd > 0 || q.y > 0) return;
   q.act = "steal"; q.actT = 0.3; q.cd = 0.75;
@@ -497,7 +591,7 @@ function deadBall(team, spot, dur, o = {}) {
   S.dead = { team, spot, inb, set: new Map([[inb, spot], [rest[0], r1], [rest[1], r2]]) };
   for (const p of P) { if (!["cele", "hang", "jump"].includes(p.act)) p.act = ""; p.fin = null; p.free = p === inb; }
   if (o.msg) S.big = { text: o.msg, t: 1.2, small: true };
-  if (o.banner) openBanner();
+  if (o.banner || RU.banner === "more") openBanner();
 }
 function startInbound() {
   const d = S.dead, p = d.inb;
@@ -531,7 +625,7 @@ function stepFT(dt) {
     const fire = inp ? (inp.shootP && f.t > 0.25) || f.t > 5 : f.t > 0.9;
     if (fire) {
       const gw = S.hot[p.team] ? 0.22 : 0.14, e = Math.abs(f.m - 0.5);
-      const pr = inp ? (e <= gw ? 0.96 : clamp(0.9 - (e - gw) * 3.2, 0.2, 0.9)) : 0.6 + 0.24 * S.k[p.team];
+      const pr = inp && !RU.meter ? 0.8 : inp ? (e <= gw ? 0.96 : clamp(0.9 - (e - gw) * 3.2, 0.2, 0.9)) : 0.6 + 0.24 * S.k[p.team];
       p.act = "follow"; p.actT = 0.5; S.stats.fta++;
       if (inp) say(p, e <= gw ? "Perfect" : "Off", e <= gw ? "#4ade80" : "#fca5a5", 22);
       B.x = p.x + p.face * 8; B.z = p.z + 2; B.y = 112;
@@ -573,7 +667,7 @@ function stepBreak(dt) {
   if (S.breakT > 0) return;
   S.period++;
   if (S.period > 4) S.stats.ot++;
-  S.clock = S.period > 4 ? OT : PERIOD;
+  S.clock = S.period > 4 ? OT : RU.length;
   if (S.period === 3) S.flipped = true;
   S.poss = -1; S.hot = [false, false];
   formation(false);
@@ -664,19 +758,31 @@ function openBanner() {
   const wrong = pr.choices.filter((v) => !pr.check(v)).slice(0, 2);
   if (wrong.length < 2) return;
   const ch = [pr.answer, ...wrong].sort(() => Math.random() - 0.5);
-  S.banner = { pr, ch, right: ch.findIndex((v) => pr.check(v)), t: 0, T: 6, res: [null, null], pickI: [-1, -1], closeT: 0, autoT: [rand(1, 2), rand(1, 2)] };
+  S.banner = { pr, ch, right: ch.findIndex((v) => pr.check(v)), t: 0, T: 6, res: [null, null], pickI: [-1, -1], closeT: 0, autoT: [rand(1, 2), rand(1, 2)], lock: [0, 0], bad: [[], []] };
   S.stats.banners++;
 }
+// A wrong pick costs: the boost is gone, shots run cold for a few seconds, and the chips lock before a second try.
+// A right pick after a wrong one only clears the cold. The computer side answers under the same rules.
 function answer(team, i) {
   const b = S.banner;
-  if (!b || b.res[team] != null) return;
+  if (!b || b.res[team] != null || b.t < b.lock[team] || b.bad[team].includes(i)) return;
   const ok = i === b.right;
-  b.res[team] = ok; b.pickI[team] = i;
-  if (!ok) return snd("wrong");
+  b.pickI[team] = i;
+  if (!ok) {
+    snd("wrong"); b.bad[team].push(i); S.stats.wrong++;
+    if (!RU.penalty) { b.res[team] = false; return; }
+    b.lock[team] = b.t + LOCK_T;
+    S.hot[team] = false; S.hotP[team] = false; S.cold[team] = S.t + COLD_T;
+    if (b.bad[team].length >= 2) b.res[team] = false;
+    if (human(team)) S.big = { text: "Cold hand", sub: `Colder shots for ${COLD_T} s`, t: 1.2, small: true };
+    return;
+  }
+  b.res[team] = true;
+  if (b.bad[team].length) { S.cold[team] = 0; snd("correct"); if (human(team)) S.big = { text: "Warmed up", t: 0.9, small: true }; return; }
   S.right++; S.stats.hot++; snd("correct");
   if (team === 0 || S.mode === "two") S.hots++;
   if (S.poss === team && (S.ph !== "live" || S.clockHold)) S.hot[team] = true; else S.hotP[team] = true;
-  S.big = { text: "Hot hand", sub: `${TEAMS[team].name}: a bigger green zone on the next possession`, t: 1.2, small: true };
+  S.big = { text: "Hot hand", sub: `${TEAMS[team].name}: bigger green zone`, t: 1.1, small: true };
   S.hype = Math.max(S.hype, 0.5);
 }
 const chipRect = (i) => ({ x: W / 2 - 40 + i * 92, y: 66, w: 84, h: 36 });
@@ -688,7 +794,14 @@ function stepBanner(dt) {
     const sc = human(team);
     if (b.res[team] != null) continue;
     if (sc) { open = true; for (let i = 0; i < 3; i++) if (g.keys.pressed(sc.ans[i])) answer(team, i); }
-    else if (S.auto) { open = true; if (b.t > b.autoT[team]) answer(team, Math.random() < 0.55 ? b.right : (b.right + 1) % 3); }
+    else if (S.auto) {
+      open = true;
+      if (b.t > b.autoT[team] && b.t >= b.lock[team]) {
+        const left = [0, 1, 2].filter((x) => x !== b.right && !b.bad[team].includes(x));
+        answer(team, Math.random() < (b.bad[team].length ? 0.75 : 0.55) || !left.length ? b.right : left[0]);
+        b.autoT[team] = b.t + rand(0.5, 1.2);
+      }
+    }
   }
   if (human(0) && !human(1) && b.res[0] == null && g.pointer.pressed) {
     const pt = g.pointer.at(c);
@@ -702,7 +815,7 @@ function stepBanner(dt) {
 function goTo(p, tx, tz, mul = 1) {
   const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
   if (d < 5) { p.mvx = p.mvz = 0; return; }
-  const v = p.spd * mul * Math.min(1, d / 34 + 0.2);
+  const v = p.spd * mul * (p.burstT > 0 ? 1.35 : 1) * Math.min(1, d / 34 + 0.2);
   p.mvx = (dx / d) * v; p.mvz = (dz / d) * v * 0.85;
 }
 function offBall(p, dt) {
@@ -780,7 +893,10 @@ function handler(p, dt) {
       if (nf.d < 60 && a.held > 0.5) { const m = ms.find((q) => (q.x - p.x) * (h.x - p.x) > 0 && nearFoe(q).d > 70 && passClear(p, q)); if (m) return doPass(p, m); }
     } else {
       const mine = estShot(p), lane = laneOpen(p, h);
-      const thr = S.shot > 9 ? 0.53 : S.shot > 5 ? 0.45 : 0.3;
+      const thr = S.shot > 9 ? 0.72 : S.shot > 5 ? 0.6 : 0.4;
+      if (nf.q && nf.d < 70 && p.mvCd <= 0 && !S.gentle && (nf.q.act === "steal" || nf.q.y > 8 ? Math.random() < lerp(0.25, 0.7, k) : Math.random() < 0.05 * k)) {
+        const side = nf.q.z > p.z ? -1 : 1; dribbleMove(p, { mx: h.dir * 0.5, mz: side }); return;
+      }
       if (dH < 105 && (lane || urgent || nf.d > 36 || a.held > 1.6)) return startShot(p);
       if (urgent) return startShot(p);
       if (mine > thr && a.held > 0.45 && dH > 105) return startShot(p);
@@ -841,7 +957,7 @@ function control(p, inp, dt) {
   const has = B.st === "held" && B.owner === p;
   if (S.ph === "tip" || S.ph === "break" || S.ph === "final" || S.ph === "dead" || S.ph === "ft") return brain(p, dt);
   if (has) {
-    if (p.act === "wind" || p.act === "air") { p.mvx = p.mvz = 0; if (!inp.shootD) releaseShot(p); return; }
+    if (p.act === "wind" || p.act === "air") { p.mvx = p.mvz = 0; if (RU.meter ? !inp.shootD : p.shotT >= T_TOP) releaseShot(p); return; }
     if (p.act !== "") { p.mvx = p.mvz = 0; return; }
     S.pt[p.team] = passTarget(p, inp);
     if (S.ph === "inbound") {
@@ -849,9 +965,10 @@ function control(p, inp, dt) {
       if (inp.pass || inp.shootP || S.inbT > 5) doPass(p, S.pt[p.team]);
       return;
     }
-    const l = Math.hypot(inp.mx, inp.mz) || 1, v = p.spd * 0.97;
+    const l = Math.hypot(inp.mx, inp.mz) || 1, v = p.spd * 0.97 * (p.burstT > 0 ? 1.35 : 1);
     p.mvx = (inp.mx / l) * v; p.mvz = (inp.mz / l) * v * 0.85;
     if (inp.mx || inp.mz) S.moved += dt;
+    if (inp.dr && dribbleMove(p, inp)) return;
     if (inp.pass) return doPass(p, S.pt[p.team]);
     if (inp.shootP) return startShot(p);
     return;
@@ -871,12 +988,13 @@ function control(p, inp, dt) {
 
 // ---------- step ----------
 function stepPlayer(p, dt) {
-  p.cd -= dt; p.stun -= dt;
+  p.cd -= dt; p.stun -= dt; p.mvCd -= dt; p.burstT -= dt;
+  if (p.mv) { p.mv.t += dt; if (p.mv.t >= p.mv.T || B.owner !== p) p.mv = null; }
   if (p.fin) { stepFinish(p, dt); return; }
   if (p.act === "wind" || p.act === "air") {
     p.shotT += dt;
     if (p.act === "wind" && p.shotT >= T_WIND) { p.act = "air"; p.vy = JV; p.grav = JG; p.y = 0.01; tone(300, 0.1, { slide: 560, vol: 0.15 }); }
-  } else if (["pass", "steal", "cele", "stun", "hang"].includes(p.act)) { p.actT -= dt; if (p.actT <= 0) p.act = ""; }
+  } else if (["pass", "steal", "cele", "stun", "hang", "ankle"].includes(p.act)) { p.actT -= dt; if (p.actT <= 0) p.act = ""; }
   if (p.y > 0 && p.act !== "hang") {
     p.vy -= p.grav * dt; p.y += p.vy * dt;
     if (p.y <= 0) {
@@ -886,7 +1004,7 @@ function stepPlayer(p, dt) {
       fx.burst(p.x, sy(p.z), { n: 4, color: "rgba(255,255,255,.5)", speed: 60, life: 0.3, gravity: 0, size: 3 });
     }
   } else if (p.act === "follow" && p.y <= 0) { p.actT -= dt; if (p.actT <= -0.25) { p.act = ""; p.actT = 0; } }
-  const frozen = ["wind", "steal", "stun", "cele", "hang", "ready"].includes(p.act) || (p.act === "follow" && p.y <= 0);
+  const frozen = ["wind", "steal", "stun", "cele", "hang", "ready", "ankle"].includes(p.act) || (p.act === "follow" && p.y <= 0);
   if (p.y <= 0) { p.vx = damp(p.vx, frozen ? 0 : p.mvx, 11, dt); p.vz = damp(p.vz, frozen ? 0 : p.mvz, 11, dt); }
   else if (p.act === "air" || p.act === "follow") { p.vx *= 1 - 3 * dt; p.vz *= 1 - 3 * dt; }
   p.x += p.vx * dt; p.z += p.vz * dt;
@@ -894,7 +1012,8 @@ function stepPlayer(p, dt) {
   p.anim += dt * (4 + sp * 0.045);
   const mine = B.st === "held" && B.owner === p;
   if (p.act === "" && sp > 30 && Math.abs(p.vx) > 24 && (mine || p.team === S.poss || B.st === "loose" || S.ph === "dead")) p.face = p.vx > 0 ? 1 : -1;
-  if (mine && p.act === "" && sp < 30 && S.ph === "live") p.face = atk(p.team).x > p.x ? 1 : -1;
+  if (p.mv && p.mv.kind === "Spin move") p.face = p.mv.t / p.mv.T > 0.25 && p.mv.t / p.mv.T < 0.75 ? -p.mv.f0 : p.mv.f0;
+  else if (mine && p.act === "" && sp < 30 && S.ph === "live") p.face = atk(p.team).x > p.x ? 1 : -1;
   // stay on the floor (the ball handler may step out, and that is a turnover)
   if (!p.free && S.ph !== "dead") {
     // a controlled ball handler has to lean on the line for a moment before stepping out
@@ -924,6 +1043,10 @@ function holdPos(p) {
   if (p.act === "air") return [p.x + f * 7, p.z + 3, p.y + lerp(98, 113, clamp((p.shotT - T_WIND) / 0.14, 0, 1))];
   if (p.act === "dunk") return [p.x + f * 15, p.z - 3, p.y + 109];
   if (p.act === "layup") return [p.x + f * 15, p.z + 3, p.y + 107];
+  if (p.mv && p.act === "") {
+    const k = clamp(p.mv.t / p.mv.T, 0, 1), side = p.mv.kind === "Behind the back" ? -6 : 4;
+    return [p.x + f * 17 * Math.cos(Math.PI * k), p.z + side * Math.sin(Math.PI * k), 9 + Math.sin(Math.PI * k) * (p.mv.kind === "Spin move" ? 50 : 14)];
+  }
   if (p.act === "" && S.ph === "live" && p.y <= 0) {
     const run = clamp(Math.hypot(p.vx, p.vz) / 200, 0, 1);
     return [p.x + f * (17 + run * 7), p.z + 4, 10 + Math.abs(Math.sin(p.drib)) * 42];
@@ -955,12 +1078,12 @@ function stepBall(dt) {
     if (!B.dead && S.ph === "live" && B.free <= 0) {
       let best = null, bd = 1e9;
       for (const p of P) {
-        if (p.stun > 0 || p.fin || ["steal", "stun", "hang", "cele", "wind", "air"].includes(p.act)) continue;
+        if (p.stun > 0 || p.fin || ["steal", "stun", "hang", "cele", "wind", "air", "ankle"].includes(p.act)) continue;
         const d = Math.hypot(p.x - B.x, p.z - B.z);
         if (d < 30 && B.y >= p.y - 6 && B.y <= p.y + (p.act === "jump" ? 138 : 104) && d < bd) { bd = d; best = p; }
       }
       if (best) {
-        if (B.reb >= 0) { if (best.team === B.reb) { S.stats.oreb++; S.shot = SHOT; } else S.stats.dreb++; say(best, "Rebound", "#e2e8f0", 18); snd("pop"); }
+        if (B.reb >= 0) { if (best.team === B.reb) { S.stats.oreb++; S.shot = SHOT; } else S.stats.dreb++; snd("pop"); }
         give(best);
       }
     }
@@ -972,7 +1095,7 @@ function outOfBounds() {
 }
 function readInput(team) {
   const sc = human(team); if (!sc) return null;
-  return { mx: g.keys.axis(sc.l, sc.r), mz: g.keys.axis(sc.u, sc.d), pass: g.keys.pressed(...sc.pass), shootP: g.keys.pressed(...sc.shoot), shootD: g.keys.down(...sc.shoot) };
+  return { mx: g.keys.axis(sc.l, sc.r), mz: g.keys.axis(sc.u, sc.d), pass: g.keys.pressed(...sc.pass), shootP: g.keys.pressed(...sc.shoot), shootD: g.keys.down(...sc.shoot), dr: g.keys.pressed(...sc.dr) };
 }
 function update(dt) {
   if (!S || posterOn) return;
@@ -1001,7 +1124,7 @@ function update(dt) {
   }
   if (S.ph === "live" && !S.clockHold) {
     S.clock -= dt;
-    if ((B.st === "held" || B.st === "pass") && !S.gentle) { S.shot -= dt; if (S.shot <= 0 && S.clock > 0) { S.shot = 0; violation("shotclock", "Shot clock"); } }
+    if (RU.shotClock && (B.st === "held" || B.st === "pass") && !S.gentle) { S.shot -= dt; if (S.shot <= 0 && S.clock > 0) { S.shot = 0; violation("shotclock", "Shot clock"); } }
     if (S.clock <= 0) { S.clock = 0; if (B.st === "shot") S.buzz = true; else if (S.ph === "live") endPeriod(); }
   }
   if (S.gentle && S.t > 30) S.gentle = false;
@@ -1062,7 +1185,7 @@ function world() {
   const nearRim = B.st === "shot" || (B.dead && B.st === "loose" && Math.abs(B.z - HZ) < 2);
   list.push({ z: nearRim ? HZ : B.z + 0.2, f: drawBallNow });
   for (const h of HOOPS) {
-    const sc = S.ph === "live" || S.ph === "inbound" || S.ph === "dead" ? Math.ceil(clamp(S.shot, 0, SHOT)) : null;
+    const sc = !RU.shotClock ? null : S.ph === "live" || S.ph === "inbound" || S.ph === "dead" ? Math.ceil(clamp(S.shot, 0, SHOT)) : null;
     const st = { t: S.t, rattle: hoopFx[h.i].rattle, swish: hoopFx[h.i].swish, clock: sc, pad: TEAMS[h === atk(0) ? 1 : 0].jersey };
     list.push({ z: HZ - 0.6, f: () => drawHoop(ctx, h, camX, "back", st) });
     list.push({ z: HZ + 0.6, f: () => drawHoop(ctx, h, camX, "front", st) });
@@ -1075,7 +1198,7 @@ function world() {
 function fxWorld() { fx.draw(ctx); }
 function overlays() {
   const o = B.st === "held" ? B.owner : null;
-  if (o && S.ph !== "break" && S.ph !== "final") pill(o.x - camX, sy(o.z, o.y) - 128 * zs(o.z) - 8, `${o.num} ${o.name}`, TEAMS[o.team].jersey, "#fff", 12);
+  if (o && !isCtrl(o) && S.ph !== "break" && S.ph !== "final") pill(o.x - camX, sy(o.z, o.y) - 128 * zs(o.z) - 8, `${o.num} ${o.name}`, TEAMS[o.team].jersey, "#fff", 12);
   for (const team of [0, 1]) {
     const m = S.pt[team]; if (!m) continue;
     const x = m.x - camX, y = sy(m.z, m.y) - 128 * zs(m.z) - 6 + Math.sin(S.t * 8) * 3;
@@ -1083,7 +1206,7 @@ function overlays() {
     ctx.fillStyle = team === 0 ? "#fde047" : "#67e8f9"; ctx.beginPath(); ctx.moveTo(x - 8, y - 11); ctx.lineTo(x + 8, y - 11); ctx.lineTo(x, y - 1); ctx.closePath(); ctx.fill();
   }
   // shot meter: the marker climbs with the jump, the green zone is the top
-  for (const p of P) if ((p.act === "wind" || p.act === "air") && human(p.team)) {
+  for (const p of P) if (RU.meter && (p.act === "wind" || p.act === "air") && human(p.team)) {
     const x = p.x - camX - p.face * 42, y0 = sy(p.z, p.y) - 20, hgt = 78, w = winOf(p.team) / T_TOP;
     ctx.fillStyle = "#0f172a"; rr(ctx, x - 9, y0 - hgt - 4, 18, hgt + 8, 8); ctx.fill();
     ctx.fillStyle = "#475569"; rr(ctx, x - 5, y0 - hgt, 10, hgt, 5); ctx.fill();
@@ -1091,7 +1214,7 @@ function overlays() {
     const m = p.shotT <= T_TOP ? p.shotT / T_TOP : Math.max(0, 1 - (p.shotT - T_TOP) / T_TOP);
     ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; rr(ctx, x - 12, y0 - hgt * m - 3, 24, 6, 3); ctx.fill(); ctx.stroke();
   }
-  if (S.ph === "ft" && S.ft && S.ft.st === "aim" && human(S.ft.p.team)) {
+  if (RU.meter && S.ph === "ft" && S.ft && S.ft.st === "aim" && human(S.ft.p.team)) {
     const p = S.ft.p, x = p.x - camX, y = sy(p.z, 152), w = 130, gw = S.hot[p.team] ? 0.22 : 0.14;
     ctx.fillStyle = "#0f172a"; rr(ctx, x - w / 2 - 4, y - 9, w + 8, 18, 9); ctx.fill();
     ctx.fillStyle = "#475569"; rr(ctx, x - w / 2, y - 5, w, 10, 5); ctx.fill();
@@ -1100,7 +1223,7 @@ function overlays() {
     pill(x, y - 28, `${human(p.team).n.shoot}: stop it in the green`, "#0f172a", "#fde047", 13);
   }
   // one teaching prompt at a time, until the player has done the thing once
-  if (human(0) && !human(1)) {
+  if (RU.tips && human(0) && !human(1)) {
     const p = S.ctrl[0], n = human(0).n, tt = S.tut;
     let text = null;
     if (S.ph === "tip" && !tt.tip && !S.tip.done) text = `${n.shoot}: jump for the ball`;
@@ -1108,7 +1231,8 @@ function overlays() {
     else if (S.ph === "live" && B.st === "held" && B.owner === p && p.act === "") {
       if (S.moved < 0.8 && !tt.shoot) text = `${n.move}: move`;
       else if (!tt.pass) text = `${n.pass}: pass`;
-      else if (!tt.shoot) text = `Hold ${n.shoot}, release at the top: shoot`;
+      else if (!tt.shoot) text = RU.meter ? `Hold ${n.shoot}, release at the top: shoot` : `${n.shoot}: shoot`;
+      else if (!tt.cross && S.t > 25 && nearFoe(p).d < 90) text = `${n.dr}: crossover`;
     } else if (S.ph === "live" && S.poss === 1 && B.st === "held" && p) {
       if (!tt.def) text = `${n.shoot}: steal / jump to block`;
       else if (!tt.sw) text = `${n.pass}: switch player`;
@@ -1124,7 +1248,7 @@ function hud() {
   for (const team of [0, 1]) {
     const tx = team === 0 ? x + 6 : x + w - 132, T = TEAMS[team];
     ctx.fillStyle = T.jersey; rr(ctx, tx, y + 6, 126, h - 12, 8); ctx.fill();
-    if (S.hot[team] || S.hotP[team]) { ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 3.5; rr(ctx, tx, y + 6, 126, h - 12, 8); ctx.stroke(); }
+    if (S.hot[team] || S.hotP[team] || S.cold[team] > S.t) { ctx.strokeStyle = S.cold[team] > S.t ? "#7dd3fc" : "#fb923c"; ctx.lineWidth = 3.5; rr(ctx, tx, y + 6, 126, h - 12, 8); ctx.stroke(); }
     ctx.fillStyle = "#fff"; ctx.font = `900 15px ${FONT}`; ctx.textAlign = team === 0 ? "left" : "right";
     ctx.fillText(T.name, team === 0 ? tx + 10 : tx + 116, y + h / 2 + 1);
     const nw = ctx.measureText(T.name).width;
@@ -1136,8 +1260,10 @@ function hud() {
   ctx.fillText(S.period > 4 ? "OT" + (S.period > 5 ? S.period - 4 : "") : "Q" + S.period, mx - 30, y + 14);
   ctx.fillStyle = S.clock <= 10 ? "#f87171" : "#fff"; ctx.font = `900 20px ${FONT}`;
   const cs = Math.ceil(S.clock); ctx.fillText(`${Math.floor(cs / 60)}:${String(cs % 60).padStart(2, "0")}`, mx - 30, y + 31);
-  ctx.fillStyle = "#1e293b"; rr(ctx, mx + 8, y + 8, 46, h - 16, 6); ctx.fill();
-  ctx.fillStyle = S.shot <= 4 ? "#f87171" : "#fbbf24"; ctx.font = `900 22px ${FONT}`; ctx.fillText(String(Math.ceil(clamp(S.shot, 0, SHOT))), mx + 31, y + h / 2 + 1);
+  if (RU.shotClock) {
+    ctx.fillStyle = "#1e293b"; rr(ctx, mx + 8, y + 8, 46, h - 16, 6); ctx.fill();
+    ctx.fillStyle = S.shot <= 4 ? "#f87171" : "#fbbf24"; ctx.font = `900 22px ${FONT}`; ctx.fillText(String(Math.ceil(clamp(S.shot, 0, SHOT))), mx + 31, y + h / 2 + 1);
+  }
   const b = S.banner;
   if (b) {
     const bx = W / 2 - 250, by = 60, bw = 500, bh = 48, two = !!human(1);
@@ -1148,11 +1274,14 @@ function hud() {
     ctx.fillStyle = "#172554"; ctx.font = `900 ${b.pr.text.length > 14 ? 16 : 21}px ${FONT}`; ctx.fillText(b.pr.text, bx + 14, by + 29);
     const done = two ? b.res[0] != null && b.res[1] != null : b.res[0] != null || (S.auto && b.res[1] != null);
     for (let i = 0; i < 3; i++) {
-      const r = chipRect(i), mineI = b.pickI[0] === i || b.pickI[1] === i;
-      ctx.fillStyle = mineI ? (i === b.right ? "#16a34a" : "#dc2626") : done && i === b.right ? "#86efac" : "#2563eb"; rr(ctx, r.x, r.y, r.w, r.h, 9); ctx.fill();
+      const r = chipRect(i), bad = b.bad[0].includes(i) || b.bad[1].includes(i), good = (b.res[0] && b.pickI[0] === i) || (b.res[1] && b.pickI[1] === i);
+      const locked = !two && b.res[0] == null && b.t < b.lock[0];
+      ctx.globalAlpha = locked && !bad ? 0.45 : 1;
+      ctx.fillStyle = good ? "#16a34a" : bad ? "#dc2626" : done && i === b.right ? "#86efac" : "#2563eb"; rr(ctx, r.x, r.y, r.w, r.h, 9); ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,.25)"; rr(ctx, r.x + 4, r.y + 6, two ? 30 : 20, r.h - 12, 5); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.font = `900 12px ${FONT}`; ctx.textAlign = "center"; ctx.fillText(two ? `${i + 1} ${KEYSB.n.ans[i]}` : String(i + 1), r.x + (two ? 19 : 14), r.y + r.h / 2 + 1);
       ctx.font = `900 ${String(b.ch[i]).length > 3 ? 14 : 18}px ${FONT}`; ctx.fillText(String(b.ch[i]), r.x + (two ? 58 : 53), r.y + r.h / 2 + 1);
+      ctx.globalAlpha = 1;
     }
   }
   const big = S.big;
@@ -1222,6 +1351,12 @@ g.debug = {
   /** The live numbers the ratings feed, for player indexes 0 to 2 (home) and 3 to 5 (rival). */
   odds(i = 0, j = 3) { const p = P[i], q = P[j]; return { rt: p.rt, spd: p.spd, makeMul: makeMul(p), stealBy: stealChance(p, q), stolenBy: stealChance(q, p), block: blockChance(p, 0.32), iceptOfMyPass: iceptChance(q, p), rivalLevel: S.rl, soft: S.soft, k: S.k, win: S.win }; },
   payout, buy: buyUpgrade, team: teamSave, teamScreen, EASE, RATE, COST,
+  /** House rules now in force; setRules saves and applies at the next start. */
+  get rules() { return RU; }, setRules(o) { sv("rules", { ...loadRules(), ...o }); RU = loadRules(); return RU; }, rulesScreen,
+  /** Dribble move by player i (optional input {mx, mz}); returns what happened to the nearest defender. */
+  move(i, inp) { const p = P[i]; dribbleMove(p, inp || null); const q = nearFoe(p).q; return { ankles: q.act === "ankle", poked: B.owner !== p, kind: p.mv && p.mv.kind }; },
+  /** The make chance a jumper by player i would have right now with a perfect release. */
+  shotOdds(i) { const p = P[i], h = atk(p.team); return { base: shotBase(hd(p, h)), open: contest(p), cold: coldMul(p.team), pr: sharp(shotBase(hd(p, h)) * contest(p) * coldMul(p.team) * makeMul(p)) }; },
   until(fn, max = 60) { let t = 0; while (!fn() && t < max && g.state === "playing") { g.advance(0.1); t += 0.1; } return !!fn(); },
   poster() {
     setupScene(); posterOn = true; g.closePanel();

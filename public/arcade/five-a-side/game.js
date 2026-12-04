@@ -39,11 +39,12 @@ const UNLOCKS = [
   { id: "kit_ink", name: "Ink kit", need: 800, kind: "kit", v: "ink" },
 ];
 const DIFFS = [{ name: "Easy", k: 0.08 }, { name: "Normal", k: 0.45 }, { name: "Hard", k: 0.82 }];
-const KEYS1 = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyS"], shoot: ["KeyD", "Space"], ans: ["Digit1", "Digit2", "Digit3", "Digit4"], lab: ["1", "2", "3", "4"], n: { pass: "S", shoot: "D" } };
-const KEYSA = { l: ["KeyA"], r: ["KeyD"], u: ["KeyW"], d: ["KeyS"], pass: ["KeyF"], shoot: ["KeyG"], ans: ["Digit1", "Digit2", "Digit3", "Digit4"], lab: ["1", "2", "3", "4"], n: { pass: "F", shoot: "G" } };
-const KEYSB = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyK"], shoot: ["KeyL"], ans: ["Digit7", "Digit8", "Digit9", "Digit0"], lab: ["7", "8", "9", "0"], n: { pass: "K", shoot: "L" } };
+const KEYS1 = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyS"], shoot: ["KeyD", "Space"], chip: ["KeyA"], skill: ["KeyF"], ans: ["Digit1", "Digit2", "Digit3", "Digit4"], lab: ["1", "2", "3", "4"], n: { pass: "S", shoot: "D" } };
+const KEYSA = { l: ["KeyA"], r: ["KeyD"], u: ["KeyW"], d: ["KeyS"], pass: ["KeyF"], shoot: ["KeyG"], chip: ["KeyH"], skill: ["KeyR"], ans: ["Digit1", "Digit2", "Digit3", "Digit4"], lab: ["1", "2", "3", "4"], n: { pass: "F", shoot: "G" } };
+const KEYSB = { l: ["ArrowLeft"], r: ["ArrowRight"], u: ["ArrowUp"], d: ["ArrowDown"], pass: ["KeyK"], shoot: ["KeyL"], chip: ["KeyJ"], skill: ["KeyI"], ans: ["Digit7", "Digit8", "Digit9", "Digit0"], lab: ["7", "8", "9", "0"], n: { pass: "K", shoot: "L" } };
 
-const HALF = 90, GOLD = 45, GRAV = 900, FIRE = 12;
+let HALF = 90, GOLD = 45;
+const GRAV = 900, FIRE = 12;
 const BASE = { GK: [0.03, 0], DF: [0.2, 0], ML: [0.44, -185], MR: [0.44, 185], FW: [0.66, 0] };
 const MARK = { DF: "FW", FW: "DF", ML: "ML", MR: "MR" };
 
@@ -52,13 +53,17 @@ const key = (k) => "arcade:five-a-side:" + k;
 const ld = (k, fb) => { if (G0) return G0.load(k, fb); try { const v = localStorage.getItem(key(k)); return v == null ? fb : JSON.parse(v); } catch { return fb; } };
 const sv = (k, v) => { if (G0) return G0.save(k, v); try { localStorage.setItem(key(k), JSON.stringify(v)); } catch {} };
 const cfg = { mode: "ladder", diff: 0, quick: 0 };
+// match rules, picked in the Rules panel and saved
+const RULE_DEF = { penalty: true, headers: true, fouls: true, len: 90, golden: true, banner: "normal", hints: true, skills: true };
+const RULES = { ...RULE_DEF };
+const loadRules = () => { Object.assign(RULES, RULE_DEF, ld("rules", {})); HALF = RULES.len; GOLD = Math.round(RULES.len / 2); };
 let P = [], B = null, S = null, cam = L / 2, posterOn = false, mute = false, TEAMS = [HOME, RIVALS[0]];
 const dbg = { auto: null };
 
 const g = createGame({
   slug: "five-a-side", title: "Five a Side", tagline: "Small pitch. Quick feet. Climb the park league.",
   instant: true, prompt: "Press any key for kick-off", keepF: true, aspect: 16 / 9, bg: "#14532d",
-  controls: [{ keys: "Arrows", does: "Run" }, { keys: "S", does: "Pass, switch" }, { keys: "D", does: "Shoot, tackle" }],
+  controls: [{ keys: "Arrows", does: "Run" }, { keys: "S", does: "Pass, switch" }, { keys: "D", does: "Shoot, tackle" }, { keys: "A", does: "Chip, cross" }, { keys: "F", does: "Quick cut" }],
   onMenu: buildMenu,
 });
 G0 = g;
@@ -87,7 +92,9 @@ const inArea = (p) => Math.hypot(p.x - ownX(p.team), p.z - HZ) < AR + 4;
 const scr = (x, z, y = 0) => [px(x, z, cam), py(z, y)];
 function nearFoe(p) { let b = null, bd = 1e9; for (const q of P) if (q.team !== p.team && !q.gk) { const d = dist(p, q); if (d < bd) { bd = d; b = q; } } return { q: b, d: bd }; }
 function segDist(a, b, q) { const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1; const t = clamp(((q.x - a.x) * dx + (q.z - a.z) * dz) / l2, 0, 1); return { d: Math.hypot(q.x - a.x - dx * t, q.z - a.z - dz * t), t }; }
-const say = (text, sub, t = 1.3, small = true) => { S.big = { text, sub, t, T: t, small }; };
+// one message at a time: a small call never covers a big one (goal, half time)
+const say = (text, sub, t = 1.3, small = true) => { if (small && S.big && !S.big.small) return; S.big = { text, sub: small ? null : sub, t, T: t, small }; };
+const spdMul = (team) => (S.slow[team] > 0 ? 0.8 : 1) * (S.fire[team] > 0 ? 1.12 : 1);
 
 // ---------- menu ----------
 function buildMenu(el) {
@@ -102,9 +109,10 @@ function buildMenu(el) {
       <button data-m="ladder" style="${seg}${cfg.mode === "ladder" ? on : off}">Park league: match ${r + 1} of ${RIVALS.length}, ${RIVALS[r].name}</button>
       <button data-m="quick" style="${seg}${cfg.mode === "quick" ? on : off}">Quick match</button>
       <button data-m="two" style="${seg}${cfg.mode === "two" ? on : off}">2 players</button>
-      <button data-k="1" style="${seg}${off}">Kit bag</button></div>
+      <button data-k="1" style="${seg}${off}">Kit bag</button>
+      <button data-r="1" style="${seg}${off}">Rules</button></div>
       ${cfg.mode === "quick" ? `<div style="${row}">${DIFFS.map((d, i) => `<button data-d="${i}" style="${seg}${cfg.diff === i ? on : off}">${d.name}</button>`).join("")}</div>` : ""}
-      ${cfg.mode === "two" ? `<p style="${note}">Player 1: WASD, F pass, G shoot. Player 2: arrows, K pass, L shoot.</p>` : ""}
+      ${cfg.mode === "two" ? `<p style="${note}">Player 1: WASD, F pass, G shoot, H chip. Player 2: arrows, K pass, L shoot, J chip.</p>` : ""}
       ${cfg.mode === "ladder" && cups ? `<p style="${note}">League titles: ${cups}</p>` : ""}`;
   };
   paint();
@@ -114,6 +122,7 @@ function buildMenu(el) {
     e.stopPropagation();
     snd("click");
     if (b.dataset.k) return kitBag();
+    if (b.dataset.r) return rulesPanel();
     if (b.dataset.m) { cfg.mode = b.dataset.m; sv("mode", cfg.mode); if (cfg.mode === "quick") cfg.quick = (Math.random() * RIVALS.length) | 0; }
     if (b.dataset.d) { cfg.diff = +b.dataset.d; sv("diff", cfg.diff); }
     paint(); setupScene(); g.redraw();
@@ -143,8 +152,40 @@ function kitBag() {
   draw();
 }
 
+function rulesPanel() {
+  loadRules();
+  const rows = [
+    ["penalty", "Wrong answer costs", [[true, "On"], [false, "Off"]], "Slower legs for 3 s, and wait 2 s to try again."],
+    ["headers", "Headers and chips", [[true, "On"], [false, "Off"]], "Lift the ball and win it in the air."],
+    ["skills", "Quick cut", [[true, "On"], [false, "Off"]], "A short burst past a defender."],
+    ["fouls", "Fouls", [[true, "On"], [false, "Off"]], "Tackles from behind give a free kick."],
+    ["len", "Match length", [[60, "Short"], [90, "Normal"], [120, "Long"]], "Two halves of 1, 1.5 or 2 minutes."],
+    ["golden", "Golden goal", [[true, "On"], [false, "Off"]], "If it is level, next goal wins. Off means a draw."],
+    ["banner", "Math banners", [["normal", "Normal"], ["more", "More"]], "How often a problem shows up."],
+    ["hints", "Hints", [[true, "On"], [false, "Off"]], "One short tip for new players."],
+  ];
+  const draw = () => {
+    const btn = (k, v, label) => { const sel = RULES[k] === v; return `<button data-rk="${k}" data-rv='${JSON.stringify(v)}' style="font:inherit;font-weight:800;border-radius:10px;padding:.3em .8em;margin:0 .15em;cursor:pointer;border:2px solid ${sel ? "#14532d" : "#bbf7d0"};background:${sel ? "#facc15" : "#f0fdf4"};color:#14532d">${label}</button>`; };
+    const el = g.panel(`<h2 style="margin:.1em 0">Rules</h2>
+      <div style="display:flex;flex-direction:column;gap:.35em;text-align:left;margin:.4em 0">${rows.map(([k, name, opts, sub]) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:.6em"><div><div style="font-weight:900;color:#14532d">${name}</div><div style="font-weight:700;color:#475569;font-size:.85em">${sub}</div></div><div style="white-space:nowrap">${opts.map(([v, l]) => btn(k, v, l)).join("")}</div></div>`).join("")}</div>
+      <p style="margin:.2em 0;font-weight:700;color:#475569;font-size:.85em">No offside in five a side. Math banners never switch off.</p>
+      <button class="ak-btn" data-reset="1" style="margin-top:.3em;margin-right:.4em">Defaults</button><button class="ak-btn" data-close="1" style="margin-top:.3em">Done</button>`, "ak-wide");
+    el.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      e.stopPropagation(); snd("click");
+      if (b.dataset.close) { g.menu(); setupScene(); g.redraw(); return; }
+      if (b.dataset.reset) sv("rules", {});
+      else { const r = { ...ld("rules", {}) }; r[b.dataset.rk] = JSON.parse(b.dataset.rv); sv("rules", r); }
+      loadRules(); draw();
+    };
+  };
+  draw();
+}
+
 // ---------- setup ----------
 function setupScene() {
+  loadRules();
   const auto = dbg.auto, pk = pick();
   const home = { ...HOME, ...(KITS[pk.kit] || KITS.home) };
   let rival, k1;
@@ -158,9 +199,9 @@ function setupScene() {
     mode: cfg.mode, ph: "dead", phT: 0, period: 1, clock: HALF, score: [0, 0], poss: 0, flip: false, t: 0, kick0: 0, auto: !!auto, two,
     human: auto ? [null, null] : two ? [KEYSA, KEYSB] : [KEYS1, null], ctrl: [null, null],
     k: auto ? auto.k.slice() : [0.5, two ? 0.5 : k1], kg: auto ? auto.k.map((v) => 0.1 + v * 0.8) : [two ? 0.5 : lerp(0.85, 0.55, k1), two ? 0.5 : 0.06 + k1 * 0.86],
-    fire: [0, 0], banner: null, bannerAt: -99, right: 0, boosts: 0, dead: null, big: null, hype: 0, netShake: [0, 0], chase: [null, null], help: [false, false],
+    fire: [0, 0], slow: [0, 0], banner: null, bannerAt: -99, right: 0, boosts: 0, dead: null, big: null, hype: 0, netShake: [0, 0], chase: [null, null], help: [false, false],
     gentle: first, tut, moved: 0, pk, hint: null, lastGoal: null, endT: 0,
-    stats: { goals: [0, 0], shots: [0, 0], saves: [0, 0], passes: [0, 0], done: [0, 0], icept: 0, tackles: 0, fouls: 0, posts: 0, blocks: 0, kickoff: 0, kickin: 0, corner: 0, goalkick: 0, freekick: 0, banners: 0, right: 0, wrong: 0, halves: 0, golden: 0 },
+    stats: { goals: [0, 0], shots: [0, 0], saves: [0, 0], passes: [0, 0], done: [0, 0], icept: 0, tackles: 0, fouls: 0, posts: 0, blocks: 0, kickoff: 0, kickin: 0, corner: 0, goalkick: 0, freekick: 0, banners: 0, right: 0, wrong: 0, halves: 0, golden: 0, headers: [0, 0], headGoals: 0, crosses: [0, 0], cuts: 0, slowed: [0, 0] },
   };
   P = [];
   for (const team of [0, 1]) TEAMS[team].roster.forEach((r, i) => {
@@ -173,7 +214,7 @@ function setupScene() {
       ai: { think: 0, held: 0, run: { t: 0, d: 0, z: 0 }, next: rand(0.4, 2), react: 0, press: 0 },
     });
   });
-  B = { x: L / 2, z: HZ, y: 0, vx: 0, vz: 0, vy: 0, owner: null, last: 0, lastP: null, to: null, shot: false, pass: false, hot: false, inNet: false, noPick: null, spin: 0 };
+  B = { x: L / 2, z: HZ, y: 0, vx: 0, vz: 0, vy: 0, cross: false, head: false, owner: null, last: 0, lastP: null, to: null, shot: false, pass: false, hot: false, inNet: false, noPick: null, spin: 0 };
   cam = L / 2; fx.clear();
   formation(0);
   S.ctrl = [byRole(0, "FW"), byRole(1, "FW")];
@@ -195,6 +236,7 @@ g.onStart = () => {
   if (S.human[0] && !S.human[1]) g.touchButtons([
     { code: "ArrowLeft", label: "◀", side: "left" }, { code: "ArrowUp", label: "▲", side: "left" }, { code: "ArrowDown", label: "▼", side: "left" }, { code: "ArrowRight", label: "▶", side: "left" },
     { code: "KeyS", label: "Pass", side: "right" }, { code: "KeyD", label: "Shoot", side: "right" },
+    ...(RULES.headers ? [{ code: "KeyA", label: "Chip", side: "right" }] : []), ...(RULES.skills ? [{ code: "KeyF", label: "Cut", side: "right" }] : []),
   ]); else g.touchButtons([]);
   g.setScore(0);
   restart("kickoff", 0, L / 2, HZ);
@@ -216,14 +258,14 @@ function switchCtl(team) {
 }
 function give(p) {
   if (B.pass && B.lastP && B.lastP.team === p.team && B.lastP !== p) S.stats.done[p.team]++;
-  Object.assign(B, { owner: p, to: null, shot: false, pass: false, hot: false, last: p.team, lastP: p, vx: 0, vz: 0, vy: 0, y: 0, noPick: null });
+  Object.assign(B, { owner: p, to: null, shot: false, pass: false, hot: false, cross: false, head: false, last: p.team, lastP: p, vx: 0, vz: 0, vy: 0, y: 0, noPick: null });
   if (S.poss !== p.team) { S.poss = p.team; if (human(1 - p.team)) autoSwitch(1 - p.team); }
   if (human(p.team)) S.ctrl[p.team] = p;
   p.ai.think = lerp(0.55, 0.14, S.k[p.team]); p.ai.held = 0; p.charging = false; p.charge = 0; p.hold = 0;
 }
 function kick(p, vx, vz, vy, o = {}) {
   const n = Math.hypot(vx, vz) || 1, hands = p.gk && B.owner === p && S.ph === "live";
-  Object.assign(B, { owner: null, x: p.x + (vx / n) * 14, z: p.z + (vz / n) * 14, y: hands ? 22 : 1, vx, vz, vy, last: p.team, lastP: p, to: o.to || null, shot: !!o.shot, pass: !!o.to, hot: !!o.hot, noPick: { p, t: 0.3 } });
+  Object.assign(B, { owner: null, x: p.x + (vx / n) * 14, z: p.z + (vz / n) * 14, y: o.y != null ? o.y : hands ? 22 : 1, vx, vz, vy, last: p.team, lastP: p, to: o.to || null, shot: !!o.shot, pass: !!o.to, hot: !!o.hot, cross: !!o.cross, head: !!o.head, noPick: { p, t: 0.3 } });
   Object.assign(p, { fx: vx / n, fz: vz / n, act: "kick", actT: 0.26, charge: 0, charging: false });
   if (S.ph === "dead") { S.ph = "live"; S.dead = null; }
   thump(n);
@@ -262,6 +304,79 @@ function loft(p, tx, tz, to) {
   const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1, v = clamp(d * 1.1, 360, 640), tt = d / v;
   kick(p, (dx / d) * v, (dz / d) * v, (GRAV * tt) / 2, { to });
 }
+// a lofted ball that comes down at head height on a teammate (a cross or a chip)
+function crossTo(p, m) {
+  const d0 = dist(p, m), t0 = clamp(d0 / 520, 0.55, 1.15);
+  const tx = clamp(m.x + m.vx * t0 * 0.6, 14, L - 14), tz = clamp(m.z + m.vz * t0 * 0.6, 14, D - 14);
+  const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1, tt = clamp(d / 520, 0.55, 1.15), v = (d - 14) / tt / Math.exp(-0.06 * tt);
+  kick(p, (dx / d) * v, (dz / d) * v, (38 + (GRAV * tt * tt) / 2) / tt, { to: m, cross: true });
+  B.land = { x: tx, z: tz };
+  S.stats.passes[p.team]++; S.stats.crosses[p.team]++;
+}
+// the teammate best placed to attack a cross: closest to goal, not the keeper
+function boxMate(p) {
+  const gx = goalX(p.team);
+  let best = null, bs = 1e9;
+  for (const m of P) {
+    if (m.team !== p.team || m === p || m.gk) continue;
+    const gd = Math.hypot(gx - m.x, HZ - m.z), d = dist(p, m);
+    if (d < 90 || d > 640 || gd > 330) continue;
+    const s = gd + Math.max(0, 40 - nearFoe(m).d) * 2;
+    if (s < bs) { bs = s; best = m; }
+  }
+  return best;
+}
+function chip(p, dx, dz) {
+  const gd = Math.hypot(goalX(p.team) - p.x, HZ - p.z), m = (gd < 620 && boxMate(p)) || pickMate(p, dx, dz);
+  if (m && !m.gk) return crossTo(p, m);
+  kick(p, dx * 380, dz * 380, 330);
+}
+function cut(p) {
+  if (p.cd > 0 || p.act === "skill") return;
+  const nf = nearFoe(p), dir = atkDir(p.team);
+  let sx = -p.fz, sz = p.fx;
+  if (nf.q && (nf.q.x - p.x) * sx + (nf.q.z - p.z) * sz > 0) { sx = -sx; sz = -sz; }
+  if (p.z + sz * 60 < 20 || p.z + sz * 60 > D - 20) { sx = -sx; sz = -sz; }
+  const fx2 = p.fx * 0.55 + sx * 0.85 + dir * 0.1, fz2 = p.fz * 0.55 + sz * 0.85, n = Math.hypot(fx2, fz2) || 1;
+  Object.assign(p, { act: "skill", actT: 0.3, cd: 1.3, tdx: fx2 / n, tdz: fz2 / n });
+  S.stats.cuts++;
+  snd("whoosh");
+  const [x, y] = scr(p.x, p.z); fx.burst(x, y, { n: 6, color: "#e0f2fe", speed: 110, life: 0.3, size: 3, gravity: 80 });
+}
+// a header: automatic when a lofted ball drops onto a player
+function tryHeader() {
+  if (!RULES.headers || B.owner || B.inNet || B.y < 22 || B.y > 66 || B.vy > 80) return false;
+  let best = null, bd = 1e9;
+  for (const p of P) {
+    if ((p.gk && inArea(p)) || p.stun > 0 || p.act === "head" || (B.noPick && B.noPick.p === p)) continue;
+    const r = human(p.team) && S.ctrl[p.team] === p ? 26 : 22, d = Math.hypot(p.x - B.x, p.z - B.z);
+    if (d < r && d < bd) { bd = d; best = p; }
+  }
+  if (!best) return false;
+  const p = best, team = p.team, dir = atkDir(team), gx = goalX(team), gd = Math.hypot(gx - p.x, HZ - p.z), foe = B.last !== team;
+  const inRange = gd < 360 && Math.abs(p.z - HZ) < 210 && (gx - p.x) * dir > 30;
+  if (!inRange && !foe && !B.cross) return false; // a plain lofted pass drops to feet
+  S.stats.headers[team]++;
+  const y0 = 46, fire = S.fire[team] > 0;
+  if (inRange) {
+    const keeper = gkOf(1 - team), k = human(team) ? 0.6 : S.k[team];
+    const zt = (keeper.z > HZ ? GZ0 + 24 : GZ1 - 24) + gauss() * lerp(34, 16, k) * (fire ? 0.6 : 1), dx = gx - p.x, dz = zt - p.z, d = Math.hypot(dx, dz) || 1;
+    const sp = 470 + (fire ? 120 : 0), t = d / sp, h = rand(6, 40);
+    kick(p, (dx / d) * sp, (dz / d) * sp, (h - y0 + (GRAV * t * t) / 2) / t, { shot: true, hot: fire, y: y0, head: true });
+    S.stats.shots[team]++; S.hype = Math.max(S.hype, 0.7);
+  } else if (foe) {
+    const tz = clamp(p.z + rand(-160, 160), 40, D - 40), tx = clamp(p.x + dir * 300, 30, L - 30), dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1;
+    kick(p, (dx / d) * 380, (dz / d) * 380, 220, { y: y0, head: true });
+  } else {
+    const m = pickMate(p, dir, 0);
+    if (m && !m.gk && dist(p, m) < 360) { const dx = m.x - p.x, dz = m.z - p.z, d = Math.hypot(dx, dz) || 1, v = 260 + d * 0.5; kick(p, (dx / d) * v, (dz / d) * v, 60, { to: m, y: y0, head: true }); }
+    else kick(p, dir * 300, 0, 120, { y: y0, head: true });
+  }
+  Object.assign(p, { act: "head", actT: 0.42 });
+  const [x, y] = scr(B.x, B.z, B.y); fx.burst(x, y, { n: 7, color: "#fff", speed: 140, life: 0.3, size: 3, shape: "spark" });
+  tone(300, 0.07, { type: "sine", vol: 0.5 }); noise(0.05, { freq: 900, vol: 0.3 });
+  return true;
+}
 function shootAt(p, ch, zt, sigma, fire, over = 0) {
   const gx = goalX(p.team), tz = zt + gauss() * sigma, dx = gx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1;
   const sp = 500 + 360 * ch + (fire ? 140 : 0), t = d / sp, h = rand(3, 14 + 34 * ch) + over * rand(40, 170);
@@ -289,14 +404,14 @@ function winBall(p, o) {
   Object.assign(o, { stun: 0.5, act: "down", charge: 0, charging: false });
   const [x, y] = scr(B.x, B.z); fx.burst(x, y, { n: 9, color: "#fef9c3", speed: 180, life: 0.35, size: 4, shape: "star" });
   g.hitstop(0.04); g.shake(4, 0.15); snd("hit");
-  if (behind && Math.random() < 0.6 && !S.gentle) {
+  if (behind && RULES.fouls && Math.random() < 0.6 && !S.gentle) {
     S.stats.fouls++;
     const dir = atkDir(o.team), gx = goalX(o.team);
     let fxp = clamp(B.x, 20, L - 20), fzp = clamp(B.z, 20, D - 20);
     const ad = Math.hypot(fxp - gx, fzp - HZ);
     if (ad < AR + 10) { fxp = gx + ((fxp - gx) / (ad || 1)) * (AR + 12) || gx - dir * (AR + 12); fzp = HZ + ((fzp - HZ) / (ad || 1)) * (AR + 12); }
     restart("freekick", o.team, clamp(fxp, 20, L - 20), clamp(fzp, 20, D - 20));
-    return say("Free kick", `Foul by ${p.name}`);
+    return say("Free kick");
   }
   S.stats.tackles++;
   if (Math.random() < 0.62) give(p);
@@ -325,7 +440,7 @@ function restart(kind, team, x, z) {
 function takeKick(p, how) {
   const d = S.dead, kind = d.kind, team = p.team, dir = atkDir(team), gx = goalX(team);
   if (how === "long" && kind !== "kickoff") {
-    if (kind === "corner") { const m = byRole(team, "FW"); return loft(p, clamp(m.x, gx - 150, gx + 150), m.z, m); }
+    if (kind === "corner") { const m = byRole(team, "FW"); return RULES.headers ? crossTo(p, m) : loft(p, clamp(m.x, gx - 150, gx + 150), m.z, m); }
     if (kind === "freekick" && Math.hypot(gx - p.x, HZ - p.z) < 430) return shootAt(p, 0.8, gkOf(1 - team).z > HZ ? HZ - 46 : HZ + 46, 22, S.fire[team] > 0);
     return loft(p, clamp(p.x + p.fx * 430, 30, L - 30), clamp(p.z + p.fz * 430, 30, D - 30), null);
   }
@@ -333,7 +448,7 @@ function takeKick(p, how) {
 }
 function aiRestart(p) {
   const d = S.dead, team = p.team, dir = atkDir(team), gx = goalX(team), k = S.k[team];
-  if (d.kind === "corner") { const m = choose([byRole(team, "FW"), byRole(team, "ML"), byRole(team, "MR")]); return loft(p, m.x, m.z, m); }
+  if (d.kind === "corner") { const m = choose([byRole(team, "FW"), byRole(team, "ML"), byRole(team, "MR")]); return RULES.headers ? crossTo(p, m) : loft(p, m.x, m.z, m); }
   if (d.kind === "freekick" && Math.hypot(gx - p.x, HZ - p.z) < 400) return shootAt(p, 0.75, HZ + (Math.random() < 0.5 ? -44 : 44), lerp(50, 20, k), S.fire[team] > 0);
   if (d.kind === "kickoff") return passTo(p, byRole(team, "MR"), false);
   const m = bestPass(p, k, true);
@@ -366,12 +481,12 @@ function stepDead(dt) {
 // ---------- match flow ----------
 function goal(side) {
   const def = defTeam(side), sc = 1 - def, scorer = B.lastP, og = scorer && scorer.team === def;
-  S.score[sc]++; S.stats.goals[sc]++;
+  S.score[sc]++; S.stats.goals[sc]++; if (B.head && !og) S.stats.headGoals++;
   S.ph = "goal"; S.phT = 0; S.netShake[side] = 1; S.lastGoal = { team: sc, side };
   Object.assign(B, { inNet: true, owner: null, shot: false, to: null, pass: false });
   g.setScore(S.score[0]);
   for (const p of P) { p.charge = 0; p.charging = false; if (p.team === sc) { p.act = "cele"; p.actT = 2.2; } }
-  say("Goal!", og ? `Own goal. ${TEAMS[sc].name} get it` : `${scorer ? scorer.name : TEAMS[sc].name} scores for ${TEAMS[sc].name}`, 2.2, false);
+  say(B.head && !og ? "Header goal!" : "Goal!", og ? `Own goal. ${TEAMS[sc].name} get it` : `${scorer ? scorer.name : TEAMS[sc].name} scores for ${TEAMS[sc].name}`, 2.2, false);
   S.hype = 1;
   const [x, y] = scr(B.x, B.z, B.y);
   fx.burst(x, y, { n: 40, colors: [TEAMS[sc].jersey, TEAMS[sc].trim, "#fde047"], speed: 420, life: 1, size: 6, shape: "square", gravity: 500 });
@@ -386,7 +501,7 @@ function endPeriod() {
   S.phT = 0; S.banner = null; S.stats.halves++;
   for (const p of P) { p.charge = 0; p.charging = false; }
   if (S.period === 1) { S.ph = "break"; say("Half time", line, 2.6, false); }
-  else if (S.period === 2 && S.score[0] === S.score[1]) { S.ph = "break"; S.stats.golden++; say("Golden goal", "It is level. Next goal wins", 2.6, false); }
+  else if (S.period === 2 && S.score[0] === S.score[1] && RULES.golden) { S.ph = "break"; S.stats.golden++; say("Golden goal", "It is level. Next goal wins", 2.6, false); }
   else { S.ph = "final"; say("Full time", line, 2.4, false); }
 }
 function finish() {
@@ -412,25 +527,34 @@ function finish() {
 
 // ---------- fired up (quick math at dead balls) ----------
 function openBanner() {
-  if (S.t < 20 || S.banner || S.t - S.bannerAt < 12 || S.ph === "final") return;
+  if (S.t < 20 || S.banner || S.t - S.bannerAt < (RULES.banner === "more" ? 6 : 12) || S.ph === "final") return;
   const pr = math.problem({ topic: "quick", level: S.right >= 8 ? 3 : S.right >= 3 ? 2 : 1 });
   const ch = pr.choices.slice(0, 4);
   const right = ch.findIndex((v) => pr.check(v));
   if (right < 0 || ch.length < 2) return;
-  S.banner = { pr, ch, right, t: 0, T: 7, res: [null, null], pickI: [-1, -1], closeT: 0, autoT: [rand(1, 2.5), rand(1, 2.5)] };
+  S.banner = { pr, ch, right, t: 0, T: 7, res: [null, null], pickI: [-1, -1], wrongI: [[], []], lock: [0, 0], closeT: 0, autoT: [rand(1.4, 3), rand(1.4, 3)] };
   S.bannerAt = S.t; S.stats.banners++;
 }
+// Right: fired up (faster feet, power shot). Wrong, with the penalty on: slower legs for 3 s and the chips
+// lock for 2 s, then you may try again for a shorter boost. Both teams play by the same rule.
 function answer(team, i) {
   const b = S.banner;
-  if (!b || b.res[team] != null || i >= b.ch.length) return;
+  if (!b || b.res[team] != null || b.lock[team] > 0 || i >= b.ch.length || b.wrongI[team].includes(i)) return false;
   const ok = i === b.right;
-  b.res[team] = ok; b.pickI[team] = i;
-  if (!ok) { S.stats.wrong++; return snd("wrong"); }
+  b.pickI[team] = i;
+  if (!ok) {
+    S.stats.wrong++; snd("wrong"); b.wrongI[team].push(i);
+    if (!RULES.penalty) { b.res[team] = false; return true; }
+    b.lock[team] = 2; S.slow[team] = 3; S.stats.slowed[team]++; S.fire[team] = 0;
+    return true;
+  }
+  b.res[team] = true;
   S.right++; S.stats.right++; snd("correct");
   if (team === 0 || S.two) S.boosts++;
-  S.fire[team] = FIRE;
-  say("Fired up", `${TEAMS[team].name}: faster feet and a power shot`, 1.4);
+  S.fire[team] = b.wrongI[team].length ? FIRE * 0.5 : FIRE; S.slow[team] = 0;
+  if (human(team)) say("Fired up");
   S.hype = Math.max(S.hype, 0.5);
+  return true;
 }
 const chipRect = (i) => ({ x: W / 2 - 62 + i * 78, y: 62, w: 72, h: 34 });
 function stepBanner(dt) {
@@ -439,9 +563,18 @@ function stepBanner(dt) {
   let open = false;
   for (const team of [0, 1]) {
     const sc = human(team);
+    b.lock[team] = Math.max(0, b.lock[team] - dt);
     if (b.res[team] != null) continue;
     if (sc) { open = true; for (let i = 0; i < 4; i++) if (g.keys.pressed(sc.ans[i])) answer(team, i); }
-    else if (S.auto) { open = true; if (b.t > b.autoT[team]) answer(team, Math.random() < 0.55 ? b.right : (b.right + 1) % b.ch.length); }
+    else {
+      // the other side answers too, on the same rules: right more often when they are stronger
+      open = true;
+      if (b.t > b.autoT[team] && b.lock[team] <= 0) {
+        const q = S.auto ? 0.55 : lerp(0.45, 0.85, S.k[team]), left = b.ch.map((_, i) => i).filter((i) => i !== b.right && !b.wrongI[team].includes(i));
+        answer(team, Math.random() < q || !left.length ? b.right : choose(left));
+        b.autoT[team] = b.t + rand(0.6, 1.6);
+      }
+    }
   }
   if (human(0) && !human(1) && b.res[0] == null && g.pointer.pressed) {
     const pt = g.pointer.at(c);
@@ -455,7 +588,7 @@ function stepBanner(dt) {
 function goTo(p, tx, tz, mul = 1) {
   const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
   if (d < 4) { p.mvx = p.mvz = 0; return; }
-  const v = p.spd * mul * Math.min(1, d / 18);
+  const v = p.spd * mul * spdMul(p.team) * Math.min(1, d / 18);
   p.mvx = (dx / d) * v; p.mvz = (dz / d) * v;
   if (d > 8) { p.fx = dx / d; p.fz = dz / d; }
 }
@@ -509,6 +642,8 @@ function ownerBrain(p, dt, k) {
   if (p.ai.think > 0) return;
   p.ai.think = lerp(0.55, 0.16, k) * rand(0.8, 1.2);
   const canShoot = gd < lerp(215, 300, k) && Math.abs(p.z - HZ) < 190;
+  if (RULES.headers && gd < 560 && gd > 160 && Math.abs(p.z - HZ) > 130 && Math.random() < lerp(0.2, 0.4, k)) { const m = boxMate(p); if (m) return crossTo(p, m); }
+  if (RULES.skills && nf.d < 46 && p.cd <= 0 && (nf.q.x - p.x) * dir > 0 && Math.random() < lerp(0.1, 0.35, k)) return cut(p);
   if (gd < 140 || (canShoot && (nf.d < 44 || Math.random() < lerp(0.18, 0.4, k)))) return aiShoot(p, k);
   if (nf.d < lerp(44, 72, k) || Math.random() < 0.14 || p.ai.held > 3.5) {
     const m = bestPass(p, k, p.ai.held > 5);
@@ -522,7 +657,8 @@ function brain(p, dt) {
   let [tx, tz] = shape(p), mul = 1;
   const mine = S.poss === team, active = S.chase[team] === p && (!hum || S.help[team]);
   if (live && !B.owner) {
-    if (B.to === p || (active && !(hum && B.to && B.to.team === team))) { [tx, tz] = intercept(p); mul = 1.06; }
+    if (B.to === p && B.cross && B.land) { tx = B.land.x; tz = B.land.z; mul = 1.06; }
+    else if (B.to === p || (active && !(hum && B.to && B.to.team === team))) { [tx, tz] = intercept(p); mul = 1.06; }
   } else if (live && B.owner.team !== team) {
     const o = B.owner;
     if (!o.gk && active) {
@@ -582,13 +718,15 @@ function keeper(p, dt) {
 }
 function humanCtl(p, sc, dt) {
   const team = p.team, ix = g.keys.axis(sc.l, sc.r), iz = g.keys.axis(sc.u, sc.d), has = B.owner === p, live = S.ph === "live";
-  const sp = p.spd * (has ? 0.93 : 1) * (S.fire[team] > 0 ? 1.2 : 1) * (p.charging ? 0.6 : 1);
+  const sp = p.spd * (has ? 0.93 : 1) * spdMul(team) * (p.charging ? 0.6 : 1);
   if (ix || iz) { const n = Math.hypot(ix, iz); p.mvx = (ix / n) * sp; p.mvz = (iz / n) * sp; p.fx = ix / n; p.fz = iz / n; S.moved += dt; if (S.moved > 0.8) S.tut.move = 1; }
-  else if (!has && B.to === p && live && !B.owner) { const [tx, tz] = intercept(p); goTo(p, tx, tz, 1); }
+  else if (!has && B.to === p && live && !B.owner) { const [tx, tz] = B.cross && B.land ? [B.land.x, B.land.z] : intercept(p); goTo(p, tx, tz, 1); }
   else p.mvx = p.mvz = 0;
   if (!live) { p.charging = false; p.charge = 0; return; }
   if (has) {
     if (g.keys.pressed(...sc.pass)) { S.tut.pass = 1; return doPass(p, p.fx, p.fz); }
+    if (RULES.headers && g.keys.pressed(...sc.chip)) return chip(p, p.fx, p.fz);
+    if (RULES.skills && g.keys.pressed(...sc.skill)) return cut(p);
     if (g.keys.pressed(...sc.shoot)) { p.charging = true; p.charge = 0; }
     if (p.charging) {
       if (g.keys.down(...sc.shoot) && p.charge < 1.25) p.charge += dt / 0.7;
@@ -601,7 +739,7 @@ function humanCtl(p, sc, dt) {
   }
 }
 function think(p, dt) {
-  if (p.stun > 0 || p.act === "tackle") return;
+  if (p.stun > 0 || p.act === "tackle" || p.act === "skill") return;
   if (S.ph === "dead" && S.dead.taker === p) return;
   if (S.ph === "dead" && S.dead.kind === "kickoff") { p.mvx = p.mvz = 0; return; }
   if (S.ph === "break" || S.ph === "final" || (S.ph === "goal" && p.act === "cele")) { p.mvx = p.mvz = 0; return; }
@@ -619,11 +757,13 @@ function stepPlayers(dt) {
     if (p.stun > 0) {
       p.stun -= dt; p.vx = damp(p.vx, 0, 8, dt); p.vz = damp(p.vz, 0, 8, dt); p.mvx = p.mvz = 0;
       if (p.stun <= 0 && p.act === "down") p.act = "";
+    } else if (p.act === "skill") {
+      const v = p.spd * 1.75; p.vx = p.tdx * v; p.vz = p.tdz * v; p.fx = p.tdx; p.fz = p.tdz;
     } else if (p.act === "tackle") {
       const v = p.spd * 1.8 * (0.45 + (p.actT / 0.34) * 0.55);
       p.vx = p.tdx * v; p.vz = p.tdz * v;
       const o = B.owner;
-      if (S.ph === "live" && o && o.team !== p.team && !(o.gk && inArea(o)) && Math.hypot(B.x - p.x, B.z - p.z) < 18) winBall(p, o);
+      if (S.ph === "live" && o && o.team !== p.team && !(o.gk && inArea(o)) && o.act !== "skill" && Math.hypot(B.x - p.x, B.z - p.z) < 18) winBall(p, o);
     } else { p.vx = damp(p.vx, p.mvx, 14, dt); p.vz = damp(p.vz, p.mvz, 14, dt); }
     p.x += p.vx * dt; p.z += p.vz * dt;
     if (p.gk && !(S.dead && S.dead.taker === p)) { const o = ownX(p.team), d = Math.hypot(p.x - o, p.z - HZ); if (d > AR - 8) { p.x = o + ((p.x - o) / d) * (AR - 8); p.z = HZ + ((p.z - HZ) / d) * (AR - 8); } p.x = clamp(p.x, 6, L - 6); }
@@ -680,7 +820,7 @@ function pickup() {
   const p = best, v = Math.hypot(B.vx, B.vz), foe = B.last !== p.team, [x, y] = scr(B.x, B.z, B.y);
   if (p.gk && inArea(p)) {
     const k = S.kg[p.team], shot = B.shot && foe;
-    if (shot) { S.stats.saves[p.team]++; S.hype = Math.max(S.hype, 0.7); say("Saved", `${p.name} keeps it out`, 1.1); fx.burst(x, y, { n: 12, color: "#fff", speed: 220, life: 0.4, size: 4, shape: "spark" }); snd("pop"); g.shake(5, 0.15); if (!S.auto) g.hitstop(0.05); roar(0.25); }
+    if (shot) { S.stats.saves[p.team]++; S.hype = Math.max(S.hype, 0.7); say("Saved", null, 1.1); fx.burst(x, y, { n: 12, color: "#fff", speed: 220, life: 0.4, size: 4, shape: "spark" }); snd("pop"); g.shake(5, 0.15); if (!S.auto) g.hitstop(0.05); roar(0.25); }
     if (foe && v > lerp(520, 740, k) - (B.hot ? 160 : 0)) {
       const dir = atkDir(p.team), over = Math.random() < 0.4 && Math.abs(B.x - ownX(p.team)) < 80; // tipped over the bar for a corner, or pushed back out
       Object.assign(B, { vx: over ? -dir * rand(120, 170) : dir * rand(120, 260), vz: over ? B.vz * 0.15 : (B.z >= p.z ? 1 : -1) * rand(140, 300) + B.vz * 0.2, vy: over ? 430 : rand(120, 240), last: p.team, lastP: p, shot: false, to: null, hot: false, pass: false, noPick: { p, t: 0.4 } });
@@ -710,11 +850,11 @@ function rules(x0) {
     }
     if (B.z > GZ0 && B.z < GZ1 && B.y < GH) return goal(side);
     const def = defTeam(side);
-    if (B.last === def) { restart("corner", 1 - def, gx + (side ? -6 : 6), B.z < HZ ? 6 : D - 6); say("Corner", TEAMS[1 - def].name); }
-    else { restart("goalkick", def, gx + (side ? -64 : 64), HZ + (B.z < HZ ? -44 : 44)); say("Goal kick", TEAMS[def].name); }
+    if (B.last === def) { restart("corner", 1 - def, gx + (side ? -6 : 6), B.z < HZ ? 6 : D - 6); say("Corner"); }
+    else restart("goalkick", def, gx + (side ? -64 : 64), HZ + (B.z < HZ ? -44 : 44));
     return openBanner();
   }
-  if (B.z < 0 || B.z > D) { const t = 1 - B.last; restart("kickin", t, clamp(B.x, 24, L - 24), B.z < 0 ? 5 : D - 5); say("Kick-in", TEAMS[t].name, 1); }
+  if (B.z < 0 || B.z > D) { const t = 1 - B.last; restart("kickin", t, clamp(B.x, 24, L - 24), B.z < 0 ? 5 : D - 5); if (RULES.banner === "more") openBanner(); }
 }
 
 function update(dt) {
@@ -725,7 +865,7 @@ function update(dt) {
   if (S.gentle && (S.t > 26 || S.score[0] > 0)) S.gentle = false;
   stepBanner(dt); fx.update(dt);
   const live = S.ph === "live";
-  if (live) { S.clock -= dt; for (const i of [0, 1]) S.fire[i] = Math.max(0, S.fire[i] - dt); }
+  if (live) { S.clock -= dt; for (const i of [0, 1]) { S.fire[i] = Math.max(0, S.fire[i] - dt); S.slow[i] = Math.max(0, S.slow[i] - dt); } }
   // who goes to the ball for each side
   for (const team of [0, 1]) {
     const hum = human(team), cur = S.ctrl[team];
@@ -739,7 +879,7 @@ function update(dt) {
   stepPlayers(dt);
   const x0 = B.x;
   stepBall(dt);
-  if (S.ph === "live") { pickup(); rules(x0); }
+  if (S.ph === "live") { if (!tryHeader()) pickup(); rules(x0); }
   if (S.ph === "live" && S.clock <= 0) { S.endT += dt; if (!(B.shot && !B.owner) || S.endT > 1.6) endPeriod(); } else S.endT = 0;
   if (S.ph === "goal") {
     S.phT += dt;
@@ -760,7 +900,7 @@ function update(dt) {
   // one short hint for a first match
   S.hint = null;
   const me = S.ctrl[0];
-  if (S.mode === "ladder" && human(0) && me && !S.two && S.ph !== "goal" && S.ph !== "break" && S.ph !== "final") {
+  if (RULES.hints && S.mode === "ladder" && human(0) && me && !S.two && S.ph !== "goal" && S.ph !== "break" && S.ph !== "final") {
     const t = S.tut, has = B.owner === me;
     if (S.ph === "dead") { if (S.dead.taker === me && S.dead.ready && !t.pass) S.hint = "S to pass"; }
     else if (!t.move) S.hint = "Arrow keys to run";
@@ -776,6 +916,7 @@ function poseOf(p) {
   let act = p.act, k = 0;
   if (p.stun > 0 && act !== "tackle") act = "down";
   else if (act === "kick") k = 1 - p.actT / 0.26;
+  else if (act === "head") k = 1 - p.actT / 0.42;
   else if (!act && B.owner === p && p.gk && S.ph !== "dead") act = "hold";
   else if (!act && p.charging) act = "ready";
   return { dir: p.side, run: p.anim, mv: clamp(v / 150, 0, 1), act, k, t: S.t + p.idx, lookX: clamp((B.x - p.x) / 300, -1, 1) * p.side * 0.8, lookY: clamp((B.z - p.z) / 300, -0.8, 0.8) };
@@ -790,6 +931,7 @@ function world() {
     const [x, y] = scr(p.x, p.z), s = kz(p.z), col = team ? "#f9a8d4" : "#fde047";
     ctx.strokeStyle = "rgba(15,23,42,.5)"; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y + 1, 19 * s, 8 * s, 0, 0, 7); ctx.stroke();
     ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.stroke();
+    if (S.slow[team] > 0) { ctx.strokeStyle = "rgba(148,163,184,.9)"; ctx.lineWidth = 3; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(x, y + 1, 24 * s, 10.5 * s, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     if (S.fire[team] > 0) { ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 1, (24 + Math.sin(S.t * 14) * 2) * s, 10.5 * s, 0, 0, 7); ctx.stroke(); }
     if (B.owner === p && S.ph !== "goal") { const m = pickMate(p, p.fx, p.fz); if (m) { const [mx, my] = scr(m.x, m.z); ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.ellipse(mx, my + 1, 16 * kz(m.z), 6.5 * kz(m.z), 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); } }
   }
@@ -853,14 +995,19 @@ function hud() {
     ctx.fillStyle = "#c2410c"; ctx.font = `900 10px ${FONT}`; ctx.textAlign = "left"; ctx.fillText("FIRED UP", bx + 14, by + 12);
     ctx.fillStyle = "#172554"; ctx.font = `900 ${b.pr.text.length > 15 ? 14 : b.pr.text.length > 11 ? 17 : 21}px ${FONT}`; ctx.fillText(b.pr.text, bx + 14, by + 28);
     const done = two ? b.res[0] != null && b.res[1] != null : b.res[0] != null || (S.auto && b.res[1] != null);
+    const me = two ? -1 : 0, lock = me >= 0 ? b.lock[me] : Math.max(b.lock[0], b.lock[1]);
     ctx.textAlign = "center";
+    if (lock > 0 && !done) { ctx.fillStyle = "#64748b"; ctx.font = `900 10px ${FONT}`; ctx.textAlign = "left"; ctx.fillText(two ? (b.lock[0] > 0 && b.lock[1] > 0 ? "BOTH WAIT" : b.lock[0] > 0 ? "P1 WAIT" : "P2 WAIT") : "THINK FIRST", bx + 74, by + 12); ctx.textAlign = "center"; }
     for (let i = 0; i < b.ch.length; i++) {
-      const r = chipRect(i), mineI = b.pickI[0] === i || b.pickI[1] === i, kw = two ? 28 : 18;
-      ctx.fillStyle = mineI ? (i === b.right ? "#16a34a" : "#dc2626") : done && i === b.right ? "#86efac" : "#15803d"; rr(ctx, r.x, r.y, r.w, r.h, 8); ctx.fill();
+      const r = chipRect(i), wrongMine = b.wrongI[0].includes(i) && (me !== 1) || (two && b.wrongI[1].includes(i)), rightMine = (b.res[0] && b.pickI[0] === i) || (two && b.res[1] && b.pickI[1] === i), kw = two ? 28 : 18;
+      ctx.globalAlpha = lock > 0 && !done && !wrongMine ? 0.45 : 1;
+      ctx.fillStyle = rightMine ? "#16a34a" : wrongMine ? "#dc2626" : done && i === b.right ? "#86efac" : "#15803d"; rr(ctx, r.x, r.y, r.w, r.h, 8); ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,.25)"; rr(ctx, r.x + 4, r.y + 6, kw, r.h - 12, 5); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.font = `900 11px ${FONT}`; ctx.fillText(two ? `${KEYSA.lab[i]} ${KEYSB.lab[i]}` : KEYS1.lab[i], r.x + 4 + kw / 2, r.y + r.h / 2 + 1);
       const sv2 = String(b.ch[i]); ctx.font = `900 ${sv2.length > 4 ? 11 : sv2.length > 3 ? 13 : 17}px ${FONT}`; ctx.fillText(sv2, r.x + kw + 4 + (r.w - kw - 6) / 2, r.y + r.h / 2 + 1);
+      ctx.globalAlpha = 1;
     }
+    if (lock > 0 && !done) { ctx.fillStyle = "#94a3b8"; rr(ctx, bx + 8, by + bh - 7, (bw - 16) * (lock / 2), 4, 2); ctx.fill(); }
   }
   const big = S.big;
   if (big) {
@@ -921,6 +1068,20 @@ g.debug = {
     if (kind === "kickin") { S.ph = "live"; S.dead = null; Object.assign(B, { owner: null, x: L / 2 + 80, z: 20, y: 2, vx: 0, vz: -400, vy: 0, last: 1, lastP: P[6], inNet: false, noPick: null, shot: false }); return true; }
     return false;
   },
+  get rules() { return { ...RULES }; },
+  /** Set rules for the next start, e.g. setRules({ headers: false }). Saved like the Rules panel. */
+  setRules(r) { sv("rules", r === null ? {} : { ...ld("rules", {}), ...r }); loadRules(); return { ...RULES }; },
+  /** Drop a cross onto a forward near the goal. Returns the player index; advance ~1 s and read stats.headers. */
+  header(team = 0, onGoal = true) {
+    const dir = atkDir(team), gx = goalX(team), m = byRole(team, "FW"), w = byRole(team, "MR");
+    S.ph = "live"; S.dead = null; B.inNet = false;
+    for (const q of P) if (q.team !== team && !q.gk) { q.x = ownX(q.team) + atkDir(q.team) * 420 + rand(-40, 40); q.z = rand(60, D - 60); }
+    Object.assign(m, { x: onGoal ? gx - dir * 190 : L / 2, z: HZ + 20, vx: 0, vz: 0, act: "", stun: 0 });
+    Object.assign(w, { x: m.x - dir * 260, z: 60, vx: 0, vz: 0, act: "", stun: 0 });
+    give(w); crossTo(w, m); return P.indexOf(m);
+  },
+  /** Cut (step-over burst) with the player on the ball. */
+  cut() { if (B.owner) { cut(B.owner); return B.owner.act; } return false; },
   give(i) { S.ph = "live"; S.dead = null; B.inNet = false; give(P[i]); return P[i].name; },
   until(fn, max = 60) { let t = 0; while (!fn() && t < max && g.state === "playing") { g.advance(0.1); t += 0.1; } return !!fn(); },
   poster() {

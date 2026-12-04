@@ -4,9 +4,9 @@
 // z is across the field (0 to 34). All game logic lives in update() so g.advance() can drive it.
 import { createGame, sfx, clamp, lerp, damp, rand, randInt, choose } from "../kit/kit.js";
 import { simDrive } from "./sim.js";
-import { W, H, PX, FY0, FY1, FW, ZS, lo, L, wy, txt, txs, tw, box, spr, ballSpr, makeCrowd, drawStadium, drawField, drawPosts } from "./art.js";
+import { W, H, PX, FY0, FY1, FW, ZS, lo, L, V, setRes, setZoom, screen, world, toWorld, wy, txt, txs, tw, box, spr, ballSpr, makeCrowd, drawStadium, drawField, drawPosts } from "./art.js";
 
-const QLEN = 75, OTLEN = 60, BALLSPD = 23;
+const OTLEN = 60, BALLSPD = 23;
 const coarse = matchMedia("(pointer: coarse)").matches;
 const ME = { name: "ARCHERS", city: "BRIDGE CITY", abbr: "ARC" };
 const UNI = {
@@ -49,12 +49,43 @@ const g = createGame({
   onMenu: (el) => queueMicrotask(() => fillMenu(el)),
 });
 const c = g.canvas2d(960, 540);
-c.canvas.style.imageRendering = "pixelated";
 g.unlocks(UNLOCKS);
 g.touchButtons([{ code: "Space", label: "Juke", side: "right" }]);
 
 // ---------- saves ----------
 let D = clamp(g.load("level", 0) | 0, 0, 2);
+// Rules the player can change from the menu. One list drives the panel, the saves and the defaults.
+const RULES = [
+  { k: "level", name: "Difficulty", vals: [0, 1, 2], txt: (v) => LEVELS[v] },
+  { k: "qlen", name: "Quarter length", vals: [45, 75, 120], def: 75, txt: (v) => ({ 45: "Short (0:45)", 75: "Normal (1:15)", 120: "Long (2:00)" })[v] },
+  { k: "zoom", name: "Camera", vals: ["far", "near"], def: "far", txt: (v) => (v === "far" ? "Far: see the whole play" : "Near: big players") },
+  { k: "wrongPen", name: "Wrong read costs you", vals: [1, 0], def: 1, txt: (v) => (v ? "On: the defense jumps the play" : "Off: a miss just gives no bonus") },
+  { k: "reads", name: "Pre-snap math reads", vals: [1, 0], def: 1, txt: (v) => (v ? "On" : "Off") },
+  { k: "tries", name: "Extra point and 2 point try", vals: [1, 0], def: 1, txt: (v) => (v ? "On" : "Off: a touchdown is 7") },
+  { k: "fg", name: "Field goals", vals: [1, 0], def: 1, txt: (v) => (v ? "On" : "Off: go for it or punt") },
+  { k: "clock", name: "Play clock", vals: [1, 0], def: 1, txt: (v) => (v ? "Normal" : "Relaxed (30 s)") },
+  { k: "tips", name: "Control tips during plays", vals: [1, 0], def: 1, txt: (v) => (v ? "On" : "Off") },
+];
+const RU = {};
+const loadRules = () => { const sv = g.load("rules", {}) || {}; for (const r of RULES) { if (r.k === "level") { RU.level = D; continue; } RU[r.k] = r.vals.includes(sv[r.k]) ? sv[r.k] : r.def; } setZoom(RU.zoom === "near" ? 1 : 0.72); };
+const saveRules = () => { const o = {}; for (const r of RULES) if (r.k !== "level") o[r.k] = RU[r.k]; g.save("rules", o); };
+loadRules();
+const camMax = () => 120 * PX - V.vw;
+const camFor = (x, off) => clamp((x + 10) * PX - off * (V.vw / W), 0, camMax());
+function rulesPanel() {
+  const row = (r) => `<button data-k="${r.k}" style="display:flex;justify-content:space-between;gap:1em;width:100%;font:inherit;font-weight:700;font-size:clamp(12px,1.7cqw,16px);text-align:left;color:#0f172a;background:#f1f5f9;border:2px solid #cbd5e1;border-radius:10px;padding:.3em .8em;margin:.15em 0;cursor:pointer"><span>${r.name}</span><b style="color:#1d4ed8">${r.txt(RU[r.k])}</b></button>`;
+  const el = g.panel(`<h2 style="margin:.1em 0 .4em">Rules</h2><div style="max-height:66cqh;overflow:auto">${RULES.map(row).join("")}</div>
+    <p style="margin:.4em 0;font-size:clamp(11px,1.5cqw,14px);opacity:.75">Click a rule to change it. Saved on this device.</p><button class="ak-btn" data-done="1">Done</button>`);
+  el.onclick = (e) => {
+    if (e.target.closest("[data-done]")) { sfx.play("click"); newGame(); g.menu(); return; }
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    const r = RULES.find((x) => x.k === b.dataset.k), i = r.vals.indexOf(RU[r.k]);
+    RU[r.k] = r.vals[(i + 1) % r.vals.length];
+    if (r.k === "level") { D = RU.level; g.save("level", D); } else saveRules();
+    loadRules(); sfx.play("click"); rulesPanel();
+  };
+}
 const season = () => ({ i: 0, w: 0, l: 0, t: 0, champ: 0, ...(g.load("season", null) || {}) });
 const recText = (s) => `${s.w}-${s.l}${s.t ? "-" + s.t : ""}`;
 const pick = (key, table, def) => { const v = g.load(key, def); return table[v] && (v === def || g.unlocked(v)) ? v : def; };
@@ -64,11 +95,12 @@ function fillMenu(el) {
   const se = season(), op = OPPS[clamp(se.i, 0, 8)];
   const st = "font:inherit;font-weight:800;font-size:clamp(11px,1.7cqw,17px);color:#fff;background:rgb(15 23 42/.72);border:2px solid rgb(255 255 255/.5);border-radius:8px;padding:.3em .7em;margin:.2em;cursor:pointer";
   el.innerHTML = `<p style="margin:.3em 0;font-weight:800;font-size:clamp(11px,1.8cqw,18px)">${se.i >= 8 ? "The Final" : `Game ${se.i + 1} of 8`}: Archers vs ${fullName(op)}. Record ${recText(se)}</p>
-    <button data-k="level" style="${st}">Level: ${LEVELS[D]}</button><button data-k="uni" style="${st}">Uniform: ${UNI[pick("uni", UNI, "home")].name}</button><button data-k="stad" style="${st}">Stadium: ${STAD[pick("stad", STAD, "day")].name}</button>`;
+    <button data-k="rules" style="${st}">Settings and rules</button><button data-k="level" style="${st}">Level: ${LEVELS[D]}</button><button data-k="uni" style="${st}">Uniform: ${UNI[pick("uni", UNI, "home")].name}</button><button data-k="stad" style="${st}">Stadium: ${STAD[pick("stad", STAD, "day")].name}</button>`;
   el.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     const k = b.dataset.k;
+    if (k === "rules") { sfx.play("click"); return rulesPanel(); }
     if (k === "level") { D = (D + 1) % 3; g.save("level", D); }
     else {
       const table = k === "uni" ? UNI : STAD, def = k === "uni" ? "home" : "day";
@@ -100,7 +132,7 @@ function newGame() {
   const se = season(), gi = clamp(se.i, 0, 8), team = OPPS[gi];
   const keep = S ? { auto: S.auto, force: S.force } : {};
   S = {
-    t: 0, gi, final: gi === 8, team, me: 0, opp: 0, quarter: 1, clock: QLEN, clockRun: false, ball: 30, bz: 17, down: 1, line: 40, poss: 0,
+    t: 0, gi, final: gi === 8, team, me: 0, opp: 0, quarter: 1, clock: RU.qlen, clockRun: false, ball: 30, bz: 17, down: 1, line: 40, poss: 0,
     phase: "title", rating: clamp(0.12 + gi * 0.1 + se.champ * 0.05 + [-0.15, 0, 0.2][D], -0.2, 1.3), log: {}, reads: 0, plays: 0,
     tut: !g.load("tut", 0), try: false, ot: false, cam: 0, cheer: 0, ents: [], fx: [], ft: [], msg: null, marks: true, note: "",
     auto: keep.auto || null, force: keep.force || {}, usePtr: false, ptrT: -9, uni: UNI[pick("uni", UNI, "home")], st: STAD[pick("stad", STAD, "day")],
@@ -110,7 +142,7 @@ function newGame() {
   S.opC = team;
   S.crowd = makeCrowd([S.uni.a, S.uni.a, S.uni.b, team.a, "#e2e8f0", "#94a3b8"], S.st.dark);
   lineUp(); makePlay();
-  S.cam = clamp((S.los + 10) * PX - 100, 0, 400);
+  S.cam = camFor(S.los, 100);
 }
 
 // ---------- formation and plays ----------
@@ -209,8 +241,8 @@ function checkClock(cont) {
   const q = S.quarter;
   ev("quarterEnd"); whistle();
   S.clockRun = false;
-  if (q === 1 || q === 3) { S.quarter++; S.clock = QLEN; return msg([`END OF QUARTER ${q}`, scoreLine()], 1.4, cont); }
-  if (q === 2) { S.quarter = 3; S.clock = QLEN; ev("halftime"); return msg(["HALFTIME", scoreLine(), S.recvFirst ? "YOU RECEIVE THE KICK" : "YOU KICK OFF"], 2, () => kickoff(S.recvFirst ? 0 : 1)); }
+  if (q === 1 || q === 3) { S.quarter++; S.clock = RU.qlen; return msg([`END OF QUARTER ${q}`, scoreLine()], 1.4, cont); }
+  if (q === 2) { S.quarter = 3; S.clock = RU.qlen; ev("halftime"); return msg(["HALFTIME", scoreLine(), S.recvFirst ? "YOU RECEIVE THE KICK" : "YOU KICK OFF"], 2, () => kickoff(S.recvFirst ? 0 : 1)); }
   if (S.me !== S.opp) return endGame();
   if (q >= 5 && !S.final) return endGame();
   S.quarter = q + 1; S.clock = OTLEN; S.ot = true; ev("overtime");
@@ -251,13 +283,13 @@ function startDrive(ball) {
 }
 function card() {
   S.phase = "card"; S.marks = true; S.ct = 0; S.read = 0; S.ai = null;
-  S.pc = S.tut ? 45 : [20, 15, 12][D];
+  S.pc = S.tut ? 45 : RU.clock ? [20, 15, 12][D] : 30;
   lineUp(); makePlay();
   const o = [{ k: "pass", label: "PASS", col: "#2563eb" }, { k: "run", label: "RUN", col: "#16a34a" }];
-  if (S.down === 4 && !S.try) { o.push({ k: "punt", label: "PUNT", col: "#475569" }); if (fgDist() <= 55) o.push({ k: "fg", label: "KICK", col: "#d97706" }); }
+  if (S.down === 4 && !S.try) { o.push({ k: "punt", label: "PUNT", col: "#475569" }); if (RU.fg && fgDist() <= 55) o.push({ k: "fg", label: "KICK", col: "#d97706" }); }
   S.opts = o;
-  S.prob = S.tut || S.try || S.plays < 2 ? null : makeProblem();
-  if (Math.abs((S.los + 10) * PX - 100 - S.cam) > 150) S.cam = clamp((S.los + 10) * PX - 100, 0, 400);
+  S.prob = !RU.reads || S.tut || S.try || S.plays < 2 ? null : makeProblem();
+  if (Math.abs(camFor(S.los, 100) - S.cam) > 150) S.cam = camFor(S.los, 100);
 }
 const optRects = () => { const n = S.opts.length, w = n > 2 ? 74 : 100, x0 = Math.round((W - (n * w + (n - 1) * 4)) / 2); return S.opts.map((o, i) => ({ x: x0 + i * (w + 4), y: 152, w, h: 13 })); };
 const ansRects = () => [0, 1, 2].map((i) => ({ x: 198 + i * 40, y: 167, w: 37, h: 11 }));
@@ -271,7 +303,7 @@ PH.card = (dt) => {
     if (a < 0) a = clicked(ansRects());
     if (a >= 0) {
       if (S.prob.choices[a] === S.prob.answer) { S.read = 1; S.reads++; ev("readRight"); snd("correct"); ftext("GOOD READ!", S.star.x, S.star.z, "#fde047"); }
-      else { S.read = -1; ev("readWrong"); snd("wrong"); }
+      else { S.read = -1; ev("readWrong"); snd("wrong"); if (RU.wrongPen) ftext("BAD READ", S.star.x, S.star.z, "#fca5a5"); }
       return;
     }
   }
@@ -294,16 +326,20 @@ function delayOfGame() {
 function snap(kind) {
   S.plays++; S.pk = kind; S.slow = 0; S.pt = 0; S.rt = 0; S.juke = 0; S.jcd = 0; S.safeT = 0; S.armed = false; S.design = false;
   tone(190, 0.06, { type: "square", vol: 0.18 });
-  const read = S.read > 0 ? 1 : 0;
+  // A right read helps. A wrong read is worse than skipping the question: the defense saw it coming.
+  const read = S.read > 0 ? 1 : S.read < 0 && RU.wrongPen ? -1 : 0;
+  S.bad = read < 0;
   if (kind === "pass") {
     S.phase = "pass"; S.car = S.qb;
-    S.hold = [4.6, 3.6, 3.0][D] + read * 1.5 + (S.tut ? 5 : 0) - S.rating * 0.4;
+    S.hold = [4.6, 3.6, 3.0][D] + (read > 0 ? 1.5 : read < 0 ? -0.9 : 0) + (S.tut ? 5 : 0) - S.rating * 0.4;
     [0, 1, 2, 3].sort(() => Math.random() - 0.5).forEach((di, k) => (S.dl[di].freeAt = S.hold + k * 0.5 + rand(0, 0.3)));
     if (D > 0 && !S.tut && Math.random() < 0.12 * D) { const b = choose(S.lb); b.blitz = true; b.freeAt = S.hold - 0.5; }
-    if (read) { S.star.cov.react = 1.1; S.star.cov.spd *= 0.9; } else S.star.cov.react *= 1.3;
+    if (read > 0) { S.star.cov.react = 1.1; S.star.cov.spd *= 0.9; }
+    else if (read < 0) { for (const d of S.db) { d.react *= 0.4; d.spd *= 1.06; } }
+    else S.star.cov.react *= 1.3;
   } else {
     S.phase = "run"; S.car = S.rb; S.safeT = 0.35; S.design = true;
-    const m = [1.3, 1, 0.82][D], bonus = read * 0.8 + (S.tut ? 1.5 : 0);
+    const m = [1.3, 1, 0.82][D], bonus = (read > 0 ? 0.8 : read < 0 ? -0.5 : 0) + (S.tut ? 1.5 : 0);
     for (const d of S.dl) d.freeAt = rand(1.1, 1.9) * m + bonus;
     const tl = S.te.z < S.bz ? S.lb[0] : S.lb[2];
     for (const d of S.lb) { if (d === S.lb[1]) { d.blk = S.ol[2]; d.freeAt = rand(0.9, 1.5) * m + bonus; } else if (d === tl) { d.blk = S.te; d.freeAt = rand(0.9, 1.4) * m + bonus; } else d.freeAt = 0.4; }
@@ -315,7 +351,8 @@ function snap(kind) {
 // ---------- live play ----------
 function ptrRec() {
   let best = null, bd = 1e9;
-  for (const r of S.rec) { const d = Math.hypot((r.x + 10) * PX - S.cam - I.px, wy(r.z) - 8 - I.py); if (d < bd) { bd = d; best = r; } }
+  const p = toWorld(I.px, I.py);
+  for (const r of S.rec) { const d = Math.hypot((r.x + 10) * PX - S.cam - p.x, wy(r.z) - 8 - p.y); if (d < bd) { bd = d; best = r; } }
   return best;
 }
 function coverage(dt) {
@@ -399,7 +436,8 @@ function resolveThrow() {
   let dmin = 99, dn = null;
   for (const d of S.def) { const dd = Math.hypot(d.x - tx, d.z - tz); if (dd < dmin) { dmin = dd; dn = d; } }
   let pC = clamp(0.3 + 0.18 * dmin, 0.3, 0.95) + [0.06, 0, -0.06][D];
-  const pI = S.tut ? 0 : clamp(0.2 - 0.065 * dmin, 0.006, 0.2) * [0.5, 1, 1.3][D];
+  const pI = S.tut ? 0 : clamp(0.2 - 0.065 * dmin, 0.006, 0.2) * [0.5, 1, 1.3][D] * (S.bad ? 1.5 : 1);
+  if (S.bad) { pC -= 0.12; }
   if (Math.hypot(r.x - tx, r.z - tz) > 1.6) pC = 0;
   if (S.tut && S.plays < 3) pC = 1;
   const roll = Math.random();
@@ -436,7 +474,7 @@ PH.run = (dt) => {
   if (S.juke > 0) S.juke -= dt;
   let ax = I.ax, az = I.az;
   if (S.usePtr && !ax && !az) {
-    const pz = (I.py - FY0) / ZS, px = (I.px + S.cam) / PX - 10, dz = pz - c0.z;
+    const pw = toWorld(I.px, I.py), pz = (pw.y - FY0) / ZS, px = (pw.x + S.cam) / PX - 10, dz = pz - c0.z;
     az = Math.abs(dz) < 0.8 ? 0 : clamp(dz / 2.5, -1, 1);
     ax = I.pd && px < c0.x - 3 ? -1 : 1;
   } else if (!ax) ax = az ? 0.8 : 1;
@@ -506,8 +544,8 @@ function playOver(kind, o = {}) {
   const opp = S.team.name;
   switch (kind) {
     case "td":
-      S.me += 6; ev("td"); yds(100 - S.ball); cheer(3.5); g.shake(8, 0.4); snd("win"); burst(x, p.z, 30, [S.uni.a, S.uni.b, "#fff"]); p.arms = true; S.clockRun = false; S.tut = false; g.save("tut", 1);
-      return msg(["TOUCHDOWN!", "6 POINTS", scoreLine()], 1.8, S.ot ? endGame : tryCard, { tone: "gold" });
+      S.me += RU.tries || S.ot ? 6 : 7; ev("td"); yds(100 - S.ball); cheer(3.5); g.shake(8, 0.4); snd("win"); burst(x, p.z, 30, [S.uni.a, S.uni.b, "#fff"]); p.arms = true; S.clockRun = false; S.tut = false; g.save("tut", 1);
+      return msg(["TOUCHDOWN!", RU.tries || S.ot ? "6 POINTS" : "7 POINTS", scoreLine()], 1.8, S.ot ? endGame : tryCard, { tone: "gold" });
     case "safety":
       S.opp += 2; ev("safetyAgainst"); snd("lose"); S.clockRun = false;
       return msg(["SAFETY", "DOWNED IN YOUR OWN END ZONE", `2 POINTS FOR THE ${opp}`], 2, () => (S.ot ? endGame() : checkClock(() => kickoff(1, true))), { tone: "bad" });
@@ -542,6 +580,7 @@ function advance(x, head) {
   msg([head || gl, [head ? gl : "", stop].filter(Boolean).join(". "), `${ORD[S.down]} AND ${togoText()}`], 1.0, () => checkClock(card), { run: true });
 }
 function tryCard() {
+  if (!RU.tries) return checkClock(() => kickoff(1));
   S.phase = "trycard"; S.ct = 0; S.marks = false;
   S.opts = [{ k: "xp", label: "KICK 1", col: "#d97706" }, { k: "two", label: "GO FOR 2", col: "#2563eb" }];
 }
@@ -602,7 +641,7 @@ function punt() {
 function oppDrive(pos, intro) {
   S.tut = false; S.poss = 1; S.clockRun = false; S.marks = false; S.try = false;
   const need = S.me - S.opp;
-  const o = { pos, rating: S.rating, clock: S.clock, quarter: S.quarter, qlen: QLEN, mustGo: S.quarter === 4 && need > 0 && S.clock < 30, need };
+  const o = { pos, rating: S.rating, clock: S.clock, quarter: S.quarter, qlen: RU.qlen, mustGo: S.quarter === 4 && need > 0 && S.clock < 30, need };
   let res = simDrive(o);
   if (S.force.opp) { for (let i = 0; i < 4000 && res.result !== S.force.opp; i++) res = simDrive(o); S.force.opp = null; }
   S.od = { res, t: 0, x0: 100 - pos, x1: 100 - res.pos, mx: 100 - pos, intro, shown: false, lines: null };
@@ -610,7 +649,7 @@ function oppDrive(pos, intro) {
   const z = 17;
   S.ents = [actor(1, 0, z, { lead: 0, ball: true }), actor(1, 0, z - 4, { lead: -2 }), actor(1, 0, z + 4, { lead: -2.5 }), actor(0, 0, z - 6, { lead: 6, face: -1 }), actor(0, 0, z + 1, { lead: 8, face: -1 }), actor(0, 0, z + 7, { lead: 5, face: -1 })];
   for (const e of S.ents) e.x = S.od.mx - e.lead;
-  if (Math.abs((S.od.mx + 10) * PX - 200 - S.cam) > 150) S.cam = clamp((S.od.mx + 10) * PX - 200, 0, 400);
+  if (Math.abs(camFor(S.od.mx, 200) - S.cam) > 150) S.cam = camFor(S.od.mx, 200);
 }
 PH.opp = (dt) => {
   const d = S.od, r = d.res, T = 1.9;
@@ -764,12 +803,12 @@ function update(dt) {
   PH[S.phase]?.(dt);
   if (S.phase === "end") return;
   let goal = S.cam;
-  if (S.phase === "air") goal = (lerp(S.bl.x0, S.bl.x1, S.bl.t / S.bl.T) + 10) * PX - 130;
-  else if (S.phase === "run" && S.car) goal = (S.car.x + 10) * PX - 110;
-  else if (S.phase === "fly") goal = (S.fl.bx + 10) * PX - 160;
-  else if (S.phase === "opp") goal = (S.od.mx + 10) * PX - 200;
-  else if (S.phase === "card" || S.phase === "pass" || S.phase === "fg") goal = (S.los + 10) * PX - 100;
-  S.cam = clamp(damp(S.cam, goal, 7, dt), 0, 400);
+  if (S.phase === "air") goal = camFor(lerp(S.bl.x0, S.bl.x1, S.bl.t / S.bl.T), 130);
+  else if (S.phase === "run" && S.car) goal = camFor(S.car.x, 110);
+  else if (S.phase === "fly") goal = camFor(S.fl.bx, 160);
+  else if (S.phase === "opp") goal = camFor(S.od.mx, 200);
+  else if (S.phase === "card" || S.phase === "pass" || S.phase === "fg") goal = camFor(S.los, 100);
+  S.cam = clamp(damp(S.cam, goal, 7, dt), 0, camMax());
   for (const p of S.fx) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; }
   for (const p of S.ft) { p.l -= dt; p.y -= 9 * dt; }
   if (S.fx.length) S.fx = S.fx.filter((p) => p.l > 0);
@@ -795,13 +834,13 @@ function banner(lines, tn) {
 function hud() {
   L.fillStyle = "#0b1220"; L.fillRect(0, 0, W, 13);
   L.fillStyle = "#334155"; L.fillRect(0, 13, W, 1);
-  L.fillStyle = S.meC.a; L.fillRect(3, 2, 3, 9); txt(ME.abbr, 9, 3, "#e2e8f0"); txt(S.me, 23, 2, "#fff", 2);
-  L.fillStyle = S.opC.a; L.fillRect(50, 2, 3, 9); txt(S.team.name.slice(0, 3), 56, 3, "#e2e8f0"); txt(S.opp, 70, 2, "#fff", 2);
-  L.fillStyle = "#fde047"; L.fillRect(S.poss ? 56 : 9, 9, 11, 1);
+  L.fillStyle = S.meC.a; L.fillRect(3, 2, 3, 9); txt(ME.abbr, 9, 3, "#e2e8f0"); txt(S.me, 27, 2, "#fff", 2);
+  L.fillStyle = S.opC.a; L.fillRect(52, 2, 3, 9); txt(S.team.name.slice(0, 3), 58, 3, "#e2e8f0"); txt(S.opp, 76, 2, "#fff", 2);
+  L.fillStyle = "#fde047"; L.fillRect(S.poss ? 58 : 9, 10, 15, 1);
   txt(S.quarter > 4 ? "OT" : "Q" + S.quarter, 100, 4, "#fde047");
   const cl = Math.ceil(S.clock);
   txt(Math.floor(cl / 60) + ":" + String(cl % 60).padStart(2, "0"), 111, 2, "#fff", 2);
-  if (S.phase === "card") { txt("PLAY", 150, 4, "#94a3b8"); txt(Math.ceil(S.pc), 168, 2, S.pc < 5 ? "#f87171" : "#fff", 2); }
+  if (S.phase === "card" && (S.pc <= 8 || S.tut)) { txt("PLAY", 150, 4, "#94a3b8"); txt(Math.ceil(S.pc), 172, 2, S.pc < 5 ? "#f87171" : "#fff", 2); }
 }
 function panel() {
   L.fillStyle = "#0f172a"; L.fillRect(0, 142, W, 38);
@@ -810,10 +849,7 @@ function panel() {
   const info = ph === "trycard" ? "TOUCHDOWN! PICK YOUR TRY" : S.try ? "2 POINT TRY FROM THE 2 YARD LINE" : ph === "fg" ? `${S.fg.dist} YARD ${S.fg.kind === "xp" ? "EXTRA POINT" : "FIELD GOAL"}` : ph === "fly" ? S.fl.label || "" : mine ? `${ORD[S.down]} AND ${togoText()} AT THE ${spotName(S.ball)}` : `${S.team.name} HAVE THE BALL`;
   txt(info, 6, 145, "#fde047");
   if (ph === "card" || ph === "trycard") {
-    if (ph === "card" && !S.try) {
-      const n = S.line - S.ball;
-      txt(S.down === 4 ? (fgDist() <= 55 ? `FIELD GOAL IS ${fgDist()} YARDS` : "TOO FAR FOR A FIELD GOAL") : S.note || (S.line >= 100 ? `NEED ${n} TO SCORE` : `NEED ${n} FOR A FIRST DOWN`), W - 6, 145, "#94a3b8", 1, 2);
-    }
+    if (ph === "card" && !S.try && (S.down === 4 || S.note)) txt(S.down === 4 ? (!RU.fg ? "NO FIELD GOALS IN THESE RULES" : fgDist() <= 55 ? `FIELD GOAL IS ${fgDist()} YARDS` : "TOO FAR FOR A FIELD GOAL") : S.note, W - 6, 145, "#94a3b8", 1, 2);
     optRects().forEach((r, i) => {
       const o = S.opts[i];
       box(r.x, r.y, r.w, r.h, o.col, "#e2e8f0");
@@ -826,19 +862,19 @@ function panel() {
       txt("READ:", 6, 170, "#94a3b8"); txt(S.prob.text, 30, 170, "#fff");
       ansRects().forEach((r, i) => { box(r.x, r.y, r.w, r.h, "#1e293b", "#64748b"); txt("QWE"[i], r.x + 3, r.y + 3, "#fde047"); txt(S.prob.choices[i], r.x + 22, r.y + 3, "#fff", 1, 1); });
     } else if (S.read > 0) txt("GOOD READ! STAR IS OPEN. YOUR LINE HOLDS LONGER", W / 2, 170, "#86efac", 1, 1);
-    else if (S.read < 0) txt(`NO READ THIS PLAY. IT WAS ${S.prob.answer}`, W / 2, 170, "#94a3b8", 1, 1);
+    else if (S.read < 0) txt(RU.wrongPen ? `BAD READ, IT WAS ${S.prob.answer}. THE DEFENSE JUMPS THIS PLAY` : `NO READ THIS PLAY. IT WAS ${S.prob.answer}`, W / 2, 170, RU.wrongPen ? "#fca5a5" : "#94a3b8", 1, 1);
     else if (S.down === 4 && !S.try) txt("4TH DOWN: GO FOR IT, PUNT IT AWAY OR KICK", W / 2, 170, "#94a3b8", 1, 1);
   } else if (ph === "pass") {
     if (S.tut) { if (blink) txs(coarse ? "TAP A RECEIVER TO THROW" : "CLICK A RECEIVER TO THROW", W / 2, 155, "#fde047", 2, 1); }
-    else txt(coarse ? "TAP A RECEIVER TO THROW. GREEN RING IS OPEN" : "CLICK A RECEIVER OR PRESS 1 2 3 TO THROW. GREEN RING IS OPEN", W / 2, 158, "#cbd5e1", 1, 1);
+    else if (RU.tips && S.plays <= 4) txt(coarse ? "TAP A RECEIVER TO THROW. GREEN RING IS OPEN" : "CLICK A RECEIVER OR PRESS 1 2 3 TO THROW. GREEN RING IS OPEN", W / 2, 158, "#cbd5e1", 1, 1);
     const left = clamp(1 - S.pt / (S.hold + 0.8), 0, 1);
-    txt("POCKET", 6, 171, "#94a3b8"); box(34, 170, 82, 7, "#1e293b", "#64748b");
-    L.fillStyle = left < 0.3 ? "#f87171" : "#4ade80"; L.fillRect(35, 171, Math.round(80 * left), 5);
+    txt("POCKET", 6, 171, "#94a3b8"); box(42, 170, 82, 7, "#1e293b", "#64748b");
+    L.fillStyle = left < 0.3 ? "#f87171" : "#4ade80"; L.fillRect(43, 171, Math.round(80 * left), 5);
   } else if (ph === "run") {
     if (S.tut) { if (blink) txs(coarse ? "HOLD TO STEER" : "ARROWS: RUN", W / 2, 155, "#fde047", 2, 1); }
-    else txt(coarse ? "HOLD TO STEER. JUKE BUTTON DODGES A TACKLE" : "ARROWS OR MOUSE: STEER.  SPACE: JUKE", W / 2, 158, "#cbd5e1", 1, 1);
-    txt("JUKE", 6, 171, "#94a3b8"); box(26, 170, 42, 7, "#1e293b", "#64748b");
-    L.fillStyle = S.jcd <= 0 ? "#fde047" : "#64748b"; L.fillRect(27, 171, Math.round(40 * clamp(1 - S.jcd / 1.8, 0, 1)), 5);
+    else if (RU.tips && S.plays <= 4) txt(coarse ? "HOLD TO STEER. JUKE BUTTON DODGES A TACKLE" : "ARROWS OR MOUSE: STEER.  SPACE: JUKE", W / 2, 158, "#cbd5e1", 1, 1);
+    txt("JUKE", 6, 171, "#94a3b8"); box(32, 170, 42, 7, "#1e293b", "#64748b");
+    L.fillStyle = S.jcd <= 0 ? "#fde047" : "#64748b"; L.fillRect(33, 171, Math.round(40 * clamp(1 - S.jcd / 1.8, 0, 1)), 5);
   } else if (ph === "fg") {
     const f = S.fg, x0 = 60, w = 200;
     box(x0 - 1, 154, w + 2, 9, "#1e293b", "#e2e8f0");
@@ -847,12 +883,15 @@ function panel() {
     txt(coarse ? "TAP WHEN THE MARKER IS IN THE GREEN" : "PRESS SPACE WHEN THE MARKER IS IN THE GREEN", W / 2, 170, "#fde047", 1, 1);
   } else if (ph === "opp" || ph === "fly" || ph === "msg") {
     if (ph === "opp") txt((S.od.intro || "DRIVE") + ". YOUR DEFENSE IS ON THE FIELD", 6, 158, "#94a3b8");
-    txt(coarse ? "TAP TO SKIP AHEAD" : "SPACE: SKIP AHEAD", W - 6, 171, "#475569", 1, 2);
+    if (RU.tips) txt(coarse ? "TAP TO SKIP AHEAD" : "SPACE: SKIP AHEAD", W - 6, 171, "#475569", 1, 2);
   }
 }
 function render() {
   if (!S) return;
+  setRes(c.canvas.width); screen();
+  L.fillStyle = "#0b1220"; L.fillRect(0, 0, W, H);
   if (S.poster) { poster(); return blit(); }
+  world();
   const cam = Math.round(S.cam), X = (x) => Math.round((x + 10) * PX - cam), ph = S.phase;
   drawStadium(cam, S.st, S.crowd, S.cheer > 0 && Math.floor(S.t * 8) & 1);
   drawField(cam, S.st, S.meC, S.opC);
@@ -877,7 +916,7 @@ function render() {
   const ctl = ph === "pass" || ph === "run" ? S.car : null;
   for (const e of S.ents.slice().sort((a, b) => a.z - b.z)) {
     const x = X(e.x), y = wy(e.z);
-    if (x < -12 || x > W + 12) continue;
+    if (x < -12 || x > V.vw + 12) continue;
     if (ph === "pass" && e.n) ring(x, y, e.open > 2.4 ? "#4ade80" : "#f87171");
     if (e === ctl) ring(x, y, "#fde047");
     spr(x, y, e.team ? S.opC : S.meC, e.face, e.moving ? Math.floor(e.anim) & 3 : -1, { down: e.down, ball: e.ball || (e === S.car && ph !== "air" && ph !== "card"), arms: e.arms });
@@ -902,10 +941,11 @@ function render() {
     const f = S.fl, p = clamp(f.t / f.T, 0, 1), x = X(f.bx), y = wy(lerp(f.z0, f.z1, p));
     L.fillStyle = "rgba(0,0,0,.35)"; L.fillRect(x - 1, y - 1, 3, 1);
     ballSpr(x, Math.round(y - 6 - Math.sin(p * Math.PI) * f.h));
-    if (f.top) { const w = Math.max(...f.top.map((l) => tw(l))) + 12; box(Math.round((W - w) / 2), 50, w, 5 + f.top.length * 8, "#0f172a", "#fde047"); f.top.forEach((l, i) => txt(l, W / 2, 54 + i * 8, i ? "#fff" : "#fde047", 1, 1)); }
   }
   for (const p of S.fx) { L.fillStyle = p.col; L.fillRect(Math.round(p.x - cam), Math.round(p.y), 2, 2); }
   for (const p of S.ft) txs(p.s, p.x - cam, p.y, p.col, 1, 1);
+  screen();
+  if (ph === "fly" && S.fl.top) { const f = S.fl, w = Math.max(...f.top.map((l) => tw(l))) + 12; box(Math.round((W - w) / 2), 50, w, 5 + f.top.length * 8, "#0f172a", "#fde047"); f.top.forEach((l, i) => txt(l, W / 2, 54 + i * 8, i ? "#fff" : "#fde047", 1, 1)); }
   if (ph !== "title" && !S.clean) { hud(); panel(); }
   else { L.fillStyle = S.st.side; L.fillRect(0, 142, W, 38); for (let i = 0; i < 9; i++) spr(24 + i * 34, 172 - (i & 1) * 6, S.meC, i < 5 ? 1 : -1, -1, {}); }
   if (S.msg) banner(S.msg.lines, S.msg.tone);
@@ -914,9 +954,9 @@ function render() {
 }
 function blit() {
   const k = c.ctx;
-  k.imageSmoothingEnabled = false;
+  k.imageSmoothingEnabled = true; k.imageSmoothingQuality = "high";
   k.fillStyle = "#0b1220"; k.fillRect(0, 0, 960, 540);
-  k.drawImage(lo, 0, 0, W, H, Math.round((g.shakeX || 0) / 3) * 3, Math.round((g.shakeY || 0) / 3) * 3, 960, 540);
+  k.drawImage(lo, 0, 0, lo.width, lo.height, Math.round(g.shakeX || 0), Math.round(g.shakeY || 0), 960, 540);
 }
 /** One composed hero shot for the tile art: no HUD, no text, calm top third. */
 function poster() {

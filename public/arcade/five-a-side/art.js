@@ -176,6 +176,8 @@ export function drawPlayer(ctx, x, y, s, lk, o = {}) {
   else if (act === "cele") { lift = -Math.abs(Math.sin(t * 9)) * 9; ha = [-14, -51]; hb = [14, -51]; mouth = 1; fa = [-5, 0]; fb = [5, 0]; rot = 0; }
   else if (act === "down") { rot = -1.4; lift = 9; fa = [-3, 0]; fb = [5, -3]; ha = [-13, -22]; hb = [11, -20]; shut = true; }
   else if (act === "hold") { ha = [5, -27]; hb = [11, -28]; }
+  else if (act === "head") { const e = Math.sin(Math.min(1, k) * Math.PI); lift = -16 * e; rot = -0.18 * e; fa = [-3, -6 * e]; fb = [4, -9 * e]; ha = [-12, -44]; hb = [12, -44]; mouth = 1; }
+  else if (act === "skill") { rot = 0.16; fa = [-9, 0]; fb = [9, -5]; ha = [-16, -30]; hb = [15, -33]; }
   ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s);
   ctx.translate(0, -16 + lift); ctx.rotate(rot); ctx.translate(0, 16);
   ctx.lineCap = "round"; ctx.lineJoin = "round";
