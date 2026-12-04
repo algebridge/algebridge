@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PracticeProblem, Skill } from "@/types";
 import { getFreshProblemsForSkill } from "@/data/problem-banks";
 import { MathText, PromptText } from "@/components/PromptText";
@@ -13,8 +13,14 @@ import { diagnoseMistake } from "@/lib/diagnose";
 import { gradeAnswer } from "@/lib/grading";
 import { skillOffersCalculator } from "@/data/problem-banks";
 import { CHECK_LENGTH, today } from "@/lib/path";
-import { recordSkillCheck } from "@/lib/progress";
-import { stripVariantTag } from "@/lib/personalize";
+import { getInterests, recordSkillCheck } from "@/lib/progress";
+import { listTopics, type InterestTopic } from "@/lib/interests";
+import { stripVariantTag, type PersonalizableProblem } from "@/lib/personalize";
+import { libraryStory } from "@/lib/story-lookup";
+import { useLibraryTemplates } from "@/lib/use-library-stories";
+
+/** How long the first question waits for the story library before it shows plain. */
+const LIBRARY_WAIT_MS = 3000;
 
 type Phase = "asking" | "right" | "passed" | "failed";
 
@@ -53,6 +59,34 @@ export function SkillCheck({
   const [nudge, setNudge] = useState<string | null>(null);
   const day = useRef(today()).current;
   useScratchpadSurface(`${skill.id}:${index}`);
+
+  // Stories from the shipped library, for a student with interests. Only the
+  // words change: the problem object, its answer key and its grading stay
+  // exactly as generated, and every filled story is checked against the
+  // problem's own numbers and math before it is shown.
+  const [topics, setTopics] = useState<InterestTopic[]>([]);
+  useEffect(() => setTopics(getInterests()?.topics ?? []), []);
+  const library = useLibraryTemplates(problems, topics);
+  const [waitedOut, setWaitedOut] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setWaitedOut(true), LIBRARY_WAIT_MS);
+    return () => window.clearTimeout(t);
+  }, []);
+  const stories = useMemo(() => {
+    const out = new Map<string, { prompt: string; topic: string }>();
+    if (!library.ready || !topics.length) return out;
+    const seen = new Set<string>();
+    problems.forEach((p, i) => {
+      const story = libraryStory(p as PersonalizableProblem, topics, library.lookup, seen, i);
+      if (!story) return;
+      seen.add(story.templateId);
+      out.set(p.id, { prompt: story.prompt, topic: story.topic });
+    });
+    return out;
+  }, [library.ready, library.lookup, problems, topics]);
+  /** What each question showed first: a story that lands late never swaps the text mid-read. */
+  const shown = useRef(new Map<number, string>());
+  const holding = topics.length > 0 && !library.ready && !waitedOut;
 
   useEffect(() => {
     if (problems.length) recordSkillCheck(skill.id, false, day);
@@ -150,6 +184,10 @@ export function SkillCheck({
   }
 
   const multiple = problem.type === "multiple-choice" && !!problem.choices;
+  function shownPrompt(i: number, text: string): string {
+    if (!shown.current.has(i)) shown.current.set(i, text);
+    return shown.current.get(i)!;
+  }
 
   return (
     <div>
@@ -171,7 +209,11 @@ export function SkillCheck({
       <p className="mt-1 text-xs text-slate-500">
         All {problems.length} right in a row opens the skill. One try a day.
       </p>
-      <PromptText text={stripVariantTag(problem.prompt)} className="mt-3 text-lg leading-relaxed text-slate-800" />
+      {holding ? (
+        <p className="mt-3 text-lg leading-relaxed text-slate-500">Setting your problems in {listTopics(topics)}...</p>
+      ) : (
+        <PromptText text={shownPrompt(index, stories.get(problem.id)?.prompt ?? stripVariantTag(problem.prompt))} className="mt-3 text-lg leading-relaxed text-slate-800" />
+      )}
 
       {multiple ? (
         <>

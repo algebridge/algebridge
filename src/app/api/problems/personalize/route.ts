@@ -59,15 +59,19 @@ export async function POST(request: Request) {
   if (!skills.has(skillId) || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || !ids.length) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
-  if (!topics.length || !aiConfigured()) {
+  if (!topics.length) {
     return NextResponse.json({ problems: [], source: "none" });
   }
   if (!allow(clientKey(request))) {
     return NextResponse.json({ problems: [], source: "rate-limited" });
   }
 
-  const { problems, stats } = await personalizeProblems({ skillId, seed, ids, topics, firstBatch: offset === 0, seen });
-  return NextResponse.json({ problems, source: problems.length ? "ai" : "none", stats });
+  // The shipped library serves stories with or without a model key. The AI
+  // only fills shapes the library has nothing for, when a key is set.
+  const libraryOnly = !aiConfigured();
+  const { problems, stats } = await personalizeProblems({ skillId, seed, ids, topics, firstBatch: offset === 0, seen, libraryOnly });
+  const source = !problems.length ? "none" : stats.newTemplates ? "ai" : "library";
+  return NextResponse.json({ problems, source, stats });
 }
 
 /**

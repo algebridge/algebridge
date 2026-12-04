@@ -26,21 +26,23 @@
 import { allUnits } from "@/data/curriculum";
 import { generateProblemBank } from "@/data/skill-problem-generators";
 import { callJson } from "@/lib/ai-provider";
-import { namesFavorite, realDetailProblem, topicKey, type InterestTopic } from "@/lib/interests";
+import { namesFavorite, realDetailProblem, type InterestTopic } from "@/lib/interests";
+import {
+  fillProblem as fill,
+  libraryKeysFor,
+  shapeOf,
+  shapeSpans,
+  storedFor as storedIn,
+  storyTopicKey,
+} from "@/lib/story-lookup";
 
-/**
- * Stories about a student's favorites are kept apart from the ones written
- * before the real-detail check (Oct 28 2026), so none of those generic
- * "Frank Ocean's new track" stories is served again. Plain topics keep theirs.
- */
-const storyTopicKey = (t: InterestTopic): string => (t.specifics ? `${topicKey(t)}|real` : topicKey(t));
+export { shapeOf, shapeSpans };
 import {
   BATCH_SIZE,
   canPersonalize,
   checkRewrite,
   isStepProblem,
   judgeVerdict,
-  mathSpans,
   parseModelJson,
   SOLVER_SYSTEM,
   solverUserMessage,
@@ -50,9 +52,6 @@ import {
 } from "@/lib/personalize";
 import {
   checkTemplate,
-  fillTemplate,
-  readsWrongAtOne,
-  signatureOf,
   templateId,
   templateKey,
   TEMPLATE_WRITER_SYSTEM,
@@ -120,36 +119,6 @@ export interface Shape {
   spans: string[];
   previous?: string;
   rejectedBecause?: string;
-}
-
-export function shapeOf(p: PersonalizableProblem) {
-  return signatureOf(stripVariantTag(p.prompt));
-}
-
-/**
- * The equations and points of a shape, placeholders included: "{1}x − {2} =
- * {3}". Found by putting stand-in numbers where the placeholders are, since
- * the shape has no other digits, and reading the math the usual way.
- */
-export function shapeSpans(signature: string): string[] {
-  const stand = (k: number) => String(90000 + k);
-  const filled = signature.replace(/\{(\d+)\}/g, (_, k) => stand(Number(k)));
-  const math = mathSpans(filled).map((span) => span.replace(/9\d{4}/g, (n) => `{${Number(n) - 90000}}`));
-  // A conversion chain ("{1} km → {2} m → {3} cm") is what an error-analysis
-  // problem is about, and the writer kept leaving it out of the story.
-  const chains = [...signature.matchAll(/\{\d+\}\s*[A-Za-z]+(?:\s*→\s*\{\d+\}\s*[A-Za-z]+)+/g)].map((m) => m[0]);
-  return [...math, ...chains.filter((c) => !math.some((s) => s.includes(c)))];
-}
-
-/** A template filled with a problem's numbers, or null if any check fails. */
-function fill(p: PersonalizableProblem, template: string): { text: string } | { reason: string; detail?: string } {
-  const text = fillTemplate(template, shapeOf(p).values);
-  const atOne = readsWrongAtOne(text, stripVariantTag(p.prompt));
-  if (atOne) {
-    return { reason: "template", detail: `it reads "${atOne}" when a number is 1; write it so it works for any number, like "a {2}-hour drive"` };
-  }
-  const checked = checkRewrite(p, text);
-  return checked.ok ? { text: checked.text } : { reason: checked.reason, detail: checked.detail };
 }
 
 /**
@@ -383,6 +352,8 @@ export async function personalizeProblems(opts: {
   firstBatch: boolean;
   /** Templates this student has already seen this session, oldest first. */
   seen?: string[];
+  /** Serve the library only, never call the AI (no key, or out of quota). */
+  libraryOnly?: boolean;
 }): Promise<{ problems: Written[]; stats: PipelineStats }> {
   const started = Date.now();
   const stats: PipelineStats = { asked: 0, fromLibrary: 0, newTemplates: 0, kept: 0, rejected: {} };
@@ -419,12 +390,10 @@ export async function personalizeProblems(opts: {
   // --- 1. The library ------------------------------------------------------
   // Stored templates are re-checked against today's rules, so tightening a
   // rule in code also retires every stored template that breaks it.
-  const keys = [...new Set(items.flatMap((p) => topics.map((t) => templateKey(shapeOf(p).signature, storyTopicKey(t)))))];
-  const library = await getTemplates(keys);
+  // A student's favorites first, then the plain interest's shipped stories.
+  const library = await getTemplates(libraryKeysFor(items.map((p) => shapeOf(p).signature), topics));
   const storedFor = (signature: string, topic: InterestTopic): StoredTemplate[] =>
-    (library.get(templateKey(signature, storyTopicKey(topic))) ?? []).filter(
-      (t) => checkTemplate(signature, t.template, shapeSpans(signature)).ok && namesFavorite(t.template, topic)
-    );
+    storedIn((k) => library.get(k), signature, topic);
 
   // A problem's stored stories across the student's interests, starting from
   // a different interest per problem so a session is not all one world.
@@ -441,6 +410,11 @@ export async function personalizeProblems(opts: {
     }
   });
   stats.fromLibrary = kept.size;
+  if (opts.libraryOnly) {
+    const problems = items.map((p) => kept.get(p.id)).filter((w): w is Written => !!w);
+    stats.kept = problems.length;
+    return { problems, stats };
+  }
 
   // --- 2. Write what the library cannot cover without repeating ------------
   // One template per remaining problem. Each is steered to an interest that

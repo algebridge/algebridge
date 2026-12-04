@@ -84,7 +84,16 @@ function tableHeaders(): Record<string, string> {
   };
 }
 
+/** Keys per table request: each is a 40 character hash in the URL. */
+const TABLE_CHUNK = 100;
+
 async function readTable(keys: string[]): Promise<Map<string, StoredTemplate[]>> {
+  if (keys.length > TABLE_CHUNK) {
+    const parts: string[][] = [];
+    for (let i = 0; i < keys.length; i += TABLE_CHUNK) parts.push(keys.slice(i, i + TABLE_CHUNK));
+    const maps = await Promise.all(parts.map(readTable));
+    return new Map(maps.flatMap((m) => [...m]));
+  }
   const out = new Map<string, StoredTemplate[]>();
   if (!useTable || !keys.length) return out;
   const byHash = new Map(keys.map((k) => [rowKey(k), k]));

@@ -434,11 +434,26 @@ ok("most of the course can be personalized", personalizable > 3000, String(perso
   }
   ok(`a shape's equations match its problems' (${spanChecks} problems)`, spanMismatch === 0, `${spanMismatch} differ`);
   const { STORY_LIBRARY } = await import("../../data/story-library.ts");
-  const bySignature = new Map<string, { prompt: string; p: unknown }[]>();
-  for (const unit of units) for (const skill of unit.skills) for (const seed of [7, 7919]) for (const p of generateProblemBank(skill.id, skill.problems, seed)) {
-    if (!P.canPersonalize(p as never)) continue;
-    const sig = T.signatureOf(P.stripVariantTag(p.prompt)).signature;
-    bySignature.set(sig, [...(bySignature.get(sig) ?? []), { prompt: p.prompt, p }]);
+  const { validateLibraryTemplate } = await import("../story-validate.ts");
+  // Real problems of every shipped shape, from every course, with different
+  // numbers where the shape has them. Banks are generated until each shape
+  // has three samples, with the seeds scripts/story-shapes.ts uses, so a
+  // rare shape the import accepted is found here too.
+  const wanted = new Set(Object.keys(STORY_LIBRARY).map((k) => k.split("::")[1]));
+  const bySignature = new Map<string, unknown[]>();
+  const valuesSeen = new Set<string>();
+  const { COURSES } = await import("../../data/curriculum.ts");
+  const everySkill = COURSES.flatMap((c) => c.units.flatMap((u) => u.skills));
+  for (let s = 1; s <= 40 && wanted.size && [...wanted].some((w) => (bySignature.get(w)?.length ?? 0) < 3); s += 1) {
+    for (const skill of everySkill) for (const p of generateProblemBank(skill.id, skill.problems, (s * 104729) >>> 0)) {
+      if (!P.canPersonalize(p as never)) continue;
+      const { signature, values } = T.signatureOf(P.stripVariantTag(p.prompt));
+      if (!wanted.has(signature) || valuesSeen.has(signature + "#" + values.join("|"))) continue;
+      const list = bySignature.get(signature) ?? [];
+      if (list.length >= 3) continue;
+      valuesSeen.add(signature + "#" + values.join("|"));
+      bySignature.set(signature, [...list, p]);
+    }
   }
   const libraryFailures: string[] = [];
   let shipped = 0;
@@ -447,18 +462,28 @@ ok("most of the course can be personalized", personalizable > 3000, String(perso
     if (version !== `v${T.TEMPLATE_RULES}`) libraryFailures.push(`${key}: stale rules version`);
     for (const t of list) {
       shipped++;
-      const structural = T.checkTemplate(sig, t.template, shapeSpans(sig));
-      if (!structural.ok) { libraryFailures.push(`${structural.reason}: ${t.template}`); continue; }
-      const samples = bySignature.get(sig) ?? [];
-      if (!samples.length) { libraryFailures.push(`no problem of this shape: ${sig}`); continue; }
-      for (const sample of samples.slice(0, 3)) {
-        const filled = T.fillTemplate(structural.template, T.signatureOf(P.stripVariantTag(sample.prompt)).values);
-        const r = P.checkRewrite(sample.p as never, filled);
-        if (!r.ok) libraryFailures.push(`${r.reason} ${r.detail ?? ""}: ${filled}`);
-      }
+      const r = validateLibraryTemplate(sig, t.template, (bySignature.get(sig) ?? []) as never[]);
+      if (!r.ok) libraryFailures.push(`${r.reason}: ${t.template}`);
     }
   }
   ok(`every shipped story passes today's checks (${shipped} templates)`, libraryFailures.length === 0, libraryFailures.slice(0, 4).join(" | "));
+  {
+    // Library lookup in the browser: favorites first, then the plain interest.
+    const L = await import("../story-lookup.ts");
+    const sig = "Solve for x: {1}x + {2} = {3}";
+    const fan = { label: "Minecraft", details: "", specifics: "Hypixel" };
+    const keys = L.libraryKeys(sig, fan);
+    ok("a favorites key falls back to the plain interest", keys.length === 2 && keys[1] === T.templateKey(sig, "Minecraft"), JSON.stringify(keys));
+    const plainStory = "A raid is coming and you want {3} iron ingots in your vault by nightfall. Each furnace run gives you {1}, and you already have {2} stored, so {1}x + {2} = {3}. How many furnace runs do you still need?";
+    const shelf: Record<string, { template: string; topic: string }[]> = { [keys[1]]: [{ template: plainStory, topic: "Minecraft" }] };
+    const prob = { id: "q1", type: "numeric", prompt: "Solve for x: 3x + 5 = 20", answer: 5 };
+    const got = L.libraryStory(prob, [fan], (k) => shelf[k], new Set(), 0);
+    ok("a student with favorites gets the plain interest's story when there is no favorites one", !!got && got.prompt.includes("3x + 5 = 20") && got.topic === "Minecraft", JSON.stringify(got));
+    ok("a story already seen this session is not served again", L.libraryStory(prob, [fan], (k) => shelf[k], new Set([got!.templateId]), 0) === null);
+    const { validateLibraryTemplate } = await import("../story-validate.ts");
+    ok("the import refuses an em dash", !validateLibraryTemplate(sig, plainStory.replace(", so", " \u2014 so"), [prob as never]).ok);
+    ok("the import passes a good template", validateLibraryTemplate(sig, plainStory, [prob as never]).ok);
+  }
   const missing = T.checkTemplate("Solve for x: {1}x + {2} = {3}", "Chests of {1}: {1}x + {2}. How many?");
   ok("a missing placeholder fails with what to fix", !missing.ok && missing.detail.startsWith("left out {3}"), JSON.stringify(missing));
   ok("an invented placeholder fails", !T.checkTemplate("x = {1}", "Level {2}, x = {1}. What is x?").ok);
