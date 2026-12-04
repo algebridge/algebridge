@@ -1789,7 +1789,7 @@ export const EXAMPLES: WorkedExamples = {
       plan: "We compare y = -(x − 2)² + 5 with y = x² one piece at a time: the minus sign in front, the x − 2 inside, and the + 5 at the end. Each piece is one change to the graph.",
       card: {
         type: "multiple-choice",
-        prompt: "How does y = -(x − 2)² + 5 compare with y = x²?",
+        prompt: "Start with the graph of y = x². How is it flipped and moved to make the graph of y = -(x − 2)² + 5?",
         choices: [
           "Flipped over the x-axis, moved right 2 units and up 5 units",
           "Flipped over the x-axis, moved left 2 units and up 5 units",

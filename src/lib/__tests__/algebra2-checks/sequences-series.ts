@@ -42,6 +42,13 @@ export default function checks(h: CheckHelpers): Checks {
         const [a1, d, n] = [num(m[1]), num(m[2]), +m[3]];
         return expectAnswer(p, (n * (2 * a1 + (n - 1) * d)) / 2);
       }
+      if ((m = p.prompt.match(/^Start with (\d+), (\d+), (\d+) and keep going up by (\d+) until you reach (\d+)\. What is the sum of all these numbers\?$/))) {
+        const [a1, d, last] = [+m[1], +m[4], +m[5]];
+        if (+m[2] - a1 !== d || +m[3] - +m[2] !== d) return "the terms do not go up by the stated step";
+        if ((last - a1) % d !== 0) return "the last term is off the sequence";
+        const n = (last - a1) / d + 1;
+        return expectAnswer(p, (n * (a1 + last)) / 2);
+      }
       if ((m = p.prompt.match(/^Find the sum (\d+) \+ (\d+) \+ (\d+)(?: \+ (\d+))?(?: \+ \.\.\. \+ (\d+))?\.(?: The "\.\.\." stands for the terms in between, which keep going up by (\d+)\.)?$/))) {
         const a1 = +m[1];
         const d = +m[2] - a1;

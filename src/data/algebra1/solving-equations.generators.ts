@@ -369,7 +369,7 @@ export const generators: Record<string, SkillGenerator> = {
         id: "",
         type: "numeric",
         prompt: `Solve for x: ${a}x ${op} ${b} = ${c}`,
-        hint: `${minusB ? "Add" : "Subtract"} ${b}, then divide by ${a}.`,
+        hint: `${b} is being ${minusB ? "subtracted" : "added"}, so undo it first: ${minusB ? "add" : "subtract"} ${b} on both sides. Then x is being multiplied by ${a}, so divide both sides by ${a}.`,
         answer: x,
         traps: trapsFor(x, [
           trap(

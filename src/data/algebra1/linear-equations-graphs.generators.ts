@@ -410,7 +410,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `${withPoint(sc.at(xAt(0), yAt(0)), xAt(0), yAt(0))} ${withPoint(sc.at(xAt(k), yAt(k)), xAt(k), yAt(k))} ${ask}`,
-          hint: `The rate is the slope: how much the ${thing} changed, divided by how much the ${per}s changed.`,
+          hint: `The rate is the slope: how much the ${thing} changed, divided by how much the ${per}s changed. ${rate > 0 ? "It went up, so the slope is positive." : "It went down, so the slope is negative."}`,
           answer: rate,
           traps: trapsFor(rate, rateTraps(sc, rate, dx * k, yAt(k) - yAt(0))),
           explanation: rateSteps(sc, xAt(0), yAt(0), xAt(k), yAt(k), rate),

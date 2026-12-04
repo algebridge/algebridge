@@ -483,7 +483,7 @@ export const EXAMPLES: WorkedExamples = {
     },
     {
       kind: "Sum of a listed run",
-      card: { type: "numeric", prompt: "Find the sum 5 + 8 + 11 + ... + 50. The \"...\" stands for the terms in between, which keep going up by 3.", answer: 440 },
+      card: { type: "numeric", prompt: "Start with 5, 8, 11 and keep going up by 3 until you reach 50. What is the sum of all these numbers?", answer: 440 },
       plan: "The list starts at 5, goes up by 3, and stops at 50. We want the total. The plan: count the terms, then multiply the count by the average of the first and last.",
       steps: [
         { work: "50 − 5 = 45", why: "This is how far the list climbs from the first term to the last." },

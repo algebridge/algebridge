@@ -128,8 +128,8 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "multiple-choice",
           prompt: `${sc.lead} The points (${sx1}, ${sy1}) and (${sx2}, ${sy2}) are on its graph ${axes}. Which equation is it?`,
-          hint: x1 === 0
-            ? `Find the slope from the two points first. Then look at (0, ${y1}): its x is 0, so it is the y-intercept, b = ${y1}.`
+          hint: sx1 === 0
+            ? `Find the slope from the two points first. Then look at (0, ${sy1}): its x is 0, so it is the y-intercept, b = ${sy1}.`
             : "Find the slope from the two points first. Then put one point into y = mx + b to find b. If a point has x = 0, its y is already b.",
           answer: eq,
           choices: mcChoices(eq, cands.map(([pm, pb]) => `y = ${lin(pm, pb)}`)),

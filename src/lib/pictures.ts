@@ -886,6 +886,27 @@ function tableFor(prompt: string): Picture | null {
  */
 function xyTableFor(prompt: string): Picture | null {
   const p = plain(prompt);
+  // A story with two readings: "A plant is 4 cm tall on day 0 and 36 cm tall on day 2. ... on day 3?"
+  const story = p.match(/\$?(-?\d+)[^.]*? (?:on|in|at) (day|week|month|hour) (\d+) and \$?(-?\d+)[^.]*? \2 (\d+)\./);
+  if (story) {
+    const ask = p.match(new RegExp(`${story[2]} (\\d+)\\?$`));
+    const [y0, x0, y1, x1] = [story[1], story[3], story[4], story[5]].map(Number);
+    if (!ask || !(x1 > x0) || x1 - x0 > 6) return null;
+    const x = Number(ask[1]);
+    const cols = Array.from({ length: Math.max(x, x1) - x0 + 1 }, (_, k) => x0 + k);
+    if (cols.length > 9) return null;
+    const Unit = story[2][0].toUpperCase() + story[2].slice(1);
+    return {
+      kind: "table",
+      title: "The readings as a table. Find the step from one column to the next, then carry it to the blank.",
+      reveals: false,
+      corner: "",
+      cols: cols.map(() => ""),
+      rows: [Unit, "Value"],
+      cells: [cols.map(fmt), cols.map((c) => (c === x0 ? fmt(y0) : c === x1 ? fmt(y1) : null))],
+      totals: false,
+    };
+  }
   const at = p.match(/what is y when x = (-?\d+)/i);
   const xs = listAfter(prompt, /When x is/);
   const ys = listAfter(prompt, /y is/);
@@ -954,7 +975,11 @@ function boxPlotFor(prompt: string): Picture | null {
 
 /** A data set as a dot plot. */
 function dotsFor(prompt: string): Picture | null {
+  // A one-row prompt table, [[Books read: 18, 5, 24]], holds the data set.
+  const t = tablesIn(prompt)[0];
+  const fromTable = t && t.length === 1 ? t[0].cells.map(Number) : null;
   const values =
+    (fromTable && fromTable.every(Number.isFinite) ? fromTable : null) ??
     listAfter(prompt, /(?:median of|range \(IQR\) of|range of|For the data|The data set is|scores are)/) ??
     listAfter(prompt, /(?:data)/);
   if (!values || values.length < 3 || values.length > 16) return null;

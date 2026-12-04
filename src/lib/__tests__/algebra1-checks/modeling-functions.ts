@@ -87,7 +87,7 @@ export const checks: Record<string, Check> = {
       const t = turn(m[1]);
       return expectAnswer(p, m[3] === "x" ? t.x : t.y);
     }
-    if ((m = p.prompt.match(/^How does y = -(.*) compare with y = (x²|\|x\|)\?$/))) {
+    if ((m = p.prompt.match(/^Start with the graph of y = (?:x²|\|x\|)\. How is it flipped and moved to make the graph of y = -(.*)\?$/))) {
       const t = turn(`-(${m[1].replace(/ ([+−]) (\d+)$/, "")})`, false);
       const k = (() => {
         const f = m![1].match(/ ([+−]) (\d+)$/);

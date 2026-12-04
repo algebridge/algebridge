@@ -267,7 +267,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "multiple-choice",
-          prompt: `How does y = -${shape(shift("x", h))}${plusTerm(k)} compare with ${parent}?`,
+          prompt: `Start with the graph of ${parent}. How is it flipped and moved to make the graph of y = -${shape(shift("x", h))}${plusTerm(k)}?`,
           hint: "A minus in front flips it over the x-axis. Then read the left-right move inside and the up-down move at the end.",
           answer,
           choices: mcChoices(answer, wrong),
@@ -407,7 +407,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `${gc.intro} ${promptTable([{ label: gc.Unit, cells: [0, 1, 2, 3] }, { label: gc.label, cells: ys }])} If the pattern continues, what will ${gc.what} be in ${gc.unit} ${at}?`,
-          hint: "Decide first: the same difference (add) or the same ratio (multiply). Then continue to x = " + at + ".",
+          hint: `Decide first: the same difference (add) or the same ratio (multiply). Then continue to ${gc.unit} ${at}.`,
           answer: want,
           traps: trapsFor(want, [
             exp ? trap(ys[3] + (ys[3] - ys[2]) * (at - 3), "The differences grow, so the table multiplies: check the ratios.", 0) : trap(Math.round(ys[3] * (ys[3] / ys[2]) ** (at - 3)), "The differences are equal, so the table adds the same amount each step.", 0),

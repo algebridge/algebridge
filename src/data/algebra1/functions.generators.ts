@@ -149,7 +149,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `f(x) = ${lin(m, k)} gives an output for every input x. For what value of x is f(x) = ${out}?`,
-          hint: `Set ${lin(m, k)} equal to ${out} and solve for x.`,
+          hint: `Write ${lin(m, k)} = ${out} and solve for x.`,
           answer: input,
           traps: trapsFor(input, [
             trap(m * out + k, `${out} is the output. Set f(x) equal to it and solve, rather than putting it in for x.`, 0),
@@ -192,7 +192,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           prompt: `${rule} ${ctx.invQ(total)}`,
-          hint: `Set ${price}${v} + ${fixed} equal to ${total} and solve for ${v}.`,
+          hint: `Write ${price}${v} + ${fixed} = ${total} and solve for ${v}.`,
           answer: n,
           traps: trapsFor(n, [
             trap(Math.round((total / price) * 100) / 100, `The ${fixed} is only in the rule once: take it off before dividing.`, 1),
