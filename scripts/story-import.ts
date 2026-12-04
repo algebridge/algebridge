@@ -116,10 +116,11 @@ for (const raw of drafts) {
 }
 
 // Sorted keys, one per line, so a diff shows exactly what changed.
+const DRY = process.argv.includes("--dry");
 const keys = Object.keys(library).sort();
 const header = (await fs.readFile(LIBRARY_FILE, "utf8")).split("export const STORY_LIBRARY")[0];
 const body = keys.map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(library[k])},`).join("\n");
-await fs.writeFile(
+if (!DRY) await fs.writeFile(
   LIBRARY_FILE,
   `${header}export const STORY_LIBRARY: Record<string, { template: string; topic: string }[]> = {\n${body}${body ? "\n" : ""}};\n`
 );

@@ -448,7 +448,9 @@ ok("most of the course can be personalized", personalizable > 3000, String(perso
   // numbers where the shape has them. Banks are generated until each shape
   // has three samples, with the seeds scripts/story-shapes.ts uses, so a
   // rare shape the import accepted is found here too.
-  const wanted = new Set(Object.keys(STORY_LIBRARY).map((k) => k.split("::")[1]));
+  // A key is "v<rules>::<signature>::<topic>", and a signature may end in ":".
+  const splitKey = (k: string) => { const a = k.indexOf("::"), b = k.lastIndexOf("::"); return [k.slice(0, a), k.slice(a + 2, b)]; };
+  const wanted = new Set(Object.keys(STORY_LIBRARY).map((k) => splitKey(k)[1]));
   const bySignature = new Map<string, unknown[]>();
   const valuesSeen = new Set<string>();
   const { COURSES } = await import("../../data/curriculum.ts");
@@ -467,7 +469,7 @@ ok("most of the course can be personalized", personalizable > 3000, String(perso
   const libraryFailures: string[] = [];
   let shipped = 0;
   for (const [key, list] of Object.entries(STORY_LIBRARY)) {
-    const [version, sig] = key.split("::");
+    const [version, sig] = splitKey(key);
     if (version !== `v${T.TEMPLATE_RULES}`) libraryFailures.push(`${key}: stale rules version`);
     for (const t of list) {
       shipped++;
