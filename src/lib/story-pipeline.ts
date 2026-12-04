@@ -183,6 +183,7 @@ export async function writeTemplates(
           useOneOf: s.useOneOf,
           alreadyUsed: s.alreadyUsed,
           mustInclude: s.spans,
+          example: rep.prompt,
           previous: s.previous,
           rejectedBecause: s.rejectedBecause,
         };

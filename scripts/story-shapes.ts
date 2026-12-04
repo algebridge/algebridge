@@ -7,8 +7,8 @@
  *
  * Walks every skill of every course (the same skills PracticePanel and
  * SkillCheck serve), generates many banks per skill, and groups the problems
- * that can be personalized by signature (the prompt with numbers as {1},
- * {2}, ...). Templates are stored per signature, so a shape shared by two
+ * that can be personalized by signature (see src/lib/story-signature.ts:
+ * whole math spans as {M1}, prose numbers as {1}, names as {N1}). Templates are stored per signature, so a shape shared by two
  * skills (Algebra 2's copies of Algebra 1 skills) is listed once.
  *
  * Writes .cache/shapes.json and prints how many problems cannot be
@@ -153,10 +153,28 @@ const plainTotal = [...plain.values()].reduce((n, v) => n + v.count, 0);
 console.log(`${skillCount} skills, ${SEEDS} seeds each: ${total} problems generated.`);
 console.log(`${list.length} shapes that can be personalized (${[...byCourse].map(([c, n]) => `${c} ${n}`).join(", ")}).`);
 console.log(`${oneExample} shapes were seen with only one set of numbers (fixed prompts, or rare shapes); the import tests those on that one set plus every number at 1.`);
-for (const share of [0.5, 0.8, 0.9, 0.95]) {
-  const n = list.findIndex((s) => s.cumulative >= share) + 1;
-  console.log(`  ${Math.round(share * 100)}% of problems: the top ${n} shapes (${n * 45} templates at 45 interests)`);
+const coverage = (shapesOf: ShapeOut[]) => {
+  const n = shapesOf.reduce((a, x) => a + x.count, 0);
+  let run = 0;
+  const need: number[] = [];
+  const shares = [0.5, 0.8, 0.9, 0.95, 1];
+  let k = 0;
+  for (const [i, x] of shapesOf.entries()) {
+    run += x.count;
+    while (k < shares.length && run >= shares[k] * n - 1e-9) need[k++] = i + 1;
+  }
+  return need;
+};
+console.log("Shapes needed to cover a share of problems:");
+console.log("  course          50%   80%   90%   95%  100%");
+for (const c of [...byCourse.keys()]) {
+  const need = coverage(list.filter((x) => x.course === c));
+  console.log(`  ${c.padEnd(14)}${need.map((n) => String(n).padStart(6)).join("")}`);
 }
+console.log(`  ${"all".padEnd(14)}${coverage(list).map((n) => String(n).padStart(6)).join("")}`);
+const bySkill = new Map<string, number>();
+for (const x of list) bySkill.set(x.skillId, (bySkill.get(x.skillId) ?? 0) + 1);
+console.log(`Most shapes per skill: ${[...bySkill].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 console.log(`Templates for full coverage: ${list.length} shapes x 45 interests = ${list.length * 45}.`);
 console.log(`${plainTotal} problems (${((100 * plainTotal) / total).toFixed(1)}%) cannot be personalized:`);
 for (const [why, v] of [...plain].sort((a, b) => b[1].count - a[1].count)) {

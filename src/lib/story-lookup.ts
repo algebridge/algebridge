@@ -11,7 +11,7 @@
  */
 
 import { namesFavorite, topicKey, type InterestTopic } from "@/lib/interests";
-import { checkRewrite, mathSpans, stripVariantTag, type PersonalizableProblem } from "@/lib/personalize";
+import { checkRewrite, stripVariantTag, type PersonalizableProblem } from "@/lib/personalize";
 import { checkTemplate, fillTemplate, readsWrongAtOne, signatureOf, templateId, templateKey } from "@/lib/story-templates";
 
 export interface StoredTemplate {
@@ -24,18 +24,13 @@ export function shapeOf(p: Pick<PersonalizableProblem, "prompt">) {
 }
 
 /**
- * The equations and points of a shape, placeholders included: "{1}x − {2} =
- * {3}". Found by putting stand-in numbers where the placeholders are, since
- * the shape has no other digits, and reading the math the usual way.
+ * What a template must copy word for word: every whole math span of the
+ * shape ({M1}, {M2}, ...). Each stands for the problem's own equation, point
+ * or label, filled in verbatim, so copying the placeholder copies the math.
+ * Numbers inside a span are never placeholders of their own.
  */
 export function shapeSpans(signature: string): string[] {
-  const stand = (k: number) => String(90000 + k);
-  const filled = signature.replace(/\{(\d+)\}/g, (_, k) => stand(Number(k)));
-  const math = mathSpans(filled).map((span) => span.replace(/9\d{4}/g, (n) => `{${Number(n) - 90000}}`));
-  // A conversion chain ("{1} km → {2} m → {3} cm") is what an error-analysis
-  // problem is about, and the writer kept leaving it out of the story.
-  const chains = [...signature.matchAll(/\{\d+\}\s*[A-Za-z]+(?:\s*→\s*\{\d+\}\s*[A-Za-z]+)+/g)].map((m) => m[0]);
-  return [...math, ...chains.filter((c) => !math.some((s) => s.includes(c)))];
+  return [...new Set([...signature.matchAll(/\{M\d+\}/g)].map((m) => m[0]))];
 }
 
 /** A template filled with a problem's numbers, or why it cannot be shown. */
@@ -43,7 +38,7 @@ export function fillProblem(
   p: PersonalizableProblem,
   template: string
 ): { text: string } | { reason: string; detail?: string } {
-  const text = fillTemplate(template, shapeOf(p).values);
+  const text = fillTemplate(template, shapeOf(p).slots);
   const atOne = readsWrongAtOne(text, stripVariantTag(p.prompt));
   if (atOne) {
     return { reason: "template", detail: `it reads "${atOne}" when a number is 1; write it so it works for any number, like "a {2}-hour drive"` };

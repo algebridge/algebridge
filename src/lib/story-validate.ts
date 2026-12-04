@@ -7,7 +7,7 @@
  */
 
 import type { PersonalizableProblem } from "@/lib/personalize";
-import { fillProblem, shapeSpans } from "@/lib/story-lookup";
+import { fillProblem, shapeOf, shapeSpans } from "@/lib/story-lookup";
 import { checkTemplate, fillTemplate, readsWrongAtOne } from "@/lib/story-templates";
 
 /** Stories kept per shape and interest, for variety. Matches the live store. */
@@ -43,8 +43,11 @@ export function validateLibraryTemplate(
     }
   }
   // Every number at 1: "1 hours", "1 stacks". The real fills may never hit 1.
-  const ones = [...signature.matchAll(/\{(\d+)\}/g)].map(() => "1");
-  const atOne = readsWrongAtOne(fillTemplate(clean, ones), fillTemplate(signature, ones));
+  // Math, names and scenery come from the first real problem.
+  const first = shapeOf(problems[0]);
+  const ones: Record<string, string> = { ...first.slots };
+  for (const k of Object.keys(ones)) if (/^\d+$/.test(k)) ones[k] = "1";
+  const atOne = readsWrongAtOne(fillTemplate(clean, ones), fillTemplate(first.pattern, ones));
   if (atOne) return { ok: false, reason: `template: it reads "${atOne}" when a number is 1; write it so it works for any number, like "a {2}-hour drive"` };
   return { ok: true, template: clean };
 }

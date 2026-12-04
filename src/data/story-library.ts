@@ -8,6 +8,6 @@
  * add more.
  */
 export const STORY_LIBRARY: Record<string, { template: string; topic: string }[]> = {
-  "v4::A rug is {1} feet long and {2} feet wide. What is its area in square yards? ({3} yard = {4} feet)::basketball": [{"template":"The team is installing a new mat for warm-ups that is {1} feet long and {2} feet wide. The supplier invoices by the square yard. What is the area in square yards? ({3} yard = {4} feet)","topic":"Basketball"}],
-  "v4::A rug is {1} feet long and {2} feet wide. What is its area in square yards? ({3} yard = {4} feet)::music": [{"template":"You are laying down a carpet for the band practice room that is {1} feet long and {2} feet wide. The flooring quote is in square yards. What is the area in square yards? ({3} yard = {4} feet)","topic":"Music"}],
+  "v5::A rug is {1} foot(s) long and {2} foot(s) wide. What is its area in square yards? ({3} yard(s) = {4} foot(s))::basketball": [{"template":"The team is installing a new mat for warm-ups that is {1} feet long and {2} feet wide. The supplier invoices by the square yard. What is the area in square yards? ({3} yard = {4} feet)","topic":"Basketball"}],
+  "v5::A rug is {1} foot(s) long and {2} foot(s) wide. What is its area in square yards? ({3} yard(s) = {4} foot(s))::music": [{"template":"You are laying down a carpet for the band practice room that is {1} feet long and {2} feet wide. The flooring quote is in square yards. What is the area in square yards? ({3} yard = {4} feet)","topic":"Music"}],
 };
