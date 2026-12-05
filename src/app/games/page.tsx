@@ -2,6 +2,7 @@ import { ArcadeGate } from "@/components/games/ArcadeGate";
 import { ArcadeHub } from "@/components/games/ArcadeHub";
 import { CartsCard } from "@/components/games/CartsCard";
 import { GamesBoard } from "@/components/games/GamesBoard";
+import { NightShiftCard } from "@/components/games/NightShiftCard";
 
 /**
  * /games. Arcade testers (lib/arcade/testers.ts) get the arcade board first
@@ -20,6 +21,7 @@ export default function GamesPage() {
         <h2 id="team-games" className="mb-3 text-lg font-extrabold tracking-tight text-slate-900">
           Play with the team
         </h2>
+        <NightShiftCard />
         <GamesBoard />
       </section>
     </div>

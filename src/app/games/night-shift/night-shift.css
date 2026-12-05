@@ -1,0 +1,319 @@
+/* Night Shift (components/night-shift/NightShift.tsx). The stage is night on
+   every theme, so it carries its own colors instead of the app's surfaces. */
+.ns-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  color: #f1f5f9;
+  background: radial-gradient(120% 80% at 50% 0%, #1c2b5a 0%, #0c1330 55%, #070b1d 100%);
+  box-shadow: 0 10px 30px -12px rgb(7 11 29 / 0.7);
+}
+.ns-stage.ns-dawn {
+  background: radial-gradient(120% 80% at 50% 100%, #7c3a2e 0%, #2a2350 45%, #0c1330 100%);
+}
+.ns-stage.ns-won-crew {
+  background: radial-gradient(120% 90% at 50% 100%, #f59e0b 0%, #b45309 30%, #1e3a8a 75%, #0c1330 100%);
+}
+.ns-stage.ns-won-imposter {
+  background: radial-gradient(120% 90% at 50% 0%, #7f1d1d 0%, #2a0d16 55%, #0b0710 100%);
+}
+.ns-panel {
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.ns-title {
+  font-size: clamp(2.6rem, 9vw, 5rem);
+  text-shadow: 0 0 34px rgb(251 191 36 / 0.35);
+}
+.ns-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.8rem;
+  padding: 0.65rem 1.1rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  background: #fbbf24;
+  color: #1a1206;
+  box-shadow: 0 3px 0 #b45309;
+  transition: transform 0.08s, filter 0.15s, box-shadow 0.08s;
+}
+.ns-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.ns-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #b45309;
+}
+.ns-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ns-btn:focus-visible,
+.ns-choice:focus-visible,
+.ns-row:focus-visible {
+  outline: 3px solid #fde68a;
+  outline-offset: 2px;
+}
+.ns-btn-ghost {
+  background: rgb(255 255 255 / 0.1);
+  color: #f1f5f9;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+.ns-btn-ghost:active:not(:disabled) {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+.ns-btn-red {
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 3px 0 #991b1b;
+}
+.ns-btn-red:active:not(:disabled) {
+  box-shadow: 0 1px 0 #991b1b;
+}
+.ns-btn-sky {
+  background: #38bdf8;
+  color: #06202e;
+  box-shadow: 0 3px 0 #0369a1;
+}
+.ns-btn-sky:active:not(:disabled) {
+  box-shadow: 0 1px 0 #0369a1;
+}
+
+/* The bridge. */
+.ns-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ns-star {
+  animation: ns-twinkle 3.2s ease-in-out infinite;
+}
+.ns-moon {
+  transition: transform 2.4s ease-in-out;
+}
+.ns-water {
+  animation: ns-drift 7s linear infinite;
+}
+.ns-plank {
+  transition: fill 0.25s;
+}
+.ns-plank-new {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ns-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.ns-plank-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ns-fall 1.1s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+.ns-shake {
+  animation: ns-shake 0.55s ease-in-out;
+}
+.ns-cutflash {
+  animation: ns-flash 0.9s ease-out forwards;
+  pointer-events: none;
+}
+
+/* The question card. */
+.ns-choice {
+  display: flex;
+  min-height: 3.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 3px 0 rgb(0 0 0 / 0.3);
+  transition: transform 0.08s, background 0.15s;
+}
+.ns-choice:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.18);
+}
+.ns-choice:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.ns-choice-right {
+  background: #059669 !important;
+  box-shadow: inset 0 0 0 2px #6ee7b7, 0 3px 0 rgb(0 0 0 / 0.3);
+}
+.ns-choice-wrong {
+  background: #b91c1c !important;
+  animation: ns-shake 0.4s ease-in-out;
+}
+.ns-bolt-pop {
+  animation: ns-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.ns-timer {
+  transition-property: width;
+  transition-timing-function: linear;
+}
+
+/* Role card and the big reveals. */
+.ns-card-in {
+  animation: ns-card 0.7s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+.ns-rise {
+  animation: ns-rise 0.5s ease-out both;
+}
+.ns-late {
+  animation: ns-rise 0.6s ease-out 1.9s both;
+}
+.ns-stamp {
+  animation: ns-stamp 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 1.9s both;
+}
+.ns-row {
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.ns-claim {
+  animation: ns-rise 0.35s ease-out both;
+}
+
+@keyframes ns-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.25; }
+}
+@keyframes ns-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-80px); }
+}
+@keyframes ns-pop {
+  0% { transform: scale(0.2); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ns-fall {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(70px) rotate(55deg); opacity: 0; }
+}
+@keyframes ns-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes ns-flash {
+  0% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+@keyframes ns-card {
+  0% { transform: perspective(900px) rotateY(88deg) scale(0.85); opacity: 0; }
+  100% { transform: perspective(900px) rotateY(0) scale(1); opacity: 1; }
+}
+@keyframes ns-rise {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes ns-stamp {
+  0% { transform: scale(2.4) rotate(-8deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ns-star, .ns-water, .ns-shake, .ns-plank-new, .ns-plank-fall, .ns-card-in, .ns-rise, .ns-late, .ns-stamp, .ns-claim, .ns-choice-wrong, .ns-bolt-pop {
+    animation: none !important;
+  }
+  .ns-moon { transition: none; }
+  .ns-plank-fall { opacity: 0; }
+}
+
+/* The shop: its own panel beside the question (below it on a phone). */
+.ns-shop {
+  align-self: start;
+  border-radius: 1rem;
+  padding: 0.9rem;
+  background: linear-gradient(180deg, rgb(251 191 36 / 0.1), rgb(255 255 255 / 0.05));
+  box-shadow: inset 0 0 0 1px rgb(251 191 36 / 0.3);
+}
+.ns-shop-head {
+  padding-top: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ns-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 0.85rem;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  color: #f1f5f9;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), 0 2px 0 rgb(0 0 0 / 0.28);
+  transition: transform 0.08s, background 0.15s;
+}
+.ns-item:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.16);
+}
+.ns-item:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.ns-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ns-item:focus-visible,
+.ns-seg:focus-visible {
+  outline: 3px solid #fde68a;
+  outline-offset: 2px;
+}
+.ns-price {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.2rem;
+  border-radius: 0.6rem;
+  padding: 0.3rem 0.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: #fbbf24;
+  color: #1a1206;
+}
+.ns-price-short {
+  background: rgb(255 255 255 / 0.14);
+  color: #cbd5e1;
+}
+
+/* Settings choices in the lobby. */
+.ns-seg {
+  min-width: 2.6rem;
+  border-radius: 0.6rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgb(255 255 255 / 0.09);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  transition: background 0.15s;
+}
+.ns-seg:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.18);
+}
+.ns-seg:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.ns-seg-on,
+.ns-seg-on:hover:not(:disabled) {
+  background: #fbbf24;
+  color: #1a1206;
+  box-shadow: none;
+}
+
+/* Lights out over the question card. */
+.ns-dark {
+  background: rgb(4 6 16 / 0.94);
+  animation: ns-flash-in 0.25s ease-out;
+}
+@keyframes ns-flash-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
