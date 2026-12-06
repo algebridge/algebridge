@@ -37,6 +37,8 @@ export const ARENA_MODES: Record<ArenaMode, { title: string; line: string }> = {
 /** Problems the arena can grade quickly: typed numbers, choices, and a wrong step to find. */
 function playable(p: PracticeProblem): boolean {
   if (p.type === "step-order") return false;
+  // A point answered in two boxes belongs to the practice card.
+  if (p.answerForm) return false;
   if (p.type === "error-analysis") return typeof p.wrongStepIndex === "number" && !!p.steps?.length;
   if (p.type === "multiple-choice") return !!p.choices?.length;
   return p.answer !== undefined;

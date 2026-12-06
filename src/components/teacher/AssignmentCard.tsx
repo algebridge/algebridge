@@ -5,7 +5,7 @@ import { getUnit } from "@/data/curriculum";
 import { UnitOptions } from "@/components/teacher/UnitOptions";
 import { Icon } from "@/components/Icon";
 import { showToast } from "@/lib/notify";
-import { assignmentCompletedAt, assignmentProgress, assignmentSubtitle, assignmentTitle, dueLabel } from "@/lib/assignments";
+import { assignmentCompletedAt, assignmentProgress, assignmentSubtitle, assignmentTitle, assignmentWork, dueLabel } from "@/lib/assignments";
 import { createAssignment, updateAssignment } from "@/lib/teacher";
 import { finishedText } from "@/components/teacher/StudentDetail";
 import type { ClassAssignment, ClassInfo, RosterStudent } from "@/types";
@@ -66,7 +66,11 @@ export function AssignmentCard({
   const due = dueLabel(a.dueDate);
   const progress = roster.map((s) => ({ s, p: assignmentProgress(s.progress, a) }));
   const done = progress.filter((r) => r.p.complete);
-  const notDone = progress.filter((r) => !r.p.complete).sort((x, y) => y.p.percent - x.p.percent);
+  // Each student's place inside the assignment: who is partway comes first
+  // (furthest along on top), then who has not started, then who finished.
+  const work = roster
+    .map((s) => ({ s, w: assignmentWork(s.progress, a) }))
+    .sort((p, q) => rank(p.w) - rank(q.w) || q.w.percent - p.w.percent || (p.s.displayName ?? "").localeCompare(q.s.displayName ?? ""));
   const unit = getUnit(unitId);
 
   function startEdit() {
@@ -153,7 +157,7 @@ export function AssignmentCard({
               aria-expanded={showWho}
               className="text-xs text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
             >
-              {done.length} of {roster.length} finished
+              {done.length} of {roster.length} finished · {showWho ? "hide" : "see"} each student
             </button>
             {!editing && (
               <span className="flex flex-wrap gap-1">
@@ -202,9 +206,43 @@ export function AssignmentCard({
       </div>
 
       {showWho && (
-        <div className="ml-10 mt-3 grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
-          <WhoList title={`Still working (${notDone.length})`} rows={notDone.map((r) => ({ id: r.s.id, name: r.s.displayName ?? "Unnamed", detail: `${r.p.done}/${r.p.total}` }))} />
-          <WhoList title={`Finished (${done.length})`} rows={done.map((r) => ({ id: r.s.id, name: r.s.displayName ?? "Unnamed", detail: finishedText(assignmentCompletedAt(r.s.progress, a), a.dueDate) }))} />
+        <div className="ml-10 mt-3 rounded-xl bg-slate-50 p-3">
+          {work.length === 0 ? (
+            <p className="text-xs text-slate-500">No students in this class yet.</p>
+          ) : (
+            <>
+              <ul className="space-y-1.5">
+                {work.map(({ s, w }) => (
+                  <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span className="w-36 truncate font-medium text-slate-800">{s.displayName ?? "Unnamed"}</span>
+                    <span
+                      role="img"
+                      aria-label={`${w.percent}% of the way`}
+                      className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-slate-200"
+                    >
+                      <span className={`block h-full rounded-full ${w.complete ? "bg-emerald-500" : "bg-bridge-500"}`} style={{ width: `${w.percent}%` }} />
+                    </span>
+                    <span className="w-16 shrink-0 text-slate-700">
+                      {w.solved} of {w.needed}
+                    </span>
+                    <span className="w-40 shrink-0 text-slate-500">
+                      {w.attempted === 0 ? "No answers yet" : `${w.attempted} answered, ${Math.round((w.correct / w.attempted) * 100)}% right`}
+                    </span>
+                    <span className={`shrink-0 ${w.complete ? "font-medium text-emerald-700" : "text-slate-500"}`}>
+                      {w.complete
+                        ? `Finished ${finishedText(assignmentCompletedAt(s.progress, a), a.dueDate)}`
+                        : w.attempted === 0
+                          ? "Not started"
+                          : "Working on it"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2.5 text-[11px] text-slate-500">
+                The bar counts problems right on the first try. Five of those finish a skill. Open a student on the Roster tab for every answer they gave.
+              </p>
+            </>
+          )}
         </div>
       )}
 
@@ -346,22 +384,7 @@ function MenuItem({ children, onClick }: { children: React.ReactNode; onClick: (
   );
 }
 
-function WhoList({ title, rows }: { title: string; rows: { id: string; name: string; detail: string }[] }) {
-  return (
-    <div>
-      <p className="text-xs font-semibold text-slate-700">{title}</p>
-      {rows.length === 0 ? (
-        <p className="mt-1 text-xs text-slate-400">Nobody yet</p>
-      ) : (
-        <ul className="mt-1 space-y-0.5">
-          {rows.map((r) => (
-            <li key={r.id} className="flex justify-between gap-2 text-xs text-slate-600">
-              <span className="truncate">{r.name}</span>
-              <span className="shrink-0 text-slate-400">{r.detail}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+/** Partway first, then not started, then finished. */
+function rank(w: { complete: boolean; attempted: number }): number {
+  return w.complete ? 2 : w.attempted > 0 ? 0 : 1;
 }

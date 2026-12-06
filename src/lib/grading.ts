@@ -233,6 +233,42 @@ export function gradeTyped(expected: number, given: string, opts: TypedOptions =
   return right ? "right" : "wrong";
 }
 
+/** A key written as a point, "(3, -2)": its two values, or null for any other key. */
+export function keyPoint(answer: string | number | undefined): [number, number] | null {
+  const m = String(answer ?? "")
+    .replace(/[−–]/g, "-")
+    .match(/^\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)$/);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+
+/**
+ * A typed point as its two parts, x first: "(3, -2)", "3, -2", "x = 3, y = -2"
+ * and "y = -2, x = 3" all read as ["3", "-2"]. Null without two parts.
+ */
+export function parsePoint(raw: string): [string, string] | null {
+  const s = String(raw ?? "")
+    .trim()
+    .replace(/[−–]/g, "-")
+    .replace(/^[(\[]\s*/, "")
+    .replace(/\s*[)\]]$/, "");
+  const parts = s.split(/\s*(?:,|;|\band\b)\s*/i);
+  if (parts.length !== 2) return null;
+  const read = parts.map((part) => {
+    const m = part.match(/^([xy])\s*=\s*(.*)$/i);
+    return m ? { name: m[1].toLowerCase(), text: m[2].trim() } : { name: "", text: part.trim() };
+  });
+  if (!read[0].text || !read[1].text) return null;
+  const swapped = read[0].name === "y" || read[1].name === "x";
+  return swapped ? [read[1].text, read[0].text] : [read[0].text, read[1].text];
+}
+
+/** A typed point against its key: both values have to match. */
+function gradePoint(key: [number, number], given: string): TypedVerdict {
+  const got = parsePoint(given);
+  if (!got || parseNumericAnswer(got[0]) === null || parseNumericAnswer(got[1]) === null) return "unreadable";
+  return numericAnswerMatches(key[0], got[0]) && numericAnswerMatches(key[1], got[1]) ? "right" : "wrong";
+}
+
 function normalizeAnswer(val: string | number): string {
   // "−3" and "-3" are the same answer, whichever minus a generator typed.
   return String(val).trim().toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-");
@@ -264,6 +300,9 @@ export function gradeAnswer(
     return normalizeAnswer(userAnswer) === normalizeAnswer(problem.answer ?? "") ? "right" : "wrong";
   }
   if (problem.type === "numeric") {
+    // A system's answer is a point: each value is read the way a number is.
+    const point = keyPoint(problem.answer);
+    if (point) return gradePoint(point, userAnswer);
     // Fractions, correctly rounded decimals, units and thousands commas all
     // count. See numericAnswerMatches for why each one used to fail.
     const expected = Number(problem.answer);

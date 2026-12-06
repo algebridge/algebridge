@@ -285,7 +285,7 @@ export function linearOrError(p: any): string | null | "unread" {
 }
 
 export function systemCheck(p: any): string | null | "unread" {
-  const m = p.prompt.match(/^Solve: (.*) and (.*)\. What is (x|y)\?$/);
+  const m = p.prompt.match(/^Solve: (.*) and (.*)\. (?:What is (x|y)\?|(Write the solution as a point \(x, y\)\.|Find x and y, one at a time\.))$/);
   if (!m) return "unread";
   const eqs = [m[1], m[2]].map((e) => {
     const [l, r] = e.split("=");
@@ -298,6 +298,13 @@ export function systemCheck(p: any): string | null | "unread" {
   if (close(det, 0)) return "the system has no single solution";
   const x = (e1.c * e2.b - e2.c * e1.b) / det;
   const y = (e1.a * e2.c - e2.a * e1.c) / det;
+  if (m[4]) {
+    // Both values, as a point, and the card has to ask for it the way it says it does.
+    const key = point(String(p.answer));
+    if (!key) return `key ${p.answer} is not a point`;
+    if (p.answerForm !== (m[4].startsWith("Write") ? "point" : "point-steps")) return "the answer form does not match the question";
+    return close(key.x, x) && close(key.y, y) ? null : `key ${p.answer}, should be (${x}, ${y})`;
+  }
   return expectAnswer(p, m[3] === "x" ? x : y);
 }
 

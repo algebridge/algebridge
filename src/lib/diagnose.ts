@@ -16,7 +16,7 @@
  */
 
 import type { PracticeProblem, Trap } from "@/types";
-import { numericAnswerMatches, parseNumericAnswer } from "@/lib/grading";
+import { keyPoint, numericAnswerMatches, parseNumericAnswer, parsePoint } from "@/lib/grading";
 import { fractionText } from "@/lib/problem-utils";
 import { stripVariantTag } from "@/lib/personalize";
 
@@ -168,7 +168,30 @@ function magnitudes(nums: number[]): number[] {
   return out;
 }
 
+/** A point with one value off: say which one is right, so the student redoes only the other. */
+function diagnosePoint(problem: PracticeProblem, key: [number, number], given: string): Diagnosis {
+  const got = parsePoint(given);
+  const gx = got ? parseNumericAnswer(got[0]) : null;
+  const gy = got ? parseNumericAnswer(got[1]) : null;
+  if (gx === null || gy === null) {
+    return { kind: "unread", note: "The answer needs two numbers.", fix: "Give x and y, each as a number." };
+  }
+  const [x, y] = key;
+  if (!near(x, y) && near(gx, y) && near(gy, x)) {
+    return { kind: "trap", note: "Those are the right two numbers in the wrong order.", fix: "A point is written (x, y): x goes first." };
+  }
+  if (near(gx, x)) {
+    return { kind: "trap", note: "x is right. y is off.", fix: "Put your x back into one of the equations and solve for y again." };
+  }
+  if (near(gy, y)) {
+    return { kind: "trap", note: "y is right. x is off.", fix: "Put your y back into one of the equations and solve for x again." };
+  }
+  return matchTrap(problem.traps, given, null) ?? NONE;
+}
+
 function diagnoseNumeric(problem: PracticeProblem, given: string): Diagnosis {
+  const point = keyPoint(problem.answer);
+  if (point) return diagnosePoint(problem, point, given);
   const value = parseNumericAnswer(given);
   const trap = matchTrap(problem.traps, given, value, problem.decimalPlaces);
   if (trap) return trap;

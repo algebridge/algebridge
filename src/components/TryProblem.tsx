@@ -52,7 +52,7 @@ function typeable(value: string | number | undefined): boolean {
  */
 function sampleFor(skill: Skill, count: number, leadWithTrap = false, seed?: number): PracticeProblem[] {
   const batch = getFreshProblemsForSkill(skill.id, skill.problems, seed).filter(
-    (p) => p.type === "numeric" || p.type === "multiple-choice"
+    (p) => (p.type === "numeric" || p.type === "multiple-choice") && !p.answerForm
   );
   // With a seed the batch is the same every time, but the bank is still
   // shuffled on the way out, so the order is fixed here too.

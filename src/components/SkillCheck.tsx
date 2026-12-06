@@ -37,7 +37,7 @@ export function SkillCheck({
 }) {
   const [problems] = useState<PracticeProblem[]>(() =>
     getFreshProblemsForSkill(skill.id, skill.problems)
-      .filter((p) => (p.type === "numeric" || p.type === "multiple-choice") && p.answer !== undefined)
+      .filter((p) => (p.type === "numeric" || p.type === "multiple-choice") && p.answer !== undefined && !p.answerForm)
       .slice(0, CHECK_LENGTH)
   );
   const [index, setIndex] = useState(0);

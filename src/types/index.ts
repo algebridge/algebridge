@@ -43,6 +43,12 @@ export interface PracticeProblem {
    * values rounded to it.
    */
   decimalPlaces?: number;
+  /**
+   * For a system of two equations, where the answer is both values, written
+   * as "(x, y)": "point" asks for the pair in one go, "point-steps" walks it
+   * (pick the variable to solve first, give it, then the other one).
+   */
+  answerForm?: "point" | "point-steps";
   explanation: string;
   /**
    * Wrong answers this problem invites, each with why it comes up. A student
@@ -500,5 +506,7 @@ export interface GeneratedProblem {
   choices?: string[];
   /** See PracticeProblem.decimalPlaces, rounding place for numeric answers. */
   decimalPlaces?: number;
+  /** See PracticeProblem.answerForm. */
+  answerForm?: "point" | "point-steps";
   explanation: string;
 }

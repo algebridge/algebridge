@@ -60,6 +60,7 @@ import {
   type PersonalizableProblem,
 } from "@/lib/personalize";
 import { displayAnswer, shuffleArray } from "@/lib/problem-utils";
+import { PointAnswer } from "@/components/PointAnswer";
 import { JerseyAnswer, JerseyArt } from "@/components/games/Jersey";
 import { jerseyFor, jerseyNumberIn, playerNamedIn, sportOfTopic } from "@/lib/jerseys";
 import { prefersReducedMotion } from "@/lib/display";
@@ -686,9 +687,11 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
       const verdict = gradeAnswer({ ...problem, prompt: displayPrompt }, userAnswer, { expressions: calculatorAllowed });
       if (verdict === "simplify" || verdict === "unreadable") {
         setNudge(
-          verdict === "simplify"
-            ? "Finish the arithmetic, then type one number, like 12, -3 or 2/3."
-            : "Type your answer as a number, like 12, -3, 2/3 or 0.75."
+          problem.answerForm
+            ? "Give both x and y, each as a number."
+            : verdict === "simplify"
+              ? "Finish the arithmetic, then type one number, like 12, -3 or 2/3."
+              : "Type your answer as a number, like 12, -3, 2/3 or 0.75."
         );
         return;
       }
@@ -1399,7 +1402,28 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         )}
 
         {/* The answer, written as math: a square root with its bar, a fraction stacked. */}
-        {!pending && problem.type === "numeric" && (
+        {/* A system's answer: both values, as a point or one variable at a time. */}
+        {!pending && problem.type === "numeric" && problem.answerForm && (
+          <PointAnswer
+            key={`${problemIndex}:${problem.id}`}
+            steps={problem.answerForm === "point-steps"}
+            value={userAnswer}
+            onChange={(text) => {
+              setUserAnswer(text);
+              setNudge(null);
+            }}
+            onEnter={() => {
+              if (feedback !== "correct") handleSubmit();
+            }}
+            describedBy={promptId}
+            tone={feedback === "correct" ? "right" : feedback === "wrong" ? "wrong" : "idle"}
+            locked={over}
+            note={nudge}
+            className="mt-4 max-w-md"
+          />
+        )}
+
+        {!pending && problem.type === "numeric" && !problem.answerForm && (
           <AnswerField
             key={`${problemIndex}:${problem.id}`}
             handle={answerField}

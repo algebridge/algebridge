@@ -153,7 +153,10 @@ const checks: Record<string, Check> = {
           const texts = [p.prompt, p.hint, p.explanation, ...(p.choices ?? []), ...(p.steps ?? [])];
           for (const t of texts) for (const [what, re] of RULES) if (re.test(t)) report(skill.id, what, t);
           if (!p.hint?.trim() || !p.explanation?.trim()) report(skill.id, "no hint or explanation", p.prompt);
-          if (p.type === "numeric" && !Number.isFinite(Number(p.answer))) report(skill.id, "a numeric answer that is not a number", `${p.prompt} -> ${p.answer}`);
+          // A system's card may be keyed with both values, as a point "(x, y)".
+          const pointKey = !!p.answerForm && /^\(-?\d+, -?\d+\)$/.test(String(p.answer));
+          if (p.answerForm && !pointKey) report(skill.id, "a point answer that is not written (x, y)", `${p.prompt} -> ${p.answer}`);
+          if (p.type === "numeric" && !pointKey && !Number.isFinite(Number(p.answer))) report(skill.id, "a numeric answer that is not a number", `${p.prompt} -> ${p.answer}`);
           if (p.type === "multiple-choice") {
             const norm = (c: string) => c.replace(/\s+/g, "").replace(/[−–]/g, "-").toLowerCase();
             if ((p.choices?.length ?? 0) < 3) report(skill.id, "fewer than 3 choices", JSON.stringify(p.choices));

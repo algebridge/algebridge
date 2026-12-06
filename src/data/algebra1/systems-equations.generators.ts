@@ -403,6 +403,14 @@ export const generators: Record<string, SkillGenerator> = {
       }
       const x = nonZero(-5, 9);
       const y = nonZero(-6, 8);
+      // The plain systems are answered with both values, the way a solution is
+      // written: half as a point in one go, half one variable at a time.
+      const form: "point" | "point-steps" = Math.floor((Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) / 4) % 2 === 0 ? "point-steps" : "point";
+      const ask = form === "point" ? "Write the solution as a point (x, y)." : "Find x and y, one at a time.";
+      const pointTraps = (px: number, py: number, lastStep: number) =>
+        trapsFor(`(${px}, ${py})`, [
+          px === py ? null : { value: `(${py}, ${px})`, why: "Those are the right two numbers in the wrong order. A point is written (x, y): x goes first.", step: lastStep },
+        ]);
       if (kind === 0) {
         const xs = randInt(1, 10);
         const ys = randInt(-4, 9);
@@ -426,25 +434,22 @@ export const generators: Record<string, SkillGenerator> = {
         const d = randInt(1, 5);
         const c = a * x + b * y;
         const f = d * x - k * b * y;
-        const askX = randInt(0, 1) === 0;
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve: ${twoVar(a, b)} = ${c} and ${twoVar(d, -k * b)} = ${f}. What is ${askX ? "x" : "y"}?`,
+          answerForm: form,
+          prompt: `Solve: ${twoVar(a, b)} = ${c} and ${twoVar(d, -k * b)} = ${f}. ${ask}`,
           hint: `Multiply the first equation by ${k}, so its y term is ${coef(k * b, "y")}. Then add the equations: the y terms cancel.`,
-          answer: askX ? x : y,
-          traps: trapsFor(askX ? x : y, [
-            trap(askX ? y : x, askX ? "That is y. The question asks for x." : "That is x. Put it back into one equation to find y.", askX ? 2 : 4),
-            trap(Math.round(((c + f) / (a + d)) * 100) / 100, `Adding straight away leaves ${coef(b - k * b, "y")}. Multiply the first equation by ${k} first, every term of it.`, 0),
-            trap(Math.round(((k * c + f) / (a + d)) * 100) / 100, `Multiply every term of the first equation by ${k}, the x term too: ${coef(k * a)}.`, 0),
-          ]),
+          answer: `(${x}, ${y})`,
+          traps: pointTraps(x, y, 5),
           explanation: [
             `multiply every term of the first equation by ${k}: ${twoVar(k * a, k * b)} = ${k * c}`,
             `add the equations, so the y terms cancel: ${coef(k * a + d)} = ${k * c + f}`,
             `x = ${k * c + f} ÷ ${k * a + d} = ${x}`,
-            askX ? null : `put x into the first equation: ${a}(${x})${plusTerm(b, "y")} = ${c}`,
-            askX ? null : `${coef(b, "y")} = ${c - a * x}, so y = ${c - a * x} ÷ ${b} = ${y}`,
-          ].filter(Boolean).join(" → "),
+            `put x into the first equation: ${a}(${x})${plusTerm(b, "y")} = ${c}`,
+            `${coef(b, "y")} = ${c - a * x}, so y = ${c - a * x} ÷ ${b} = ${y}`,
+            `the solution is (${x}, ${y})`,
+          ].join(" → "),
         };
       }
       if (kind === 3) {
@@ -455,26 +460,23 @@ export const generators: Record<string, SkillGenerator> = {
         while (a1 * b2 - a2 * b1 === 0 || b1 === b2) b2 = nonZero(-4, 5);
         const c1 = a1 * x + b1 * y;
         const c2 = a2 * x + b2 * y;
-        const askY = randInt(0, 1) === 0;
         const L = lcm(a1, a2);
         return {
           id: "",
           type: "numeric",
-          prompt: `Solve: ${twoVar(a1, b1)} = ${c1} and ${twoVar(a2, b2)} = ${c2}. What is ${askY ? "y" : "x"}?`,
+          answerForm: form,
+          prompt: `Solve: ${twoVar(a1, b1)} = ${c1} and ${twoVar(a2, b2)} = ${c2}. ${ask}`,
           hint: `Make the x terms match: multiply the first equation by ${L / a1} and the second by ${L / a2}, then subtract.`,
-          answer: askY ? y : x,
-          traps: trapsFor(askY ? y : x, [
-            trap(askY ? x : y, askY ? "That is x. The question asks for y." : "That is y. Put it back into one equation to find x.", askY ? 3 : 4),
-            trap(Math.round(((c1 * (L / a1) + c2 * (L / a2)) / ((L / a1) * b1 + (L / a2) * b2)) * 100) / 100, "With the x terms matching, subtract the equations so they cancel; adding doubles them.", 2),
-            trap(Math.round(((c1 * (L / a1) - c2) / ((L / a1) * b1 - b2)) * 100) / 100, `Multiply both equations, every term: the second one by ${L / a2} too.`, 1),
-          ]),
+          answer: `(${x}, ${y})`,
+          traps: pointTraps(x, y, 5),
           explanation: [
             `multiply the first equation by ${L / a1}: ${twoVar(L, (L / a1) * b1)} = ${(L / a1) * c1}`,
             `multiply the second equation by ${L / a2}: ${twoVar(L, (L / a2) * b2)} = ${(L / a2) * c2}`,
             `subtract, so the x terms cancel: ${coef((L / a1) * b1 - (L / a2) * b2, "y")} = ${(L / a1) * c1 - (L / a2) * c2}`,
             `y = ${(L / a1) * c1 - (L / a2) * c2} ÷ ${par((L / a1) * b1 - (L / a2) * b2)} = ${y}`,
-            askY ? null : `put y = ${y} into the first equation: ${coef(a1)}${plusTerm(b1 * y)} = ${c1}, so ${coef(a1)} = ${a1 * x} and x = ${x}`,
-          ].filter(Boolean).join(" → "),
+            `put y = ${y} into the first equation: ${coef(a1)}${plusTerm(b1 * y)} = ${c1}, so ${coef(a1)} = ${a1 * x} and x = ${x}`,
+            `the solution is (${x}, ${y})`,
+          ].join(" → "),
         };
       }
       if (kind === 4) {
@@ -516,17 +518,16 @@ export const generators: Record<string, SkillGenerator> = {
       return {
         id: "",
         type: "numeric",
-        prompt: `Solve: ${coef(a)} + y = ${s1} and ${coef(c)} − y = ${s2}. What is x?`,
+        answerForm: form,
+        prompt: `Solve: ${coef(a)} + y = ${s1} and ${coef(c)} − y = ${s2}. ${ask}`,
         hint: "Add the two equations: the y terms cancel.",
-        answer: xx,
-        traps: trapsFor(xx, [
-          trap(yy, "That is y. The question asks for x.", 1),
-          trap(s1 + s2, `Adding the equations gives ${coef(a + c)} on the left. Divide by ${a + c} to get x.`, 1),
-          trap((s1 - s2) / (a - c || 1), "Subtracting the equations keeps the y terms (y − (−y) = 2y). Adding them is what makes y cancel.", 0),
-        ]),
+        answer: `(${xx}, ${yy})`,
+        traps: pointTraps(xx, yy, 3),
         explanation: [
           `add the equations, so y and −y cancel: ${coef(a + c)} = ${s2 === 0 ? `${s1}` : `${s1} + ${par(s2)} = ${s1 + s2}`}`,
           `x = ${s1 + s2} ÷ ${a + c} = ${xx}`,
+          `put x = ${xx} into the first equation: ${a * xx} + y = ${s1}, so y = ${yy}`,
+          `the solution is (${xx}, ${yy})`,
         ].join(" → "),
       };
     }),

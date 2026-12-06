@@ -1,4 +1,6 @@
 import { getSkill, getUnit } from "@/data/curriculum";
+import { REQUIRED_CORRECT } from "@/lib/gamification";
+import { solvedCount } from "@/lib/progress";
 import type { ClassAssignment, UserProgress } from "@/types";
 
 /** Every skill an assignment covers (one skill, or the whole unit). */
@@ -69,6 +71,55 @@ export function assignmentProgress(
     total,
     percent: Math.round((done / total) * 100),
     complete: done === total,
+  };
+}
+
+export interface AssignmentWork {
+  /** First-try right answers that count toward finishing, across the assignment's skills. */
+  solved: number;
+  /** How many of those finish it: 5 for each skill. */
+  needed: number;
+  /** 0 to 100, how far along. A finished skill is all of its share. */
+  percent: number;
+  /** Every answer given on these skills, and how many were right. */
+  attempted: number;
+  correct: number;
+  /** The last time any of these skills was practiced. */
+  lastPracticed: string | null;
+  complete: boolean;
+}
+
+/**
+ * How far a student is inside an assignment, not only whether it is finished:
+ * a one-skill assignment used to read 0/1 until the fifth right answer.
+ */
+export function assignmentWork(progress: UserProgress | null, assignment: ClassAssignment): AssignmentWork {
+  const skillIds = assignmentSkillIds(assignment);
+  const needed = skillIds.length * REQUIRED_CORRECT;
+  let solved = 0;
+  let attempted = 0;
+  let correct = 0;
+  let lastPracticed: string | null = null;
+  let done = 0;
+  for (const id of skillIds) {
+    const s = progress?.skills[id];
+    if (!s) continue;
+    const finished = DONE_LEVELS.has(s.level);
+    if (finished) done += 1;
+    solved += finished ? REQUIRED_CORRECT : Math.min(solvedCount(s), REQUIRED_CORRECT);
+    attempted += s.problemsAttempted ?? 0;
+    correct += s.problemsCorrect ?? 0;
+    if (s.lastPracticed && (!lastPracticed || s.lastPracticed > lastPracticed)) lastPracticed = s.lastPracticed;
+  }
+  correct = Math.min(correct, attempted);
+  return {
+    solved,
+    needed,
+    percent: needed ? Math.round((solved / needed) * 100) : 0,
+    attempted,
+    correct,
+    lastPracticed,
+    complete: skillIds.length > 0 && done === skillIds.length,
   };
 }
 
