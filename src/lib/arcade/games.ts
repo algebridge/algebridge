@@ -1,9 +1,9 @@
 /**
  * The arcade: small games that live as static folders under public/arcade/<slug>/
- * (built on public/arcade/kit) and are framed by /games/play/<slug>. Alge Carts
- * is the one entry that has its own page.
+ * (built on public/arcade/kit) and are framed by /games/play/<slug>. Alge Carts and Night Shift
+ * are the entries that have their own page.
  */
-export type ArcadeTag = "action" | "sports" | "puzzle" | "daily" | "two-player" | "3d";
+export type ArcadeTag = "action" | "sports" | "puzzle" | "daily" | "two-player" | "party" | "3d";
 
 export interface ArcadeGame {
   slug: string;
@@ -28,11 +28,13 @@ export const ARCADE_TAGS: { id: ArcadeTag | "all"; label: string }[] = [
   { id: "puzzle", label: "Puzzle" },
   { id: "daily", label: "Daily" },
   { id: "two-player", label: "2 players" },
+  { id: "party", label: "Party" },
   { id: "3d", label: "3D" },
 ];
 
 export const ARCADE_GAMES: ArcadeGame[] = [
   { slug: "carts", name: "Alge Carts", blurb: "Eight karts, one arena, three minutes.", math: "A question loads every booster", tags: ["action", "3d"], controls: "Arrow keys or WASD, Space to fire", big: true, href: "/games/carts", thumb: "/arcade/_thumbs/carts.jpg" },
+  { slug: "night-shift", name: "Night Shift", blurb: "Build the bridge by sunrise. One of you is an imposter.", math: "Right answers are the bolts you spend", tags: ["puzzle", "party"], controls: "4 to 12 players, each on their own screen. Bots can fill in.", big: true, href: "/games/night-shift", thumb: "/arcade/_thumbs/night-shift.jpg" },
   { slug: "bridge-run", name: "Bridge Run", blurb: "Sprint the bridge and pick the right arch.", math: "Run through the lane with the answer", tags: ["action", "3d"], controls: "Arrow keys or swipe", big: true },
   { slug: "number-snake", name: "Number Snake", blurb: "Grow the longest snake in the arena.", math: "Eat the orb that solves the problem", tags: ["action"], controls: "Mouse or arrow keys, hold to sprint" },
   { slug: "sum-blocks", name: "Sum Blocks", blurb: "Fit the pieces, clear the lines.", math: "Lines that add to a multiple pay triple", tags: ["puzzle"], controls: "Drag and drop" },
