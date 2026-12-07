@@ -93,7 +93,15 @@ export function Header() {
     <header className="season-header sticky top-0 z-40 border-b border-slate-200 bg-surface">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
         {/* Logo and course menu, the sidebar carries them on desktop. */}
-        <CourseSwitch className="lg:hidden" />
+        <CourseSwitch className="nav-compact" />
+
+        {/* A visitor on the landing page has no side menu: three plain links instead (feel.css). */}
+        <nav aria-label="Landing" className="landing-nav">
+          <a href="#landing-how">How it works</a>
+          <a href="#units">The course</a>
+          <Link href="/games">Games</Link>
+          <Link href="/schools">For schools</Link>
+        </nav>
 
         {/* Stat chips, desktop. Until progress loads, quiet placeholders hold
             their place so the bar does not jump when they arrive. */}

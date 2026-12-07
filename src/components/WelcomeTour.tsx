@@ -1,5 +1,6 @@
 "use client";
 
+import { isLandingPath } from "@/lib/landing";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -94,7 +95,8 @@ export function WelcomeTour() {
       setStep(saved);
       return;
     }
-    if (stored(TOUR_DONE_KEY) || !tourMayStartOn(pathname)) return;
+    // The home page is the visitor's landing page now, and it explains itself.
+    if (stored(TOUR_DONE_KEY) || !tourMayStartOn(pathname) || isLandingPath(pathname)) return;
     const id = window.setTimeout(start, 1200);
     return () => window.clearTimeout(id);
   }, [loading, configured, user, pathname, step, steps.length, start]);

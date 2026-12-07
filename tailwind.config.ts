@@ -44,7 +44,11 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        // Headings across the app: Space Grotesk (layout.tsx, feel.css).
+        display: ["var(--font-future)", "system-ui", "sans-serif"],
+        // Anton, the wordmark's face: the logo, the Bridgeys mark, and the two
+        // games whose screens were drawn around a condensed face.
+        brand: ["var(--font-display)", "system-ui", "sans-serif"],
         body: ["var(--font-body)", "system-ui", "sans-serif"],
       },
       boxShadow: {

@@ -95,7 +95,7 @@ export function CourseSwitch({ size = "base", className = "" }: { size?: "base" 
         onClick={() => setOpen((o) => !o)}
         className="flex min-w-0 items-center gap-1 rounded-lg py-1 pl-1 pr-1.5 transition-colors duration-150 ease-out hover:bg-slate-100"
       >
-        <span className={`truncate font-display tracking-wide text-slate-900 ${size === "lg" ? "text-lg" : "text-base"}`}>
+        <span className={`truncate font-brand tracking-wide text-slate-900 ${size === "lg" ? "text-lg" : "text-base"}`}>
           {course.name}
         </span>
         <Icon
@@ -127,7 +127,7 @@ export function CourseSwitch({ size = "base", className = "" }: { size?: "base" 
                 }`}
               >
                 <span className="min-w-0 flex-1">
-                  <span className={`block font-display text-base tracking-wide ${on ? "text-bridge-700" : "text-slate-900"}`}>
+                  <span className={`block font-brand text-base tracking-wide ${on ? "text-bridge-700" : "text-slate-900"}`}>
                     {c.name}
                   </span>
                   <span className="block text-xs text-slate-500">

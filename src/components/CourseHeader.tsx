@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { useProgress } from "@/hooks/useProgress";
 import { COURSES, type CourseId } from "@/data/curriculum";
-import { DotPattern } from "@/components/ui/dot-pattern";
 import { UnitMark } from "@/components/UnitMark";
 import { UnitTiles } from "@/components/UnitTiles";
+import { VisitorLanding } from "@/components/home/VisitorLanding";
 import { hueVars, unitHue } from "@/lib/hues";
 import { DailyGoalRing } from "@/components/DailyGoalRing";
 import { BRIDGEY_REWARDS } from "@/lib/gamification";
@@ -57,53 +57,43 @@ export function CourseHeader({ course = "algebra-1" }: { course?: CourseId }) {
   // a visitor and a search engine see, is the course pitch, not an empty
   // dashboard. Signed-in students swap to their own numbers once auth resolves.
   if (!user) {
+    // The Algebra 1 home is the front door: a visitor gets the full landing
+    // page (lib/landing.ts). The other courses keep a short pitch.
+    // `visitor-only` keeps it out of sight for someone whose browser holds
+    // a session, while their account is still loading (lib/landing.ts).
+    if (course === "algebra-1")
+      return (
+        <div className="visitor-only">
+          <VisitorLanding units={units} />
+        </div>
+      );
     return (
-      <section className="season-hero relative overflow-hidden rounded-2xl bg-bridge-900 text-white">
+      <section className="season-hero feel-hero relative overflow-hidden rounded-3xl bg-bridge-900 text-white">
         {/* In season, a full moon over the night sky (season.css). */}
         <span className="season-moon" aria-hidden="true" />
-        <DotPattern
-          width={20}
-          height={20}
-          cr={1}
-          className="fill-white/15 [mask-image:radial-gradient(420px_circle_at_15%_20%,white,transparent)]"
-        />
-        {/* The course's fifteen units as tiles, beside the text on wide
-            screens and as a strip under it on phones. */}
-        <div className="pointer-events-none absolute inset-y-0 right-8 hidden items-center md:flex lg:right-12">
-          <UnitTiles variant="mosaic" units={units} />
-        </div>
-        <div className="relative z-10 px-6 py-9 sm:px-10 sm:py-11 md:pr-64 lg:pr-72">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-bridge-300">
-            {copy.kicker}
-          </p>
+        <div className="relative z-10 px-6 py-10 sm:px-12 sm:py-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-bridge-300">{copy.kicker}</p>
           <h1 className="mt-2.5 max-w-2xl text-balance font-display text-[36px] font-normal leading-[1.04] tracking-[0.01em] sm:text-[48px]">
             {copy.title}
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-bridge-100">
-            {copy.pitch}
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-bridge-100">{copy.pitch}</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               href="/login"
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-bridge-900 shadow-sm transition hover:-translate-y-px hover:bg-bridge-50 sm:w-auto"
+              className="feel-glass-btn inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-bridge-900 sm:w-auto"
             >
               Create free account
             </Link>
             <Link
               href="/login?mode=signin"
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition hover:-translate-y-px hover:bg-white/10 sm:w-auto"
+              className="feel-glass-btn feel-glass-btn-clear inline-flex h-11 w-full items-center justify-center rounded-xl px-5 text-sm font-semibold text-white sm:w-auto"
             >
               I already have an account
             </Link>
           </div>
-          <div className="mt-7 md:hidden">
+          <div className="mt-8">
             <UnitTiles variant="row" units={units} />
           </div>
-          <dl className="mt-8 grid max-w-lg grid-cols-3 gap-6 border-t border-white/15 pt-5">
-            <Stat label="Units" value={String(units.length)} />
-            <Stat label="Skills" value={String(units.reduce((sum, u) => sum + u.skills.length, 0))} />
-            <Stat label="Cost" value="Free" />
-          </dl>
         </div>
       </section>
     );
@@ -181,15 +171,6 @@ export function CourseHeader({ course = "algebra-1" }: { course?: CourseId }) {
         </div>
       )}
     </section>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs uppercase tracking-wide text-bridge-300">{label}</dt>
-      <dd className="mt-0.5 font-display text-3xl font-normal tracking-[0.01em]">{value}</dd>
-    </div>
   );
 }
 

@@ -1290,7 +1290,9 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
           places; a plain problem keeps the page's neutral card. */}
       <div
         style={hueVars(scene?.topic ? topicHue(scene.topic) : HUES.blue)}
-        className={`relative overflow-hidden rounded-2xl border bg-surface p-4 shadow-panel sm:p-6 ${scene?.topic ? "hue-line" : "border-slate-200"}`}
+        data-verdict={feedback ?? undefined}
+        data-beat={feedbackSeed % 2}
+        className={`feel-card relative overflow-hidden rounded-2xl border bg-surface p-4 shadow-panel sm:p-6 ${scene?.topic ? "hue-line" : "border-slate-200"}`}
       >
         {scene?.topic && <span aria-hidden className="hue-bar absolute inset-x-0 top-0 h-1.5" />}
         {xpPopup && (
@@ -1341,7 +1343,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             )}
           </div>
         ) : (
-          <div className="flex items-start gap-3">
+          <div key={problemIndex} className="feel-arrive flex items-start gap-3">
             <div id={promptId} className="min-w-0 flex-1">
               <PromptText text={displayPrompt} className="mt-3 text-lg leading-relaxed text-slate-800 [text-wrap:pretty] sm:text-xl" />
             </div>
@@ -1782,7 +1784,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
                 handleSubmit();
               }}
               disabled={pending}
-              className="btn-primary"
+              className="btn-primary feel-cta"
             >
               Check answer
             </button>
@@ -1794,7 +1796,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
                 nextProblem();
                 releaseAfterPointer(e);
               }}
-              className="btn-primary"
+              className="btn-primary feel-cta feel-next"
             >
               Next problem
               <Icon name="arrow-right" size={16} />
@@ -1863,14 +1865,13 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
 /** Problems banked so far: filled for each one right, hollow for what is still owed. */
 function SolvedPips({ done, total }: { done: number; total: number }) {
   return (
-    <span role="img" className="flex shrink-0 items-center gap-1" aria-label={`${done} of ${total} right`}>
+    <span role="img" className="feel-pips" data-many={total > 6} aria-label={`${done} of ${total} right`}>
       {Array.from({ length: total }, (_, i) => (
+        // The newest segment is keyed by the count, so it fills each time one is earned.
         <span
-          key={i}
+          key={i === done - 1 ? `new-${done}` : i}
           aria-hidden
-          className={`h-3 w-3 rounded-full transition ${
-            i < done ? "bg-emerald-500" : "bg-slate-300"
-          }`}
+          className={`feel-pip ${i < done ? "feel-pip-on" : ""} ${i === done - 1 ? "feel-pip-new" : ""}`}
         />
       ))}
     </span>

@@ -10,7 +10,7 @@ export function NightShiftCard() {
       style={{ background: "radial-gradient(120% 140% at 85% 0%, #1c2b5a 0%, #0c1330 55%, #070b1d 100%)" }}
     >
       <span className="min-w-0">
-        <span className="flex items-center gap-2 font-display text-2xl tracking-wide">
+        <span className="flex items-center gap-2 font-brand text-2xl tracking-wide">
           Night Shift
           <span className="rounded-full bg-amber-400 px-2 py-0.5 font-body text-[11px] font-bold text-slate-900">New</span>
         </span>

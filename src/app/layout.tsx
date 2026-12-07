@@ -1,6 +1,6 @@
 import { ActiveTimeTracker } from "@/components/ActiveTimeTracker";
 import type { Metadata } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Anton, Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import "./helper.css";
 import "./polish.css";
@@ -8,12 +8,12 @@ import "./season.css";
 import "./display.css";
 import "./theme.css";
 import "./theme-accents.css";
+import "./feel.css";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { SideNav } from "@/components/SideNav";
 import { AppNavProvider } from "@/components/AppNavProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { DotPattern } from "@/components/ui/dot-pattern";
 import { LoginBanner } from "@/components/LoginBanner";
 import { AppInit } from "@/components/AppInit";
 import { Analytics } from "@/components/Analytics";
@@ -26,6 +26,8 @@ import { WelcomeTour } from "@/components/WelcomeTour";
 import { sidebarBootScript } from "@/lib/sidebar";
 import { bareRouteBootScript } from "@/lib/bare-route";
 import { displayBootScript } from "@/lib/display";
+import { landingBootScript } from "@/lib/landing";
+import { LandingFlag } from "@/components/home/LandingFlag";
 import { IncomingCall } from "@/components/IncomingCall";
 import { ScratchpadProvider } from "@/components/Scratchpad";
 import { SeasonalDecor } from "@/components/SeasonalDecor";
@@ -36,6 +38,13 @@ const anton = Anton({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-display",
+});
+
+// Geometric and a little technical: the landing page's headings (feel.css).
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-future",
 });
 
 // Clean, highly-readable body font.
@@ -75,7 +84,7 @@ export default function RootLayout({
   return (
     // suppressHydrationWarning: the script below may set the sidebar's width
     // and dock flag on <html> before React starts. One level deep only.
-    <html lang="en" className={`${anton.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${anton.variable} ${inter.variable} ${grotesk.variable}`} suppressHydrationWarning>
       <head>
         {/* Room for Archie's sidebar from the first frame when it was left open. */}
         <script dangerouslySetInnerHTML={{ __html: sidebarBootScript() }} />
@@ -83,6 +92,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: bareRouteBootScript() }} />
         {/* Text size and motion chosen on this device, applied before the first paint (lib/display.ts). */}
         <script dangerouslySetInnerHTML={{ __html: displayBootScript() }} />
+        {/* A visitor on the home page gets the landing layout from the first paint (lib/landing.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: landingBootScript() }} />
         {/* The season (and a ?season= override) on <html> before the first paint (lib/season.ts). */}
         <script dangerouslySetInnerHTML={{ __html: seasonBootScript() }} />
       </head>
@@ -99,20 +110,11 @@ export default function RootLayout({
           <ScratchpadProvider>
             <SmoothScroll />
             <AppInit />
+            <LandingFlag />
             <Analytics />
             <ActiveTimeTracker />
             <IncomingCall />
             <SideNav />
-
-            {/* Page texture: an even, quiet dot field behind everything.
-                Fixed, so it stays put while the page scrolls over it. No mask -
-                a fade would land under the header, where nothing can see it. */}
-            <DotPattern
-              width={22}
-              height={22}
-              cr={1}
-              className="season-dots fixed inset-0 -z-10 h-full w-full fill-slate-400/45"
-            />
 
             <div className="flex min-h-screen flex-col lg:pl-60">
               <Header />

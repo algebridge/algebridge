@@ -94,7 +94,7 @@ export function AnswerFeedback({ state, seed, flush = false }: { state: "correct
   const box = flush
     ? "bg-transparent"
     : state === "correct"
-      ? "animate-pop-in rounded-xl border border-emerald-200 bg-emerald-50"
+      ? "feel-verdict feel-verdict-right"
       : "animate-pop-in rounded-xl border border-amber-200 bg-amber-50";
   return (
     <div
@@ -111,8 +111,11 @@ export function AnswerFeedback({ state, seed, flush = false }: { state: "correct
             <SeasonBurst />
           </span>
         ) : (
-          <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-            <Icon name="check" size={14} />
+          <span className="feel-check">
+            <Icon name="check" size={15} />
+            <span className="feel-sparks" aria-hidden="true">
+              <i /><i /><i /><i /><i /><i /><i /><i />
+            </span>
           </span>
         )
       ) : (

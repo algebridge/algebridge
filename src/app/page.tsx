@@ -33,8 +33,11 @@ export default function HomePage() {
         <AssignedWork />
       </CourseGate>
 
-      {/* After a test is the moment a student looks for help: the way in sits right here. */}
-      <TestReviewCard />
+      {/* After a test is the moment a student looks for help: the way in sits right here.
+          Not on the visitor's landing page, which is about one thing at a time. */}
+      <div className="landing-hide">
+        <TestReviewCard />
+      </div>
 
       {/* The outline is open to everyone, the same list the For schools
           page shows, so a visitor sees what the course is. Each unit's path
@@ -78,6 +81,21 @@ export default function HomePage() {
       </section>
       )}
 
+      {/* The landing page ends on one clear next step. */}
+      <section className="landing-only landing-close feel-hero" data-reveal="pop">
+        <h2 className="landing-heading !text-white">Start with Unit 1 today.</h2>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-bridge-100">
+          An account takes about a minute to make, and it stays free.
+        </p>
+        <Link
+          href="/login"
+          className="feel-glass-btn mt-7 inline-flex h-12 items-center justify-center rounded-xl bg-white px-7 text-[15px] font-semibold text-bridge-900"
+        >
+          Create free account
+        </Link>
+      </section>
+
+      <div className="landing-hide space-y-6">
       {/* A visitor gets the sign-up panel here, right under the outline. */}
       <CourseGate>
         <ProgressOverview />
@@ -108,6 +126,7 @@ export default function HomePage() {
       </section>
 
       <VisualizeIt />
+      </div>
     </div>
   );
 }

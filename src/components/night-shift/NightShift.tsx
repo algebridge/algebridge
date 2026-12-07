@@ -124,7 +124,7 @@ function Entrance({
         <BridgeScene planks={demoPlanks} target={24} round={2} rounds={5} />
         <div className="relative px-5 pb-7 sm:px-9">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-200/90">A game of trust for 4 to {MAX_PLAYERS}</p>
-          <h1 className="ns-title mt-1 font-display leading-[0.95] tracking-wide">Night Shift</h1>
+          <h1 className="ns-title mt-1 font-brand leading-[0.95] tracking-wide">Night Shift</h1>
           <p className="mt-3 max-w-xl text-base text-slate-200 sm:text-lg">
             Your crew has one night to build the bridge. Every right answer is a bolt. But somebody on the crew is an imposter, and their bolts cut the cables.
           </p>
@@ -154,7 +154,7 @@ function Entrance({
                 <label className="block">
                   <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-300">Crew code</span>
                   <input
-                    className="mt-1.5 w-full rounded-xl bg-white/10 px-4 py-3 font-display text-3xl uppercase tracking-[0.3em] text-white outline-none ring-1 ring-inset ring-white/20 placeholder:text-slate-500 focus:ring-2 focus:ring-amber-300"
+                    className="mt-1.5 w-full rounded-xl bg-white/10 px-4 py-3 font-brand text-3xl uppercase tracking-[0.3em] text-white outline-none ring-1 ring-inset ring-white/20 placeholder:text-slate-500 focus:ring-2 focus:ring-amber-300"
                     value={code}
                     onChange={(e) => setCode(cleanCode(e.target.value))}
                     placeholder="ABCDEF"
@@ -199,7 +199,7 @@ function Entrance({
             ["Beat the sunrise", "Crew wins by finishing the bridge or catching every imposter. When the last shift ends, the sun comes up. The host sets how long the night is."],
           ].map(([title, body], i) => (
             <li key={title} className="rounded-xl bg-slate-50 p-3">
-              <span className="font-display text-2xl text-slate-900">{i + 1}</span>
+              <span className="font-brand text-2xl text-slate-900">{i + 1}</span>
               <p className="mt-1 font-semibold text-slate-900">{title}</p>
               <p className="mt-0.5">{body}</p>
             </li>
@@ -237,7 +237,7 @@ function RoomScreen({ code, me, isHost, onLeave }: { code: string; me: { id: str
             : "The host closed the room.";
     return (
       <div className="ns-stage px-6 py-10 text-center">
-        <p className="font-display text-3xl">{status === "late" ? "Too late for this one" : "The room is gone"}</p>
+        <p className="font-brand text-3xl">{status === "late" ? "Too late for this one" : "The room is gone"}</p>
         <p className="mx-auto mt-2 max-w-md text-slate-200">{text}</p>
         <button type="button" className="ns-btn mt-5" onClick={onLeave}>
           Back
@@ -248,7 +248,7 @@ function RoomScreen({ code, me, isHost, onLeave }: { code: string; me: { id: str
   if (!pub || status === "connecting") {
     return (
       <div className="ns-stage px-6 py-12 text-center">
-        <p className="font-display text-3xl">{isHost ? "Opening the room" : `Looking for crew ${code}`}</p>
+        <p className="font-brand text-3xl">{isHost ? "Opening the room" : `Looking for crew ${code}`}</p>
         <p className="mt-2 text-slate-300">{isHost ? "One moment." : "Make sure the code matches the host's screen."}</p>
         <button type="button" className="ns-btn ns-btn-ghost mt-5" onClick={onLeave}>
           Cancel
@@ -286,7 +286,7 @@ function Clock({ endsAt, total, label }: { endsAt: number; total: number; label:
       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/12" aria-hidden="true">
         <div className={`h-full rounded-full ${low ? "bg-rose-400" : "bg-amber-400"}`} style={{ width: `${Math.min(100, (ms / total) * 100)}%`, transition: "width 250ms linear" }} />
       </div>
-      <span className={`w-8 shrink-0 text-right font-display text-2xl tabular-nums ${low ? "text-rose-300" : ""}`} role="timer">
+      <span className={`w-8 shrink-0 text-right font-brand text-2xl tabular-nums ${low ? "text-rose-300" : ""}`} role="timer">
         {left}
       </span>
     </div>
@@ -306,7 +306,7 @@ function Shifts({ round, rounds }: { round: number; rounds: number }) {
 function PlankCount({ pub }: { pub: PublicView }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-      <p className="font-display text-2xl tracking-wide">
+      <p className="font-brand text-2xl tracking-wide">
         <span className="text-amber-300">{pub.planks}</span>
         <span className="text-slate-400"> / {pub.target} planks</span>
         {pub.braced && <span className="ml-2.5 rounded-full bg-emerald-500/25 px-2 py-0.5 align-middle font-body text-xs font-bold tracking-normal text-emerald-200 ring-1 ring-inset ring-emerald-300/50">Cables braced</span>}
@@ -333,7 +333,7 @@ function Lobby({ code, room, pub, meId, unitCap, onUnitCap, onLeave }: { code: s
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-200/90">Night Shift · crew code</p>
-          <p className="mt-1 font-display text-6xl tracking-[0.22em] sm:text-7xl">{code}</p>
+          <p className="mt-1 font-brand text-6xl tracking-[0.22em] sm:text-7xl">{code}</p>
           <p className="mt-2 text-sm text-slate-300">
             Friends go to <span className="font-semibold text-white">{link.replace(/^https?:\/\//, "").replace(/\?.*/, "")}</span> and type the code.
           </p>
@@ -517,7 +517,7 @@ function Reveal({ pub, priv, endsAt }: { pub: PublicView; priv: PrivateView; end
         <div className={`ns-card-in w-full max-w-sm rounded-3xl p-7 text-center ${imposter ? "bg-gradient-to-b from-rose-700 to-rose-950 ring-2 ring-rose-400/60" : "bg-gradient-to-b from-sky-700 to-indigo-950 ring-2 ring-sky-300/50"}`}>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/75">Keep this to yourself</p>
           <p className="mt-3 text-sm text-white/80">You are</p>
-          <p className="font-display text-5xl tracking-wide sm:text-6xl">{imposter ? "The Imposter" : "Crew"}</p>
+          <p className="font-brand text-5xl tracking-wide sm:text-6xl">{imposter ? "The Imposter" : "Crew"}</p>
           <p className="mt-4 text-[15px] leading-relaxed text-white/90">
             {imposter
               ? `Look busy. Your shop cuts cables: ${CUT_COST} bolts drop ${pub.cutDamage} planks. Stay on the crew until sunrise.`
@@ -685,14 +685,14 @@ function Work({ room, pub, priv, meId }: { room: Room; pub: PublicView; priv: Pr
             {blind && (
               <div className="ns-dark absolute inset-0 flex flex-col items-center justify-center text-center" role="status">
                 <Icon name="moon" size={28} />
-                <p className="mt-2 font-display text-3xl tracking-wide">Lights out</p>
+                <p className="mt-2 font-brand text-3xl tracking-wide">Lights out</p>
                 <p className="mt-1 text-sm text-slate-300">Back on in {Math.max(1, Math.ceil((room.darkUntil - Date.now()) / 1000))}s. Nobody on the crew can answer.</p>
               </div>
             )}
           </div>
           {lightsOut && imposter && <p className="mt-2 text-sm font-semibold text-violet-300">The lights are out for the crew. You can keep answering.</p>}
           {note && (
-            <p key={note.key} className={`ns-rise mt-3 rounded-xl px-4 py-3 text-center font-display text-2xl tracking-wide ${note.tone === "bad" ? "bg-rose-600" : note.tone === "good" ? "bg-emerald-600" : "bg-white/15"}`} role="status">
+            <p key={note.key} className={`ns-rise mt-3 rounded-xl px-4 py-3 text-center font-brand text-2xl tracking-wide ${note.tone === "bad" ? "bg-rose-600" : note.tone === "good" ? "bg-emerald-600" : "bg-white/15"}`} role="status">
               {note.text}
             </p>
           )}
@@ -783,10 +783,10 @@ function Shop({ room, pub, priv, meId, onNote }: { room: Room; pub: PublicView; 
   return (
     <aside className="ns-shop" aria-label="Shop">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-2xl tracking-wide">Shop</p>
+        <p className="font-brand text-2xl tracking-wide">Shop</p>
         <p className="flex items-center gap-1.5 rounded-full bg-black/30 px-3 py-1" aria-label={`${bolts} bolts to spend`}>
           <BoltIcon />
-          <span key={bolts} className="ns-bolt-pop font-display text-2xl tabular-nums">
+          <span key={bolts} className="ns-bolt-pop font-brand text-2xl tabular-nums">
             {bolts}
           </span>
           <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">bolts</span>
@@ -879,7 +879,7 @@ function Meeting({ room, pub, priv, meId }: { room: Room; pub: PublicView; priv:
       <Clock endsAt={room.endsAt} total={pub.settings.meetingSec * 1000} label="Meeting" />
       <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="font-display text-4xl tracking-wide">Crew meeting</h2>
+          <h2 className="font-brand text-4xl tracking-wide">Crew meeting</h2>
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-300">
             After shift {pub.round} of {pub.rounds} · {pub.planks} / {pub.target} planks
           </p>
@@ -894,16 +894,16 @@ function Meeting({ room, pub, priv, meId }: { room: Room; pub: PublicView; priv:
         {/* The shift report: what everyone can see. */}
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="ns-panel px-2 py-3">
-            <p className="font-display text-3xl text-amber-300">+{pub.shift.built}</p>
+            <p className="font-brand text-3xl text-amber-300">+{pub.shift.built}</p>
             <p className="text-[11px] font-bold uppercase tracking-wide text-slate-300">planks bolted</p>
           </div>
           <div className={`ns-panel px-2 py-3 ${pub.shift.cuts ? "ring-1 ring-rose-400/70" : ""}`}>
-            <p className={`font-display text-3xl ${pub.shift.cuts ? "text-rose-300" : "text-slate-300"}`}>{pub.shift.cuts}</p>
+            <p className={`font-brand text-3xl ${pub.shift.cuts ? "text-rose-300" : "text-slate-300"}`}>{pub.shift.cuts}</p>
             <p className="text-[11px] font-bold uppercase tracking-wide text-slate-300">{pub.shift.cuts === 1 ? "cable cut" : "cables cut"}</p>
             {pub.shift.held > 0 && <p className="mt-0.5 text-[11px] font-semibold text-emerald-300">{pub.shift.held} stopped by a brace</p>}
           </div>
           <div className="ns-panel px-2 py-3">
-            <p className={`font-display text-3xl ${pub.shift.lost ? "text-rose-300" : "text-slate-300"}`}>-{pub.shift.lost}</p>
+            <p className={`font-brand text-3xl ${pub.shift.lost ? "text-rose-300" : "text-slate-300"}`}>-{pub.shift.lost}</p>
             <p className="text-[11px] font-bold uppercase tracking-wide text-slate-300">planks lost</p>
           </div>
         </div>
@@ -1035,18 +1035,18 @@ function Eject({ pub, endsAt }: { pub: PublicView; endsAt: number }) {
             <div className="ns-rise flex justify-center">
               <Helmet color={out?.color ?? 0} size={84} />
             </div>
-            <p className="ns-rise mt-3 font-display text-4xl tracking-wide sm:text-5xl">{e.name} was sent home.</p>
+            <p className="ns-rise mt-3 font-brand text-4xl tracking-wide sm:text-5xl">{e.name} was sent home.</p>
             <p className="ns-rise mt-1 text-sm text-slate-300">
               {e.votes} {e.votes === 1 ? "vote" : "votes"}
             </p>
-            <p className={`ns-stamp mx-auto mt-6 inline-block rounded-2xl border-4 px-6 py-2 font-display text-4xl uppercase tracking-widest sm:text-5xl ${e.role === "imposter" ? "border-emerald-300 text-emerald-300" : "border-rose-400 text-rose-300"}`}>
+            <p className={`ns-stamp mx-auto mt-6 inline-block rounded-2xl border-4 px-6 py-2 font-brand text-4xl uppercase tracking-widest sm:text-5xl ${e.role === "imposter" ? "border-emerald-300 text-emerald-300" : "border-rose-400 text-rose-300"}`}>
               {e.role === "imposter" ? "Imposter" : "Crew"}
             </p>
             <p className="ns-late mt-5 text-lg text-slate-200">{e.role === "imposter" ? "Good call." : "The imposter is still on the bridge."}</p>
           </>
         ) : (
           <>
-            <p className="ns-rise font-display text-4xl tracking-wide sm:text-5xl">Nobody went home.</p>
+            <p className="ns-rise font-brand text-4xl tracking-wide sm:text-5xl">Nobody went home.</p>
             <p className="ns-rise mt-3 text-lg text-slate-200">{e?.reason === "tie" ? "The vote was a tie." : "The crew skipped the vote."}</p>
           </>
         )}
@@ -1107,7 +1107,7 @@ function End({ room, pub, priv, meId, unitCap, onLeave }: { room: Room; pub: Pub
       <BridgeScene planks={pub.planks} target={pub.target} round={pub.rounds} rounds={pub.rounds} />
       <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/80">{priv ? (iWon ? "You won" : "You lost") : "The night is over"}</p>
-        <h2 className="ns-rise mt-1 font-display text-5xl tracking-wide sm:text-6xl">{ending.title}</h2>
+        <h2 className="ns-rise mt-1 font-brand text-5xl tracking-wide sm:text-6xl">{ending.title}</h2>
         <p className="mt-2 text-lg text-white/90">{ending.line}</p>
         <p className="mt-1 text-sm text-white/75">
           {pub.planks} of {pub.target} planks

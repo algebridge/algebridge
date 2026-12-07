@@ -137,7 +137,7 @@ function ArenaEntrance({ spooky, onPick }: { spooky: boolean; onPick: (m: Mode) 
         </div>
         <div className="relative px-6 pb-7 pt-8 sm:px-10 sm:pt-10 md:pr-32">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200/90">{spooky ? "Halloween season" : "Play together"}</p>
-          <h1 className="arena-title mt-2 max-w-full break-words font-display leading-[0.95] tracking-wide">{spooky ? "Spooky Showdown" : "Live Arena"}</h1>
+          <h1 className="arena-title mt-2 max-w-full break-words font-brand leading-[0.95] tracking-wide">{spooky ? "Spooky Showdown" : "Live Arena"}</h1>
           <p className="mt-3 max-w-xl text-base text-white/85 sm:text-lg">
             A quiz show over Algebra 1. One screen asks, everyone answers at once, and the fastest right answer wins the round.
             {spooky ? " Tonight the ghosts are keeping score." : ""}
@@ -166,19 +166,19 @@ function ArenaEntrance({ spooky, onPick }: { spooky: boolean; onPick: (m: Mode) 
         <h2 className="section-title">How playing on one computer works</h2>
         <ol className="mt-3 grid gap-3 text-sm text-slate-700 md:grid-cols-4">
           <li className="rounded-xl bg-slate-50 p-3">
-            <span className="font-display text-2xl text-slate-900">1</span>
+            <span className="font-brand text-2xl text-slate-900">1</span>
             <p className="mt-1">Type everyone's name. Up to {LOCAL_MAX_PLAYERS} players, side by side at the keyboard.</p>
           </li>
           <li className="rounded-xl bg-slate-50 p-3">
-            <span className="font-display text-2xl text-slate-900">2</span>
+            <span className="font-brand text-2xl text-slate-900">2</span>
             <p className="mt-1">Each player gets four keys, one per color, left to right. Player 1 is 1 2 3 4, Player 2 is 7 8 9 0, then A S D F and H J K L.</p>
           </li>
           <li className="rounded-xl bg-slate-50 p-3">
-            <span className="font-display text-2xl text-slate-900">3</span>
+            <span className="font-brand text-2xl text-slate-900">3</span>
             <p className="mt-1">A question shows with four colored answers. Press the key for your pick, or tap your pad on screen. First press counts.</p>
           </li>
           <li className="rounded-xl bg-slate-50 p-3">
-            <span className="font-display text-2xl text-slate-900">4</span>
+            <span className="font-brand text-2xl text-slate-900">4</span>
             <p className="mt-1">Twenty seconds a question. Right and fast scores most. Standings after each one, a podium at the end.</p>
           </li>
         </ol>
@@ -194,7 +194,7 @@ function Door({ icon, title, blurb, action, onPick }: { icon: "leaderboard" | "p
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/12 text-amber-200 ring-1 ring-inset ring-white/15">
         <Icon name={icon} size={22} />
       </span>
-      <span className="mt-3 font-display text-2xl tracking-wide">{title}</span>
+      <span className="mt-3 font-brand text-2xl tracking-wide">{title}</span>
       <span className="mt-1 text-sm leading-relaxed text-white/80">{blurb}</span>
       <span className="btn-primary btn-sm mt-4 transition group-hover:translate-x-0.5">
         {action}
@@ -516,7 +516,7 @@ function HostGame({ code, transport, settings, spooky, seats }: { code: string |
             <span className="opacity-75">Join at</span>
             <span className="font-semibold">{typeof window !== "undefined" ? window.location.host : "AlgeBridge"}/arena</span>
             <span className="opacity-75">with code</span>
-            <span className="rounded-md bg-white/15 px-2 py-0.5 font-display text-lg tracking-[0.2em]">{code}</span>
+            <span className="rounded-md bg-white/15 px-2 py-0.5 font-brand text-lg tracking-[0.2em]">{code}</span>
           </p>
         ) : (
           <p className="font-semibold">One keyboard, {players.length} players</p>
@@ -531,7 +531,7 @@ function HostGame({ code, transport, settings, spooky, seats }: { code: string |
           {code && (
             <div className="mb-5 rounded-2xl bg-white/10 p-5 text-center">
               <p className="text-sm uppercase tracking-[0.12em] opacity-75">Game code</p>
-              <p className="mt-1 font-display text-6xl tracking-[0.25em] sm:text-7xl">{code}</p>
+              <p className="mt-1 font-brand text-6xl tracking-[0.25em] sm:text-7xl">{code}</p>
               <p className="mt-2 text-sm opacity-80">
                 Phones go to <span className="font-semibold">{joinUrl.replace(/^https?:\/\//, "")}</span>
               </p>
@@ -639,7 +639,7 @@ function Timer({ endsAt }: { endsAt: number }) {
       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/15">
         <div className="arena-timer h-full rounded-full bg-amber-400" style={{ width: `${pct}%`, transitionDuration: `${Math.max(0, endsAt - Date.now())}ms` }} />
       </div>
-      <span className="w-8 text-right font-display text-xl tabular-nums" aria-live="off">
+      <span className="w-8 text-right font-brand text-xl tabular-nums" aria-live="off">
         {left}
       </span>
     </div>
@@ -651,7 +651,7 @@ function Standings({ rows }: { rows: { rank: number; id: string; name: string; s
     <ol className="mt-5 space-y-1.5">
       {rows.map((r) => (
         <li key={r.id} className="flex items-center gap-3 rounded-lg bg-white/10 px-3 py-2 text-sm">
-          <span className="w-6 text-center font-display text-lg tabular-nums">{r.rank}</span>
+          <span className="w-6 text-center font-brand text-lg tabular-nums">{r.rank}</span>
           <span className="flex-1 truncate font-semibold">
             {r.name}
             {r.streak >= 3 && <span className="ml-2 rounded-full bg-amber-400/30 px-2 py-0.5 text-[11px] font-bold text-amber-100">{r.streak} in a row</span>}
@@ -672,13 +672,13 @@ function Podium({ rows, spooky }: { rows: ArenaPlayer[]; spooky: boolean }) {
   return (
     <div>
       <p className="text-center text-sm uppercase tracking-[0.12em] opacity-75">{spooky ? "Winner of the showdown" : "Final standings"}</p>
-      {top[0] && <p className="mt-1 text-center font-display text-4xl sm:text-5xl">{top[0].name}</p>}
+      {top[0] && <p className="mt-1 text-center font-brand text-4xl sm:text-5xl">{top[0].name}</p>}
       <div className="mt-6 flex items-end justify-center gap-3">
         {order.map((i) => (
           <div key={top[i].id} className="flex w-28 flex-col items-center">
             <span className="mb-2 truncate text-sm font-semibold">{top[i].name}</span>
             <div className={`flex w-full flex-col items-center justify-start rounded-t-xl bg-white/15 pt-2 ${heights[i]}`}>
-              <span className="font-display text-3xl">{i + 1}</span>
+              <span className="font-brand text-3xl">{i + 1}</span>
               <span className="text-xs tabular-nums opacity-80">{top[i].score.toLocaleString()}</span>
             </div>
           </div>
@@ -837,7 +837,7 @@ function JoinScreen({ defaultName, startCode }: { defaultName: string; startCode
       <label className="block">
         <span className="label">Game code</span>
         <input
-          className="field mt-1.5 font-display text-2xl uppercase tracking-[0.3em]"
+          className="field mt-1.5 font-brand text-2xl uppercase tracking-[0.3em]"
           value={code}
           onChange={(e) => setCode(cleanCode(e.target.value))}
           placeholder="ABCDEF"
@@ -929,7 +929,7 @@ function PlayerGame({ code, name }: { code: string; name: string }) {
     return (
       <div className="arena-stage px-5 py-8 text-center">
         <p className="text-sm uppercase tracking-[0.12em] opacity-75">Room {code}</p>
-        <p className="mt-2 font-display text-3xl">{state === "in" ? `You're in, ${name}.` : `Joining as ${name}...`}</p>
+        <p className="mt-2 font-brand text-3xl">{state === "in" ? `You're in, ${name}.` : `Joining as ${name}...`}</p>
         <p className="mt-2 text-sm opacity-80">{state === "in" ? "Watch the host's screen. The game starts from there." : "Looking for the host. Make sure the code matches their screen."}</p>
         {msg?.type === "lobby" && <p className="mt-4 text-sm opacity-80">{msg.players.length} in the room</p>}
       </div>
@@ -968,7 +968,7 @@ function PlayerGame({ code, name }: { code: string; name: string }) {
     const right = me?.last?.correct ?? false;
     return (
       <div className={`arena-stage px-5 py-8 text-center ${right ? "arena-right" : "arena-wrong"}`}>
-        <p className="font-display text-4xl">{me?.last ? (right ? "Correct!" : "Not this one") : "No answer in time"}</p>
+        <p className="font-brand text-4xl">{me?.last ? (right ? "Correct!" : "Not this one") : "No answer in time"}</p>
         {me?.last && right && <p className="mt-1 text-lg">+{me.last.points.toLocaleString()} points</p>}
         <p className="mt-4 text-sm opacity-80">The answer was</p>
         <p className="mt-1 inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1.5 font-semibold">
@@ -977,7 +977,7 @@ function PlayerGame({ code, name }: { code: string; name: string }) {
         </p>
         {me && (
           <p className="mt-5 text-sm">
-            You are <span className="font-display text-2xl">{me.rank}</span>
+            You are <span className="font-brand text-2xl">{me.rank}</span>
             {me.rank === 1 ? "st" : me.rank === 2 ? "nd" : me.rank === 3 ? "rd" : "th"} with {me.score.toLocaleString()} points
           </p>
         )}
@@ -989,7 +989,7 @@ function PlayerGame({ code, name }: { code: string; name: string }) {
     return (
       <div className="arena-stage px-5 py-8 text-center">
         <p className="text-sm uppercase tracking-[0.12em] opacity-75">Final</p>
-        <p className="mt-2 font-display text-5xl">{me ? `${me.rank}${me.rank === 1 ? "st" : me.rank === 2 ? "nd" : me.rank === 3 ? "rd" : "th"}` : "Done"}</p>
+        <p className="mt-2 font-brand text-5xl">{me ? `${me.rank}${me.rank === 1 ? "st" : me.rank === 2 ? "nd" : me.rank === 3 ? "rd" : "th"}` : "Done"}</p>
         {me && <p className="mt-1 text-lg">{me.score.toLocaleString()} points</p>}
         <p className="mt-4 text-sm opacity-80">{msg.standings[0] ? `${msg.standings[0].name} won.` : ""} Thanks for playing.</p>
       </div>

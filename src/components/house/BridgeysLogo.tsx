@@ -26,7 +26,7 @@ export function BridgeysLogo({ size = 32, showText = false, className = "" }: Br
         />
       </span>
       {showText && (
-        <span className="font-display text-lg tracking-wide text-amber-800">Bridgeys</span>
+        <span className="font-brand text-lg tracking-wide text-amber-800">Bridgeys</span>
       )}
     </span>
   );
