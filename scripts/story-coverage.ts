@@ -11,7 +11,9 @@
  *     template for this shape and interest that passes today's checks.
  *     Stories a model writes live come on top of this and are not counted,
  *     because they depend on quota.
- *   - scene: no template, so the problem opens with one sentence in the
+ *   - world story: no library template, but the problem is rewritten into
+ *     the kind of interest it is (src/data/world-stories.ts).
+ *   - scene: neither, so the problem opens with one sentence in the
  *     interest (src/lib/interest-scenes.ts) and then reads as written.
  *   - generic: neither. The tests fail if this is ever above zero.
  *
@@ -41,6 +43,7 @@ type InterestTopic = import("@/lib/interests").InterestTopic;
 const { STORY_LIBRARY } = await import("@/data/story-library");
 const { INTEREST_OPTIONS, topicsFromPicks } = await import("@/lib/interests");
 const { libraryStory, shapeOf } = await import("@/lib/story-lookup");
+const { worldStory } = await import("@/lib/world-stories");
 const { sceneStory, withoutScene, DEFAULT_INTERESTS } = await import("@/lib/interest-scenes");
 
 const SEEDS = Number(process.argv[2] ?? 6);
@@ -58,12 +61,13 @@ const gaps = new Map<string, { signature: string; skill: string; course: string;
 let anyGeneric = 0;
 
 console.log(`${SEEDS} seeds per skill, ${interests.length} interests, library of ${Object.values(library).reduce((n, v) => n + v.length, 0)} templates\n`);
-console.log("course        problems  x interests   full story   scene     generic   (no interests picked: scene / generic)");
+console.log("course        problems  x interests   full story   world story   scene     generic   (no interests picked: scene / generic)");
 for (const course of visibleCourses()) {
   let problems = 0;
   let pairs = 0;
   let full = 0;
   let scene = 0;
+  let world = 0;
   let generic = 0;
   let defScene = 0;
   let defGeneric = 0;
@@ -77,6 +81,11 @@ for (const course of visibleCourses()) {
         pairs++;
         if (fullStory(p, topic)) {
           full++;
+          stories++;
+          continue;
+        }
+        if (canPersonalize(p) && worldStory(p, [topic], new Set(), 0)) {
+          world++;
           stories++;
           continue;
         }
@@ -98,7 +107,7 @@ for (const course of visibleCourses()) {
   }
   anyGeneric += generic + defGeneric;
   console.log(
-    `${course.id.padEnd(13)} ${String(problems).padStart(8)}  ${String(pairs).padStart(11)}   ${pct(full, pairs).padStart(10)}   ${pct(scene, pairs).padStart(6)}   ${pct(generic, pairs).padStart(7)}   ${pct(defScene, problems)} / ${pct(defGeneric, problems)}`
+    `${course.id.padEnd(13)} ${String(problems).padStart(8)}  ${String(pairs).padStart(11)}   ${pct(full, pairs).padStart(10)}   ${pct(world, pairs).padStart(11)}   ${pct(scene, pairs).padStart(6)}   ${pct(generic, pairs).padStart(7)}   ${pct(defScene, problems)} / ${pct(defGeneric, problems)}`
   );
 }
 

@@ -68,7 +68,7 @@ import { jerseyFor, jerseyNumberIn, playerNamedIn, sportOfTopic } from "@/lib/je
 import { prefersReducedMotion } from "@/lib/display";
 import { RunHud } from "@/components/RunHud";
 import { useSeason } from "@/lib/use-season";
-import { libraryStory } from "@/lib/story-lookup";
+import { fullStory } from "@/lib/world-stories";
 import { useLibraryTemplates } from "@/lib/use-library-stories";
 
 interface PracticePanelProps {
@@ -481,7 +481,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     let turn = seenTemplatesRef.current.length;
     for (const p of sessionProblems) {
       if (shownRef.current.has(p.id) || scenesRef.current[p.id] || !canPersonalize(p as PersonalizableProblem)) continue;
-      const story = libraryStory(p as PersonalizableProblem, topics, library.lookup, seenIds, turn);
+      const story = fullStory(p as PersonalizableProblem, topics, library.lookup, seenIds, turn);
       if (!story) continue;
       got[p.id] = { prompt: story.prompt, topic: story.topic };
       seenIds.add(story.templateId);

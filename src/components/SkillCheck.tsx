@@ -18,7 +18,7 @@ import type { InterestTopic } from "@/lib/interests";
 import { stripVariantTag, type PersonalizableProblem } from "@/lib/personalize";
 import { sceneStories, topicsOrDefault } from "@/lib/interest-scenes";
 import { SceneLine } from "@/components/SceneLine";
-import { libraryStory } from "@/lib/story-lookup";
+import { fullStory } from "@/lib/world-stories";
 import { useLibraryTemplates } from "@/lib/use-library-stories";
 
 /** How long the first question waits for the story library before it shows as a scene. */
@@ -83,7 +83,7 @@ export function SkillCheck({
     if (!library.ready || !topics.length) return out;
     const seen = new Set<string>();
     problems.forEach((p, i) => {
-      const story = libraryStory(p as PersonalizableProblem, topics, library.lookup, seen, i);
+      const story = fullStory(p as PersonalizableProblem, topics, library.lookup, seen, i);
       if (!story) return;
       seen.add(story.templateId);
       out.set(p.id, { prompt: story.prompt, topic: story.topic });

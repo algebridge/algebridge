@@ -8,7 +8,7 @@ import { answerIsRight } from "@/lib/grading";
 import { getInterests } from "@/lib/progress";
 import { sceneStories, topicsOrDefault } from "@/lib/interest-scenes";
 import type { PersonalizableProblem } from "@/lib/personalize";
-import { libraryStory } from "@/lib/story-lookup";
+import { fullStory } from "@/lib/world-stories";
 import { useLibraryTemplates } from "@/lib/use-library-stories";
 import { SceneLine } from "@/components/SceneLine";
 import { diagnoseMistake, type Diagnosis } from "@/lib/diagnose";
@@ -161,7 +161,7 @@ export function TryProblem({
     if (!library.ready || !topics.length) return out;
     const seen = new Set<string>();
     problems.forEach((p, i) => {
-      const story = libraryStory(p as PersonalizableProblem, topics, library.lookup, seen, i);
+      const story = fullStory(p as PersonalizableProblem, topics, library.lookup, seen, i);
       if (!story) return;
       seen.add(story.templateId);
       out.set(p.id, story.prompt);

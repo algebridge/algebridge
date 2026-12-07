@@ -2884,6 +2884,49 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok(`units: no library story shows "(s)" (${stories} Minecraft stories)`, stories > 300 && !bad.length, bad.slice(0, 3).join("\n"));
 }
 
+// --- World stories: a word problem is rewritten into the kind of interest it is ---
+{
+  const W = await import("../world-stories.ts");
+  const { WORLD_STORIES, STORY_WORLDS, WORLD_OF_GROUP } = await import("../../data/world-stories.ts");
+  const { INTEREST_OPTIONS } = await import("../interests.ts");
+  const P = await import("../personalize.ts");
+  ok("world: every interest group on the picker has a world", INTEREST_OPTIONS.every((o) => !!WORLD_OF_GROUP[o.group as string]));
+  const copy: string[] = [];
+  for (const [shape, worlds] of Object.entries(WORLD_STORIES)) for (const w of STORY_WORLDS) {
+    const t = worlds[w];
+    if (!t) copy.push(`${w} missing: ${shape.slice(0, 50)}`);
+    else if (/[\u2014\u2013]|\p{Extended_Pictographic}/u.test(t)) copy.push(`dash or emoji: ${t.slice(0, 50)}`);
+  }
+  ok(`world: all ${Object.keys(WORLD_STORIES).length} shapes are written for all 5 worlds, no dashes or emoji`, !copy.length, copy.slice(0, 3).join("\n"));
+  const skill = allUnits().flatMap((u) => u.skills).find((sk) => sk.id === "unit-basics")!;
+  const picks = INTEREST_OPTIONS.map((o) => topicsFromPicks([o.id]));
+  const miss: string[] = [];
+  const used = new Set<string>();
+  let n = 0;
+  for (let seed = 1; seed <= 40; seed++) for (const p of generateProblemBank(skill.id, skill.problems, seed * 7919)) {
+    const asked = P.stripVariantTag(p.prompt);
+    used.add(W.numberShape(asked).shape);
+    if (seed <= 12) for (const topics of picks) {
+      n++;
+      const st = W.worldStory(p as never, topics, new Set(), 0);
+      if (!st || st.prompt === asked || st.topic !== topics[0].label) miss.push(`${topics[0].label}: ${asked.slice(0, 70)}`);
+    }
+  }
+  ok(`world: every unit conversion problem is rewritten for every interest on the picker (${n} checks)`, n > 1000 && !miss.length, miss.slice(0, 3).join("\n"));
+  const stale = Object.keys(WORLD_STORIES).filter((k) => !used.has(k));
+  ok("world: no world story is written for a problem that no longer exists", !stale.length, stale.slice(0, 3).join("\n"));
+  const trail = generateProblemBank(skill.id, skill.problems, 7919).find((p) => /hiking trail/.test(p.prompt));
+  if (trail) {
+    const st = W.worldStory(trail as never, topicsFromPicks(["minecraft"]), new Set(), 0);
+    ok("world: the hiking trail problem is no longer about a hiking trail for a Minecraft fan", !!st && !/hiking trail/i.test(st.prompt));
+  }
+  ok("world: an interest in the student's own words gets no world story (it gets a scene)", W.worldOfTopic({ label: "zzz my own thing" }) === null);
+  for (const f of ["PracticePanel", "SkillCheck", "TryProblem"]) {
+    const src = readFileSync(new URL(`../../components/${f}.tsx`, import.meta.url), "utf8");
+    ok(`world: ${f} asks for the full story (library, then world)`, /fullStory\(/.test(src));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
 

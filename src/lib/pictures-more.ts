@@ -717,10 +717,10 @@ function ratesFor(prompt: string): Picture | null {
     const walked = num(m[2]);
     if (walked >= total) return null;
     const parts: TapePart[] = [
-      { label: `${m[2]} ft walked`, size: walked, kind: "known" },
+      { label: `${m[2]} ft done`, size: walked, kind: "known" },
       { label: "? ft left", size: total - walked, kind: "unknown" },
     ];
-    return { kind: "tape", title: `The whole trail is ${m[1]} miles, in feet. Part is walked, the rest is left.`, reveals: false, rows: [{ parts, total: `${m[1]} mi = ? ft` }] };
+    return { kind: "tape", title: `The whole length is ${m[1]} miles, in feet. Part is done, the rest is left.`, reveals: false, rows: [{ parts, total: `${m[1]} mi = ? ft` }] };
   }
   if ((m = p.match(/drips (\d+) milliliters every minute\. How many liters does it waste in one week/))) {
     return chainPic("A week to minutes, then the drips, then liters.", "1 week", [...(conversionPath("week", "min") ?? []), { top: `${m[1]} mL`, bottom: "1 min" }, ...(conversionPath("mL", "L") ?? [])], "? L");
