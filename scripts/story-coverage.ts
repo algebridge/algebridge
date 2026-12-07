@@ -35,12 +35,12 @@ Object.assign(globalThis, {
 
 const { visibleCourses } = await import("@/data/curriculum");
 const { generateProblemBank } = await import("@/data/skill-problem-generators");
-const { canPersonalize, checkRewrite, stripVariantTag } = await import("@/lib/personalize");
+const { canPersonalize, stripVariantTag } = await import("@/lib/personalize");
 type PersonalizableProblem = import("@/lib/personalize").PersonalizableProblem;
 type InterestTopic = import("@/lib/interests").InterestTopic;
 const { STORY_LIBRARY } = await import("@/data/story-library");
 const { INTEREST_OPTIONS, topicsFromPicks } = await import("@/lib/interests");
-const { fillTemplate, signatureOf, templateKey } = await import("@/lib/story-templates");
+const { libraryStory, shapeOf } = await import("@/lib/story-lookup");
 const { sceneStory, withoutScene, DEFAULT_INTERESTS } = await import("@/lib/interest-scenes");
 
 const SEEDS = Number(process.argv[2] ?? 6);
@@ -49,8 +49,7 @@ const library = STORY_LIBRARY as Record<string, { template: string; topic: strin
 /** The shipped library has a story for this problem in this interest. */
 function fullStory(p: PersonalizableProblem, topic: InterestTopic): boolean {
   if (!canPersonalize(p)) return false;
-  const { signature, values } = signatureOf(stripVariantTag(p.prompt));
-  return (library[templateKey(signature, topic.label)] ?? []).some((t) => checkRewrite(p, fillTemplate(t.template, values)).ok);
+  return !!libraryStory(p, [topic], (key) => library[key], new Set(), 0);
 }
 
 const interests = INTEREST_OPTIONS.map((o) => ({ id: o.id, topic: topicsFromPicks([o.id])[0] }));
@@ -90,7 +89,7 @@ for (const course of visibleCourses()) {
       if (d.lead && withoutScene(d) === asked) defScene++;
       else defGeneric++;
       if (stories < interests.length) {
-        const { signature } = signatureOf(asked);
+        const { signature } = shapeOf(p);
         const g = gaps.get(signature) ?? { signature, skill: skill.id, course: course.id, count: 0, example: asked };
         g.count++;
         gaps.set(signature, g);

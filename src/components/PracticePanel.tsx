@@ -68,6 +68,8 @@ import { jerseyFor, jerseyNumberIn, playerNamedIn, sportOfTopic } from "@/lib/je
 import { prefersReducedMotion } from "@/lib/display";
 import { RunHud } from "@/components/RunHud";
 import { useSeason } from "@/lib/use-season";
+import { libraryStory } from "@/lib/story-lookup";
+import { useLibraryTemplates } from "@/lib/use-library-stories";
 
 interface PracticePanelProps {
   skill: Skill;
@@ -457,6 +459,38 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     return () => setCalculatorAccess(null);
   }, []);
 
+  // --- 1. The shipped story library, filled in the browser ------------------
+  // One request brings the stored templates for every shape in this bank;
+  // each covered problem becomes a story at once, with no AI call. The AI
+  // below only gets what the library has nothing for. `topics` is the default
+  // mix for a student who picked nothing, so they get library stories too.
+  const library = useLibraryTemplates(sessionProblems as PersonalizableProblem[], topics);
+  // The library answers in one short request. The first problem holds for it,
+  // briefly, so it is not shown as a scene a moment before its story lands.
+  const [libraryWaited, setLibraryWaited] = useState(false);
+  useEffect(() => {
+    setLibraryWaited(false);
+    const t = window.setTimeout(() => setLibraryWaited(true), 3000);
+    return () => window.clearTimeout(t);
+  }, [seed]);
+  const libraryHolding = !library.ready && !libraryWaited;
+  useEffect(() => {
+    if (!library.ready || !topics.length || !sessionProblems.length) return;
+    const got: Record<string, Scene> = {};
+    const seenIds = new Set(seenTemplatesRef.current);
+    let turn = seenTemplatesRef.current.length;
+    for (const p of sessionProblems) {
+      if (shownRef.current.has(p.id) || scenesRef.current[p.id] || !canPersonalize(p as PersonalizableProblem)) continue;
+      const story = libraryStory(p as PersonalizableProblem, topics, library.lookup, seenIds, turn);
+      if (!story) continue;
+      got[p.id] = { prompt: story.prompt, topic: story.topic };
+      seenIds.add(story.templateId);
+      seenTemplatesRef.current.push(story.templateId);
+      turn += 1;
+    }
+    if (Object.keys(got).length) setScenes((prev) => ({ ...got, ...prev }));
+  }, [library.ready, library.lookup, sessionProblems, topics]);
+
   const fetchBatch = useCallback(async () => {
     // Full stories are only written for interests the student picked; the
     // default mix gets scenes, which cost nothing.
@@ -531,7 +565,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   // Keep two stories ready ahead of the student, and ask straight away when
   // the problem on screen is still waiting for one.
   useEffect(() => {
-    if (seed === null || !topicsLoaded || !ownTopics || asking) return;
+    if (seed === null || !topicsLoaded || !ownTopics || asking || !library.ready) return;
     if (Date.now() < quietUntilRef.current) return;
     const ready = sessionProblems
       .slice(problemIndex)
@@ -539,7 +573,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     const current = sessionProblems[problemIndex];
     const currentWaiting = !!current && !shownRef.current.has(current.id) && !scenes[current.id];
     if (ready < 2 || currentWaiting) void fetchBatchRef.current();
-  }, [seed, topicsLoaded, ownTopics, asking, problemIndex, scenes, sessionProblems, quietTick]);
+  }, [seed, topicsLoaded, ownTopics, asking, problemIndex, scenes, sessionProblems, quietTick, library.ready]);
 
   // Stories first: whenever some arrive, move those problems to the front of
   // what is still to come. The bank's order is random anyway.
@@ -594,7 +628,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   // one problem that is then swapped for another. (The server render always
   // lands here: the bank is random by design, so it is only built in the
   // browser.)
-  const pending = seed === null || !topicsLoaded || waitingOn !== null;
+  const pending = seed === null || !topicsLoaded || libraryHolding || waitingOn !== null;
 
   let scene: Scene | null = null;
   if (problem && !pending) {

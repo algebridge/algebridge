@@ -9,10 +9,9 @@
  * shape), so the story is written once per shape and interest, with numbers
  * as placeholders:
  *
- *   "Solve for x: {1}x + {2} = {3}"  (Minecraft)
- *   -> "A raid is coming and you need {3} stacks stored: each chest holds {1}
- *       stacks and {2} are already on the floor. {1}x + {2} = {3}. How many
- *       chests do you have to fill?"
+ *   "Solve for {V1}: {M1}"  (Minecraft, M1 = "4x + 6 = 30")
+ *   -> "A raid is coming and your chest plan works out to {M1}. What value
+ *       of x gets every stack stored?"
  *
  * Code fills the placeholders with each problem's real numbers, and every
  * filled story still goes through the same checks as a hand-written one.
@@ -20,40 +19,24 @@
  * interest gets that problem as a story instantly, at no cost.
  */
 
-/** A number as the generators write it: digits, with an optional decimal part. */
-const NUMBER = /\d+(?:\.\d+)?/g;
+import { optionalPlaceholder, PLACEHOLDER } from "@/lib/story-signature";
 
-export interface Signature {
-  /** The prompt with every number replaced by {1}, {2}, ... in order. */
-  signature: string;
-  /** The numbers that were taken out, exactly as written. */
-  values: string[];
-}
+export { signatureOf, type Signature } from "@/lib/story-signature";
 
 /**
- * The shape of a prompt. Signs and operators stay literal ("x − {1} = -{2}"),
- * so a problem whose answer goes negative is a different shape from one that
- * stays positive, and gets a story that fits it.
+ * Puts a problem's values back into a template. Takes the slots of
+ * signatureOf ({ "1": "4", "M1": "4x - 6 = 30", "N1": "Rosa" }), or a plain
+ * list of numbers for {1}, {2}, ...
  */
-export function signatureOf(prompt: string): Signature {
-  const values: string[] = [];
-  const signature = prompt.replace(NUMBER, (m) => {
-    values.push(m);
-    return `{${values.length}}`;
-  });
-  return { signature, values };
+export function fillTemplate(template: string, values: Record<string, string> | string[]): string {
+  const slots: Record<string, string> = Array.isArray(values)
+    ? Object.fromEntries(values.map((v, i) => [String(i + 1), v]))
+    : values;
+  return template.replace(PLACEHOLDER, (whole, k: string) => slots[k] ?? whole);
 }
 
-/** Puts a problem's numbers back into a template. */
-export function fillTemplate(template: string, values: string[]): string {
-  return template.replace(/\{(\d+)\}/g, (whole, k) => {
-    const v = values[Number(k) - 1];
-    return v === undefined ? whole : v;
-  });
-}
-
-function placeholdersIn(text: string): Set<number> {
-  return new Set([...text.matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1])));
+function placeholdersIn(text: string): Set<string> {
+  return new Set([...text.matchAll(PLACEHOLDER)].map((m) => m[1]));
 }
 
 /**
@@ -81,16 +64,16 @@ export function checkTemplate(
   }
   const want = placeholdersIn(signature);
   const got = placeholdersIn(clean);
-  const missing = [...want].filter((k) => !got.has(k));
+  const missing = [...want].filter((k) => !got.has(k) && !optionalPlaceholder(k));
   const extra = [...got].filter((k) => !want.has(k));
   if (missing.length || extra.length) {
     const parts = [
       missing.length ? `left out ${missing.map((k) => `{${k}}`).join(", ")}` : "",
       extra.length ? `invented ${extra.map((k) => `{${k}}`).join(", ")}` : "",
     ].filter(Boolean);
-    return { ok: false, reason: "template", detail: `${parts.join("; ")}; use each of ${[...want].map((k) => `{${k}}`).join(", ")}` };
+    return { ok: false, reason: "template", detail: `${parts.join("; ")}; use each of ${[...want].filter((k) => !optionalPlaceholder(k)).map((k) => `{${k}}`).join(", ")}` };
   }
-  if (/\d/.test(clean.replace(/\{\d+\}/g, ""))) {
+  if (/\d/.test(clean.replace(PLACEHOLDER, ""))) {
     return { ok: false, reason: "template", detail: "it has digits of its own; every number must be a placeholder" };
   }
   // "{2} are on the floor" reads "1 are on the floor" when {2} is 1.
@@ -105,7 +88,7 @@ export function checkTemplate(
  * re-check (a new judge rule, say). Templates approved under older rules are
  * then never served again, instead of living in the library forever.
  */
-export const TEMPLATE_RULES = 4;
+export const TEMPLATE_RULES = 5;
 
 /** The key a template is stored under. */
 export function templateKey(signature: string, topic: string): string {
@@ -198,7 +181,15 @@ export function readsWrongAtOne(filled: string, original: string): string | null
 
 export const TEMPLATE_WRITER_SYSTEM = `You write story templates for algebra practice problems (Algebra 1 and Algebra 2), set in things a 12 to 16 year old loves. Each template is reused for many students with different numbers, so it must work for ANY numbers.
 
-In each problem, numbers appear as placeholders: {1}, {2}, {3}. Each stands for a number that changes every time.
+Each problem is a SHAPE with placeholders, filled from a real problem each time:
+- {M1}, {M2}: a whole equation, expression, point, table or geometry label, such as "4x - 6 = 30", "(1, 4)" or "△ABC". It changes every time, signs and all. Write the placeholder itself where the math goes; never retype or describe what is inside it.
+- {1}, {2}: a number in the words ("$19", "5 seconds"). It changes every time.
+- {U1}: a length unit ("feet", "cm"), written after its number: "{1} {U1}". The unit changes, so the scene must fit any of them.
+- {N1}: a person's name from the problem. Optional; the student is usually "you".
+- {S1}: scenery the problem swaps (a sail, a red marble). Optional: use your own scene in the same role, keeping each {S} distinct. Never "a {S1}".
+- {V1}: a variable letter the problem names, such as x. Optional.
+- A word written "hour(s)" means the problem says "hour" or "hours" depending on the number.
+example_problem shows one real problem of the shape, to see what the placeholders hold.
 
 Write it the way a good textbook writer would:
 - Natural English in complete sentences. Read it aloud: every phrase is something a person would really say. No telegraph style ("Build a rail line for a redstone contraption."), no chains of orders, no odd phrases ("ball weight you are hauling").
@@ -208,7 +199,7 @@ Write it the way a good textbook writer would:
 - The answer has a job: the number the student finds is something they need inside the story. A few words of stakes help: a deadline, a record, the last seconds of a game.
 - Units must make sense for what they measure, whatever the number: track in feet, a song in seconds, flour in cups.
 - End on the question someone in that moment would ask, in plain words: "How many chests do you need to fill?", "How many feet of track is that?". Where the number is an estimate or a decision, "do you think" reads fine. Never "Your call:", "What is your call on...", or "What do you think the total is?". Exactly one right answer.
-- True for any value of each placeholder. Give each placeholder a role that fits any number: "rows of {1} blocks", "{1} views per video". Never tie a placeholder to a fixed fact ("a three is worth {1}").
+- True for any value of each placeholder. Give each placeholder a role that fits any number: "rows of {1} blocks", "{1} views per video". Never tie a placeholder to a fixed fact ("a three is worth {1}"). An {M} can be any equation of its kind: the answer may come out negative, a fraction or zero, so never promise "how many chests" when it could be -3; ask for the value the story needs ("What value of x balances the plan?").
 - It must read right whether a placeholder is 1 or 50: "with {2} on the floor", "a {2}-hour drive", never "{2} are on the floor", "{2} is left" or "in {2} hours".
 - A negative coefficient means something is lost or used up per item: "you spend {1} gems per upgrade". Never "you scored -{1}x points".
 - A unit fact or rounding rule in parentheses goes at the very end, after your question, word for word. Never weave it into a sentence.
@@ -220,8 +211,8 @@ Write it the way a good textbook writer would:
 - Each problem lists copy_exactly: every equation or point in it goes into your story exactly as written, placeholders included. Step problems too: the student needs to know what the steps are solving.
 
 Hard rules, because a program checks every template:
-1. Use every placeholder at least once, invent none, and write no digits of your own. Placeholders are the only numbers.
-2. Copy every equation, expression, function and point exactly as written, placeholders included: {1}x + {2} = {3} stays {1}x + {2} = {3}.
+1. Use every {M}, {U} and number placeholder at least once ({N}, {S} and {V} are optional), invent none, and write no digits of your own. Placeholders are the only numbers.
+2. Write every {M} placeholder as it is, and copy any math around it exactly: "{M1}" stays "{M1}".
 3. The question must have exactly the same answer as the original.
 4. Never state or hint at the answer, never name the wrong step or the order of steps, never list the answer choices.
 5. No quantity words (two, three, double, half). School-appropriate: no violence, weapons, dating, alcohol, drugs or gambling. A real player, team, creator or character the student named may do in the story what they do in their world, with the placeholders' numbers; nothing about anyone's private life, and no made-up records or quotes.
@@ -230,16 +221,16 @@ Hard rules, because a program checks every template:
 8. For an interest with the_students_own_favorites, use at least one real, famous detail from that favorite's world, in words: a song or album title, a tour, an award, a trophy, a stadium, a rival, a position, or a stat they are known for (Messi's Ballon d'Or, Frank Ocean's "Blonde", Caitlin Clark's logo threes). Put those exact words in "real_detail". Never invent one; if unsure, use the most famous fact you know.
 
 Examples of the standard (the interests are ones students rarely pick, so write your own for theirs):
-Original: "Solve for x: {1}x + {2} = {3}" (Gardening)
--> "Frost is coming tonight, and you want {3} seedlings in the ground before dark. Each row holds {1}, with {2} already planted, so {1}x + {2} = {3}. How many rows do you still have to dig?"
+Original: "Solve for {V1}: {M1}" (Gardening)
+-> "Frost is coming tonight, and every bed has to be planted before dark. Your planting math comes down to {M1}. What value of {V1} makes the plan work?"
 Original: "Convert {1} miles to feet. ({2} mile = {3} ft)" (Skateboarding)
 -> "Your crew is filming a downhill line that runs {1} miles from the top of the hill to the skate park. How many feet of pavement will you roll before you get there? ({2} mile = {3} ft)"
 Original: "Tickets cost \${1} (adult) and \${2} (child). {3} tickets sold for \${4}. How many adult tickets?" (Chess)
 -> "You're running the door at your club's chess tournament. Adults pay \${1}, kids pay \${2}, and you sold {3} tickets for \${4} in all. How many adult tickets did you sell?"
-Original: "Find the slope between ({1}, {2}) and ({3}, {4})." (Volleyball)
--> "Your coach charts your serving as (week, serves landed), and you went from ({1}, {2}) to ({3}, {4}). What is the slope, the extra serves you land each week?"
-Original: "Put these steps in the correct order to solve {1}x − {2} = {3}:" (Hiking)
--> "Your trail app solves {1}x − {2} = {3} to split the climb into equal legs, but its steps got shuffled below. What order gets you to the summit?"
+Original: "Find the slope between {M1} and {M2}." (Volleyball)
+-> "Your coach charts your serving as (week, serves landed), and you went from {M1} to {M2}. What is the slope, the change in serves landed each week?"
+Original: "Put these steps in the correct order to solve {M1}:" (Hiking)
+-> "Your trail app solves {M1} to split the climb into equal legs, but its steps got shuffled below. What order gets you to the summit?"
 
 Never like these, which were rejected:
 - "Your studio arm is {1} inches long and the software needs the value in feet for the mix." (a made-up reason; nobody needs a mic arm in feet)
@@ -268,6 +259,8 @@ export interface TemplateWriterItem {
   alreadyUsed?: string[];
   /** Equations and points that must appear word for word. */
   mustInclude?: string[];
+  /** One real problem of the shape, so the writer sees what the placeholders hold. */
+  example?: string;
 }
 
 export function templateWriterMessage(
@@ -283,6 +276,7 @@ export function templateWriterMessage(
     problems: items.map((i) => ({
       id: i.id,
       original: i.signature,
+      ...(i.example ? { example_problem: i.example } : {}),
       ...(i.mustInclude?.length ? { copy_exactly: i.mustInclude } : {}),
       ...(i.choices ? { answer_choices_shown_separately: i.choices } : {}),
       ...(i.steps ? { steps_shown_separately_unchanged: i.steps, task: stepTask(i.type) } : {}),

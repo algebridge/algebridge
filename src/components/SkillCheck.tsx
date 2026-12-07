@@ -14,10 +14,15 @@ import { gradeAnswer } from "@/lib/grading";
 import { skillOffersCalculator } from "@/data/problem-banks";
 import { CHECK_LENGTH, today } from "@/lib/path";
 import { getInterests, recordSkillCheck } from "@/lib/progress";
-import { stripVariantTag } from "@/lib/personalize";
-import { sceneStories } from "@/lib/interest-scenes";
-import { SceneLine } from "@/components/SceneLine";
 import type { InterestTopic } from "@/lib/interests";
+import { stripVariantTag, type PersonalizableProblem } from "@/lib/personalize";
+import { sceneStories, topicsOrDefault } from "@/lib/interest-scenes";
+import { SceneLine } from "@/components/SceneLine";
+import { libraryStory } from "@/lib/story-lookup";
+import { useLibraryTemplates } from "@/lib/use-library-stories";
+
+/** How long the first question waits for the story library before it shows as a scene. */
+const LIBRARY_WAIT_MS = 3000;
 
 type Phase = "asking" | "right" | "passed" | "failed";
 
@@ -43,10 +48,11 @@ export function SkillCheck({
       .filter((p) => (p.type === "numeric" || p.type === "multiple-choice") && p.answer !== undefined && !p.answerForm)
       .slice(0, CHECK_LENGTH)
   );
-  // Every question opens in one of the student's interests (the default mix
-  // until they pick): a sentence of scene, then the problem word for word.
+  // Every question is set in one of the student's interests (the default mix
+  // until they pick): a full story from the shipped library where one exists
+  // (below), otherwise a sentence of scene and the problem word for word.
   // Only the words on screen change; the problem and its key do not.
-  const [topics] = useState<InterestTopic[]>(() => getInterests()?.topics ?? []);
+  const [topics] = useState<InterestTopic[]>(() => topicsOrDefault(getInterests()?.topics));
   const scenes = useMemo(() => sceneStories(problems.map((p) => stripVariantTag(p.prompt)), topics), [problems, topics]);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -61,6 +67,32 @@ export function SkillCheck({
   const [nudge, setNudge] = useState<string | null>(null);
   const day = useRef(today()).current;
   useScratchpadSurface(`${skill.id}:${index}`);
+
+  // Stories from the shipped library. Only the words change: the problem
+  // object, its answer key and its grading stay exactly as generated, and
+  // every filled story is checked against the problem's own numbers and math
+  // before it is shown.
+  const library = useLibraryTemplates(problems, topics);
+  const [waitedOut, setWaitedOut] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setWaitedOut(true), LIBRARY_WAIT_MS);
+    return () => window.clearTimeout(t);
+  }, []);
+  const stories = useMemo(() => {
+    const out = new Map<string, { prompt: string; topic: string }>();
+    if (!library.ready || !topics.length) return out;
+    const seen = new Set<string>();
+    problems.forEach((p, i) => {
+      const story = libraryStory(p as PersonalizableProblem, topics, library.lookup, seen, i);
+      if (!story) return;
+      seen.add(story.templateId);
+      out.set(p.id, { prompt: story.prompt, topic: story.topic });
+    });
+    return out;
+  }, [library.ready, library.lookup, problems, topics]);
+  /** What each question showed first (a story, or null for a scene): one that lands late never swaps the text mid-read. */
+  const shown = useRef(new Map<number, string | null>());
+  const holding = !library.ready && !waitedOut;
 
   useEffect(() => {
     if (problems.length) recordSkillCheck(skill.id, false, day);
@@ -158,6 +190,11 @@ export function SkillCheck({
   }
 
   const multiple = problem.type === "multiple-choice" && !!problem.choices;
+  function shownStory(i: number, story: string | null): string | null {
+    if (!shown.current.has(i)) shown.current.set(i, story);
+    return shown.current.get(i) ?? null;
+  }
+  const story = holding ? null : shownStory(index, stories.get(problem.id)?.prompt ?? null);
 
   return (
     <div>
@@ -179,8 +216,16 @@ export function SkillCheck({
       <p className="mt-1 text-xs text-slate-500">
         All {problems.length} right in a row opens the skill. One try a day.
       </p>
-      {scenes[index] && <SceneLine topic={scenes[index].topic} lead={scenes[index].lead} className="mt-3 -mb-1.5" />}
-      <PromptText text={stripVariantTag(problem.prompt)} className="mt-3 text-lg leading-relaxed text-slate-800" />
+      {holding ? (
+        <p className="mt-3 text-lg leading-relaxed text-slate-500">Loading your problems...</p>
+      ) : story ? (
+        <PromptText text={story} className="mt-3 text-lg leading-relaxed text-slate-800" />
+      ) : (
+        <>
+          {scenes[index] && <SceneLine topic={scenes[index].topic} lead={scenes[index].lead} className="mt-3 -mb-1.5" />}
+          <PromptText text={stripVariantTag(problem.prompt)} className="mt-3 text-lg leading-relaxed text-slate-800" />
+        </>
+      )}
 
       {multiple ? (
         <>

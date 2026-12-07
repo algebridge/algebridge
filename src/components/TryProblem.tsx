@@ -6,7 +6,10 @@ import { units } from "@/data/curriculum";
 import { getFreshProblemsForSkill } from "@/data/problem-banks";
 import { answerIsRight } from "@/lib/grading";
 import { getInterests } from "@/lib/progress";
-import { sceneStories } from "@/lib/interest-scenes";
+import { sceneStories, topicsOrDefault } from "@/lib/interest-scenes";
+import type { PersonalizableProblem } from "@/lib/personalize";
+import { libraryStory } from "@/lib/story-lookup";
+import { useLibraryTemplates } from "@/lib/use-library-stories";
 import { SceneLine } from "@/components/SceneLine";
 import { diagnoseMistake, type Diagnosis } from "@/lib/diagnose";
 import { useEmbedHeight } from "@/lib/embed";
@@ -149,9 +152,34 @@ export function TryProblem({
 
   // Set in the visitor's interests when this browser has some saved, and in
   // the default mix otherwise: the card shows what practice really looks like.
-  const scenes = useMemo(() => sceneStories(problems.map((p) => p.prompt), getInterests()?.topics), [problems]);
+  // A full story from the shipped library where one exists, a scene otherwise.
+  const topics = useMemo(() => (problems.length ? topicsOrDefault(getInterests()?.topics) : []), [problems]);
+  const scenes = useMemo(() => sceneStories(problems.map((p) => p.prompt), topics), [problems, topics]);
+  const library = useLibraryTemplates(problems as PersonalizableProblem[], topics);
+  const stories = useMemo(() => {
+    const out = new Map<string, string>();
+    if (!library.ready || !topics.length) return out;
+    const seen = new Set<string>();
+    problems.forEach((p, i) => {
+      const story = libraryStory(p as PersonalizableProblem, topics, library.lookup, seen, i);
+      if (!story) return;
+      seen.add(story.templateId);
+      out.set(p.id, story.prompt);
+    });
+    return out;
+  }, [library.ready, library.lookup, problems, topics]);
+  /** What each problem showed first, so a story that lands late never swaps the text mid-read. */
+  const shownStory = useRef(new Map<string, string | null>());
+  useEffect(() => {
+    shownStory.current = new Map();
+  }, [problems]);
   const problem = problems[index];
-  const loading = problems.length === 0;
+  const loading = problems.length === 0 || !library.ready;
+  let story: string | null = null;
+  if (problem && !loading) {
+    if (!shownStory.current.has(problem.id)) shownStory.current.set(problem.id, stories.get(problem.id) ?? null);
+    story = shownStory.current.get(problem.id) ?? null;
+  }
   const done = problems.length > 0 && index >= problems.length;
   const seed = useMemo(() => index * 7 + tries, [index, tries]);
 
@@ -275,8 +303,14 @@ export function TryProblem({
             </p>
           </div>
 
-          {scenes[index] && <SceneLine topic={scenes[index].topic} lead={scenes[index].lead} className="mt-3 -mb-1.5" />}
-          <PromptText text={problem.prompt} className="mt-3 text-lg leading-relaxed text-slate-900" />
+          {story ? (
+            <PromptText text={story} className="mt-3 text-lg leading-relaxed text-slate-900" />
+          ) : (
+            <>
+              {scenes[index] && <SceneLine topic={scenes[index].topic} lead={scenes[index].lead} className="mt-3 -mb-1.5" />}
+              <PromptText text={problem.prompt} className="mt-3 text-lg leading-relaxed text-slate-900" />
+            </>
+          )}
 
           {choices ? (
             <div className="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label="Answer choices">
