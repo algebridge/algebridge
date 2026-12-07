@@ -5,6 +5,9 @@ import type { PracticeProblem, Skill, Unit } from "@/types";
 import { units } from "@/data/curriculum";
 import { getFreshProblemsForSkill } from "@/data/problem-banks";
 import { answerIsRight } from "@/lib/grading";
+import { getInterests } from "@/lib/progress";
+import { sceneStories } from "@/lib/interest-scenes";
+import { SceneLine } from "@/components/SceneLine";
 import { diagnoseMistake, type Diagnosis } from "@/lib/diagnose";
 import { useEmbedHeight } from "@/lib/embed";
 import { requestHelperOpen, setHelperContext } from "@/lib/helper-bridge";
@@ -144,6 +147,9 @@ export function TryProblem({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skill, count, startWrong, fixed]);
 
+  // Set in the visitor's interests when this browser has some saved, and in
+  // the default mix otherwise: the card shows what practice really looks like.
+  const scenes = useMemo(() => sceneStories(problems.map((p) => p.prompt), getInterests()?.topics), [problems]);
   const problem = problems[index];
   const loading = problems.length === 0;
   const done = problems.length > 0 && index >= problems.length;
@@ -269,6 +275,7 @@ export function TryProblem({
             </p>
           </div>
 
+          {scenes[index] && <SceneLine topic={scenes[index].topic} lead={scenes[index].lead} className="mt-3 -mb-1.5" />}
           <PromptText text={problem.prompt} className="mt-3 text-lg leading-relaxed text-slate-900" />
 
           {choices ? (

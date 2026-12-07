@@ -51,6 +51,8 @@ import { CourseCelebration } from "@/components/CourseCelebration";
 import { useCertificateName } from "@/components/CertificateView";
 import { requestHelperOpen, setHelperContext } from "@/lib/helper-bridge";
 import { listTopics, type InterestTopic } from "@/lib/interests";
+import { sceneStory, topicsOrDefault } from "@/lib/interest-scenes";
+import { SceneLine } from "@/components/SceneLine";
 import {
   BATCH_SIZE,
   FIRST_BATCH_SIZE,
@@ -122,6 +124,12 @@ type ActiveProblem = PracticeProblem | GeneratedProblem;
 interface Scene {
   prompt: string;
   topic: string;
+  /**
+   * Set when this is a scene (src/lib/interest-scenes.ts): one sentence in
+   * the student's world, then the problem word for word. Grading, pictures
+   * and figures then read the problem itself, not the sentence before it.
+   */
+  lead?: string;
 }
 
 /** Wrong answers in one visit before the AI helper is offered. */
@@ -137,13 +145,14 @@ export const FAST_RUN = 4;
 export const FAST_SECONDS = 45;
 
 /**
- * How long a problem waits for its story before it is shown as it is. The
- * first of a visit waits longest: its batch is being written, checked and,
- * where a draft failed, written once more. Most students are still watching
- * the lesson video by then.
+ * How long a problem waits for a full story before it is shown as a scene
+ * (one sentence in the student's world, then the problem as written). The
+ * first of a visit waits longest: its batch is being written and checked.
+ * These were 20 and 12 seconds while the only other choice was a generic
+ * problem; a scene is ready at once, so nobody waits that long for words.
  */
-const FIRST_WAIT_MS = 20_000;
-const LATER_WAIT_MS = 12_000;
+const FIRST_WAIT_MS = 8_000;
+const LATER_WAIT_MS = 4_000;
 
 /** Moves problems with a story ahead of the rest, from `from` on, keeping order within each group. */
 function storiesFirst<T extends { id: string }>(list: T[], from: number, hasStory: (p: T) => boolean): T[] {
@@ -198,19 +207,25 @@ function onChoiceKey(e: React.KeyboardEvent<HTMLButtonElement>) {
   next.click();
 }
 
-/** The student's interest topics, kept current if they change them mid-lesson. */
+/**
+ * The interests this student's problems are set in, kept current if they
+ * change them mid-lesson: their own, or the default mix until they pick
+ * (`own` says which).
+ */
 function useInterestTopics() {
-  const [state, setState] = useState<{ topics: InterestTopic[]; key: string; loaded: boolean }>({
+  const [state, setState] = useState<{ topics: InterestTopic[]; own: boolean; key: string; loaded: boolean }>({
     topics: [],
+    own: false,
     key: "[]",
     loaded: false,
   });
   useEffect(() => {
     const read = () => {
-      const topics = getInterests()?.topics ?? [];
+      const picked = getInterests()?.topics ?? [];
+      const topics = topicsOrDefault(picked);
       const key = JSON.stringify(topics);
       // Progress saves on every answer; only a real change should ripple out.
-      setState((prev) => (prev.loaded && prev.key === key ? prev : { topics, key, loaded: true }));
+      setState((prev) => (prev.loaded && prev.key === key ? prev : { topics, own: picked.length > 0, key, loaded: true }));
     };
     read();
     window.addEventListener(PROGRESS_UPDATED_EVENT, read);
@@ -299,7 +314,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   /** October: the verdicts come in costume now and then, and the panel gets its cobwebs (lib/season.ts). */
   const season = useSeason();
   const { speak, stop: stopSpeech, speaking, supported: speechSupported } = useSpeech();
-  const { topics, key: topicsKey, loaded: topicsLoaded } = useInterestTopics();
+  const { topics, own: ownTopics, key: topicsKey, loaded: topicsLoaded } = useInterestTopics();
 
   // --- Personalized problems ------------------------------------------------
   //
@@ -346,6 +361,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   const batchNoRef = useRef(0);
   /** Templates this session's stories came from, oldest first, so none repeats. */
   const seenTemplatesRef = useRef<string[]>([]);
+  /** Opening sentences of the scenes this session showed, so none repeats early. */
+  const usedLeadsRef = useRef(new Set<string>());
   const requestTokenRef = useRef(0);
   const quietUntilRef = useRef(0);
 
@@ -377,6 +394,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     // by design, so this must never run during SSR.
     const next = Math.floor(Math.random() * 0xffffffff);
     shownRef.current = new Map();
+    usedLeadsRef.current = new Set();
     // Ids repeat from bank to bank ("...-p3"), so nothing keyed on one may
     // carry over into the next.
     setExpiredFor(null);
@@ -440,7 +458,9 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   }, []);
 
   const fetchBatch = useCallback(async () => {
-    if (seed === null || !topics.length || askingRef.current) return;
+    // Full stories are only written for interests the student picked; the
+    // default mix gets scenes, which cost nothing.
+    if (seed === null || !ownTopics || askingRef.current) return;
     // The first request is small so the first problem arrives fast.
     const size = batchNoRef.current === 0 ? FIRST_BATCH_SIZE : BATCH_SIZE;
     const upcoming = sessionProblems
@@ -504,14 +524,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         }
       }
     }
-  }, [seed, topics, sessionProblems, problemIndex, scenes, skill.id]);
+  }, [seed, topics, ownTopics, sessionProblems, problemIndex, scenes, skill.id]);
   const fetchBatchRef = useRef(fetchBatch);
   fetchBatchRef.current = fetchBatch;
 
   // Keep two stories ready ahead of the student, and ask straight away when
   // the problem on screen is still waiting for one.
   useEffect(() => {
-    if (seed === null || !topicsLoaded || !topics.length || asking) return;
+    if (seed === null || !topicsLoaded || !ownTopics || asking) return;
     if (Date.now() < quietUntilRef.current) return;
     const ready = sessionProblems
       .slice(problemIndex)
@@ -519,7 +539,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     const current = sessionProblems[problemIndex];
     const currentWaiting = !!current && !shownRef.current.has(current.id) && !scenes[current.id];
     if (ready < 2 || currentWaiting) void fetchBatchRef.current();
-  }, [seed, topicsLoaded, topics.length, asking, problemIndex, scenes, sessionProblems, quietTick]);
+  }, [seed, topicsLoaded, ownTopics, asking, problemIndex, scenes, sessionProblems, quietTick]);
 
   // Stories first: whenever some arrive, move those problems to the front of
   // what is still to come. The bank's order is random anyway.
@@ -540,7 +560,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   const storyCouldCome =
     asking || (tries < 3 && Date.now() >= quietUntilRef.current);
   const waitingOn =
-    topics.length > 0 &&
+    ownTopics &&
     problem &&
     !shownRef.current.has(problem.id) &&
     !scenes[problem.id] &&
@@ -579,14 +599,25 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   let scene: Scene | null = null;
   if (problem && !pending) {
     const shown = shownRef.current;
-    if (!shown.has(problem.id)) shown.set(problem.id, scenes[problem.id] ?? null);
+    if (!shown.has(problem.id)) {
+      // A full story when one is ready; otherwise a scene. Never generic.
+      let first: Scene | undefined = scenes[problem.id];
+      if (!first) {
+        const made = sceneStory(stripVariantTag(problem.prompt), topics, shown.size, usedLeadsRef.current);
+        usedLeadsRef.current.add(made.lead);
+        first = made;
+      }
+      shown.set(problem.id, first);
+    }
     scene = shown.get(problem.id) ?? null;
   }
   const displayPrompt = problem ? scene?.prompt ?? stripVariantTag(problem.prompt) : "";
+  // What the math is read from: a scene's sentence is not part of the problem.
+  const workPrompt = problem && scene?.lead ? stripVariantTag(problem.prompt) : displayPrompt;
   // A student into soccer, basketball or football: a story's player shows in
   // their jersey beside it, and a right answer from 0 to 99 shows the jersey
   // of the player best known for that number.
-  const sport = sportOfTopic(scene?.topic) ?? topics.map((t) => sportOfTopic(t.label)).find(Boolean) ?? null;
+  const sport = sportOfTopic(scene?.topic) ?? (ownTopics ? topics.map((t) => sportOfTopic(t.label)).find(Boolean) : null) ?? null;
   const storyPlayer = scene?.topic && sport && sportOfTopic(scene.topic) ? playerNamedIn(displayPrompt, sport) : null;
   // Outside a sports story, only a number a real player wore is worth showing.
   const answerRead = sport && problem && problem.type === "numeric" ? jerseyNumberIn(displayAnswer(problem)) : null;
@@ -684,7 +715,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
       // is where the arithmetic is bookkeeping. Elsewhere, and for the
       // problem's own expression typed back, the student is asked to finish
       // it, and the try is not spent.
-      const verdict = gradeAnswer({ ...problem, prompt: displayPrompt }, userAnswer, { expressions: calculatorAllowed });
+      const verdict = gradeAnswer({ ...problem, prompt: workPrompt }, userAnswer, { expressions: calculatorAllowed });
       if (verdict === "simplify" || verdict === "unreadable") {
         setNudge(
           problem.answerForm
@@ -1117,12 +1148,12 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
 
   const over = feedback === "correct" || revealed;
   const picture = useMemo(
-    () => (pending || !problem ? null : pictureFor(skill.id, displayPrompt) ?? pictureFor(skill.id, problem.prompt)),
-    [pending, problem, skill.id, displayPrompt]
+    () => (pending || !problem ? null : pictureFor(skill.id, workPrompt) ?? pictureFor(skill.id, problem.prompt)),
+    [pending, problem, skill.id, workPrompt]
   );
 
   // A geometry card's figure is part of the question, so it shows from the start.
-  const figure = useMemo(() => (pending || !problem ? null : figureFor(skill.id, displayPrompt)), [pending, problem, skill.id, displayPrompt]);
+  const figure = useMemo(() => (pending || !problem ? null : figureFor(skill.id, workPrompt)), [pending, problem, skill.id, workPrompt]);
 
   // A wrong answer, read for where it went wrong: shown under the retry
   // message (with the answer left out) and again on the worked answer.
@@ -1262,7 +1293,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
 
       {mounted && (
         <p className="px-1 text-xs text-slate-500">
-          {topics.length > 0 ? (
+          {ownTopics ? (
             <>
               Your interests: {listTopics(topics)}.{" "}
               <button
@@ -1274,13 +1305,16 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={openInterestsPicker}
-              className="-my-1 rounded px-1 py-1 font-semibold text-bridge-700 hover:underline"
-            >
-              Set these problems in things you like
-            </button>
+            <>
+              Set in popular interests until you pick your own.{" "}
+              <button
+                type="button"
+                onClick={openInterestsPicker}
+                className="-my-1 rounded px-1 py-1 font-semibold text-bridge-700 hover:underline"
+              >
+                Pick yours
+              </button>
+            </>
           )}
         </p>
       )}
@@ -1334,7 +1368,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               <div className="h-4 w-2/3 rounded bg-slate-100" />
             </div>
             <p className="text-sm text-slate-500">
-              {topics.length ? `Setting your problems in ${listTopics(topics)}...` : "Loading your problems..."}
+              {ownTopics ? `Setting your problems in ${listTopics(topics)}...` : "Loading your problems..."}
             </p>
             {waitingOn && (
               <button type="button" onClick={() => setExpiredFor(waitingOn)} className="btn-ghost btn-sm -ml-2">
@@ -1345,7 +1379,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         ) : (
           <div key={problemIndex} className="feel-arrive flex items-start gap-3">
             <div id={promptId} className="min-w-0 flex-1">
-              <PromptText text={displayPrompt} className="mt-3 text-lg leading-relaxed text-slate-800 [text-wrap:pretty] sm:text-xl" />
+              {scene?.lead && <SceneLine lead={scene.lead} className="mt-3 -mb-1.5" />}
+              <PromptText text={scene?.lead ? workPrompt : displayPrompt} className="mt-3 text-lg leading-relaxed text-slate-800 [text-wrap:pretty] sm:text-xl" />
             </div>
             {storyPlayer && (
               <figure className="mt-2 flex w-16 shrink-0 flex-col items-center sm:w-20">

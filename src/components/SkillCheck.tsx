@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PracticeProblem, Skill } from "@/types";
 import { getFreshProblemsForSkill } from "@/data/problem-banks";
 import { MathText, PromptText } from "@/components/PromptText";
@@ -13,8 +13,11 @@ import { diagnoseMistake } from "@/lib/diagnose";
 import { gradeAnswer } from "@/lib/grading";
 import { skillOffersCalculator } from "@/data/problem-banks";
 import { CHECK_LENGTH, today } from "@/lib/path";
-import { recordSkillCheck } from "@/lib/progress";
+import { getInterests, recordSkillCheck } from "@/lib/progress";
 import { stripVariantTag } from "@/lib/personalize";
+import { sceneStories } from "@/lib/interest-scenes";
+import { SceneLine } from "@/components/SceneLine";
+import type { InterestTopic } from "@/lib/interests";
 
 type Phase = "asking" | "right" | "passed" | "failed";
 
@@ -40,6 +43,11 @@ export function SkillCheck({
       .filter((p) => (p.type === "numeric" || p.type === "multiple-choice") && p.answer !== undefined && !p.answerForm)
       .slice(0, CHECK_LENGTH)
   );
+  // Every question opens in one of the student's interests (the default mix
+  // until they pick): a sentence of scene, then the problem word for word.
+  // Only the words on screen change; the problem and its key do not.
+  const [topics] = useState<InterestTopic[]>(() => getInterests()?.topics ?? []);
+  const scenes = useMemo(() => sceneStories(problems.map((p) => stripVariantTag(p.prompt)), topics), [problems, topics]);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -171,6 +179,7 @@ export function SkillCheck({
       <p className="mt-1 text-xs text-slate-500">
         All {problems.length} right in a row opens the skill. One try a day.
       </p>
+      {scenes[index] && <SceneLine topic={scenes[index].topic} lead={scenes[index].lead} className="mt-3 -mb-1.5" />}
       <PromptText text={stripVariantTag(problem.prompt)} className="mt-3 text-lg leading-relaxed text-slate-800" />
 
       {multiple ? (

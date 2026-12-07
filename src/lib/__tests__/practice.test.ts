@@ -2701,6 +2701,124 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok("figures: every geometry card figure is drawn to scale", !wrong.length, wrong.slice(0, 5).join("\n"));
 }
 
+// --- Always in an interest: no problem is shown generic ----------------------------
+//
+// A full story needs a stored template or a model. A scene needs neither, so
+// it is the floor: every problem of every course, for every interest, comes
+// out set in one of the student's interests with its math untouched.
+{
+  const S = await import("../interest-scenes.ts");
+  const { visibleCourses } = await import("../../data/curriculum.ts");
+  const { gradeAnswer } = await import("../grading.ts");
+
+  // The sentences themselves.
+  const wrongScene: string[] = [];
+  for (const o of INTEREST_OPTIONS) {
+    const list = S.SCENES[o.id] ?? [];
+    if (list.length < 6) wrongScene.push(`${o.id}: ${list.length} scenes, needs 6`);
+    if (new Set(list).size !== list.length) wrongScene.push(`${o.id}: a scene is listed twice`);
+    for (const line of list) {
+      const why = S.sceneProblem(line);
+      if (why) wrongScene.push(`${o.id}: ${why} :: ${line}`);
+    }
+  }
+  for (const id of Object.keys(S.SCENES)) if (!INTEREST_OPTIONS.some((o) => o.id === id)) wrongScene.push(`${id}: scenes for an interest that does not exist`);
+  ok("scenes: every interest on the picker has six sentences that pass the scene rules", !wrongScene.length, wrongScene.slice(0, 8).join("\n"));
+  ok(
+    "scenes: a quantity, a digit or a symbol is refused",
+    !!S.sceneProblem("You have half of the bus ride left to go.") &&
+      !!S.sceneProblem("The bus ride is 40 minutes long today.") &&
+      !!S.sceneProblem("Your score went up, so x + y is on your mind.")
+  );
+  ok(
+    "scenes: the default interests are real picks",
+    S.DEFAULT_INTERESTS.length >= 4 && S.DEFAULT_INTERESTS.every((id) => INTEREST_OPTIONS.some((o) => o.id === id) && S.SCENES[id]?.length >= 6)
+  );
+  ok(
+    "scenes: no interests means the default mix",
+    S.topicsOrDefault([]).map((t) => t.label).join() === topicsFromPicks(S.DEFAULT_INTERESTS).map((t) => t.label).join() &&
+      S.topicsOrDefault(null).length === S.DEFAULT_INTERESTS.length
+  );
+  const mine = topicsFromPicks(["hockey"]);
+  ok("scenes: a student's own interests are never swapped for the default", S.topicsOrDefault(mine) === mine);
+
+  // An interest in the student's own words.
+  const own = sanitizeTopics([{ label: "Taylor Swift", details: "" }, { label: "Formula 1", details: "" }]);
+  const ownStories = S.sceneStories(["Solve for x: 4x = 28", "Simplify √49", "Factor x² − 36"], own);
+  ok(
+    "scenes: a written-in interest is named in its scene",
+    own.length === 2 && ownStories.every((st, i) => st.lead.includes(own[i % own.length].label) && st.topic === own[i % own.length].label && !S.sceneProblem(st.lead, st.topic)),
+    ownStories.map((st) => st.lead).join(" | ")
+  );
+
+  // Every problem of every course, every interest: set in the interest, math untouched.
+  const courses = visibleCourses();
+  const every = [...INTEREST_OPTIONS.map((o) => topicsFromPicks([o.id])), [] as ReturnType<typeof topicsFromPicks>, own];
+  const generic: string[] = [];
+  let total = 0;
+  let set = 0;
+  for (const course of courses) for (const unit of course.units) for (const skill of unit.skills) {
+    for (const seed of [1, 2, 3]) {
+      const bank = generateProblemBank(skill.id, skill.problems, seed * 7919);
+      bank.forEach((p, i) => {
+        const prompt = P.stripVariantTag(p.prompt);
+        for (const topics of every) {
+          total++;
+          const st = S.sceneStory(prompt, topics, i);
+          const allowed = S.topicsOrDefault(topics);
+          const fine =
+            allowed.some((t) => t.label === st.topic) &&
+            S.scenesForTopic({ label: st.topic }).includes(st.lead) &&
+            st.prompt === `${st.lead} ${prompt}` &&
+            S.withoutScene(st) === prompt;
+          if (fine) set++;
+          else if (generic.length < 5) generic.push(`[${skill.id}] ${topics[0]?.label ?? "no interests"} :: ${prompt.slice(0, 70)}`);
+        }
+      });
+    }
+  }
+  ok(
+    `always in an interest: ${set} of ${total} problems (every course, skill and interest) are set in the student's interest, math word for word`,
+    total > 100000 && set === total,
+    generic.join("\n")
+  );
+
+  // A session: interests take turns, and a sentence comes back only when all of them were used.
+  const skill = allUnits().flatMap((u) => u.skills).find((s) => s.id === "two-step-equations")!;
+  const session = generateProblemBank(skill.id, skill.problems, 99).slice(0, 12).map((p) => P.stripVariantTag(p.prompt));
+  const oneWorld = S.sceneStories(session, topicsFromPicks(["minecraft"]));
+  ok("scenes: one interest shows all six of its sentences before any repeats", new Set(oneWorld.slice(0, 6).map((st) => st.lead)).size === 6);
+  const three = S.sceneStories(session, topicsFromPicks(["minecraft", "soccer", "music"]));
+  ok("scenes: a student's interests take turns", three.slice(0, 6).map((st) => st.topic).join() === "Minecraft,Soccer,Music,Minecraft,Soccer,Music");
+  ok("scenes: the same problem in the same place gets the same scene", S.sceneStory(session[0], mine, 4).prompt === S.sceneStory(session[0], mine, 4).prompt);
+
+  // Grading reads the problem, not the sentence before it: same verdicts either way.
+  let graded = 0;
+  let same = 0;
+  for (const course of courses) for (const unit of course.units) for (const sk of unit.skills) {
+    for (const p of generateProblemBank(sk.id, sk.problems, 7919).slice(0, 6)) {
+      if (p.type !== "numeric" || p.answer === undefined) continue;
+      const asked = P.stripVariantTag(p.prompt);
+      const work = S.withoutScene(S.sceneStory(asked, topicsFromPicks(["cooking"]), graded));
+      graded++;
+      const a = gradeAnswer({ ...p, prompt: asked }, String(p.answer), {});
+      const b = gradeAnswer({ ...p, prompt: work }, String(p.answer), {});
+      if (JSON.stringify(a) === JSON.stringify(b)) same++;
+    }
+  }
+  ok(`scenes: the key grades the same under a scene (${graded} numeric problems)`, graded > 200 && same === graded);
+
+  // Every place a student reads a problem untimed goes through the floor.
+  // Timed and head-to-head games stay plain on purpose (speed and fairness).
+  const src = (f: string) => readFileSync(new URL(`../../components/${f}`, import.meta.url), "utf8");
+  ok(
+    "always in an interest: lesson practice falls back to a scene, never to the generic problem",
+    /sceneStory\(/.test(src("PracticePanel.tsx")) && !/scenes\[problem\.id\] \?\? null/.test(src("PracticePanel.tsx"))
+  );
+  ok("always in an interest: the skill check shows scenes", /sceneStories\(/.test(src("SkillCheck.tsx")));
+  ok("always in an interest: the try card shows scenes", /sceneStories\(/.test(src("TryProblem.tsx")));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
 

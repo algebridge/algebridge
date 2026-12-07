@@ -193,6 +193,15 @@ let checked = 0;
 let failures = 0;
 let unread = 0;
 const shown = new Map<string, number>();
+// Students never see these prompts bare: each is shown set in one of their
+// interests (src/lib/interest-scenes.ts). What is solved here has to be what
+// is left when the scene's sentence is taken away again, for every interest.
+const { sceneStory, withoutScene } = await import("../interest-scenes.ts");
+const { INTEREST_OPTIONS, topicsFromPicks } = await import("../interests.ts");
+const { stripVariantTag } = await import("../personalize.ts");
+const worlds = [...INTEREST_OPTIONS.map((o: { id: string }) => topicsFromPicks([o.id])), []];
+let inScene = 0;
+let sceneBroke = 0;
 for (const unit of units) {
   for (const skill of unit.skills) {
     const check = checks[sourceId(skill.id)];
@@ -206,6 +215,15 @@ for (const unit of units) {
       for (const p of generateProblemBank(skill.id, skill.problems, seed * 7919)) {
         if (staticIds.has(p.id)) continue; // hand-written: reviewed by people, see curriculum.ts
         checked++;
+        {
+          const asked = stripVariantTag(p.prompt);
+          const scene = sceneStory(asked, worlds[checked % worlds.length], checked);
+          if (scene.lead && scene.prompt !== asked && withoutScene(scene) === asked) inScene++;
+          else {
+            sceneBroke++;
+            if (sceneBroke <= 3) console.log(`  FAIL [${skill.id}] shown generic, or its scene changed the problem: ${p.prompt}`);
+          }
+        }
         let result: string | null | "unread";
         try {
           result = check(p);
@@ -223,6 +241,8 @@ for (const unit of units) {
   }
 }
 console.log(`\n${checked} generated problems worked out independently: ${failures} wrong, ${unread} unread`);
+console.log(`${inScene} of ${checked} are shown set in an interest with the solved prompt word for word: ${sceneBroke} generic or changed`);
+if (sceneBroke) process.exitCode = 1;
 
 /* ── Wrong-answer steps: every trap names the step its slip breaks ───── */
 {
