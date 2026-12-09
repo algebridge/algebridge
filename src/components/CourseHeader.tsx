@@ -25,17 +25,11 @@ const COPY: Record<CourseId, { kicker: string; title: string; pitch: string }> =
     pitch:
       "Area, ratios, rates and percents, dividing fractions, decimals, expressions, negative numbers and data, in the unit order of Illustrative Mathematics Grade 6. Same lessons, same practice, same path. Free, with no ads.",
   },
-  "math-8": {
-    kicker: "Math 8 · Grade 8",
-    title: "Get ready for Algebra\u00a01, one skill at a time.",
-    pitch:
-      "Transformations, slope, linear equations, functions, exponents and the Pythagorean theorem, in the unit order of Illustrative Mathematics Grade 8. Same lessons, same practice, same path. Free, with no ads.",
-  },
   geometry: {
     kicker: "Geometry · High school",
     title: "Core Geometry skills, one at a time.",
     pitch:
-      "Rigid motions, congruence, similarity, trigonometry, solids, coordinates, circles and probability, in the unit order of Illustrative Mathematics Geometry. Same lessons, same practice, same path. Free, with no ads.",
+      "Rigid motions, congruence, similarity, the Pythagorean theorem and trigonometry, solids, coordinates, circles and probability, in the unit order of Illustrative Mathematics Geometry. Same lessons, same practice, same path. Free, with no ads.",
   },
   "algebra-2": {
     kicker: "Algebra 2",

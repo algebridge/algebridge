@@ -255,7 +255,7 @@ const MARKS: Record<string, React.ReactNode> = {
     </>
   ),
 
-  // ===== Math 8 =====
+  // ===== Former Math 8 units (dissolved Dec 8 2026) =====
   // A triangle and its copy slid along an arrow.
   "pa-transformations": (
     <>

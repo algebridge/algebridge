@@ -3,7 +3,7 @@ import { SKILL_VIDEOS } from "@/data/videos";
 import { algebra2Units } from "@/data/algebra2";
 import { COPY_PREFIX } from "@/data/skill-source";
 import { unit as a2Radicals } from "@/data/algebra2/radicals-rational-exponents";
-import { GEOMETRY_UNITS, MATH_8_UNITS, PRE_ALGEBRA_UNITS } from "@/data/courses";
+import { GEOMETRY_UNITS, PRE_ALGEBRA_UNITS, fromMath8 } from "@/data/courses";
 
 /**
  * Whether students and visitors can see Algebra 2. Off for now: its pages
@@ -27,7 +27,34 @@ function fromAlgebra2Radicals(id: string): Unit["skills"][number] {
   return { ...skill, video: SKILL_VIDEOS[id] };
 }
 
-export const units: Unit[] = [
+/**
+ * Former Math 8 skills placed in Algebra 1, each right after the skill named
+ * (null = first in its unit). See fromMath8 in src/data/courses/index.ts.
+ */
+const MATH_8_IN_ALGEBRA_1: Record<string, [after: string | null, id: string][]> = {
+  "solving-equations": [["multi-step-equations", "pa-variables-both-sides"], ["pa-variables-both-sides", "pa-solution-count"]],
+  "linear-equations-graphs": [["slope", "pa-rate-of-change"]],
+  "forms-linear-equations": [["slope-intercept", "pa-linear-equations"]],
+  functions: [[null, "pa-function-basics"], ["function-graphs", "pa-comparing-functions"]],
+  "exponents-radicals": [["scientific-notation", "pa-sci-notation-operations"], ["pa-sci-notation-operations", "pa-roots-irrationals"]],
+  "data-statistics": [["center-spread", "pa-scatter-association"]],
+};
+
+function placeMath8(list: Unit[]): Unit[] {
+  return list.map((unit) => {
+    const placements = MATH_8_IN_ALGEBRA_1[unit.id];
+    if (!placements) return unit;
+    const skills = [...unit.skills];
+    for (const [after, id] of placements) {
+      const at = after === null ? 0 : skills.findIndex((k) => k.id === after) + 1;
+      if (after !== null && at === 0) throw new Error(`No skill ${after} in ${unit.id}`);
+      skills.splice(at, 0, fromMath8(id));
+    }
+    return { ...unit, skills };
+  });
+}
+
+export const units: Unit[] = placeMath8([
   {
     id: "working-with-units",
     number: 1,
@@ -786,9 +813,9 @@ export const units: Unit[] = [
       },
     ],
   },
-];
+]);
 
-export type CourseId = "pre-algebra" | "math-8" | "algebra-1" | "algebra-2" | "geometry";
+export type CourseId = "pre-algebra" | "algebra-1" | "algebra-2" | "geometry";
 export interface Course {
   id: CourseId;
   title: string;
@@ -817,15 +844,6 @@ export const COURSES: Course[] = [
     href: "/pre-algebra",
     units: PRE_ALGEBRA_UNITS,
     source: { name: "Illustrative Mathematics Grade 6", url: "https://illustrativemathematics.org/math-curriculum/6-8-math/" },
-  },
-  {
-    id: "math-8",
-    title: "Math 8",
-    name: "Math 8",
-    subject: "Grade 8 math",
-    href: "/math-8",
-    units: MATH_8_UNITS,
-    source: { name: "Illustrative Mathematics Grade 8", url: "https://illustrativemathematics.org/math-curriculum/6-8-math/" },
   },
   { id: "algebra-1", title: "Algebra 1", name: "AlgeBridge 1", subject: "Algebra 1", href: "/", units },
   { id: "algebra-2", title: "AlgeBridge 2", name: "AlgeBridge 2", subject: "Algebra 2", href: "/algebra-2", units: algebra2Course() },

@@ -147,7 +147,7 @@ const UNIT_HUES: Record<string, HueName> = {
   "p6-expressions": "rose",
   "p6-rational-numbers": "indigo",
   "p6-data": "cyan",
-  // Math 8
+  // Former Math 8 units (dissolved Dec 8 2026; kept so old unit ids still get a hue)
   "pa-transformations": "sky",
   "pa-dilations-slope": "violet",
   "pa-linear-relationships": "emerald",

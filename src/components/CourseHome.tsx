@@ -8,15 +8,14 @@ import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 
 /** The next course to point at from the bottom of a course home. */
 const NEXT: Partial<Record<CourseId, { id: CourseId; why: string }>> = {
-  "pre-algebra": { id: "math-8", why: "the next course on the way to Algebra 1" },
-  "math-8": { id: "algebra-1", why: "the course this one gets you ready for" },
+  "pre-algebra": { id: "algebra-1", why: "the course this one gets you ready for" },
   geometry: { id: "algebra-1", why: "the algebra Geometry leans on, if a skill needs a refresher" },
 };
 
 /**
  * A course home built like the Algebra 1 home: its own header and numbers,
  * its own outline and path, the same lesson and practice pages. Used by the
- * courses that follow an outside unit order (Pre-Algebra, Math 8, Geometry), which
+ * courses that follow an outside unit order (Pre-Algebra, Geometry), which
  * it credits at the bottom.
  */
 export function CourseHome({ course: id }: { course: CourseId }) {

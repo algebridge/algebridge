@@ -180,7 +180,7 @@ export function moodContext(pathname: string): string {
   if (p.startsWith("/house") || p.startsWith("/room/")) return "house";
   if (p.startsWith("/messages") || p.startsWith("/groups") || p.startsWith("/tutor")) return "social";
   if (p.startsWith("/review") || p.startsWith("/notebook") || p.startsWith("/achievements") || p.startsWith("/leaderboard")) return "progress";
-  if (p === "/" || p.startsWith("/algebra-2") || p.startsWith("/pre-algebra") || p.startsWith("/math-8") || p.startsWith("/geometry")) return "home";
+  if (p === "/" || p.startsWith("/algebra-2") || p.startsWith("/pre-algebra") || p.startsWith("/geometry")) return "home";
   return "other";
 }
 

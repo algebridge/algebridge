@@ -30,6 +30,7 @@ import { LESSON_VIDEOS as v_pa_functions_volume } from "@/data/lesson-videos/pa-
 import { LESSON_VIDEOS as v_pa_data } from "@/data/lesson-videos/pa-data";
 import { LESSON_VIDEOS as v_pa_exponents } from "@/data/lesson-videos/pa-exponents";
 import { LESSON_VIDEOS as v_pa_pythagorean } from "@/data/lesson-videos/pa-pythagorean";
+import { RETIRED_MATH_8 } from "@/data/courses";
 import { LESSON_VIDEOS as v_geo_transformations } from "@/data/lesson-videos/geo-transformations";
 import { LESSON_VIDEOS as v_geo_congruence } from "@/data/lesson-videos/geo-congruence";
 import { LESSON_VIDEOS as v_geo_similarity } from "@/data/lesson-videos/geo-similarity";
@@ -46,4 +47,4 @@ import { LESSON_VIDEOS as v_geo_probability } from "@/data/lesson-videos/geo-pro
  * video's own transcript). The first one is the lesson video the Watch step
  * tracks. A skill with no entry keeps the video in its unit or videos.ts.
  */
-export const LESSON_VIDEOS: Record<string, Video[]> = Object.assign({}, v_working_with_units, v_solving_equations, v_linear_equations_graphs, v_forms_linear_equations, v_systems_equations, v_inequalities_systems, v_functions, v_sequences, v_exponents_radicals, v_exponential_growth_decay, v_quadratics_factoring, v_quadratic_functions, v_absolute_value_piecewise, v_data_statistics, v_modeling_functions, v_p6_area, v_p6_ratios, v_p6_rates_percents, v_p6_dividing_fractions, v_p6_decimals, v_p6_expressions, v_p6_rational_numbers, v_p6_data, v_pa_transformations, v_pa_dilations_slope, v_pa_linear_relationships, v_pa_linear_systems, v_pa_functions_volume, v_pa_data, v_pa_exponents, v_pa_pythagorean, v_geo_transformations, v_geo_congruence, v_geo_similarity, v_geo_right_triangle_trig, v_geo_solid_geometry, v_geo_coordinate_geometry, v_geo_circles, v_geo_probability);
+export const LESSON_VIDEOS: Record<string, Video[]> = Object.fromEntries(Object.entries<Video[]>(Object.assign({}, v_working_with_units, v_solving_equations, v_linear_equations_graphs, v_forms_linear_equations, v_systems_equations, v_inequalities_systems, v_functions, v_sequences, v_exponents_radicals, v_exponential_growth_decay, v_quadratics_factoring, v_quadratic_functions, v_absolute_value_piecewise, v_data_statistics, v_modeling_functions, v_p6_area, v_p6_ratios, v_p6_rates_percents, v_p6_dividing_fractions, v_p6_decimals, v_p6_expressions, v_p6_rational_numbers, v_p6_data, v_pa_transformations, v_pa_dilations_slope, v_pa_linear_relationships, v_pa_linear_systems, v_pa_functions_volume, v_pa_data, v_pa_exponents, v_pa_pythagorean, v_geo_transformations, v_geo_congruence, v_geo_similarity, v_geo_right_triangle_trig, v_geo_solid_geometry, v_geo_coordinate_geometry, v_geo_circles, v_geo_probability)).filter(([id]) => !RETIRED_MATH_8.has(id)));
