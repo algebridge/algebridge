@@ -1,0 +1,188 @@
+import type { Unit } from "@/types";
+import { videoFor } from "@/data/courses/shared";
+import { VIDEOS } from "@/data/courses/grade-6/p6-decimals.extras";
+
+/** IM Grade 6 Unit 5, Arithmetic in Base Ten. */
+export const unit: Unit = {
+  id: "p6-decimals",
+  number: 1,
+  title: "Arithmetic in Base Ten",
+  description: "Add, subtract, multiply and divide decimals with money, lengths and times: line up the places, count the places after the point, and check that the answer is the right size.",
+  icon: "",
+  skills: [
+    {
+      id: "p6-add-subtract-decimals",
+      title: "Adding and Subtracting Decimals",
+      description: "Add and subtract decimals in money, lengths and race times by lining up the decimal points, and make change from a bill.",
+      learningGoal: "Add and subtract decimals to the hundredths by lining up place values, carrying and borrowing, in money, length and time problems.",
+      keyIdea: "Line up the decimal points so each place sits above the same place: tenths under tenths, hundredths under hundredths. Write zeros to fill empty places, then add or subtract from the right, carrying or borrowing as you go.",
+      video: videoFor(VIDEOS, "p6-add-subtract-decimals"),
+      problems: [
+        {
+          id: "p6-decimals-p1",
+          type: "numeric",
+          prompt: "Maya buys a notebook for $3.45 and a pen for $1.90. How many dollars does Maya spend in all?",
+          hint: "Line up the decimal points so cents sit under cents, then add from the right and carry when a place passes 9.",
+          answer: 5.35,
+          traps: [
+            { value: 4.35, why: "Some places added to more than 9. Carry the extra to the next place on the left.", step: 1 },
+            { value: 4, why: "That adds only the whole dollars. The cents count too, so add them in their own places.", step: 1 },
+          ],
+          explanation: "line up the decimal points: 3.45 + 1.90 → add the hundredths, then the tenths, then the ones, carrying when a place passes 9: 3.45 + 1.90 = 5.35 → so Maya spends $5.35",
+        },
+        {
+          id: "p6-decimals-p2",
+          type: "numeric",
+          prompt: "Leo buys lunch for $13.65 and pays with a $20 bill. How many dollars of change should Leo get back?",
+          hint: "Change is the bill minus the cost. Write the bill with .00 cents so the places line up, then subtract, borrowing when needed.",
+          answer: 6.35,
+          traps: [
+            { value: 7, why: "That takes away only the whole dollars of the cost. The cents must come out of the bill too.", step: 1 },
+            { value: 33.65, why: "Change is what is left of the bill after paying, so subtract the cost from the bill.", step: 0 },
+          ],
+          explanation: "change = bill − cost: 20.00 − 13.65 → borrow where a top digit is too small: 20.00 − 13.65 = 6.35 → so the change is $6.35",
+        },
+        {
+          id: "p6-decimals-p3",
+          type: "multiple-choice",
+          prompt: "Zoe has 6.4 liters of paint and gets 0.25 liters more. How many liters of paint does Zoe have now?",
+          hint: "Write both numbers with 2 places, line up the decimal points, then add from the right.",
+          answer: "6.65",
+          choices: ["6.65", "0.89", "6.15", "66.5"],
+          traps: [
+            { value: "0.89", why: "The digits were lined up on the right like whole numbers. Line up the decimal points so tenths sit under tenths.", step: 0 },
+            { value: "6.15", why: "Getting more means adding, not subtracting.", step: 1 },
+            { value: "66.5", why: "The decimal point slipped. Round each number and add to see about how big the total should be.", step: 2 },
+          ],
+          explanation: "write both with 2 places and line up the points: 6.40 + 0.25 → add from the right, carrying when a place passes 9: 6.40 + 0.25 = 6.65 → so Zoe has 6.65 liters of paint",
+        },
+        {
+          id: "p6-decimals-p4",
+          type: "numeric",
+          prompt: "A ribbon is 4.5 meters long. Ava cuts off 1.75 meters. How many meters of ribbon are left?",
+          hint: "Write zeros so both numbers have the same number of places, line up the decimal points, then subtract from the right, borrowing when needed.",
+          answer: 2.75,
+          traps: [
+            { value: 1.3, why: "The digits were lined up on the right like whole numbers. Line up the decimal points instead, so tenths sit under tenths.", step: 0 },
+            { value: 3.25, why: "Each place took the smaller digit from the bigger one. When the top digit is smaller, borrow from the place on its left.", step: 1 },
+            { value: 6.25, why: "The piece cut off is taken away from the length, so subtract.", step: 1 },
+          ],
+          explanation: "line up the decimal points and add zeros so both have 2 places: 4.50 − 1.75 → subtract from the right, borrowing when a top digit is too small: 4.50 − 1.75 = 2.75 → so 2.75 meters of ribbon are left",
+        },
+      ],
+    },
+    {
+      id: "p6-multiply-decimals",
+      title: "Multiplying Decimals",
+      description: "Multiply decimals for prices, areas and rates, and place the decimal point by counting places and by estimating.",
+      learningGoal: "Multiply decimals, place the decimal point by counting the places in both factors, and use an estimate to check the answer is the right size.",
+      keyIdea: "Multiply the digits as if there were no decimal points. Then count the places after the point in both numbers and put that many places in the answer. Round the numbers and estimate to check the size.",
+      video: videoFor(VIDEOS, "p6-multiply-decimals"),
+      problems: [
+        {
+          id: "p6-decimals-p5",
+          type: "numeric",
+          prompt: "Jordan buys 12 pencils. Each pencil costs $0.35. How many dollars do the pencils cost in all?",
+          hint: "Multiply the digits as whole numbers, then put the decimal point so the answer has as many places after it as the price does.",
+          answer: 4.2,
+          traps: [
+            { value: 420, why: "That ignores the decimal point. Put it back so the answer has as many places after it as the price does.", step: 1 },
+            { value: 42, why: "The point is one place too far to the right. Round the numbers and estimate to check how big the product should be.", step: 1 },
+            { value: 0.42, why: "The point is one place too far to the left. Round the numbers and estimate to check how big the product should be.", step: 1 },
+          ],
+          explanation: "ignore the points and multiply the digits: 35 × 12 = 420 → 0.35 has 2 places after the point and 12 has 0, so the answer has 2: 0.35 × 12 = 4.2 → so the pencils cost $4.20",
+        },
+        {
+          id: "p6-decimals-p6",
+          type: "numeric",
+          prompt: "A garden bed is 2.5 meters long and 1.6 meters wide. What is its area in square meters?",
+          hint: "Area is length times width. Multiply the digits as whole numbers, then count the places after the points in both numbers.",
+          answer: 4,
+          traps: [
+            { value: 8.2, why: "That adds the sides around the edge, which is the perimeter. Area is length times width.", step: 0 },
+            { value: 40, why: "The point is one place too far to the right. Round the numbers and estimate to check how big the product should be.", step: 1 },
+            { value: 0.4, why: "The point is one place too far to the left. Round the numbers and estimate to check how big the product should be.", step: 1 },
+          ],
+          explanation: "ignore the points and multiply the digits: 25 × 16 = 400 → 2.5 has 1 place after the point and 1.6 has 1, so the answer has 2: 2.5 × 1.6 = 4 → so the area is 4 square meters",
+        },
+        {
+          id: "p6-decimals-p7",
+          type: "multiple-choice",
+          prompt: "A rug is 4.2 meters long and 3.1 meters wide. Kai multiplies the digits and gets 1302, then forgets the decimal point. What is the area in square meters?",
+          hint: "Round each side to a whole number and multiply to estimate. Put the decimal point in the digits so the answer is close to your estimate.",
+          answer: "13.02",
+          choices: ["13.02", "1.302", "130.2", "1302"],
+          traps: [
+            { value: "1.302", why: "Round the sides to 4 and 3: that is about 12. The area should be near 12, and this answer is far from it.", step: 1 },
+            { value: "130.2", why: "Round the sides to 4 and 3: that is about 12. The area should be near 12, and this answer is far from it.", step: 1 },
+            { value: "1302", why: "Round the sides to 4 and 3: that is about 12. The area should be near 12, and this answer is far from it.", step: 1 },
+          ],
+          explanation: "estimate with rounded sides: 4 × 3 = 12 → the digits 1302 need the point where they read about 12 → so the area is 13.02 square meters",
+        },
+      ],
+    },
+    {
+      id: "p6-divide-decimals",
+      title: "Dividing Decimals and Whole Numbers",
+      description: "Divide multi-digit whole numbers with long division, then divide decimals: share a bill, find cost per pound and count how many small cups fit.",
+      learningGoal: "Divide multi-digit whole numbers and decimals with the standard algorithm, moving the decimal point in both numbers when the divisor is a decimal.",
+      keyIdea: "Divide one digit at a time: divide, multiply, subtract, bring down. If the divisor has a decimal point, move the point the same number of places right in both numbers until the divisor is whole. Then divide and check by multiplying.",
+      video: videoFor(VIDEOS, "p6-divide-decimals"),
+      problems: [
+        {
+          id: "p6-decimals-p8",
+          type: "numeric",
+          prompt: "A bakery bakes 432 muffins. It packs 12 muffins in each box. How many boxes does it fill?",
+          hint: "Use long division: divide, multiply, subtract and bring down the next digit, one digit at a time. Check by multiplying back.",
+          answer: 36,
+          traps: [
+            { value: 3, why: "The answer is missing a digit. Keep bringing down digits until none are left, and write a digit in the answer each time.", step: 1 },
+            { value: 360, why: "The answer has an extra zero. Check by multiplying the answer by the divisor: it must give back the first number.", step: 1 },
+            { value: 5184, why: "Sharing or packing equally is dividing, not multiplying.", step: 0 },
+          ],
+          explanation: "set up the long division: 432 ÷ 12 → start with 43, then divide, multiply, subtract and bring down each digit in turn; check: 12 × 36 = 432 → so the answer is 36",
+        },
+        {
+          id: "p6-decimals-p9",
+          type: "numeric",
+          prompt: "4 friends split a $53.80 bill evenly. How many dollars does each friend pay?",
+          hint: "Divide the dollars first. Put the decimal point in the answer right above the point in the bill, then keep dividing the cents.",
+          answer: 13.45,
+          traps: [
+            { value: 134.5, why: "The decimal point is one place too far to the right. Estimate: round the bill and divide to see about how big each share is.", step: 2 },
+            { value: 1.345, why: "The decimal point is one place too far to the left. Estimate: round the bill and divide to see about how big each share is.", step: 2 },
+            { value: 1345, why: "That ignores the decimal point in the bill. Put the point in the answer above the point in the bill.", step: 2 },
+          ],
+          explanation: "divide the bill by 4: 53.80 ÷ 4 → put the point in the answer above the point in the bill and divide each place: 53.80 ÷ 4 = 13.45; check: 4 × 13.45 = 53.80 → so each pays $13.45",
+        },
+        {
+          id: "p6-decimals-p10",
+          type: "numeric",
+          prompt: "A jug holds 3 liters of juice. Each cup holds 0.25 liters. How many cups can Maya fill?",
+          hint: "Count how many times the cup fits in the jug: divide the jug by the cup. Move the decimal point the same number of places in both numbers so the divisor is whole.",
+          answer: 12,
+          traps: [
+            { value: 0.12, why: "That treats the cup size as a whole number. Move the point in the divisor and the same number of places in the other number.", step: 0 },
+            { value: 120, why: "Check by multiplying: the number of cups times the cup size must give the jug size.", step: 2 },
+            { value: 1.2, why: "Check by multiplying: the number of cups times the cup size must give the jug size.", step: 2 },
+          ],
+          explanation: "number of cups = jug ÷ cup: 3 ÷ 0.25 → move the point 2 places right in both numbers: 300 ÷ 25 → 300 ÷ 25 = 12, so Maya can fill 12 cups",
+        },
+        {
+          id: "p6-decimals-p11",
+          type: "multiple-choice",
+          prompt: "A ribbon is 7.2 meters long and is cut into pieces 0.6 meters long. Which whole-number division has the same answer as 7.2 ÷ 0.6?",
+          hint: "Multiply both numbers by the same power of ten. That keeps the answer the same and makes both numbers whole.",
+          answer: "72 ÷ 6",
+          choices: ["72 ÷ 6", "7.2 ÷ 6", "72 ÷ 0.6", "720 ÷ 6"],
+          traps: [
+            { value: "7.2 ÷ 6", why: "Only the divisor was moved. Move the decimal point the same number of places in both numbers.", step: 1 },
+            { value: "72 ÷ 0.6", why: "Only the first number was moved. The divisor must become a whole number too, by moving its point the same number of places.", step: 1 },
+            { value: "720 ÷ 6", why: "The two numbers were moved a different number of places. Move both the same number of places so the answer stays the same.", step: 1 },
+          ],
+          explanation: "0.6 has 1 place after the point, so move the point 1 place right in both numbers → 7.2 becomes 72 and 0.6 becomes 6 → so 7.2 ÷ 0.6 has the same answer as 72 ÷ 6",
+        },
+      ],
+    },
+  ],
+};

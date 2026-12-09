@@ -20,7 +20,13 @@ const COPY: Record<CourseId, { kicker: string; title: string; pitch: string }> =
       "Watch a short lesson, read the key idea, then practice until it sticks. Teachers can run their classes here, and students can ask a tutor for help. Free, with no ads.",
   },
   "pre-algebra": {
-    kicker: "Pre-Algebra · Grade 8",
+    kicker: "Pre-Algebra · Grade 6",
+    title: "The math under algebra, one skill at a time.",
+    pitch:
+      "Area, ratios, rates and percents, dividing fractions, decimals, expressions, negative numbers and data, in the unit order of Illustrative Mathematics Grade 6. Same lessons, same practice, same path. Free, with no ads.",
+  },
+  "math-8": {
+    kicker: "Math 8 · Grade 8",
     title: "Get ready for Algebra\u00a01, one skill at a time.",
     pitch:
       "Transformations, slope, linear equations, functions, exponents and the Pythagorean theorem, in the unit order of Illustrative Mathematics Grade 8. Same lessons, same practice, same path. Free, with no ads.",

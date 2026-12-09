@@ -678,7 +678,7 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok("every unit has a line mark", unmarked.length === 0, unmarked.join());
   // Every other course: its own marks, and a hue per unit that changes from one unit to the next.
   const { COURSES: ALL_COURSES } = await import("../../data/curriculum.ts");
-  for (const c of ALL_COURSES.filter((k) => k.id === "pre-algebra" || k.id === "geometry")) {
+  for (const c of ALL_COURSES.filter((k) => k.id === "pre-algebra" || k.id === "math-8" || k.id === "geometry")) {
     const missing = c.units.filter((u) => !new RegExp(`^  "?${u.id}"?: \\(`, "m").test(marks)).map((u) => u.id);
     ok(`${c.title}: every unit has a line mark`, missing.length === 0, missing.join());
     ok(`${c.title}: every unit has its own hue, neighbours differ`, new Set(c.units.map((u) => H.unitHue(u.id).name)).size === c.units.length && c.units.every((u, i) => i === 0 || H.unitHue(u.id).name !== H.unitHue(c.units[i - 1].id).name));
@@ -1825,7 +1825,7 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok("Algebra 2 titles carry no channel name and no em dash", a2Videos.every((v) => !v.title.includes(v.channel) && !/[—–]/.test(v.title)));
   // Pre-Algebra and Geometry: a verified video or none (the key idea shows instead), never a borrowed one.
   const C = await import("../../data/courses/index.ts");
-  const courseSkills = COURSES.filter((c) => c.id === "pre-algebra" || c.id === "geometry").flatMap((c) => c.units.flatMap((u) => u.skills));
+  const courseSkills = COURSES.filter((c) => c.id === "pre-algebra" || c.id === "math-8" || c.id === "geometry").flatMap((c) => c.units.flatMap((u) => u.skills));
   const cVideos = Object.values(C.COURSE_VIDEOS);
   ok("Pre-Algebra and Geometry lessons use their own video or none", courseSkills.every((s) => (C.COURSE_VIDEOS[s.id] ? s.video === C.COURSE_VIDEOS[s.id] : s.video.youtubeId === "")));
   ok("no Pre-Algebra or Geometry video is for a skill that is not there", Object.keys(C.COURSE_VIDEOS).every((id) => courseSkills.some((s) => s.id === id)));
@@ -2491,7 +2491,7 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   const Alg2 = await import("../../data/algebra2.ts");
   const unitsOf = (m: Record<string, unknown>) => (Object.values(m).find((v) => Array.isArray(v) && (v as { skills?: unknown }[])[0]?.skills) ?? []) as { skills: { id: string }[] }[];
   const Crs = await import("../../data/courses/index.ts");
-  const allSkillIds = [...unitsOf(Cur), ...unitsOf(Alg2), ...Crs.PRE_ALGEBRA_UNITS, ...Crs.GEOMETRY_UNITS].flatMap((u) => u.skills.map((x) => x.id));
+  const allSkillIds = [...unitsOf(Cur), ...unitsOf(Alg2), ...Crs.PRE_ALGEBRA_UNITS, ...Crs.MATH_8_UNITS, ...Crs.GEOMETRY_UNITS].flatMap((u) => u.skills.map((x) => x.id));
   const ideaProblems = Ck.checkAll(Id.SKILL_IDEAS, allSkillIds);
   ok(`ideas: every skill in every course has a plain-words idea with a true picture (${ideaProblems.length} problems${ideaProblems.length ? ": " + ideaProblems.slice(0, 3).join(" | ") : ""})`, allSkillIds.length >= 76 && ideaProblems.length === 0);
   const exProblems = Object.entries(Wx.WORKED_EXAMPLES).flatMap(([id, list]) => Ck.checkExamples(id, list));

@@ -1,5 +1,29 @@
 import type { Unit, PracticeProblem } from "@/types";
 import type { CourseExtras } from "@/data/courses/shared";
+import { unit as p6_area } from "@/data/courses/grade-6/p6-area";
+import { generators as p6_area_g } from "@/data/courses/grade-6/p6-area.generators";
+import { extras as p6_area_x, VIDEOS as p6_area_v } from "@/data/courses/grade-6/p6-area.extras";
+import { unit as p6_ratios } from "@/data/courses/grade-6/p6-ratios";
+import { generators as p6_ratios_g } from "@/data/courses/grade-6/p6-ratios.generators";
+import { extras as p6_ratios_x, VIDEOS as p6_ratios_v } from "@/data/courses/grade-6/p6-ratios.extras";
+import { unit as p6_rates_percents } from "@/data/courses/grade-6/p6-rates-percents";
+import { generators as p6_rates_percents_g } from "@/data/courses/grade-6/p6-rates-percents.generators";
+import { extras as p6_rates_percents_x, VIDEOS as p6_rates_percents_v } from "@/data/courses/grade-6/p6-rates-percents.extras";
+import { unit as p6_dividing_fractions } from "@/data/courses/grade-6/p6-dividing-fractions";
+import { generators as p6_dividing_fractions_g } from "@/data/courses/grade-6/p6-dividing-fractions.generators";
+import { extras as p6_dividing_fractions_x, VIDEOS as p6_dividing_fractions_v } from "@/data/courses/grade-6/p6-dividing-fractions.extras";
+import { unit as p6_decimals } from "@/data/courses/grade-6/p6-decimals";
+import { generators as p6_decimals_g } from "@/data/courses/grade-6/p6-decimals.generators";
+import { extras as p6_decimals_x, VIDEOS as p6_decimals_v } from "@/data/courses/grade-6/p6-decimals.extras";
+import { unit as p6_expressions } from "@/data/courses/grade-6/p6-expressions";
+import { generators as p6_expressions_g } from "@/data/courses/grade-6/p6-expressions.generators";
+import { extras as p6_expressions_x, VIDEOS as p6_expressions_v } from "@/data/courses/grade-6/p6-expressions.extras";
+import { unit as p6_rational_numbers } from "@/data/courses/grade-6/p6-rational-numbers";
+import { generators as p6_rational_numbers_g } from "@/data/courses/grade-6/p6-rational-numbers.generators";
+import { extras as p6_rational_numbers_x, VIDEOS as p6_rational_numbers_v } from "@/data/courses/grade-6/p6-rational-numbers.extras";
+import { unit as p6_data } from "@/data/courses/grade-6/p6-data";
+import { generators as p6_data_g } from "@/data/courses/grade-6/p6-data.generators";
+import { extras as p6_data_x, VIDEOS as p6_data_v } from "@/data/courses/grade-6/p6-data.extras";
 import { unit as pa_transformations } from "@/data/courses/pre-algebra/pa-transformations";
 import { generators as pa_transformations_g } from "@/data/courses/pre-algebra/pa-transformations.generators";
 import { extras as pa_transformations_x, VIDEOS as pa_transformations_v } from "@/data/courses/pre-algebra/pa-transformations.extras";
@@ -49,15 +73,17 @@ import { unit as geo_probability } from "@/data/courses/geometry/geo-probability
 import { generators as geo_probability_g } from "@/data/courses/geometry/geo-probability.generators";
 import { extras as geo_probability_x, VIDEOS as geo_probability_v } from "@/data/courses/geometry/geo-probability.extras";
 
-/** Pre-Algebra, in the unit order of Illustrative Mathematics Grade 8 (units 1 to 8). */
-export const PRE_ALGEBRA_UNITS: Unit[] = [pa_transformations, pa_dilations_slope, pa_linear_relationships, pa_linear_systems, pa_functions_volume, pa_data, pa_exponents, pa_pythagorean].map((u, i) => ({ ...u, number: i + 1 }));
+/** Pre-Algebra, in the unit order of Illustrative Mathematics Grade 6 (units 1 to 8). */
+export const PRE_ALGEBRA_UNITS: Unit[] = [p6_area, p6_ratios, p6_rates_percents, p6_dividing_fractions, p6_decimals, p6_expressions, p6_rational_numbers, p6_data].map((u, i) => ({ ...u, number: i + 1 }));
+/** Math 8, in the unit order of Illustrative Mathematics Grade 8 (units 1 to 8). */
+export const MATH_8_UNITS: Unit[] = [pa_transformations, pa_dilations_slope, pa_linear_relationships, pa_linear_systems, pa_functions_volume, pa_data, pa_exponents, pa_pythagorean].map((u, i) => ({ ...u, number: i + 1 }));
 /** Geometry, in the unit order of Illustrative Mathematics Geometry (units 1 to 8). */
 export const GEOMETRY_UNITS: Unit[] = [geo_transformations, geo_congruence, geo_similarity, geo_right_triangle_trig, geo_solid_geometry, geo_coordinate_geometry, geo_circles, geo_probability].map((u, i) => ({ ...u, number: i + 1 }));
 
-/** Every Pre-Algebra and Geometry generator, keyed by skill id. */
-export const COURSE_GENERATORS: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = Object.assign({}, pa_transformations_g, pa_dilations_slope_g, pa_linear_relationships_g, pa_linear_systems_g, pa_functions_volume_g, pa_data_g, pa_exponents_g, pa_pythagorean_g, geo_transformations_g, geo_congruence_g, geo_similarity_g, geo_right_triangle_trig_g, geo_solid_geometry_g, geo_coordinate_geometry_g, geo_circles_g, geo_probability_g);
+/** Every Pre-Algebra, Math 8 and Geometry generator, keyed by skill id. */
+export const COURSE_GENERATORS: Record<string, (seeds: PracticeProblem[]) => PracticeProblem[]> = Object.assign({}, p6_area_g, p6_ratios_g, p6_rates_percents_g, p6_dividing_fractions_g, p6_decimals_g, p6_expressions_g, p6_rational_numbers_g, p6_data_g, pa_transformations_g, pa_dilations_slope_g, pa_linear_relationships_g, pa_linear_systems_g, pa_functions_volume_g, pa_data_g, pa_exponents_g, pa_pythagorean_g, geo_transformations_g, geo_congruence_g, geo_similarity_g, geo_right_triangle_trig_g, geo_solid_geometry_g, geo_coordinate_geometry_g, geo_circles_g, geo_probability_g);
 
-const ALL: CourseExtras[] = [pa_transformations_x, pa_dilations_slope_x, pa_linear_relationships_x, pa_linear_systems_x, pa_functions_volume_x, pa_data_x, pa_exponents_x, pa_pythagorean_x, geo_transformations_x, geo_congruence_x, geo_similarity_x, geo_right_triangle_trig_x, geo_solid_geometry_x, geo_coordinate_geometry_x, geo_circles_x, geo_probability_x];
+const ALL: CourseExtras[] = [p6_area_x, p6_ratios_x, p6_rates_percents_x, p6_dividing_fractions_x, p6_decimals_x, p6_expressions_x, p6_rational_numbers_x, p6_data_x, pa_transformations_x, pa_dilations_slope_x, pa_linear_relationships_x, pa_linear_systems_x, pa_functions_volume_x, pa_data_x, pa_exponents_x, pa_pythagorean_x, geo_transformations_x, geo_congruence_x, geo_similarity_x, geo_right_triangle_trig_x, geo_solid_geometry_x, geo_coordinate_geometry_x, geo_circles_x, geo_probability_x];
 const merge = <K extends keyof CourseExtras>(k: K) => Object.assign({}, ...ALL.map((x) => x[k])) as NonNullable<CourseExtras[K]>;
 export const COURSE_EXAMPLES = merge("examples");
 export const COURSE_IDEAS = merge("ideas");
@@ -66,4 +92,4 @@ export const COURSE_STANDARDS = merge("standards");
 export const COURSE_STANDARD_DEFS: [string, string][] = ALL.flatMap((x) => x.standardDefs);
 export const COURSE_CALCULATOR_OFFERED: string[] = ALL.flatMap((x) => x.calculator.offered ?? []);
 export const COURSE_CALCULATOR_WITHHELD: string[] = ALL.flatMap((x) => x.calculator.withheld ?? []);
-export const COURSE_VIDEOS = Object.assign({}, pa_transformations_v, pa_dilations_slope_v, pa_linear_relationships_v, pa_linear_systems_v, pa_functions_volume_v, pa_data_v, pa_exponents_v, pa_pythagorean_v, geo_transformations_v, geo_congruence_v, geo_similarity_v, geo_right_triangle_trig_v, geo_solid_geometry_v, geo_coordinate_geometry_v, geo_circles_v, geo_probability_v) as Record<string, import("@/types").Video>;
+export const COURSE_VIDEOS = Object.assign({}, p6_area_v, p6_ratios_v, p6_rates_percents_v, p6_dividing_fractions_v, p6_decimals_v, p6_expressions_v, p6_rational_numbers_v, p6_data_v, pa_transformations_v, pa_dilations_slope_v, pa_linear_relationships_v, pa_linear_systems_v, pa_functions_volume_v, pa_data_v, pa_exponents_v, pa_pythagorean_v, geo_transformations_v, geo_congruence_v, geo_similarity_v, geo_right_triangle_trig_v, geo_solid_geometry_v, geo_coordinate_geometry_v, geo_circles_v, geo_probability_v) as Record<string, import("@/types").Video>;
