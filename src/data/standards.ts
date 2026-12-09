@@ -85,6 +85,7 @@ const DOMAINS: Record<string, string> = {
   "6.RP": "Ratios and Proportional Relationships",
   "6.NS": "The Number System",
   "6.EE": "Expressions and Equations",
+  "6.G": "Geometry",
   "7.EE": "Expressions and Equations",
   "8.EE": "Expressions and Equations",
   "8.F": "Functions",

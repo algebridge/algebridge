@@ -80,7 +80,7 @@ export function nextComboTier(run: number): { run: number; pay: number } | null 
  */
 export function bridgeysForSkill(skillId: string): number {
   const unit = allUnits().find((u) => u.skills.some((s) => s.id === skillId));
-  // Pre-Algebra pays like Algebra 1 from Unit 1; Algebra 2 and Geometry come after Algebra 1.
+  // Pre-Algebra and Math 8 pay like Algebra 1 from Unit 1; Algebra 2 and Geometry come after Algebra 1.
   const course = unit ? courseOfUnit(unit.id)?.id : undefined;
   const offset = course === "algebra-2" || course === "geometry" ? units.length : 0;
   return BRIDGEY_REWARDS.skillComplete + BRIDGEY_REWARDS.perUnitStep * Math.max(0, offset + (unit?.number ?? 1) - 1);

@@ -191,7 +191,71 @@ const MARKS: Record<string, React.ReactNode> = {
     </>
   ),
 
-  // ===== Pre-Algebra =====
+  // ===== Pre-Algebra (Grade 6) =====
+  // A parallelogram with its height dropped.
+  "p6-area": (
+    <>
+      <path d="M7 6h14l-4 12H3z" />
+      <path d="M7 6v12" strokeDasharray="2 2" />
+    </>
+  ),
+  // Two tape diagrams, 2 parts to 3 parts.
+  "p6-ratios": (
+    <>
+      <rect x="3" y="6" width="8" height="5" />
+      <path d="M7 6v5" />
+      <rect x="3" y="14" width="12" height="5" />
+      <path d="M7 14v5M11 14v5" />
+    </>
+  ),
+  // A percent sign.
+  "p6-rates-percents": (
+    <>
+      <path d="M19 5L5 19" />
+      <circle cx="7" cy="7" r="2.5" />
+      <circle cx="17" cy="17" r="2.5" />
+    </>
+  ),
+  // A bar split into thirds, one third marked.
+  "p6-dividing-fractions": (
+    <>
+      <rect x="3" y="9" width="18" height="6" />
+      <path d="M9 9v6M15 9v6" />
+      <path d="M3 6h6" />
+    </>
+  ),
+  // A decimal point between two place-value blocks.
+  "p6-decimals": (
+    <>
+      <rect x="3" y="7" width="7" height="10" />
+      <rect x="14" y="7" width="7" height="10" />
+      <circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none" />
+    </>
+  ),
+  // A balance: two equal sides.
+  "p6-expressions": (
+    <>
+      <path d="M12 4v16M8 20h8M4 8h16" />
+      <path d="M4 8l-2 5h4zM20 8l-2 5h4z" />
+    </>
+  ),
+  // A number line through zero.
+  "p6-rational-numbers": (
+    <>
+      <path d="M2 12h20" />
+      <path d="M6 10v4M12 8v8M18 10v4" />
+    </>
+  ),
+  // A box plot.
+  "p6-data": (
+    <>
+      <path d="M3 12h4M17 12h4M3 9v6M21 9v6" />
+      <rect x="7" y="8" width="10" height="8" />
+      <path d="M11 8v8" />
+    </>
+  ),
+
+  // ===== Math 8 =====
   // A triangle and its copy slid along an arrow.
   "pa-transformations": (
     <>

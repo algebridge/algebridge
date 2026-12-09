@@ -138,7 +138,16 @@ const UNIT_HUES: Record<string, HueName> = {
   "exponential-logarithmic": "indigo",
   "sequences-series": "orange",
   "trigonometry": "cyan",
-  // Pre-Algebra
+  // Pre-Algebra (Grade 6)
+  "p6-area": "orange",
+  "p6-ratios": "sky",
+  "p6-rates-percents": "emerald",
+  "p6-dividing-fractions": "violet",
+  "p6-decimals": "amber",
+  "p6-expressions": "rose",
+  "p6-rational-numbers": "indigo",
+  "p6-data": "cyan",
+  // Math 8
   "pa-transformations": "sky",
   "pa-dilations-slope": "violet",
   "pa-linear-relationships": "emerald",

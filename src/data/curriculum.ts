@@ -3,7 +3,7 @@ import { SKILL_VIDEOS } from "@/data/videos";
 import { algebra2Units } from "@/data/algebra2";
 import { COPY_PREFIX } from "@/data/skill-source";
 import { unit as a2Radicals } from "@/data/algebra2/radicals-rational-exponents";
-import { GEOMETRY_UNITS, PRE_ALGEBRA_UNITS } from "@/data/courses";
+import { GEOMETRY_UNITS, MATH_8_UNITS, PRE_ALGEBRA_UNITS } from "@/data/courses";
 
 /**
  * Whether students and visitors can see Algebra 2. Off for now: its pages
@@ -788,7 +788,7 @@ export const units: Unit[] = [
   },
 ];
 
-export type CourseId = "pre-algebra" | "algebra-1" | "algebra-2" | "geometry";
+export type CourseId = "pre-algebra" | "math-8" | "algebra-1" | "algebra-2" | "geometry";
 export interface Course {
   id: CourseId;
   title: string;
@@ -813,9 +813,18 @@ export const COURSES: Course[] = [
     id: "pre-algebra",
     title: "Pre-Algebra",
     name: "Pre-Algebra",
-    subject: "Grade 8 math",
+    subject: "Grade 6 math",
     href: "/pre-algebra",
     units: PRE_ALGEBRA_UNITS,
+    source: { name: "Illustrative Mathematics Grade 6", url: "https://illustrativemathematics.org/math-curriculum/6-8-math/" },
+  },
+  {
+    id: "math-8",
+    title: "Math 8",
+    name: "Math 8",
+    subject: "Grade 8 math",
+    href: "/math-8",
+    units: MATH_8_UNITS,
     source: { name: "Illustrative Mathematics Grade 8", url: "https://illustrativemathematics.org/math-curriculum/6-8-math/" },
   },
   { id: "algebra-1", title: "Algebra 1", name: "AlgeBridge 1", subject: "Algebra 1", href: "/", units },
