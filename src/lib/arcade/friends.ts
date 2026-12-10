@@ -10,6 +10,9 @@
  *
  * Without Supabase (local development) the same messages go over a
  * BroadcastChannel, so two tabs on one computer make a room.
+ *
+ * Online rooms (online.ts) are the same rooms without the code: one public
+ * room per game that anyone can step into, with rounds set by the clock.
  */
 
 import { createBrowserClient } from "@supabase/ssr";
@@ -29,6 +32,8 @@ export interface FriendState {
   /** Best finished run this round (or since joining, between rounds). */
   best: number | null;
   runs: number;
+  /** Online rooms only: the round `best` and `runs` belong to (see online.ts). */
+  r?: number;
 }
 
 export type FriendMessage =
@@ -64,44 +69,65 @@ export function friendStandings(players: readonly FriendState[], myId: string, h
   });
 }
 
-export interface FriendsTransport {
+/** One channel of messages of one shape. */
+export interface ArcadeChannel<M> {
   ready: Promise<void>;
-  send(m: FriendMessage): void;
-  on(fn: (m: FriendMessage) => void): () => void;
+  send(m: M): void;
+  on(fn: (m: M) => void): () => void;
+}
+
+/** One connection that can carry several channels (a room, and the online lobby beside it). */
+export interface ArcadeSocket {
+  channel<M>(topic: string): ArcadeChannel<M>;
   close(): void;
 }
 
-export function friendsTransport(slug: string, code: string): FriendsTransport {
-  const fns = new Set<(m: FriendMessage) => void>();
-  const on = (fn: (m: FriendMessage) => void) => {
-    fns.add(fn);
-    return () => fns.delete(fn);
+export function arcadeSocket(): ArcadeSocket {
+  const listeners = <M,>() => {
+    const fns = new Set<(m: M) => void>();
+    return {
+      on: (fn: (m: M) => void) => {
+        fns.add(fn);
+        return () => void fns.delete(fn);
+      },
+      hear: (m: unknown) => {
+        for (const fn of fns) fn(m as M);
+      },
+    };
   };
-  const hear = (m: unknown) => {
-    for (const fn of fns) fn(m as FriendMessage);
-  };
-  const topic = `arcade-${slug}-${code}`;
 
   if (!isSupabaseConfigured()) {
-    const bc = new BroadcastChannel(topic);
-    bc.onmessage = (e) => hear(e.data);
-    return { ready: Promise.resolve(), send: (m) => bc.postMessage(m), on, close: () => bc.close() };
+    const open: BroadcastChannel[] = [];
+    return {
+      channel<M>(topic: string): ArcadeChannel<M> {
+        const { on, hear } = listeners<M>();
+        const bc = new BroadcastChannel(topic);
+        bc.onmessage = (e) => hear(e.data);
+        open.push(bc);
+        return { ready: Promise.resolve(), send: (m) => bc.postMessage(m), on };
+      },
+      close: () => open.forEach((bc) => bc.close()),
+    };
   }
 
   // Its own client: the app's shared one hands back the same channel object for a topic (see arena-transport).
   const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { isSingleton: false });
-  const channel = supabase.channel(topic, { config: { broadcast: { self: false, ack: false } } });
-  channel.on("broadcast", { event: "f" }, ({ payload }) => hear(payload));
-  const ready = new Promise<void>((resolve, reject) => {
-    channel.subscribe((status, err) => {
-      if (status === "SUBSCRIBED") resolve();
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(err ?? new Error(status));
-    });
-  });
   return {
-    ready,
-    send: (m) => void channel.send({ type: "broadcast", event: "f", payload: m }),
-    on,
-    close: () => void supabase.removeChannel(channel).then(() => supabase.realtime.disconnect()),
+    channel<M>(topic: string): ArcadeChannel<M> {
+      const { on, hear } = listeners<M>();
+      const channel = supabase.channel(topic, { config: { broadcast: { self: false, ack: false } } });
+      channel.on("broadcast", { event: "f" }, ({ payload }) => hear(payload));
+      const ready = new Promise<void>((resolve, reject) => {
+        channel.subscribe((status, err) => {
+          if (status === "SUBSCRIBED") resolve();
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(err ?? new Error(status));
+        });
+      });
+      return { ready, send: (m) => void channel.send({ type: "broadcast", event: "f", payload: m }), on };
+    },
+    close: () => void supabase.removeAllChannels().then(() => supabase.realtime.disconnect()),
   };
 }
+
+/** The channel of one room of one game. Friends rooms are named by their code, online rooms by `onlineRoomCode`. */
+export const roomTopic = (slug: string, code: string) => `arcade-${slug}-${code}`;

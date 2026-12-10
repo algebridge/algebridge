@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { ArcadeTile } from "@/components/games/ArcadeTile";
 import { useArcadeTester } from "@/components/games/HideForArcadeTesters";
-import { ARCADE_GAMES as ALL_GAMES, ARCADE_TAGS, type ArcadeTag } from "@/lib/arcade/games";
+import { ARCADE_GAMES as ALL_GAMES, ARCADE_TAGS, arcadeHref, type ArcadeTag } from "@/lib/arcade/games";
+import { useOnlineCounts } from "@/lib/arcade/use-online";
 
 export const ARCADE_RECENT_KEY = "algebridge:arcade:recent";
 
@@ -19,7 +22,8 @@ export function readRecent(): string[] {
 /**
  * The games board: every game as a picture tile on one dense grid, a few of
  * them double size, with a search box and a row of kinds to narrow it. The
- * games a student opened last on this device lead the page.
+ * games a student opened last on this device lead the page, under a strip
+ * that says which games have players online right now.
  */
 export function ArcadeHub() {
   const [tag, setTag] = useState<ArcadeTag | "all">("all");
@@ -39,6 +43,9 @@ export function ArcadeHub() {
       ),
     [tag, q, ARCADE_GAMES]
   );
+  // Online rooms belong to the framed games; Alge Carts and Night Shift have their own lobbies.
+  const online = useOnlineCounts();
+  const live = ARCADE_GAMES.filter((g) => !g.href && (online?.[g.slug] ?? 0) > 0).sort((a, b) => online![b.slug] - online![a.slug]);
   const again = recent.map((s) => ARCADE_GAMES.find((g) => g.slug === s)).filter((g): g is (typeof ALL_GAMES)[number] => !!g);
 
   return (
@@ -80,6 +87,35 @@ export function ArcadeHub() {
         ))}
       </div>
 
+      {!narrowed && online && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-surface px-4 py-3 shadow-panel" aria-live="polite">
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+            <Icon name="globe" size={16} /> Online now
+          </h2>
+          {live.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {live.map((g) => (
+                <li key={g.slug}>
+                  <Link
+                    href={`${arcadeHref(g)}?online=1`}
+                    className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 py-1 pl-3 pr-1 text-sm font-bold text-emerald-900 transition hover:border-emerald-400"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+                    {g.name}
+                    <span className="font-semibold text-emerald-800">
+                      {online[g.slug]} {online[g.slug] === 1 ? "player" : "players"}
+                    </span>
+                    <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-extrabold text-white">Join</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-slate-600">Nobody is in an online room right now. Open any game and press Play online to start one, and it shows up here for everyone.</p>
+          )}
+        </div>
+      )}
+
       {!narrowed && again.length > 0 && (
         <div>
           <h2 className="mb-2 text-sm font-bold text-slate-700">Jump back in</h2>
@@ -94,7 +130,7 @@ export function ArcadeHub() {
       {shown.length > 0 ? (
         <div className="grid grid-flow-dense grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
           {shown.map((g, i) => (
-            <ArcadeTile key={g.slug} game={g} big={!narrowed && !!g.big} eager={i < 10} />
+            <ArcadeTile key={g.slug} game={g} big={!narrowed && !!g.big} eager={i < 10} online={g.href ? 0 : online?.[g.slug] ?? 0} />
           ))}
         </div>
       ) : (

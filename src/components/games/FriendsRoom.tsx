@@ -4,8 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useAuth } from "@/lib/auth";
 import { splitName } from "@/lib/name";
+import { getProgress } from "@/lib/progress";
 import { cleanCode, cleanName, isCode, makeCode } from "@/lib/arena-live";
-import { HEARTBEAT_MS, QUIET_MS, ROOM_MAX, ROUND_SECONDS, betterScore, friendStandings, friendsTransport, type FriendMessage, type FriendState, type FriendsTransport } from "@/lib/arcade/friends";
+import { HEARTBEAT_MS, QUIET_MS, ROOM_MAX, ROUND_SECONDS, arcadeSocket, betterScore, friendStandings, roomTopic, type ArcadeChannel, type FriendMessage, type FriendState } from "@/lib/arcade/friends";
+import { ONLINE_PICK_MS, ONLINE_TOPIC, hearLobby, onlineName, onlineRoomCode, onlineRound, pickOnlineRoom, pruneLobby, type Lobby, type LobbyMessage } from "@/lib/arcade/online";
+
+/** A friends room has a code to share. The online room is the game's public one. */
+type Room = { kind: "friends"; code: string } | { kind: "online" };
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -15,15 +20,20 @@ const clock = (ms: number) => {
 };
 
 /**
- * Play with friends, for any arcade game: open a room, send the link, and
- * everyone plays the same game on their own screen with one shared scoreboard.
- * Scores come from the messages every game already posts to this page.
+ * Play with others, for any arcade game. Everyone plays the same game on their
+ * own screen with one shared scoreboard, either online with whoever is on the
+ * game right now (no code, rounds by the clock) or in a friends room opened
+ * with a code and a link. Scores come from the messages every game already
+ * posts to this page.
  */
 export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string }) {
   const { profile } = useAuth();
-  const myName = cleanName(splitName(profile?.displayName).first) || "Player";
+  const first = splitName(profile?.displayName).first;
+  const myName = cleanName(first) || "Player";
 
-  const [code, setCode] = useState<string | null>(null);
+  const [room, setRoom] = useState<Room | null>(null);
+  const code = room?.kind === "friends" ? room.code : null;
+  const online = room?.kind === "online";
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState<"idle" | "joining" | "in" | "failed">("idle");
   const [copied, setCopied] = useState(false);
@@ -34,33 +44,51 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
   const others = useRef(new Map<string, { p: FriendState; seen: number }>());
   const endsAt = useRef<number | null>(null);
   const hib = useRef(true);
-  const transport = useRef<FriendsTransport | null>(null);
-  me.current.name = myName;
+  const transport = useRef<ArcadeChannel<FriendMessage> | null>(null);
+  // Online, strangers see the name: one word, and "Player" for a student who hides from the leaderboard.
+  const nameIn = (isOnline: boolean) => (!isOnline ? myName : getProgress().leaderboardOptIn === false ? "Player" : onlineName(first));
+  if (room) me.current.name = nameIn(!!online);
 
-  /** True while finished runs count: before the first round, and during a round. */
-  const counting = () => endsAt.current == null || Date.now() < endsAt.current;
+  /** True while finished runs count: before the first round and during a round; online, while the clock's round is on. */
+  const counting = () => (online ? onlineRound(Date.now()).phase === "play" : endsAt.current == null || Date.now() < endsAt.current);
 
-  // A link with ?room=CODE joins straight away.
+  /** Online only: when the clock moves to a new round, my board starts clean. True when it did. */
+  const roll = () => {
+    const index = onlineRound(Date.now()).index;
+    if (me.current.r === index) return false;
+    me.current = { ...me.current, best: null, runs: 0, r: index };
+    return true;
+  };
+
+  // A link with ?room=CODE joins that room straight away, and ?online=1 the online one.
   useEffect(() => {
-    const c = cleanCode(new URLSearchParams(window.location.search).get("room") ?? "");
-    if (isCode(c)) setCode(c);
+    const q = new URLSearchParams(window.location.search);
+    const c = cleanCode(q.get("room") ?? "");
+    if (isCode(c)) setRoom({ kind: "friends", code: c });
+    else if (q.get("online") === "1") setRoom({ kind: "online" });
   }, []);
 
   // The room itself.
   useEffect(() => {
-    if (!code) return;
+    if (!room) return;
+    const isOnline = room.kind === "online";
     setStatus("joining");
-    me.current = { ...me.current, live: null, best: null, runs: 0 };
+    me.current = { id: me.current.id, name: nameIn(isOnline), live: null, best: null, runs: 0, ...(isOnline ? { r: onlineRound(Date.now()).index } : {}) };
     others.current.clear();
     endsAt.current = null;
-    const t = friendsTransport(slug, code);
-    transport.current = t;
+    const sock = arcadeSocket();
     let open = true;
+    let t: ArcadeChannel<FriendMessage> | null = null;
+    let lobby: ArcadeChannel<LobbyMessage> | null = null;
+    let seat: LobbyMessage | null = null;
+    let picking = 0;
 
-    const off = t.on((m: FriendMessage) => {
-      if (!m || typeof m !== "object") return;
+    const hear = (m: FriendMessage) => {
+      if (!t || !m || typeof m !== "object") return;
       if (m.t === "bye") others.current.delete(String(m.id));
       else if (m.t === "round") {
+        // Online rounds come from the clock, so nobody can restart one on the others.
+        if (isOnline) return;
         const at = num(m.endsAt);
         if (at == null || at > Date.now() + (ROUND_SECONDS + 30) * 1000) return;
         startRound(at);
@@ -68,56 +96,99 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
         const p = m.p;
         if (!p || typeof p.id !== "string" || p.id === me.current.id) return;
         if (!others.current.has(p.id) && others.current.size >= ROOM_MAX - 1) return;
-        others.current.set(p.id, { p: { id: p.id, name: cleanName(String(p.name ?? "")) || "Player", live: num(p.live), best: num(p.best), runs: num(p.runs) ?? 0 }, seen: Date.now() });
+        const name = isOnline ? onlineName(String(p.name ?? "")) : cleanName(String(p.name ?? "")) || "Player";
+        others.current.set(p.id, { p: { id: p.id, name, live: num(p.live), best: num(p.best), runs: num(p.runs) ?? 0, ...(isOnline ? { r: num(p.r) ?? -1 } : {}) }, seen: Date.now() });
         if (m.t === "hi") {
           // Someone new: tell them who is here and whether a round is on.
           const r = num(m.round);
-          if (r != null && endsAt.current == null && r > Date.now()) endsAt.current = r;
+          if (!isOnline && r != null && endsAt.current == null && r > Date.now()) endsAt.current = r;
           if (m.ask) t.send({ t: "hi", p: me.current, ask: false, round: endsAt.current });
         }
       }
       paint();
-    });
+    };
 
-    t.ready.then(
-      () => {
-        if (!open) return;
-        setStatus("in");
-        t.send({ t: "hi", p: me.current, ask: true, round: null });
-      },
-      () => open && setStatus("failed"),
-    );
+    const enter = (roomCode: string) => {
+      const ch = sock.channel<FriendMessage>(roomTopic(slug, roomCode));
+      t = ch;
+      transport.current = ch;
+      ch.on(hear);
+      ch.ready.then(
+        () => {
+          if (!open) return;
+          setStatus("in");
+          ch.send({ t: "hi", p: me.current, ask: true, round: null });
+        },
+        () => open && setStatus("failed"),
+      );
+    };
+
+    if (room.kind === "friends") enter(room.code);
+    else {
+      // Online: listen to the lobby for a moment, then take a seat where the players are.
+      const seats: Lobby = new Map();
+      const l = sock.channel<LobbyMessage>(ONLINE_TOPIC);
+      lobby = l;
+      l.on((m) => {
+        // Spread the answers out, so one question is not met by everyone at once.
+        if (hearLobby(seats, m, Date.now()) === "ask" && seat) window.setTimeout(() => open && seat && l.send(seat), Math.random() * 400);
+      });
+      l.ready.then(
+        () => {
+          if (!open) return;
+          l.send({ t: "ask" });
+          picking = window.setTimeout(() => {
+            if (!open) return;
+            pruneLobby(seats, Date.now(), QUIET_MS);
+            const n = pickOnlineRoom(seats, slug);
+            seat = { t: "here", id: me.current.id, slug, room: n };
+            l.send(seat);
+            enter(onlineRoomCode(n));
+          }, ONLINE_PICK_MS);
+        },
+        () => open && setStatus("failed"),
+      );
+    }
 
     const beat = window.setInterval(() => {
-      t.send({ t: "hi", p: me.current, ask: false, round: endsAt.current });
+      t?.send({ t: "hi", p: me.current, ask: false, round: endsAt.current });
+      if (seat) lobby?.send(seat);
       const now = Date.now();
       for (const [id, o] of others.current) if (now - o.seen > QUIET_MS) others.current.delete(id);
     }, HEARTBEAT_MS);
-    const tick = window.setInterval(paint, 500);
-    const bye = () => t.send({ t: "bye", id: me.current.id });
+    const tick = window.setInterval(() => {
+      if (isOnline && roll()) t?.send({ t: "score", p: me.current });
+      paint();
+    }, 500);
+    const bye = () => {
+      t?.send({ t: "bye", id: me.current.id });
+      if (seat) lobby?.send({ t: "gone", id: me.current.id });
+    };
     window.addEventListener("pagehide", bye);
 
     const url = new URL(window.location.href);
-    url.searchParams.set("room", code);
+    if (room.kind === "friends") url.searchParams.set("room", room.code);
+    else url.searchParams.set("online", "1");
     window.history.replaceState(null, "", url);
 
     return () => {
       open = false;
-      off();
+      window.clearTimeout(picking);
       window.clearInterval(beat);
       window.clearInterval(tick);
       window.removeEventListener("pagehide", bye);
       bye();
       // After the goodbye has gone out.
-      window.setTimeout(() => t.close(), 150);
+      window.setTimeout(() => sock.close(), 150);
       transport.current = null;
       const u = new URL(window.location.href);
       u.searchParams.delete("room");
+      u.searchParams.delete("online");
       window.history.replaceState(null, "", u);
     };
-    // startRound only touches refs
+    // startRound, roll and nameIn only touch refs and the saved progress
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, slug, paint]);
+  }, [room, slug, paint]);
 
   function startRound(at: number) {
     endsAt.current = at;
@@ -127,7 +198,7 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
 
   // Scores from the game in the frame.
   useEffect(() => {
-    if (!code) return;
+    if (!room) return;
     const onMessage = (e: MessageEvent) => {
       const d = e.data;
       if (e.origin !== window.location.origin || d?.source !== "algebridge-arcade" || d.slug !== slug) return;
@@ -138,6 +209,7 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
       } else if (d.type === "over") {
         const s = num(d.score);
         if (d.higherIsBetter === false) hib.current = false;
+        if (online) roll();
         me.current = counting() && s != null ? { ...me.current, live: null, best: betterScore(me.current.best, s, hib.current), runs: me.current.runs + 1 } : { ...me.current, live: null };
       } else return;
       transport.current?.send({ t: "score", p: me.current });
@@ -145,7 +217,9 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [code, slug, paint]);
+    // counting and roll read refs and the clock
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room, slug, paint]);
 
   const begin = () => {
     const at = Date.now() + ROUND_SECONDS * 1000;
@@ -169,21 +243,23 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
     }
   };
 
-  if (!code) {
+  if (!room) {
     return (
-      <section aria-label="Play with friends" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface p-4 shadow-panel">
-        <div className="min-w-0">
+      <section aria-label="Play with others" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface p-4 shadow-panel">
+        <div className="min-w-0 max-w-xl">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
-            <Icon name="groups" size={18} /> Play with friends
+            <Icon name="groups" size={18} /> Play with others
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600">Open a room and send the link. Everyone plays {gameName} on their own screen with one live scoreboard.</p>
+          <p className="mt-0.5 text-sm text-slate-600">
+            Play online with whoever is on {gameName} right now, or open a room for friends and send the link. Everyone plays on their own screen with one live scoreboard.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <form
             className="flex items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (isCode(typed)) setCode(typed);
+              if (isCode(typed)) setRoom({ kind: "friends", code: typed });
             }}
           >
             <input className="field w-32 text-center font-mono uppercase tracking-widest" value={typed} onChange={(e) => setTyped(cleanCode(e.target.value))} placeholder="CODE" aria-label="Room code" autoComplete="off" />
@@ -191,8 +267,11 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
               Join
             </button>
           </form>
-          <button type="button" className="btn-primary btn-sm" onClick={() => setCode(makeCode())}>
+          <button type="button" className="btn-secondary btn-sm" onClick={() => setRoom({ kind: "friends", code: makeCode() })}>
             Open a room
+          </button>
+          <button type="button" className="btn-primary btn-sm" onClick={() => setRoom({ kind: "online" })}>
+            <Icon name="globe" size={14} /> Play online
           </button>
         </div>
       </section>
@@ -200,53 +279,73 @@ export function FriendsRoom({ slug, gameName }: { slug: string; gameName: string
   }
 
   const now = Date.now();
-  const end = endsAt.current;
+  const round = online ? onlineRound(now) : null;
+  const end = round ? round.playEndsAt : endsAt.current;
   const running = end != null && now < end;
   const finished = end != null && now >= end;
-  const rows = friendStandings([me.current, ...[...others.current.values()].map((o) => o.p)], me.current.id, hib.current);
+  // Online, a score counts only in the round it was made in.
+  const inRound = (p: FriendState) => (!round || p.r === round.index ? p : { ...p, best: null, runs: 0 });
+  const rows = friendStandings([inRound(me.current), ...[...others.current.values()].map((o) => inRound(o.p))], me.current.id, hib.current);
   const winner = finished && rows[0]?.best != null ? rows.filter((r) => r.rank === 1) : [];
+  const lonely = online && rows.length === 1;
 
   return (
-    <section aria-label="Play with friends" className="rounded-2xl border border-slate-200 bg-surface p-4 shadow-panel">
+    <section aria-label={online ? "Online room" : "Friends room"} className="rounded-2xl border border-slate-200 bg-surface p-4 shadow-panel">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
-            <Icon name="groups" size={18} /> Friends room
+            <Icon name={online ? "globe" : "groups"} size={18} /> {online ? `${gameName} online` : "Friends room"}
           </h2>
-          <span className="rounded-lg bg-slate-100 px-3 py-1 font-mono text-lg font-bold tracking-[0.3em] text-slate-900" aria-label={`Room code ${code.split("").join(" ")}`}>
-            {code}
-          </span>
-          <button type="button" className="btn-secondary btn-sm" onClick={copy}>
-            <Icon name={copied ? "check" : "copy"} size={14} /> {copied ? "Link copied" : "Copy invite link"}
-          </button>
+          {online && status === "in" && (
+            <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+              {rows.length} here
+            </span>
+          )}
+          {code && (
+            <>
+              <span className="rounded-lg bg-slate-100 px-3 py-1 font-mono text-lg font-bold tracking-[0.3em] text-slate-900" aria-label={`Room code ${code.split("").join(" ")}`}>
+                {code}
+              </span>
+              <button type="button" className="btn-secondary btn-sm" onClick={copy}>
+                <Icon name={copied ? "check" : "copy"} size={14} /> {copied ? "Link copied" : "Copy invite link"}
+              </button>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-2">
-          {running && (
-            <span className="rounded-full bg-bridge-600 px-3 py-1 font-mono text-sm font-bold text-white" role="timer">
+          {running && status === "in" && (
+            <span className="rounded-full bg-bridge-600 px-3 py-1 font-mono text-sm font-bold text-white" role="timer" aria-label="Time left in the round">
               {clock(end - now)}
             </span>
           )}
-          {!running && status === "in" && (
+          {round && !running && status === "in" && (
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold text-slate-700" role="timer">
+              Next round in {clock(round.nextAt - now)}
+            </span>
+          )}
+          {!online && !running && status === "in" && (
             <button type="button" className="btn-primary btn-sm" onClick={begin}>
               <Icon name="play" size={14} /> {finished ? "New round" : `Start a ${ROUND_SECONDS / 60}-minute round`}
             </button>
           )}
-          <button type="button" className="btn-ghost btn-sm" onClick={() => setCode(null)}>
+          <button type="button" className="btn-ghost btn-sm" onClick={() => setRoom(null)}>
             Leave
           </button>
         </div>
       </div>
 
       <p className="mt-2 text-sm text-slate-600" aria-live="polite">
-        {status === "joining" && "Opening the room..."}
+        {status === "joining" && (online ? "Finding players..." : "Opening the room...")}
         {status === "failed" && "The room could not open. Check the connection and try again."}
-        {status === "in" && winner.length > 0 && (
+        {status === "in" && lonely && `Nobody else is on ${gameName} right now. Play a run: anyone who presses Play online lands here with you.`}
+        {status === "in" && !lonely && winner.length > 0 && (
           <b className="text-slate-900">
             {winner.map((w) => (w.me ? "You" : w.name)).join(" and ")} {winner.length === 1 && !winner[0].me ? "wins" : "win"} the round with {winner[0].best}.
           </b>
         )}
-        {status === "in" && finished && winner.length === 0 && "Round over. Nobody finished a run."}
-        {status === "in" && running && `Round on. Best run before the clock runs out wins${hib.current ? "" : " (lowest score)"}.`}
+        {status === "in" && !lonely && finished && winner.length === 0 && "Round over. Nobody finished a run."}
+        {status === "in" && !lonely && running && `Round on. Best run before the clock runs out wins${hib.current ? "" : " (lowest score)"}.`}
         {status === "in" && end == null && (rows.length === 1 ? "Just you so far. Send the link, then start a round when everyone is in." : "Everyone plays on their own screen. Start a round when you are ready.")}
       </p>
 
