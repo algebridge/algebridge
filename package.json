@@ -30,7 +30,8 @@
     "test:arcade-online": "node --no-warnings --experimental-strip-types src/lib/__tests__/arcade-online.test.ts",
     "test:tutor-test": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/tutor-test.test.ts",
     "stories:shapes": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs scripts/story-shapes.ts",
-    "stories:import": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs scripts/story-import.ts"
+    "stories:import": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs scripts/story-import.ts",
+    "test:translate": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/translate.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

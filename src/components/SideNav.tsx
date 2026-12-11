@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "@/hooks/useLang";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { isActivePath, type NavItem, type NavSection } from "@/lib/nav";
@@ -39,6 +40,7 @@ export function withSchoolsLink(
  * place you study rather than a series of pages.
  */
 export function SideNav() {
+  const t = useT();
   const pathname = usePathname();
   const { sections, continueTarget } = useAppNavState();
   const school = useSchoolMode();
@@ -67,7 +69,7 @@ export function SideNav() {
               <UnitMark unitId={continueTarget.unitId} size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[11px] font-semibold uppercase tracking-wide">Continue</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-wide">{t("Continue")}</span>
               <span className="block truncate text-sm font-semibold">{continueTarget.skillTitle}</span>
             </span>
           </Link>
@@ -78,11 +80,12 @@ export function SideNav() {
 }
 
 function NavGroup({ section, pathname }: { section: NavSection; pathname: string | null }) {
+  const t = useT();
   if (section.items.length === 0) return null;
   return (
     <div className="mb-5 last:mb-0">
       <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-        {section.title}
+        {t(section.title)}
       </p>
       <ul className="space-y-0.5">
         {section.items.map((item) => {
@@ -99,10 +102,10 @@ function NavGroup({ section, pathname }: { section: NavSection; pathname: string
                 }`}
               >
                 <Icon name={item.icon} className={active ? "text-bridge-600" : "text-slate-400"} />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(item.label)}</span>
                 {item.tag && (
                   <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-slate-900">
-                    {item.tag}
+                    {t(item.tag)}
                   </span>
                 )}
                 {!!item.badge && item.badge > 0 && (

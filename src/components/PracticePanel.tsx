@@ -27,6 +27,9 @@ import { getFurnitureItem } from "@/data/house-catalog";
 import { fireConfetti, showToast } from "@/lib/notify";
 import { useSound } from "@/hooks/useSound";
 import { useSpeech } from "@/hooks/useSpeech";
+import { useLang, useT } from "@/hooks/useLang";
+import { useTranslated } from "@/hooks/useTranslated";
+import { langInfo } from "@/lib/lang";
 import { AnswerFeedback, feedbackLine } from "@/components/AnswerFeedback";
 import { MistakeNote } from "@/components/MistakeNote";
 import { WorkedSteps } from "@/components/WorkedSteps";
@@ -648,6 +651,22 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   const displayPrompt = problem ? scene?.prompt ?? stripVariantTag(problem.prompt) : "";
   // What the math is read from: a scene's sentence is not part of the problem.
   const workPrompt = problem && scene?.lead ? stripVariantTag(problem.prompt) : displayPrompt;
+  // The student's language (lib/lang.ts): the words around the math are
+  // translated, the math itself never is (lib/translate-problem.ts). Grading
+  // and pictures still read the English above.
+  const [lang] = useLang();
+  const t = useT();
+  const [inEnglish, setInEnglish] = useState(false);
+  const cardPrompt = scene?.lead ? workPrompt : displayPrompt;
+  const translated = useTranslated(
+    [cardPrompt, scene?.lead, problem?.hint, problem?.explanation, skill.keyIdea],
+    inEnglish ? "en" : lang
+  );
+  const [trPrompt, trLead, trHint, trExplanation, trKeyIdea] = translated.texts;
+  const voice = inEnglish ? undefined : langInfo(lang).tag;
+  // Arabic reads right to left: the translated words are set that way, the
+  // page around them keeps its layout, and the math inside stays left to right.
+  const textDir = !inEnglish && langInfo(lang).rtl && translated.status === "done" ? "rtl" : undefined;
   // A student into soccer, basketball or football: a story's player shows in
   // their jersey beside it, and a right answer from 0 to 99 shows the jersey
   // of the player best known for that number.
@@ -1206,15 +1225,15 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     >
       <p className="flex items-start gap-2">
         <Icon name="hint" size={16} className="mt-0.5 shrink-0 text-amber-600" />
-        <span>
-          <span className="font-semibold">Hint:</span> <MathText text={problem.hint} />
+        <span dir={textDir}>
+          <span className="font-semibold">{t("Hint:")}</span> <MathText text={trHint} />
         </span>
       </p>
       {speechSupported && (
         <button
           type="button"
-          onClick={() => (speaking ? stopSpeech() : speak(problem.hint))}
-          title={speaking ? "Stop reading aloud" : "Read the hint aloud"}
+          onClick={() => (speaking ? stopSpeech() : speak(trHint, voice))}
+          title={speaking ? t("Stop reading aloud") : t("Read the hint aloud")}
           aria-label={speaking ? "Stop reading the hint aloud" : "Read the hint aloud"}
           className={`-my-2.5 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-amber-100 ${speaking ? "animate-pulse" : ""}`}
         >
@@ -1287,14 +1306,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             <span className="min-w-0">
               {ps.solved === 0 ? (
                 <>
-                  Get <strong>{ps.required} right on the first try</strong> to finish this skill. A miss never takes one away.
+                  {t("Get {n} right on the first try to finish this skill. A miss never takes one away.", { n: ps.required })}
                 </>
               ) : (
                 <>
                   <strong>
                     {ps.solved} of {ps.required}
                   </strong>{" "}
-                  right · {ps.problemsNeeded} to go
+                  {t("right · {n} to go", { n: ps.problemsNeeded })}
                 </>
               )}
             </span>
@@ -1307,7 +1326,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             combo >= 2 && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-100">
                 <Icon name="flame" size={14} />
-                {combo} in a row
+                {t("{n} in a row", { n: combo })}
               </span>
             )
           )}
@@ -1319,7 +1338,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               title={`Daily goal: ${daily.goal} right answers, +${BRIDGEY_REWARDS.dailyGoal} Bridgeys`}
             >
               <DailyGoalRing right={daily.right} goal={daily.goal} size={20} stroke={3} />
-              {daily.met ? "Daily goal met" : `${daily.right}/${daily.goal} today`}
+              {daily.met ? t("Daily goal met") : t("{right}/{goal} today", { right: daily.right, goal: daily.goal })}
             </span>
           )}
         </div>
@@ -1329,24 +1348,24 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         <p className="px-1 text-xs text-slate-500">
           {ownTopics ? (
             <>
-              Your interests: {listTopics(topics)}.{" "}
+              {t("Your interests:")} {listTopics(topics)}.{" "}
               <button
                 type="button"
                 onClick={openInterestsPicker}
                 className="-my-1 rounded px-1 py-1 font-semibold text-bridge-700 hover:underline"
               >
-                Change
+                {t("Change")}
               </button>
             </>
           ) : (
             <>
-              Set in popular interests until you pick your own.{" "}
+              {t("Set in popular interests until you pick your own.")}{" "}
               <button
                 type="button"
                 onClick={openInterestsPicker}
                 className="-my-1 rounded px-1 py-1 font-semibold text-bridge-700 hover:underline"
               >
-                Pick yours
+                {t("Pick yours")}
               </button>
             </>
           )}
@@ -1373,7 +1392,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         )}
         <div className="flex items-center justify-between gap-3">
           <p className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-            Problem {(problemIndex % allProblems.length) + 1}
+            {t("Problem {n}", { n: (problemIndex % allProblems.length) + 1 })}
             {scene?.topic && <span className="hue-wash rounded-full px-2 py-0.5 font-semibold normal-case tracking-normal">{scene.topic}</span>}
           </p>
           <div className="flex shrink-0 items-center">
@@ -1382,8 +1401,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             {speechSupported && !pending && (
               <button
                 type="button"
-                onClick={() => (speaking ? stopSpeech() : speak(displayPrompt))}
-                title={speaking ? "Stop reading aloud" : "Read the problem aloud"}
+                onClick={() => (speaking ? stopSpeech() : speak(scene?.lead ? `${trLead} ${trPrompt}` : trPrompt, voice))}
+                title={speaking ? t("Stop reading aloud") : t("Read the problem aloud")}
                 aria-label={speaking ? "Stop reading the problem aloud" : "Read the problem aloud"}
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-slate-100 ${
                   speaking ? "animate-pulse text-bridge-600" : "text-slate-400 hover:text-slate-600"
@@ -1402,19 +1421,32 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               <div className="h-4 w-2/3 rounded bg-slate-100" />
             </div>
             <p className="text-sm text-slate-500">
-              {ownTopics ? `Setting your problems in ${listTopics(topics)}...` : "Loading your problems..."}
+              {ownTopics && lang === "en" ? `Setting your problems in ${listTopics(topics)}...` : t("Loading your problems...")}
             </p>
             {waitingOn && (
               <button type="button" onClick={() => setExpiredFor(waitingOn)} className="btn-ghost btn-sm -ml-2">
-                Show the problem now
+                {t("Show the problem now")}
               </button>
             )}
           </div>
         ) : (
           <div key={problemIndex} className="feel-arrive flex items-start gap-3">
-            <div id={promptId} className="min-w-0 flex-1">
-              {scene?.lead && <SceneLine lead={scene.lead} className="mt-3 -mb-1.5" />}
-              <PromptText text={scene?.lead ? workPrompt : displayPrompt} className="mt-3 text-lg leading-relaxed text-slate-800 [text-wrap:pretty] sm:text-xl" />
+            <div id={promptId} dir={textDir} className="min-w-0 flex-1">
+              {scene?.lead && <SceneLine lead={trLead} className="mt-3 -mb-1.5" />}
+              <PromptText text={trPrompt} className="mt-3 text-lg leading-relaxed text-slate-800 [text-wrap:pretty] sm:text-xl" />
+              {lang !== "en" && (
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-slate-500" aria-live="polite">
+                  {translated.status === "loading" && <span>{t("Translating...")}</span>}
+                  {translated.status === "failed" && <span>{t("Translation unavailable right now, showing English.")}</span>}
+                  <button
+                    type="button"
+                    onClick={() => setInEnglish((v) => !v)}
+                    className="-my-1 rounded px-1 py-1 font-semibold text-bridge-700 hover:underline"
+                  >
+                    {inEnglish ? t("Show translation") : t("Show in English")}
+                  </button>
+                </p>
+              )}
             </div>
             {storyPlayer && (
               <figure className="mt-2 flex w-16 shrink-0 flex-col items-center sm:w-20">
@@ -1429,7 +1461,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
           <figure className="mt-3 rounded-xl border border-slate-200 bg-surface p-3">
             <FigureView p={figure} />
             <figcaption className="mt-1 text-center text-xs text-slate-500">
-              Drawn to scale.{JSON.stringify(figure).includes("?") ? " ? marks what you are finding." : ""}
+              {t("Drawn to scale.")}{JSON.stringify(figure).includes("?") ? ` ${t("? marks what you are finding.")}` : ""}
             </figcaption>
           </figure>
         )}
@@ -1439,7 +1471,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         {picture && picture.reveals && attempts === 0 && !over && (
           <p className="mt-3 inline-flex items-center gap-1.5 px-2 py-1 text-sm font-semibold text-slate-400">
             <Icon name="shapes" size={15} />
-            Visualize it <span className="font-normal">after your first try</span>
+            {t("Visualize it")} <span className="font-normal">{t("after your first try")}</span>
           </p>
         )}
         {picture && (!picture.reveals || attempts > 0 || over) && (
@@ -1448,14 +1480,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
                   <Icon name="shapes" size={15} className="text-bridge-600" />
-                  Visualize it
+                  {t("Visualize it")}
                 </p>
                 <button
                   type="button"
                   onClick={() => toggleViz(false)}
                   className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
-                  Hide
+                  {t("Hide")}
                 </button>
               </div>
               <ProblemPicture picture={picture} />
@@ -1467,7 +1499,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-bridge-700 transition hover:bg-bridge-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
             >
               <Icon name="shapes" size={15} />
-              Visualize it
+              {t("Visualize it")}
             </button>
           )
         )}
@@ -1506,8 +1538,9 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             onEnter={() => {
               if (feedback !== "correct") handleSubmit();
             }}
+            label={t("Your answer")}
             placeholder={
-              "decimalPlaces" in problem && typeof problem.decimalPlaces === "number" ? "Your answer, rounded" : "Your answer"
+              t("decimalPlaces" in problem && typeof problem.decimalPlaces === "number" ? "Your answer, rounded" : "Your answer")
             }
             describedBy={promptId}
             tone={feedback === "correct" ? "right" : feedback === "wrong" ? "wrong" : "idle"}
@@ -1519,7 +1552,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
 
         {/* Multiple choice */}
         {!pending && problem.type === "multiple-choice" && problem.choices && (
-          <div role="radiogroup" aria-label="Answer choices" className="mt-4 space-y-2">
+          <div role="radiogroup" aria-label={t("Answer choices")} className="mt-4 space-y-2">
             {problem.choices.map((choice, i) => {
               const out = eliminated.includes(choice);
               const isAnswer = revealed && answerIsRight(problem, choice);
@@ -1615,8 +1648,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
                   <span className={out ? "line-through" : ""}>
                     <MathText text={step} />
                   </span>
-                  {out && <span className="ml-2 font-sans text-xs text-slate-400">this step is right</span>}
-                  {isError && <span className="ml-2 font-sans text-xs font-semibold text-amber-700">the mistake is here</span>}
+                  {out && <span className="ml-2 font-sans text-xs text-slate-400">{t("this step is right")}</span>}
+                  {isError && <span className="ml-2 font-sans text-xs font-semibold text-amber-700">{t("the mistake is here")}</span>}
                 </button>
               );
             })}
@@ -1700,7 +1733,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
                 {mistake?.note && <MistakeNote diagnosis={mistake} flush />}
                 {slipDrawable && (
                   <div className="border-t border-amber-200/70 px-4 pb-3">
-                    <SlipSteps explanation={problem.explanation} at={mistake?.step} />
+                    <SlipSteps explanation={trExplanation} at={mistake?.step} />
                   </div>
                 )}
                 {showHint && hintRow(true)}
@@ -1727,7 +1760,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             )}
             {feedback === "correct" && showExplanation && (
               <div className="mt-2 px-1 text-sm text-slate-600">
-                <WorkedSteps text={problem.explanation} />
+                <div dir={textDir}><WorkedSteps text={trExplanation} /></div>
               </div>
             )}
             {practiceOnly && fastOffer !== null && onOpenSkill && (
@@ -1766,7 +1799,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             )}
             {feedback === "wrong" && attempts === 1 && !ps.isComplete && !practiceOnly && (
               <p className="mt-2 px-1 text-xs text-slate-500">
-                Try it again for practice, or skip it. Your next first try counts toward the {ps.required}.
+                {t("Try it again for practice, or skip it. Your next first try counts toward the {n}.", { n: ps.required })}
               </p>
             )}
           </div>
@@ -1776,18 +1809,18 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
           <div className="animate-pop-in mt-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
             <p className="flex items-center gap-2 font-semibold">
               <Icon name="hint" size={16} className="text-sky-600" />
-              Here is how it goes
+              {t("Here is how it goes")}
             </p>
             {answerText(problem) && (
               <p className="mt-1.5">
-                The answer: <strong className="font-semibold"><MathText text={answerText(problem)!} /></strong>
+                {t("The answer:")} <strong className="font-semibold"><MathText text={answerText(problem)!} /></strong>
               </p>
             )}
             {mistake?.note && (
               <p className="mt-1.5 leading-relaxed">
                 {typed && (
                   <>
-                    You put <strong className="font-semibold"><MathText text={typed} /></strong>.{" "}
+                    {t("You put")} <strong className="font-semibold"><MathText text={typed} /></strong>.{" "}
                   </>
                 )}
                 {mistake.note}
@@ -1795,15 +1828,15 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               </p>
             )}
             <div className="mt-2">
-              <WorkedSteps text={problem.explanation} />
+              <div dir={textDir}><WorkedSteps text={trExplanation} /></div>
             </div>
             {skill.keyIdea && (
               <p className="mt-2.5 border-t border-sky-200 pt-2 text-xs leading-relaxed text-sky-900">
-                <span className="font-semibold">Key idea:</span> {skill.keyIdea}
+                <span className="font-semibold">{t("Key idea:")}</span> {trKeyIdea}
               </p>
             )}
             {!practiceOnly && !ps.isComplete && (
-              <p className="mt-2 text-xs text-sky-800">The next first try counts toward the {ps.required}.</p>
+              <p className="mt-2 text-xs text-sky-800">{t("The next first try counts toward the {n}.", { n: ps.required })}</p>
             )}
           </div>
         )}
@@ -1816,9 +1849,9 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         {showNudge && !over && (
           <div className="mt-4 rounded-xl border border-bridge-100 bg-bridge-50 px-4 py-3 sm:flex sm:items-center sm:gap-3">
             <div className="min-w-0 sm:flex-1">
-              <p className="text-sm font-semibold text-bridge-900">Stuck? Talk it through with Archie.</p>
+              <p className="text-sm font-semibold text-bridge-900">{t("Stuck? Talk it through with Archie.")}</p>
               <p className="mt-0.5 text-xs text-bridge-800">
-                Archie, your AI study buddy, can see this problem and coaches you one step at a time.
+                {t("Archie, your AI study buddy, can see this problem and coaches you one step at a time.")}
               </p>
             </div>
             <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
@@ -1830,14 +1863,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
                 }}
                 className="btn-primary btn-sm"
               >
-                Ask Archie
+                {t("Ask Archie")}
               </button>
               <button
                 type="button"
                 onClick={() => setNudgeDismissedAt(misses)}
                 className="btn-ghost btn-sm"
               >
-                Later
+                {t("Later")}
               </button>
             </div>
           </div>
@@ -1855,7 +1888,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               disabled={pending}
               className="btn-primary feel-cta"
             >
-              Check answer
+              {t("Check answer")}
             </button>
           ) : (
             <button
@@ -1867,7 +1900,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               }}
               className="btn-primary feel-cta feel-next"
             >
-              Next problem
+              {t("Next problem")}
               <Icon name="arrow-right" size={16} />
             </button>
           )}
@@ -1876,7 +1909,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             <button type="button" onClick={showMeHow} className="btn-secondary">
               <span className="inline-flex items-center gap-1.5">
                 <Icon name="hint" size={15} />
-                Show me how
+                {t("Show me how")}
               </span>
             </button>
           )}
@@ -1886,14 +1919,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             <button type="button" onClick={() => setShowHint(true)} className="btn-secondary">
               <span className="inline-flex items-center gap-1.5">
                 <Icon name="hint" size={15} />
-                Hint
+                {t("Hint")}
               </span>
             </button>
           )}
 
           {!over && !pending && (
             <button type="button" onClick={nextProblem} className="btn-ghost">
-              Skip this one
+              {t("Skip this one")}
             </button>
           )}
 
@@ -1904,13 +1937,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             <button type="button" onClick={loadMoreProblems} className="btn-secondary">
               <span className="inline-flex items-center gap-1.5">
                 <Icon name="review" size={15} />
-                Keep practicing
+                {t("Keep practicing")}
               </span>
             </button>
           )}
           <p className="ml-auto hidden self-center text-xs text-slate-400 sm:block [@media(hover:none)]:hidden">
-            Press <kbd className="rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5">Enter</kbd> to
-            {over ? " continue" : " check"}
+            {t(over ? "Press Enter to continue" : "Press Enter to check")
+              .split("Enter")
+              .map((part, i) => (i === 0 ? part : <span key={i}><kbd className="rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5">Enter</kbd>{part}</span>))}
           </p>
         </div>
         {/* A problem that reads wrong is worth hearing about, from the card it is on. */}
@@ -1919,7 +1953,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             href={`/feedback?kind=problem&about=${encodeURIComponent(`${skill.title}: ${displayPrompt.slice(0, 140)}`)}`}
             className="-my-1 inline-block rounded px-1 py-1 text-xs font-medium text-slate-500 hover:text-slate-700 hover:underline"
           >
-            Something off with this problem? Tell us
+            {t("Something off with this problem? Tell us")}
           </Link>
         </div>
       </div>

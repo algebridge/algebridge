@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "@/hooks/useLang";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -26,6 +27,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export function Header() {
+  const t = useT();
   const pathname = usePathname();
   const { sections, continueTarget, stats, mounted, unread } = useAppNavState();
   const { user, profile, loading, signOut, needsRealName } = useAuth();
@@ -178,7 +180,7 @@ export function Header() {
               href={`/learn/${continueTarget.unitId}/${continueTarget.skillId}`}
               className="inline-flex h-9 items-center rounded-xl bg-bridge-600 px-3.5 text-xs font-semibold text-white transition hover:bg-bridge-700 lg:hidden"
             >
-              Continue
+              {t("Continue")}
             </Link>
           )}
 
@@ -254,7 +256,7 @@ export function Header() {
                       onClick={() => signOut()}
                       className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
                     >
-                      Sign out
+                      {t("Sign out")}
                     </button>
                   </div>
                 </div>
@@ -263,10 +265,10 @@ export function Header() {
           ) : (
             <div className="ml-1 flex items-center gap-2">
               <Link href="/login?mode=signin" className="btn-ghost">
-                Sign in
+                {t("Sign in")}
               </Link>
               <Link href="/login" data-tour="signup" className="btn-primary btn-sm hidden whitespace-nowrap sm:inline-flex">
-                Create account
+                {t("Create account")}
               </Link>
             </div>
           )}
@@ -276,7 +278,7 @@ export function Header() {
             ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? t("Close menu") : t("Open menu")}
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? "phone-menu" : undefined}
             className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 lg:hidden"
@@ -338,7 +340,7 @@ export function Header() {
         <div id="phone-menu" data-lenis-prevent className="absolute inset-x-0 top-full h-[calc(100dvh-100%)] lg:hidden">
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             tabIndex={-1}
             onClick={() => setMenuOpen(false)}
             className="menu-scrim-in absolute inset-0 h-full w-full touch-none bg-ink-900/30"
@@ -350,7 +352,7 @@ export function Header() {
             {withSchoolsLink(sections).map((section) => (
               <div key={section.title} className="mb-4 last:mb-0">
                 <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                  {section.title}
+                  {t(section.title)}
                 </p>
                 <ul className="grid grid-cols-2 gap-1">
                   {section.items.map((item) => {
@@ -369,10 +371,10 @@ export function Header() {
                             name={item.icon}
                             className={active ? "text-bridge-600" : "text-slate-400"}
                           />
-                          <span className="truncate">{item.label}</span>
+                          <span className="truncate">{t(item.label)}</span>
                           {item.tag && (
                             <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-slate-900">
-                              {item.tag}
+                              {t(item.tag)}
                             </span>
                           )}
                           {!!item.badge && item.badge > 0 && (
@@ -427,12 +429,13 @@ export function Header() {
 }
 
 function MenuLink({ href, label, badge }: { href: string; label: string; badge?: number }) {
+  const t = useT();
   return (
     <Link
       href={href}
       className="flex items-center rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
     >
-      {label}
+      {t(label)}
       {!!badge && badge > 0 && (
         <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-bridge-600 px-1.5 text-[10px] font-bold text-white">
           {badge}

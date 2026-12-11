@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "@/hooks/useLang";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MasteryLevel, Skill, Unit } from "@/types";
 import { courseOfUnit, getNextSkill, getPrevSkill } from "@/data/curriculum";
@@ -83,6 +84,7 @@ function LessonPart({
   children: React.ReactNode;
 }) {
   const bodyId = `${id}-body`;
+  const t = useT();
   return (
     <section id={id} className="scroll-mt-20">
       <h2 className="section-title -mx-2">
@@ -94,11 +96,11 @@ function LessonPart({
           className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-slate-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
         >
           {n !== undefined && <StepMark n={n} done={done} />}
-          <span className="min-w-0">{title}</span>
+          <span className="min-w-0">{t(title)}</span>
           {badge}
           {done && <span className="sr-only">, done</span>}
           <span aria-hidden className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-sm font-medium text-slate-500">
-            {open ? "Hide" : "Show"}
+            {open ? t("Hide") : t("Show")}
             <Icon name={open ? "chevron-up" : "chevron-down"} size={16} />
           </span>
         </button>
@@ -125,6 +127,7 @@ interface LearnContentProps {
 }
 
 export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps) {
+  const t = useT();
   const spooky = useSeason() === "halloween";
   const { stats, mounted } = useProgress();
   // Insights: seconds on this skill's page while the student is at it.
@@ -451,11 +454,11 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
             hint={
               !isSkillComplete && hasExamples ? (
                 <>
-                  Stuck?{" "}
+                  {t("Stuck?")}{" "}
                   <a href="#examples" onClick={() => setPart("examples", true)} className="font-semibold text-bridge-700 hover:underline">
-                    See it done
+                    {t("See it done")}
                   </a>{" "}
-                  is right below.
+                  {t("is right below.")}
                 </>
               ) : undefined
             }
@@ -543,24 +546,22 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
             <div className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               {school ? (
                 <div>
-                  <p className="font-semibold text-slate-900">Stuck? Ask your teacher.</p>
+                  <p className="font-semibold text-slate-900">{t("Stuck? Ask your teacher.")}</p>
                   <p className="mt-1 text-sm text-slate-600">
-                    Show them this problem. Archie can give you a hint on the first step, and your
-                    notebook keeps your work in one place.
+                    {t("Show them this problem. Archie can give you a hint on the first step, and your notebook keeps your work in one place.")}
                   </p>
                 </div>
               ) : (
                 <div>
-                  <p className="font-semibold text-slate-900">Stuck? Get help from a real tutor.</p>
+                  <p className="font-semibold text-slate-900">{t("Stuck? Get help from a real tutor.")}</p>
                   <p className="mt-1 text-sm text-slate-600">
-                    Message any tutor. They can start a video call with a shared whiteboard,
-                    your notebook, and a calculator, right here on AlgeBridge.
+                    {t("Message any tutor. They can start a video call with a shared whiteboard, your notebook, and a calculator, right here on AlgeBridge.")}
                   </p>
                 </div>
               )}
               <div className="flex shrink-0 flex-wrap gap-2">
-                {!school && <Link href="/tutors" className="btn-primary text-sm">Find a tutor</Link>}
-                <Link href="/notebook" className={`${school ? "btn-primary" : "btn-secondary"} text-sm`}>My notebook</Link>
+                {!school && <Link href="/tutors" className="btn-primary text-sm">{t("Find a tutor")}</Link>}
+                <Link href="/notebook" className={`${school ? "btn-primary" : "btn-secondary"} text-sm`}>{t("My notebook")}</Link>
               </div>
             </div>
           </LessonPart>
@@ -572,7 +573,7 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
                 className="btn-secondary text-sm"
               >
                 <Icon name="arrow-left" size={16} />
-                Previous
+                {t("Previous")}
               </Link>
             ) : (
               <span />
@@ -582,7 +583,7 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
                 href={`/learn/${next.unitId}/${next.skill.id}`}
                 className="btn-primary text-sm"
               >
-                Next skill
+                {t("Next skill")}
                 <Icon name="arrow-right" size={16} />
               </Link>
             ) : next ? (

@@ -40,6 +40,7 @@ import { clientKey, helperGroqModels, makeRateLimiter, sessionKey } from "@/lib/
 import { archiePersonaPrompt, claimsAHumanLife, cleanFirstName, honestAboutHimself } from "@/lib/archie-persona";
 import { sanitizeTopics, type InterestTopic } from "@/lib/interests";
 import { seasonFor, type Season } from "@/lib/season";
+import { isLang, langInfo, type Lang } from "@/lib/lang";
 
 /**
  * The helper endpoint.
@@ -83,6 +84,8 @@ interface HelperRequest {
   interests?: unknown;
   /** The season the student's device shows (lib/season.ts): the costume note goes in the prompt. Only a known value counts. */
   season?: unknown;
+  /** The language the student reads the app in (lib/lang.ts). Only a known value counts. */
+  lang?: unknown;
 }
 
 /** What the prompt may know about the student: a first name and up to six interests. */
@@ -90,6 +93,7 @@ interface StudentForPrompt {
   firstName?: string | null;
   interests?: InterestTopic[];
   season?: Season;
+  lang?: Lang;
 }
 
 type Source = "ai" | "local" | "gate";
@@ -178,13 +182,20 @@ function cleanStudent(body: HelperRequest): StudentForPrompt {
     .filter((t): t is { label: string; details: string; specifics?: string } => t !== null);
   // The calendar decides; the client may only ask for the season it shows (a preview out of season).
   const season: Season = body.season === "halloween" ? "halloween" : body.season === null ? null : seasonFor();
-  return { firstName, interests: sanitizeTopics(topics).slice(0, 6), season };
+  const lang = isLang(body.lang) ? body.lang : "en";
+  return { firstName, interests: sanitizeTopics(topics).slice(0, 6), season, lang };
 }
 
 /** The house format, after the persona: what the panel can show. */
 const FORMAT = `Format: plain text only. No markdown, no asterisks, no headers, no bullet characters, no emoji.
 Never use an em dash. Use a comma, a period, or a hyphen.
 Write powers with a caret, like x^2.`;
+
+/** A student reading the app in another language gets Archie in it too. */
+function languageNote(lang: Lang = "en"): string {
+  if (lang === "en") return "";
+  return `\nThe student reads this app in ${langInfo(lang).english}. Reply in ${langInfo(lang).english}, in simple words, even if the problem text is in English. Keep math notation as it is.`;
+}
 
 function systemPrompt(
   mode: HelperMode,
@@ -524,7 +535,7 @@ export async function POST(request: Request) {
   const student = cleanStudent(body);
 
   let answered = withinBudget
-    ? await askModel(systemPrompt(mode, ctx, action, forbidden, student), forModel, tokenBudget(action))
+    ? await askModel(systemPrompt(mode, ctx, action, forbidden, student) + languageNote(student.lang), forModel, tokenBudget(action))
     : null;
   // A made-up example, or a chatty reply that echoes a step, can land on a
   // forbidden number by chance, and a reply that bonds over an interest can
@@ -539,7 +550,7 @@ export async function POST(request: Request) {
         : action === "example"
           ? "Your last example used a number from the student's own solution. Pick completely different numbers."
           : `Your last reply gave away part of the answer. Say it again in a new way that leaves the answer for the student to find.${offLimits}`;
-      const again = await askModel(`${systemPrompt(mode, ctx, action, forbidden, student)}\n${retry}`, forModel, tokenBudget(action));
+      const again = await askModel(`${systemPrompt(mode, ctx, action, forbidden, student)}${languageNote(student.lang)}\n${retry}`, forModel, tokenBudget(action));
       if (again) answered = again;
     }
   }

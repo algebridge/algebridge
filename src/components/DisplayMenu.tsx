@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { useLang, useT } from "@/hooks/useLang";
+import { LANGS, type Lang } from "@/lib/lang";
 import { DEFAULT_DISPLAY, DISPLAY_EVENT, readDisplay, TEXT_SIZES, THEMES, watchDeviceTheme, writeDisplay, type DisplaySettings } from "@/lib/display";
 
 /** The display settings saved on this device, kept current across the page. */
@@ -33,29 +35,59 @@ export function DisplayControls() {
   const motionId = useId();
   const themeId = useId();
   const motionHintId = useId();
+  const langId = useId();
+  const langHintId = useId();
+  const [lang, setLang] = useLang();
+  const t = useT();
   const reduce = settings.motion === "reduce";
   return (
     <div className="space-y-4">
       <div>
+        <p id={langId} className="text-sm font-semibold text-slate-900">
+          {t("Language")}
+        </p>
+        {/* A list of eleven reads better as a menu than as buttons. Each
+            name is written in its own language, the way a reader looks for it. */}
+        <select
+          aria-labelledby={langId}
+          aria-describedby={lang !== "en" ? langHintId : undefined}
+          value={lang}
+          onChange={(e) => setLang(e.target.value as Lang)}
+          className="field mt-2 min-h-11 w-full"
+        >
+          {LANGS.map((l) => (
+            <option key={l.id} value={l.id} lang={l.id}>
+              {l.id === "en" ? l.name : `${l.name} (${l.english})`}
+            </option>
+          ))}
+        </select>
+        {lang !== "en" && (
+          <p id={langHintId} className="mt-1.5 text-xs text-slate-500">
+            {t("Problems are translated with every number kept exactly as written.")}
+          </p>
+        )}
+      </div>
+
+      <div>
         <p id={themeId} className="text-sm font-semibold text-slate-900">
-          Theme
+          {t("Theme")}
         </p>
         <div role="group" aria-labelledby={themeId} className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
-          {THEMES.map((t) => {
-            const on = settings.theme === t.id;
+          {THEMES.map((th) => {
+            const on = settings.theme === th.id;
             return (
               <button
-                key={t.id}
+                key={th.id}
                 type="button"
                 aria-pressed={on}
-                title={t.hint}
-                onClick={() => set({ theme: t.id })}
+                title={th.hint}
+                onClick={() => set({ theme: th.id })}
                 className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500 ${
                   on ? "bg-surface text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Icon name={t.id === "light" ? "sun" : t.id === "dark" ? "moon" : "monitor"} size={16} />
-                <span className="text-[11px] font-semibold leading-none">{t.label}</span>
+                <Icon name={th.id === "light" ? "sun" : th.id === "dark" ? "moon" : "monitor"} size={16} />
+                <span className="text-[11px] font-semibold leading-none">{t(th.label)}</span>
               </button>
             );
           })}
@@ -64,18 +96,18 @@ export function DisplayControls() {
 
       <div>
         <p id={sizeId} className="text-sm font-semibold text-slate-900">
-          Text size
+          {t("Text size")}
         </p>
         <div role="group" aria-labelledby={sizeId} className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
-          {TEXT_SIZES.map((t, i) => {
-            const on = settings.text === t.id;
+          {TEXT_SIZES.map((sz, i) => {
+            const on = settings.text === sz.id;
             return (
               <button
-                key={t.id}
+                key={sz.id}
                 type="button"
                 aria-pressed={on}
-                title={t.hint}
-                onClick={() => set({ text: t.id })}
+                title={sz.hint}
+                onClick={() => set({ text: sz.id })}
                 className={`flex min-h-12 flex-col items-center justify-center rounded-lg px-1 py-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500 ${
                   on ? "bg-surface text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
@@ -83,7 +115,7 @@ export function DisplayControls() {
                 <span aria-hidden className={`font-display leading-none ${SAMPLE[i]}`}>
                   A
                 </span>
-                <span className="mt-1 text-[11px] font-semibold leading-none">{t.label}</span>
+                <span className="mt-1 text-[11px] font-semibold leading-none">{t(sz.label)}</span>
               </button>
             );
           })}
@@ -93,10 +125,10 @@ export function DisplayControls() {
       <div className="flex items-center justify-between gap-3">
         <span className="min-w-0">
           <span id={motionId} className="block text-sm font-semibold text-slate-900">
-            Reduce motion
+            {t("Reduce motion")}
           </span>
           <span id={motionHintId} className="block text-xs text-slate-500">
-            Stops animations, like your device&apos;s own setting.
+            {t("Stops animations, like your device's own setting.")}
           </span>
         </span>
         <button
@@ -121,7 +153,7 @@ export function DisplayControls() {
         </button>
       </div>
 
-      <p className="text-xs text-slate-500">Saved on this device, with or without an account.</p>
+      <p className="text-xs text-slate-500">{t("Saved on this device, with or without an account.")}</p>
     </div>
   );
 }
@@ -136,6 +168,7 @@ export function DisplayMenu({ className = "" }: { className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const t = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -163,8 +196,8 @@ export function DisplayMenu({ className = "" }: { className?: string }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label="Display: theme, text size and motion"
-        title="Theme, text size and motion"
+        aria-label={t("Display: theme, text size, motion and language")}
+        title={t("Display: theme, text size, motion and language")}
         className={`flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-slate-100 ${
           open ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-700"
         }`}

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
 import type { Season } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
+import { useT } from "@/hooks/useLang";
 
 // Short and steady, the way a good tutor sounds. The old lines ("Boom,
 // exactly right!", "You're on fire!") with a cartoon emoji read as a game.
@@ -90,7 +91,8 @@ function SeasonBurst() {
 export function AnswerFeedback({ state, seed, flush = false }: { state: "correct" | "wrong"; seed: number; flush?: boolean }) {
   const season = useSeason();
   const spooky = season === "halloween";
-  const message = feedbackLine(state, seed, season);
+  const t = useT();
+  const message = t(feedbackLine(state, seed, season));
   const box = flush
     ? "bg-transparent"
     : state === "correct"

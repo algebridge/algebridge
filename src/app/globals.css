@@ -1959,3 +1959,19 @@ html[data-bare] .ab-ticker {
 html[data-motion="reduce"] .tr-scan::after {
   display: none;
 }
+
+/* Arabic (lib/lang.ts): each line takes its direction from its own first
+   letter, so an Arabic sentence reads right to left with its full stop at
+   the end, while the page's layout (sidebar left, buttons in order) stays as
+   it is. Math and English names inside keep their own direction. */
+html[lang="ar"] :is(p, span, a, button, label, li, h1, h2, h3, h4, option, td, th, figcaption, summary):not([dir]) {
+  unicode-bidi: plaintext;
+}
+/* Math set apart as left to right (PromptText.tsx) stays that way inside it. */
+html[lang="ar"] [dir="ltr"] {
+  unicode-bidi: isolate;
+}
+/* A block already set right to left (the translated problem) needs none of that. */
+html[lang="ar"] [dir="rtl"] :is(p, span, a, button, label, li, h1, h2, h3, h4, option, td, th, figcaption, summary):not([dir]) {
+  unicode-bidi: normal;
+}

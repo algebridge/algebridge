@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { readLang } from "@/lib/lang";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/Icon";
 import { usePathname } from "next/navigation";
@@ -1035,6 +1036,7 @@ function StudyHelperPanel() {
           messages: toWire(history),
           ...studentForPrompt(firstName),
           season: seasonRef.current,
+          lang: readLang(),
         }),
       });
       if (!res.ok) throw new Error(`helper ${res.status}`);

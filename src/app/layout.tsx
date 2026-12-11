@@ -26,6 +26,7 @@ import { WelcomeTour } from "@/components/WelcomeTour";
 import { sidebarBootScript } from "@/lib/sidebar";
 import { bareRouteBootScript } from "@/lib/bare-route";
 import { displayBootScript } from "@/lib/display";
+import { langBootScript } from "@/lib/lang";
 import { landingBootScript } from "@/lib/landing";
 import { LandingFlag } from "@/components/home/LandingFlag";
 import { IncomingCall } from "@/components/IncomingCall";
@@ -92,6 +93,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: bareRouteBootScript() }} />
         {/* Text size and motion chosen on this device, applied before the first paint (lib/display.ts). */}
         <script dangerouslySetInnerHTML={{ __html: displayBootScript() }} />
+        {/* The language chosen on this device on <html lang> before the first paint (lib/lang.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: langBootScript() }} />
         {/* A visitor on the home page gets the landing layout from the first paint (lib/landing.ts). */}
         <script dangerouslySetInnerHTML={{ __html: landingBootScript() }} />
         {/* The season (and a ?season= override) on <html> before the first paint (lib/season.ts). */}

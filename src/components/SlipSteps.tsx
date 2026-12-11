@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MathText } from "@/components/PromptText";
 import { explanationSteps } from "@/lib/diagnose";
+import { useLang, useT } from "@/hooks/useLang";
 
 /**
  * Where a wrong answer went off track, drawn instead of written out: the
@@ -15,6 +16,8 @@ import { explanationSteps } from "@/lib/diagnose";
  * The last step, the one that holds the answer, is never shown here.
  */
 export function SlipSteps({ explanation, at, compact = false }: { explanation: string; at?: number | null; compact?: boolean }) {
+  const [lang] = useLang();
+  const t = useT();
   const steps = explanationSteps(explanation);
   const known = typeof at === "number" && at >= 0 && at < steps.length;
   // Never past the step before the answer, unless the slip is in the last step itself.
@@ -28,7 +31,7 @@ export function SlipSteps({ explanation, at, compact = false }: { explanation: s
   return (
     <div className={compact ? "mt-2" : "mt-2.5"}>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-        {known ? "Where it went off track" : "Check your work line by line"}
+        {known ? t("Where it went off track") : t("Check your work line by line")}
       </p>
       <ol className="mt-1.5 space-y-1">
         {visible.map((step, i) => {
@@ -49,7 +52,7 @@ export function SlipSteps({ explanation, at, compact = false }: { explanation: s
               </span>
               <span className={`min-w-0 leading-relaxed ${slip ? "font-semibold text-rose-900" : "text-slate-700"}`}>
                 <MathText text={step} />
-                {slip && <span className="ml-2 whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-rose-600">Your slip</span>}
+                {slip && <span className="ml-2 whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-rose-600">{t("Your slip")}</span>}
               </span>
             </li>
           );
@@ -59,12 +62,14 @@ export function SlipSteps({ explanation, at, compact = false }: { explanation: s
             <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-300">
               …
             </span>
-            {known
-              ? `${hidden} more step${hidden === 1 ? "" : "s"}: fix this one and finish it yourself.`
-              : `${hidden} more step${hidden === 1 ? "" : "s"}.`}
+            {lang !== "en"
+              ? `${t("Steps left: {n}.", { n: hidden })}${known ? ` ${t("Fix this one and finish it yourself.")}` : ""}`
+              : known
+                ? `${hidden} more step${hidden === 1 ? "" : "s"}: fix this one and finish it yourself.`
+                : `${hidden} more step${hidden === 1 ? "" : "s"}.`}
             {!known && visible.length <= lastShowable && (
               <button type="button" onClick={() => setShown((n) => n + 1)} className="font-semibold text-bridge-700 hover:underline">
-                Show the next step
+                {t("Show the next step")}
               </button>
             )}
           </li>

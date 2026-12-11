@@ -44,11 +44,15 @@ export function useSpeech() {
     };
   }, []);
 
-  const speak = useCallback((text: string) => {
+  /** `lang` is a BCP 47 tag ("es-US") for a problem shown in another language. */
+  const speak = useCallback((text: string, lang?: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text));
+    const other = lang && !lang.startsWith("en");
+    // The symbol words above are English; another language's voice reads the symbols itself.
+    const utterance = new SpeechSynthesisUtterance(other ? text.replace(/\*\*/g, "").replace(/\s+/g, " ").trim() : cleanForSpeech(text));
+    if (other) utterance.lang = lang;
     utterance.rate = 0.95;
     utterance.pitch = 1.05;
     utterance.onstart = () => setSpeaking(true);
