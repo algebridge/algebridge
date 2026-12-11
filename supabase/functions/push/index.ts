@@ -57,6 +57,18 @@ Deno.serve(async (req) => {
   const { data: who } = await db.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
   if (!who.user) return reply({ error: "sign in first" }, 401);
 
+  // The device lookups hand back another person's endpoints and keys, so
+  // only this function may run them (schema-2026-12-11-security.sql): as the
+  // service role, for the caller whose session was just checked. Until that
+  // file is applied the service-only lookups do not exist (PGRST202) and the
+  // old ones answer, run as the caller.
+  const service = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const me = who.user.id;
+  const missing = (e: { code?: string } | null) => e?.code === "PGRST202";
+  let legacy = false;
+
   let body: { kind?: string; messageId?: string; roomId?: string; targetId?: string };
   try {
     body = await req.json();
@@ -69,7 +81,11 @@ Deno.serve(async (req) => {
   let payload: { tag: string; kind: string };
   let ttl: number;
   if (body.kind === "message" && body.messageId && UUID.test(body.messageId)) {
-    const { data, error } = await db.rpc("push_targets_for_message", { p_message: body.messageId });
+    let { data, error } = await service.rpc("push_targets_for_message_as", { p_sender: me, p_message: body.messageId });
+    if (missing(error)) {
+      legacy = true;
+      ({ data, error } = await db.rpc("push_targets_for_message", { p_message: body.messageId }));
+    }
     if (error) return reply({ sent: 0, reason: "not set up" });
     const rows = (data ?? []) as (Target & { sender_id: string; sender_name: string; body: string })[];
     if (!rows.length) return reply({ sent: 0 });
@@ -77,7 +93,11 @@ Deno.serve(async (req) => {
     payload = messagePush(rows[0].sender_id, rows[0].sender_name, rows[0].body);
     ttl = 24 * 3600;
   } else if (body.kind === "ring" && body.targetId && UUID.test(body.targetId) && body.roomId && body.roomId.length < 400) {
-    const { data, error } = await db.rpc("push_targets_for_ring", { p_target: body.targetId, p_room: body.roomId });
+    let { data, error } = await service.rpc("push_targets_for_ring_as", { p_sender: me, p_target: body.targetId, p_room: body.roomId });
+    if (missing(error)) {
+      legacy = true;
+      ({ data, error } = await db.rpc("push_targets_for_ring", { p_target: body.targetId, p_room: body.roomId }));
+    }
     if (error) return reply({ sent: 0, reason: "not set up" });
     const rows = (data ?? []) as (Target & { caller_name: string; members: number })[];
     if (!rows.length) return reply({ sent: 0 });
@@ -102,7 +122,10 @@ Deno.serve(async (req) => {
       } catch (err) {
         // The device unsubscribed or the browser was reset: forget it.
         const status = (err as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 410) await db.rpc("forget_push_endpoint", { p_endpoint: t.endpoint });
+        if (status === 404 || status === 410) {
+          if (legacy) await db.rpc("forget_push_endpoint", { p_endpoint: t.endpoint });
+          else await service.rpc("forget_dead_push_endpoint", { p_endpoint: t.endpoint });
+        }
         return false;
       }
     })

@@ -6,6 +6,7 @@ import { INTEREST_OPTIONS, sanitizeTopics, type InterestTopic } from "@/lib/inte
 import { canPersonalize, type PersonalizableProblem } from "@/lib/personalize";
 import { personalizeProblems } from "@/lib/story-pipeline";
 import { storeSize } from "@/lib/story-store";
+import { callerOf, tokenFrom } from "@/lib/server-auth";
 
 /**
  * Turns a few of a student's practice problems into stories about their
@@ -81,7 +82,13 @@ export async function POST(request: Request) {
  */
 let lastCheck: { at: number; body: Record<string, unknown> } | null = null;
 
-export async function GET() {
+export async function GET(request: Request) {
+  // The check spends model quota and its answer names the models, so it is
+  // for the team. Anyone else is told to sign in as an admin.
+  const caller = tokenFrom(request) ? await callerOf(request) : null;
+  if (!(caller?.ok === true && (caller.admin || caller.id === null))) {
+    return NextResponse.json({ error: "Admins only. Send your session token in the Authorization header." }, { status: 401 });
+  }
   if (lastCheck && Date.now() - lastCheck.at < 5 * 60 * 1000) return NextResponse.json(lastCheck.body);
   if (!aiConfigured()) {
     return NextResponse.json({

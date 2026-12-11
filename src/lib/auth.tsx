@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { forgetThisDevice } from "@/lib/push";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 import {
   PROGRESS_UPDATED_EVENT,
   clearLocalProgress,
@@ -20,6 +20,7 @@ import { getMyProfile, setMyRole } from "@/lib/teacher";
 import { claimRole, ensureAllTutorsMembership, signAvatarUrls } from "@/lib/social";
 import { setDisplayName } from "@/lib/profile";
 import { checkFullName, isRealName } from "@/lib/name";
+import { isSchoolEmail } from "@/lib/school-email";
 import type { Profile, UserRole } from "@/types";
 import { TEACHER_VIEW_KEY, readTeacherView, writeTeacherView } from "@/lib/teacher-view";
 
@@ -84,6 +85,17 @@ const PROGRESS_TABLE = "user_progress";
  * allow-list only ever needs the one exact /login entry, with no query string.
  */
 export const OAUTH_PENDING_KEY = "algebridge-oauth-pending";
+/**
+ * What signUp answers when the account is made but its email is not confirmed
+ * yet: the login page shows "check your email" in place of an error.
+ */
+export const CONFIRM_EMAIL_SENT = "confirm-email-sent";
+/**
+ * Kept from sign-up until the confirmation link is opened (often in a new
+ * tab, so localStorage, not sessionStorage): where the student was headed and
+ * the account type they picked. Never the access code.
+ */
+export const CONFIRM_PENDING_KEY = "algebridge-confirm-pending";
 
 /**
  * Shared computers. When a student signs out, everything of theirs on this
@@ -548,17 +560,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const nameCheck = checkFullName(fullName);
     if (!nameCheck.ok) return nameCheck.error;
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: nameCheck.formatted } },
-    });
-    // Supabase's own words ("User already registered") read like a server
-    // error and confirm the address to anyone typing it in.
-    if (error && /already (been )?registered/i.test(error.message)) {
-      return "That email can't start a new account. If it's yours, sign in instead or use Forgot password.";
+    let data: { user: User | null; session: Session | null };
+    if (isSchoolEmail(email)) {
+      // A school address cannot get the confirmation email (district mail
+      // turns outside senders away), so the school-signup function makes the
+      // account already confirmed, and the student signs straight in.
+      const made = await supabase.functions.invoke<{ error: string | null }>("school-signup", {
+        body: { email: email.trim().toLowerCase(), password, name: nameCheck.formatted },
+      });
+      let refusal = made.data?.error ?? null;
+      if (made.error) {
+        const sent = await (made.error as { context?: Response }).context?.json?.().catch(() => null);
+        refusal = typeof sent?.error === "string" && sent.error !== "not-school" ? sent.error : "The account could not be made. Try again in a moment.";
+      }
+      if (refusal) return refusal;
+      const signedIn = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (signedIn.error || !signedIn.data.user) return "Your account is made. Sign in with your email and password.";
+      data = { user: signedIn.data.user, session: signedIn.data.session };
+    } else {
+      const made = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: nameCheck.formatted },
+          emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/login?confirmed=1` : undefined,
+        },
+      });
+      // Supabase's own words ("User already registered") read like a server
+      // error and confirm the address to anyone typing it in.
+      if (made.error && /already (been )?registered/i.test(made.error.message)) {
+        return "That email can't start a new account. If it's yours, sign in instead or use Forgot password.";
+      }
+      if (made.error) return made.error.message;
+      if (!made.data.user) return "Sign-up succeeded, but no session was returned. Try signing in.";
+      // With "Confirm email" on there is no session until the link in the
+      // email is opened. Nothing below can be saved yet: the name rides on
+      // the sign-up itself, and progress syncs at the first sign-in.
+      if (!made.data.session) return CONFIRM_EMAIL_SENT;
+      data = made.data;
     }
-    if (error) return error.message;
     if (!data.user) return "Sign-up succeeded, but no session was returned. Try signing in.";
 
     // The signup trigger reads full_name from the auth metadata, but write it

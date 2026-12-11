@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { helperGroqModels } from "@/lib/ai-provider";
+import { callerOf, tokenFrom } from "@/lib/server-auth";
 
 /**
  * Is a model actually answering?
@@ -91,7 +92,11 @@ async function probe(): Promise<Status> {
   };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Which provider, which models and why one failed is for the team. Anyone
+  // else learns only whether the helper is answering.
+  const caller = tokenFrom(request) ? await callerOf(request) : null;
+  const full = caller?.ok === true && (caller.admin || caller.id === null);
   if (!cached || Date.now() - cached.at >= CACHE_MS) {
     // Requests that arrive while a probe is running share it.
     inflight ??= probe().finally(() => {
@@ -99,8 +104,10 @@ export async function GET() {
     });
     cached = { at: Date.now(), status: await inflight };
   }
+  const checkedAt = new Date(cached.at).toISOString();
+  if (full) return NextResponse.json({ ...cached.status, checkedAt }, { headers: { "Cache-Control": "private, no-store" } });
   return NextResponse.json(
-    { ...cached.status, checkedAt: new Date(cached.at).toISOString() },
-    { headers: { "Cache-Control": `public, max-age=60, s-maxage=${CACHE_MS / 1000}` } }
+    { answering: cached.status.answering, checkedAt },
+    { headers: { "Cache-Control": `public, max-age=60, s-maxage=${CACHE_MS / 1000}`, Vary: "Authorization" } }
   );
 }

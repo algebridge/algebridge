@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { pickQuestions, type ArenaQuestion } from "@/lib/arena-live";
+import { cleanName, pickQuestions, type ArenaQuestion } from "@/lib/arena-live";
 import { act, addBot, answer, claim, join, leave, newGame, privateView, publicView, removeBot, setSettings, start, tick, toLobby, vote, type ActionKind, type ClaimKind, type Game, type PrivateView, type PublicView, type Settings } from "@/lib/night-shift/engine";
 import { openWire, type HostWire, type PlayerWire, type Wire } from "@/lib/night-shift/wire";
 
@@ -88,9 +88,13 @@ export function useRoom(code: string, me: { id: string; name: string }, isHost: 
       };
       const hear = (m: PlayerWire) => {
         const now = Date.now();
+        // The room's channel is public, so a message is only what its sender
+        // says it is. Anything without a short id is dropped, and a name is
+        // cleaned here, on the host, whatever the sender's own page did.
+        if (!m || typeof m !== "object" || typeof m.id !== "string" || m.id.length === 0 || m.id.length > 64) return;
         if (m.t === "join") {
           const known = g.players.some((p) => p.id === m.id);
-          join(g, m.id, m.name);
+          join(g, m.id, cleanName(typeof m.name === "string" ? m.name : ""));
           // Somebody who refreshed mid-game needs the questions again.
           if (known && g.phase !== "lobby" && qs.length) wire.sendHost({ t: "questions", qs });
         } else if (m.t === "leave") leave(g, m.id, now);

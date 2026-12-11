@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { USERNAME_DOMAIN } from "@/lib/student-accounts";
 import { Icon } from "@/components/Icon";
+import { isSchoolEmail } from "@/lib/school-email";
 
 export default function ResetPasswordPage() {
   return (
@@ -63,7 +64,7 @@ function ResetPasswordInner() {
     }
     // District mail (k12.de.us and the like) usually turns away outside
     // senders, Christina School District included, so the email would never come.
-    if (/@([^@]+\.)?k12\.[a-z]{2}\.us$/.test(typed)) {
+    if (isSchoolEmail(typed)) {
       setError("district");
       return;
     }

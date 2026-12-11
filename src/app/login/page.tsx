@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fetchEnabledProviders } from "@/lib/auth-providers";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { OAUTH_PENDING_KEY, useAuth } from "@/lib/auth";
+import { CONFIRM_EMAIL_SENT, CONFIRM_PENDING_KEY, OAUTH_PENDING_KEY, useAuth } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/safe-next";
 import { exportProgressForSync, importProgressFromSync } from "@/lib/progress";
 import { checkFullName, checkNameParts, formatName, isRealName } from "@/lib/name";
@@ -66,6 +67,56 @@ function LoginPageInner() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  // The address a confirmation email was just sent to, while its link is unopened.
+  const [confirmSentTo, setConfirmSentTo] = useState("");
+  const [resendNote, setResendNote] = useState("");
+
+  // Back from the confirmation link. Opened in the browser that signed up, the
+  // link signs the student in; anywhere else the email is confirmed all the
+  // same and they sign in with their password.
+  const confirmSettled = useRef(false);
+  useEffect(() => {
+    if (confirmSettled.current || loading) return;
+    let pending: { role?: string; next?: string | null } | null = null;
+    try {
+      pending = JSON.parse(window.localStorage.getItem(CONFIRM_PENDING_KEY) ?? "null");
+    } catch {}
+    if (!user) {
+      if (params.get("confirmed") === "1") {
+        confirmSettled.current = true;
+        setMode("signin");
+        setMessage("Your email is confirmed. Sign in with your email and password.");
+      }
+      return;
+    }
+    if (!pending && params.get("confirmed") !== "1") return;
+    confirmSettled.current = true;
+    try {
+      window.localStorage.removeItem(CONFIRM_PENDING_KEY);
+    } catch {}
+    void (async () => {
+      await syncProgress();
+      if (pending?.role === "teacher" || pending?.role === "tutor") {
+        setSwitchFeedback({ ok: false, text: `Your email is confirmed. Enter the ${pending.role} access code below to finish setting up your ${pending.role} account.` });
+        return;
+      }
+      const dest = safeNext(pending?.next ?? null);
+      if (dest) router.push(dest);
+      else setMessage("Your email is confirmed and your progress now saves to your account.");
+    })();
+  }, [loading, user, params, router, syncProgress]);
+
+  async function resendConfirmation() {
+    const supabase = createClient();
+    if (!supabase || !confirmSentTo) return;
+    setResendNote("");
+    const { error: err } = await supabase.auth.resend({
+      type: "signup",
+      email: confirmSentTo,
+      options: { emailRedirectTo: `${window.location.origin}/login?confirmed=1` },
+    });
+    setResendNote(err ? "Wait a minute, then try again." : "Sent again. Check your spam folder too.");
+  }
 
   // Finish a Google sign-in. The OAuth redirect unloads this page, so the work
   // handleSubmit does inline after an email sign-in never runs on that path:
@@ -126,6 +177,14 @@ function LoginPageInner() {
       setSubmitting(true);
       const err = await signUp(email, password, check.formatted, role, roleCode.trim() || undefined);
       setSubmitting(false);
+      if (err === CONFIRM_EMAIL_SENT) {
+        try {
+          window.localStorage.setItem(CONFIRM_PENDING_KEY, JSON.stringify({ role, next }));
+        } catch {}
+        setConfirmSentTo(email.trim());
+        setPassword("");
+        return;
+      }
       if (err) {
         if (role !== "student" && /code|role/i.test(err)) {
           // The account was made as a student; the code is what failed. The
@@ -393,6 +452,36 @@ function LoginPageInner() {
             Delete my account
           </button>
         </div>
+      </div>
+    );
+  }
+
+  // ---- Signed out, confirmation email on its way ---------------------
+  if (confirmSentTo) {
+    return (
+      <div className="mx-auto max-w-md space-y-5 py-2 text-center">
+        <Image src="/brand/logo-icon.png" alt="AlgeBridge" width={48} height={48} className="mx-auto" />
+        <h1 className="page-title mt-3">Check your email</h1>
+        <p className="page-subtitle mx-auto">
+          We sent a link to <span className="font-semibold text-slate-900">{confirmSentTo}</span>. Open it to finish
+          making your account. It can take a minute, and it may land in spam.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => void resendConfirmation()} className="btn-secondary">
+            Send it again
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmSentTo("");
+              setResendNote("");
+            }}
+            className="btn-secondary"
+          >
+            Use a different email
+          </button>
+        </div>
+        {resendNote && <p role="status" className="text-sm text-slate-600">{resendNote}</p>}
       </div>
     );
   }
