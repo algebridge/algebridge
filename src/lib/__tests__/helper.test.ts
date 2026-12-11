@@ -2040,5 +2040,29 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
   }
 }
 
+// --- what Archie knows about Algebridge and the student -------------------
+{
+  const K = await import("../archie-knowledge.ts");
+  const { ARCADE_GAMES } = await import("../arcade/games.ts");
+  const facts = K.algebridgeFacts();
+  ok("knowledge: founder, team and every arcade game are in the sheet", /Ivan Dubovyi/.test(facts) && K.TEAM.every((t) => facts.includes(t.name)) && ARCADE_GAMES.every((g) => facts.includes(g.name)));
+  const allText = [facts, K.ALGEBRIDGE_ONE_LINE, ...K.WHATS_NEW];
+  ok("knowledge: house style (no em dashes, no emoji)", allText.every((t) => !/[—–]/.test(t) && !/\p{Extended_Pictographic}/u.test(t)));
+  ok("knowledge: no word of Claude or a model brand", allText.every((t) => !/\b(?:claude|anthropic|groq|gpt|openai)\b/i.test(t)));
+  for (const q of ["who made you", "who founded algebridge", "who is the ceo", "what games are there", "whats new", "tell me about the team", "what are bridgeys", "who is ivan"])
+    ok(`knowledge: "${q}" is about Algebridge`, K.askingAboutAlgebridge(q));
+  for (const q of ["how do i solve 2x + 3 = 7", "i dont get slope", "my spanish homework is hard"])
+    ok(`knowledge: "${q}" is not about Algebridge`, !K.askingAboutAlgebridge(q));
+  ok("knowledge: no-model founder answer", /Ivan Dubovyi/.test(K.aboutAlgebridgeReply("who founded this") ?? ""));
+  ok("knowledge: no-model games answer names a real game", (K.aboutAlgebridgeReply("what games do you have") ?? "").includes(ARCADE_GAMES[0].name));
+  ok("knowledge: no-model reply is null for math", K.aboutAlgebridgeReply("how do i factor x^2+5x+6") === null);
+  const snap = K.cleanSnapshot({ skillsDone: 12.7, problemsSolved: -3, streakDays: "9", bridgeys: 450, recentSkills: ["Slope", "<script>", 4, "Two-Step Equations", "A", "x", "y"], toughSkills: ["Factoring Trinomials"], email: "a@b.c" });
+  ok("snapshot: numbers clamped, junk dropped", snap.skillsDone === 12 && snap.problemsSolved === undefined && snap.streakDays === undefined && snap.bridgeys === 450, JSON.stringify(snap));
+  ok("snapshot: only real titles, at most 3, nothing else kept", JSON.stringify(snap.recentSkills) === JSON.stringify(["Slope", "Two-Step Equations"]) && !("email" in snap), JSON.stringify(snap));
+  const note = K.snapshotNote(snap);
+  ok("snapshot: note reads the facts", /12 skills finished/.test(note) && /450 Bridgeys/.test(note) && /Factoring Trinomials/.test(note) && !/[—–]/.test(note));
+  ok("snapshot: empty snapshot says nothing", K.snapshotNote({}) === "");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

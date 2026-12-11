@@ -41,6 +41,15 @@ import { archiePersonaPrompt, claimsAHumanLife, cleanFirstName, honestAboutHimse
 import { sanitizeTopics, type InterestTopic } from "@/lib/interests";
 import { seasonFor, type Season } from "@/lib/season";
 import { isLang, langInfo, type Lang } from "@/lib/lang";
+import {
+  ALGEBRIDGE_ONE_LINE,
+  aboutAlgebridgeReply,
+  algebridgeFacts,
+  askingAboutAlgebridge,
+  cleanSnapshot,
+  snapshotNote,
+  type StudentSnapshot,
+} from "@/lib/archie-knowledge";
 
 /**
  * The helper endpoint.
@@ -86,14 +95,19 @@ interface HelperRequest {
   season?: unknown;
   /** The language the student reads the app in (lib/lang.ts). Only a known value counts. */
   lang?: unknown;
+  /** A progress snapshot (lib/archie-knowledge.ts): counts and skill titles only. Cleaned, or dropped. */
+  snapshot?: unknown;
 }
 
-/** What the prompt may know about the student: a first name and up to six interests. */
+/** What the prompt may know about the student: a first name, up to six interests, and a progress snapshot. */
 interface StudentForPrompt {
   firstName?: string | null;
   interests?: InterestTopic[];
   season?: Season;
   lang?: Lang;
+  snapshot?: StudentSnapshot;
+  /** The last message asks about Algebridge itself: the full fact sheet goes in. */
+  aboutAlgebridge?: boolean;
 }
 
 type Source = "ai" | "local" | "gate";
@@ -183,7 +197,7 @@ function cleanStudent(body: HelperRequest): StudentForPrompt {
   // The calendar decides; the client may only ask for the season it shows (a preview out of season).
   const season: Season = body.season === "halloween" ? "halloween" : body.season === null ? null : seasonFor();
   const lang = isLang(body.lang) ? body.lang : "en";
-  return { firstName, interests: sanitizeTopics(topics).slice(0, 6), season, lang };
+  return { firstName, interests: sanitizeTopics(topics).slice(0, 6), season, lang, snapshot: cleanSnapshot(body.snapshot) };
 }
 
 /** The house format, after the persona: what the panel can show. */
@@ -220,7 +234,9 @@ Do not teach math here and do not answer any math question.`;
   // A made-up example stays off the answer too, even when the problem prints
   // that number for another reason: "a slope of 2" on a slope-2 problem.
   const exampleAvoid = [...new Set([...avoid, ...answerForms(ctx.answer)])];
+  const memory = snapshotNote(student.snapshot ?? {});
   return `${archiePersonaPrompt(student, { season: student.season ?? null })}
+${student.aboutAlgebridge ? algebridgeFacts() : ALGEBRIDGE_ONE_LINE}${memory ? `\n${memory}` : ""}
 ${FORMAT}
 Skill: ${ctx.skillTitle ?? "Algebra 1"}
 Key idea: ${ctx.keyIdea ?? "n/a"}
@@ -237,7 +253,7 @@ Never circle the point. No riddles, no stacked questions, no "what do you think 
 If the message is small talk, chat back like a friend in 1 to 3 sentences. Bring the problem back up after a few messages of chat, not right away. Give a math step only when asked.
 If they ask for a fun fact or a joke, keep it clean, and only share math facts you are sure are true.
 If the student proposes an answer, do not confirm or deny it. Have them check it themselves: substitute it back into an equation, or convert it back to the starting unit on a conversion.
-If the student asks for help with something that is not math, say kindly that you help with Algebra 1 and ask what math they are working on.
+You know a lot, and you are happy to share it. If they are curious about anything school-appropriate (science, history, space, sports, animals, how things work, careers, other math), answer it like a smart friend would: accurate, short, and interesting, with the math in it when there is some. If you are not sure of a fact, say so instead of guessing. You do not do other subjects' assignments for them (essays, reports, worksheets); for those, point them to their teacher and offer to help with any math in it.
 If they say this is boring or pointless, that is not a worry for an adult. Ask why first, in one short, curious question: is it too easy, the same thing over and over, or something else? Then answer what they say: a harder version for too easy, a real, specific reason it is useful for pointless, never a lecture.
 If they say they are frustrated, say something kind about it first, then ask why in one short question: is it this math, the hint, or the app marking them wrong? Then work from their answer. If they say they are lost or stuck, slow way down: start from a part they already know, and take a smaller step than before, in new words.${
     action
@@ -532,7 +548,7 @@ export async function POST(request: Request) {
   const forModel = withoutCrisisTurns(messages);
   const session = sessionKey(request, body.session);
   const withinBudget = modelBudgetByIp(ip) && (!session || modelBudgetBySession(session));
-  const student = cleanStudent(body);
+  const student = { ...cleanStudent(body), aboutAlgebridge: askingAboutAlgebridge(last) };
 
   let answered = withinBudget
     ? await askModel(systemPrompt(mode, ctx, action, forbidden, student) + languageNote(student.lang), forModel, tokenBudget(action))
@@ -594,5 +610,8 @@ export async function POST(request: Request) {
     });
   }
 
+  // No model: a question about Algebridge itself still gets a true answer.
+  const about = !action && mode === "tutor" ? aboutAlgebridgeReply(last) : null;
+  if (about) return reply(about, "local", { intent: "about", ...limited });
   return reply(localFallback(ctx, forModel, action), "local", { intent, action, ...limited });
 }

@@ -8,7 +8,10 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { createSessionRequest } from "@/lib/sessions";
 import { isRealName, splitName } from "@/lib/name";
-import { getInterests } from "@/lib/progress";
+import { getInterests, getProgress } from "@/lib/progress";
+import { allUnits } from "@/data/curriculum";
+import { isSkillComplete } from "@/lib/path";
+import type { StudentSnapshot } from "@/lib/archie-knowledge";
 import {
   getHelperContext,
   getHelperOpenRequests,
@@ -225,7 +228,43 @@ const CHAT_ASK: Record<ChatKind, string> = {
  * and characters they named for them, nothing more. The server cleans both
  * again before they reach a prompt.
  */
-function studentForPrompt(firstName: string | null): { firstName?: string; interests?: { label: string; specifics?: string }[] } {
+/**
+ * What Archie remembers about the student's progress: counts and the titles
+ * of a few skills, read from their saved progress. Nothing they typed.
+ */
+function progressSnapshot(): StudentSnapshot | null {
+  try {
+    const p = getProgress();
+    const titleOf = new Map(allUnits().flatMap((u) => u.skills.map((s) => [s.id, s.title] as const)));
+    const entries = Object.values(p.skills ?? {}).filter((s) => titleOf.has(s.skillId));
+    const done = entries.filter((s) => isSkillComplete(s));
+    const when = (s: (typeof entries)[number]) => s.completedAt ?? s.lastPracticed ?? "";
+    const recentSkills = [...done].sort((a, b) => when(b).localeCompare(when(a))).slice(0, 3).map((s) => titleOf.get(s.skillId)!);
+    const toughSkills = entries
+      .filter((s) => !isSkillComplete(s) && (s.recentResults?.length ?? 0) >= 4)
+      .filter((s) => s.recentResults!.filter(Boolean).length / s.recentResults!.length < 0.5)
+      .sort((a, b) => (b.lastPracticed ?? "").localeCompare(a.lastPracticed ?? ""))
+      .slice(0, 3)
+      .map((s) => titleOf.get(s.skillId)!);
+    if (!entries.length && !p.totalProblemsSolved) return null;
+    return {
+      skillsDone: done.length,
+      problemsSolved: p.totalProblemsSolved ?? 0,
+      streakDays: p.streak ?? 0,
+      bridgeys: p.bridgeys ?? 0,
+      ...(recentSkills.length ? { recentSkills } : {}),
+      ...(toughSkills.length ? { toughSkills } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function studentForPrompt(firstName: string | null): {
+  firstName?: string;
+  interests?: { label: string; specifics?: string }[];
+  snapshot?: StudentSnapshot;
+} {
   let interests: { label: string; specifics?: string }[] = [];
   try {
     interests = (getInterests()?.topics ?? [])
@@ -235,7 +274,8 @@ function studentForPrompt(firstName: string | null): { firstName?: string; inter
   } catch {
     /* no saved progress: no interests */
   }
-  return { ...(firstName ? { firstName } : {}), ...(interests.length ? { interests } : {}) };
+  const snapshot = progressSnapshot();
+  return { ...(firstName ? { firstName } : {}), ...(interests.length ? { interests } : {}), ...(snapshot ? { snapshot } : {}) };
 }
 
 /**
