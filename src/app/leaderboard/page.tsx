@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import { StoredTitlePlate } from "@/components/TitlePlate";
 import { useAuth } from "@/lib/auth";
 import { setLeaderboardOptIn } from "@/lib/bridgeys";
-import { fetchMyStanding, fetchNationwideLeaderboard, type LeaderboardSort } from "@/lib/leaderboard";
+import { fetchMyStanding, fetchNationwideLeaderboard, publicLeaderboardName, type LeaderboardSort, type MyStanding } from "@/lib/leaderboard";
 import { getProgress, PROGRESS_UPDATED_EVENT } from "@/lib/progress";
 import type { LeaderboardEntry } from "@/types";
 
@@ -34,7 +34,7 @@ export default function LeaderboardPage() {
   const [sort, setSort] = useState<LeaderboardSort>("bridgeys");
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [total, setTotal] = useState(0);
-  const [standing, setStanding] = useState<{ rank: number; value: number } | null>(null);
+  const [standing, setStanding] = useState<MyStanding | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [optIn, setOptIn] = useState(false);
@@ -101,14 +101,23 @@ export default function LeaderboardPage() {
   const mine = user ? entries.find((e) => e.userId === user.id) ?? null : null;
   const myRank = mine?.rank ?? standing?.rank ?? null;
   const myValue = mine ? valueFor(mine, sort) : standing?.value ?? null;
+  // Teachers and tutors are kept off the board (lib/leaderboard.ts), so the
+  // checkbox would promise something it cannot do; they are told where they
+  // would be instead.
+  const staff = !!profile && profile.role !== "student";
+  const shownOnBoard = !!standing?.shown && !staff;
+  // The viewer below the list: their place when it is lower than the rows
+  // shown, or where they would be when they are off the board.
+  const pinned = user && !mine && standing && !standing.noLessonYet ? standing : null;
+  const titles = rest.some((e) => e.equippedTitle);
 
   return (
     <div className="space-y-6">
       <header>
         <h1 className="page-title">Leaderboard</h1>
         <p className="page-subtitle">
-          The top five students across AlgeBridge, kept current as everyone learns. Only students who choose to show
-          themselves are on it, as a first name and an initial.
+          The top students across AlgeBridge, kept current as everyone learns. A place starts with your first finished
+          lesson, shown as a first name and an initial.
         </p>
       </header>
 
@@ -265,7 +274,7 @@ export default function LeaderboardPage() {
                   <tr>
                     <th className="px-4 py-3">Rank</th>
                     <th className="px-4 py-3">Student</th>
-                    <th className="px-4 py-3 hidden sm:table-cell">Title</th>
+                    {titles && <th className="px-4 py-3 hidden sm:table-cell">Title</th>}
                     <th className="px-4 py-3 text-right">{SORT_OPTIONS.find((o) => o.id === sort)!.label}</th>
                   </tr>
                 </thead>
@@ -279,11 +288,24 @@ export default function LeaderboardPage() {
                           {entry.displayName}
                           {isMe && <span className="ml-2 text-xs text-bridge-600">you</span>}
                         </td>
-                        <td className="px-4 py-2.5 hidden text-slate-600 sm:table-cell"><StoredTitlePlate stored={entry.equippedTitle} size="xs" fallback="-" /></td>
+                        {titles && <td className="px-4 py-2.5 hidden text-slate-600 sm:table-cell"><StoredTitlePlate stored={entry.equippedTitle} size="xs" fallback="-" /></td>}
                         <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{valueFor(entry, sort).toLocaleString()}</td>
                       </tr>
                     );
                   })}
+                  {pinned && (
+                    <tr className="border-t-2 border-dashed border-slate-200 bg-bridge-50">
+                      <td className="px-4 py-2.5 font-semibold text-slate-600 tabular-nums">#{pinned.rank}</td>
+                      <td className="px-4 py-2.5 font-medium text-slate-900">
+                        {publicLeaderboardName(profile?.displayName)}
+                        <span className="ml-2 text-xs text-bridge-600">
+                          {pinned.shown && !staff ? "you" : "you, only you see this place"}
+                        </span>
+                      </td>
+                      {titles && <td className="hidden px-4 py-2.5 sm:table-cell" />}
+                      <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{pinned.value.toLocaleString()}</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </section>
@@ -302,7 +324,20 @@ export default function LeaderboardPage() {
             <h2 className="panel-title">Where you stand</h2>
           </div>
           <div className="panel-body flex flex-wrap items-center justify-between gap-4">
-            {optIn && myRank ? (
+            {standing?.noLessonYet ? (
+              <p className="text-sm text-slate-600">Finish your first lesson to get a place on the board.</p>
+            ) : staff ? (
+              <p className="text-sm text-slate-600">
+                Teacher and tutor accounts stay off the board, so students race students.
+                {myRank ? (
+                  <>
+                    {" "}Only you see this: you would be{" "}
+                    <span className="font-semibold text-slate-900 tabular-nums">#{myRank}</span> with{" "}
+                    <span className="tabular-nums">{(myValue ?? 0).toLocaleString()}</span> {unit}.
+                  </>
+                ) : null}
+              </p>
+            ) : optIn && shownOnBoard && myRank ? (
               <p className="text-sm text-slate-700">
                 <span className="font-display text-2xl tracking-tight text-slate-900 tabular-nums">#{myRank}</span>
                 <span className="ml-1.5 text-slate-500">of {Math.max(total, myRank).toLocaleString()}</span>
@@ -316,10 +351,12 @@ export default function LeaderboardPage() {
               </p>
             ) : (
               <p className="text-sm text-slate-600">
-                You are hidden from the board. Show yourself and your rank follows your work from then on, as your
-                first name and an initial.
+                You are hidden from the board.
+                {myRank ? <> Only you see this: you would be #{myRank}.</> : null} Show yourself and your rank follows
+                your work from then on, as your first name and an initial.
               </p>
             )}
+            {!staff && (
             <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
               <input
                 type="checkbox"
@@ -330,6 +367,7 @@ export default function LeaderboardPage() {
               />
               {optIn ? "Shown on the board" : "Show me on the board"}
             </label>
+            )}
           </div>
         </section>
       )}

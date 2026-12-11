@@ -178,6 +178,13 @@ export function buildLocalChatReply(ctx: TutorContext, messages: TutorChatMessag
   const claimsAnswer = /\b(is it|answer is|i got|equals?|=)\b/.test(text) && /-?\d/.test(text);
   const wantsWhy = /\b(why|how come|what does|what is|explain)\b/.test(text);
   const wantsNext = /\b(next|then what|after that|now what|what now)\b/.test(text);
+  // "I did that", "already did it", "done", "I subtracted 4": the student is
+  // past a step. Repeating the first step back at them is the echo students
+  // notice ("I said I did it and he told me to do what I did").
+  const saysDone =
+    /\b(i (?:already )?(?:did|done|tried)|already (?:did|done|tried)|did (?:that|it|this)|done|finished)\b/.test(text) ||
+    /\bi (?:already )?(?:added|subtracted|divided|multiplied|distributed|combined|moved|simplified|converted|plugged|factored|isolated|took|got rid)\b/.test(text);
+  const firstStepSaid = !!firstStep && messages.some((m) => m.role === "assistant" && m.content.includes(firstStep));
 
   if (isGreeting) {
     return `Hey! I'm Archie, your AI study buddy for ${ctx.skillTitle}. Tell me where you're stuck on "${ctx.problemPrompt}", or just say "give me a hint" and we'll take it one step at a time. I won't hand you the answer, but I'll help you get there.`;
@@ -195,6 +202,13 @@ export function buildLocalChatReply(ctx: TutorContext, messages: TutorChatMessag
     return `Good question, that's the important part. The key idea here: ${ctx.keyIdea}\n\nDoes that help it click? If not, tell me which part feels fuzzy and I'll zoom in.`;
   }
 
+  // Past a step, or asking what comes after one Archie already gave: this
+  // engine cannot see their work, so it asks for it instead of repeating the
+  // first step they already did.
+  if (saysDone || (wantsNext && firstStepSaid)) {
+    return `Nice, that step is done. Type the problem the way it looks now, and we'll take the next move from there.`;
+  }
+
   if (wantsNext) {
     return `${firstStep ? firstStep + "\n\n" : ""}Do that step, then tell me the new version of the problem. What does it look like now?`;
   }
@@ -207,7 +221,7 @@ export function buildLocalChatReply(ctx: TutorContext, messages: TutorChatMessag
   }
 
   // Default: treat their message as a work-in-progress and keep them moving.
-  return `Okay, walk me through your thinking on that. ${firstStep ? "Remember: " + firstStep : "Remember the key idea: " + ctx.keyIdea}\n\nWhat do you get after your next step?`;
+  return `Okay, walk me through your thinking on that. ${firstStep && !firstStepSaid ? "Remember: " + firstStep : "Remember the key idea: " + ctx.keyIdea}\n\nWhat do you get after your next step?`;
 }
 
 export async function fetchTutorChat(

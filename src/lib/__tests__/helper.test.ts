@@ -510,6 +510,19 @@ const hello = await call({ mode: "tutor", context: solveCtx, messages: [{ role: 
 ok("the local greeting loses its emoji", !/\p{Extended_Pictographic}/u.test(String(hello.message)), String(hello.message));
 ok("the local greeting is Archie", /\bArchie\b/.test(String(hello.message)) && !/Bridge Tutor/.test(String(hello.message)), String(hello.message));
 
+// A student who says they did a step is never told to do that step again (Ivan, Dec 11 2026).
+{
+  const started = await call({ mode: "tutor", context: solveCtx, messages: [{ role: "user", content: "where do i start" }] });
+  const first = String(started.message);
+  for (const said of ["i did that", "I already subtracted 6", "done, now what", "ok what next"]) {
+    const r = await call({ mode: "tutor", context: solveCtx, messages: [
+      { role: "user", content: "where do i start" }, { role: "assistant", content: first }, { role: "user", content: said },
+    ] });
+    const msg = String(r.message);
+    ok(`no echo: "${said}" is not told the first step again`, !/subtract 6/i.test(msg) && !(first.length > 40 && msg.includes(first.slice(0, 40))), msg);
+  }
+}
+
 // unit conversions get a real first step, not "what would you undo?"
 const unitCtx = {
   skillTitle: "Unit Conversion Basics",

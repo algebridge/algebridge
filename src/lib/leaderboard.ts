@@ -175,6 +175,9 @@ const SORT_COLUMN: Record<LeaderboardSort, "bridgeys" | "best_furniture_value" |
   lessons: "completed_skills",
 };
 
+/** How many places the page lists. The viewer's own place is shown under them when lower. */
+export const BOARD_ROWS = 25;
+
 export interface LeaderboardResult {
   entries: LeaderboardEntry[];
   /** How many students are on the board in all, beyond the rows returned. */
@@ -201,10 +204,13 @@ export async function fetchNationwideLeaderboard(sort: LeaderboardSort = "bridge
       .from(from)
       .select(columns, { count: "exact" })
       .eq("leaderboard_opt_in", true)
+      // A place on the board starts with a finished lesson. The sign-up gift
+      // alone (25 Bridgeys, 0 lessons) was three quarters of the rows.
+      .gt("completed_skills", 0)
       .order(sortColumn, { ascending: false })
       .order(sortColumn === "completed_skills" ? "bridgeys" : "completed_skills", { ascending: false })
       .order("updated_at", { ascending: true })
-      .limit(100);
+      .limit(BOARD_ROWS);
   let res = await read(LEADERBOARD_VIEW, `${BOARD_COLUMNS}, is_me`);
   let viaView = !res.error;
   if (res.error) {
@@ -245,15 +251,22 @@ export async function fetchNationwideLeaderboard(sort: LeaderboardSort = "bridge
   return { entries, total: count ?? entries.length, error: null };
 }
 
+export interface MyStanding {
+  rank: number;
+  value: number;
+  /** On the board itself, or only told privately where they would be (hidden by choice, or a staff account). */
+  shown: boolean;
+  /** No finished lesson yet, so no place: the board starts at one lesson. */
+  noLessonYet: boolean;
+}
+
 /**
- * Where one student stands on the board, whether or not they are in the rows
- * shown: one more than the number of students ahead of them. Null when they
- * are not on the board (opted out, or never synced).
+ * Where one student stands, whether or not they are in the rows shown: one
+ * more than the number of students ahead of them. A student hidden from the
+ * board, and a teacher or tutor account (kept off it), still learn where
+ * they would be, and only they see it. Null when they have no row yet.
  */
-export async function fetchMyStanding(
-  sort: LeaderboardSort,
-  userId: string
-): Promise<{ rank: number; value: number } | null> {
+export async function fetchMyStanding(sort: LeaderboardSort, userId: string): Promise<MyStanding | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = createClient();
   if (!supabase) return null;
@@ -263,19 +276,24 @@ export async function fetchMyStanding(
     .select("bridgeys, completed_skills, best_furniture_value, leaderboard_opt_in")
     .eq("user_id", userId)
     .maybeSingle();
-  if (!me || !me.leaderboard_opt_in) return null;
+  if (!me) return null;
+  const shown = me.leaderboard_opt_in === true;
   // On the view, a student with more than one account has one row with all
   // of them added up (schema-2026-10-14-leaderboard-merge.sql); that row is
-  // their standing, not this one account's.
-  const { data: mine } = await supabase.from(LEADERBOARD_VIEW).select(col).eq("is_me", true).limit(1).maybeSingle();
-  const value = Number((mine as Record<string, unknown> | null)?.[col] ?? me[col] ?? 0);
+  // their standing, not this one account's. Off the board there is no such row.
+  const { data: mine } = shown
+    ? await supabase.from(LEADERBOARD_VIEW).select(`${col}, completed_skills`).eq("is_me", true).limit(1).maybeSingle()
+    : { data: null };
+  const row = (mine as Record<string, unknown> | null) ?? (me as Record<string, unknown>);
+  const value = Number(row[col] ?? 0);
+  const lessons = Number(row.completed_skills ?? 0);
   // Counted on the view once the migration has run (the table then shows a
   // student only their own row), on the table before.
   const ahead = (from: string) =>
-    supabase.from(from).select(col, { count: "exact", head: true }).eq("leaderboard_opt_in", true).gt(col, value);
+    supabase.from(from).select(col, { count: "exact", head: true }).eq("leaderboard_opt_in", true).gt("completed_skills", 0).gt(col, value);
   let res = await ahead(LEADERBOARD_VIEW);
   if (res.error) res = await ahead(LEADERBOARD_TABLE);
-  return { rank: (res.count ?? 0) + 1, value };
+  return { rank: (res.count ?? 0) + 1, value, shown, noLessonYet: lessons < 1 };
 }
 
 /** Someone with a house in a city: their name, their house style, and the plot it stands on. */
