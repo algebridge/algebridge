@@ -25,3 +25,14 @@ export function wantsLiveInbox(pathname: string | null | undefined): boolean {
     p.endsWith("/") ? pathname.startsWith(p) : pathname === p || pathname.startsWith(p + "/")
   );
 }
+
+/**
+ * Whether the call-ring channel (src/components/IncomingCall.tsx) is live.
+ * Staff (tutors, teachers, admins) are few and place the calls, so they keep
+ * it on every page, which also brings them the "declined" notice. A student
+ * hears the ring live on the same pages as the inbox; on every other page the
+ * call arrives as a push notification (ringUser sends both).
+ */
+export function wantsLiveRing(pathname: string | null | undefined, isStaff: boolean): boolean {
+  return isStaff || wantsLiveInbox(pathname);
+}
