@@ -104,7 +104,7 @@ export default function LeaderboardPage() {
   // Teachers and tutors are kept off the board (lib/leaderboard.ts), so the
   // checkbox would promise something it cannot do; they are told where they
   // would be instead.
-  const staff = !!profile && profile.role !== "student";
+  const staff = !!profile && profile.role !== "student" && !profile.isAdmin;
   const shownOnBoard = !!standing?.shown && !staff;
   // The viewer below the list: their place when it is lower than the rows
   // shown, or where they would be when they are off the board.

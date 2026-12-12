@@ -33,7 +33,7 @@ export function publicLeaderboardName(name: string | null | undefined): string {
   return `${parts[0]} ${last[0].toUpperCase()}.`;
 }
 
-const staffCache = new Map<string, boolean>();
+const staffCache = new Map<string, { staff: boolean; freeShop: boolean }>();
 
 export async function syncLeaderboardStats(
   userId: string,
@@ -55,20 +55,29 @@ export async function syncLeaderboardStats(
   if (!supabase) return;
 
   // Tutors and teachers stay off the board: they started with a head start
-  // on Bridgeys, so ranking them beside students is not a fair race.
+  // on Bridgeys, so ranking them beside students is not a fair race. The
+  // founder's accounts (admins, decided by is_admin() in the database) are
+  // on it like a student (Ivan, Dec 11 2026). Their lifetime Bridgeys are
+  // earned like anyone's; the shop is free for them, though, so their best
+  // house piece is left out.
   if (!staffCache.has(userId)) {
-    const { data: me } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
-    staffCache.set(userId, !!me && (me as { role?: string }).role !== undefined && (me as { role?: string }).role !== "student");
+    const [{ data: me }, { data: admin }] = await Promise.all([
+      supabase.from("profiles").select("role, unlimited_bridgeys").eq("id", userId).maybeSingle(),
+      supabase.rpc("is_admin"),
+    ]);
+    const role = (me as { role?: string } | null)?.role;
+    const isAdmin = admin === true;
+    staffCache.set(userId, { staff: !!role && role !== "student" && !isAdmin, freeShop: isAdmin || (me as { unlimited_bridgeys?: boolean } | null)?.unlimited_bridgeys === true });
   }
-  const staff = staffCache.get(userId) === true;
+  const { staff, freeShop } = staffCache.get(userId)!;
 
   const row = {
     user_id: userId,
     display_name: publicLeaderboardName(displayName),
     bridgeys: snapshot.bridgeys,
     completed_skills: snapshot.completedSkills,
-    best_furniture_value: snapshot.bestFurnitureValue,
-    best_furniture_name: snapshot.bestFurnitureName,
+    best_furniture_value: freeShop ? 0 : snapshot.bestFurnitureValue,
+    best_furniture_name: freeShop ? null : snapshot.bestFurnitureName,
     equipped_title: snapshot.equippedTitle,
     // Opt-in, off by default; a school build keeps everyone off the board.
     leaderboard_opt_in: snapshot.leaderboardOptIn === true && !staff && !schoolOffNow("leaderboard"),
