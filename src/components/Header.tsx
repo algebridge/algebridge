@@ -19,6 +19,7 @@ import { TitlePlate } from "@/components/TitlePlate";
 import { useWornTitle } from "@/lib/use-worn-title";
 import { ActivityTicker } from "@/components/ActivityTicker";
 import { DisplayControls, DisplayMenu } from "@/components/DisplayMenu";
+import { useTeacherViewSwitch } from "@/components/TeacherViewBar";
 
 const ROLE_LABEL: Record<string, string> = {
   student: "Student",
@@ -32,6 +33,8 @@ export function Header() {
   const { sections, continueTarget, stats, mounted, unread } = useAppNavState();
   const { user, profile, loading, signOut, needsRealName } = useAuth();
   const school = useSchoolMode();
+  // The founder's switch for seeing the app as a teacher (lib/teacher-view.ts).
+  const teacherSwitch = useTeacherViewSwitch();
   // Level, streak and Bridgeys are the student's own game layer. A signed-out
   // visitor has earned none of it, and a teacher is not playing it.
   const gameLayer = !!user && !!profile && profile.role !== "teacher";
@@ -233,6 +236,7 @@ export function Header() {
                         {ROLE_LABEL[profile?.role ?? "student"]}
                       </span>
                       {profile?.isAdmin && <span className="badge-brand">Admin</span>}
+                      {teacherSwitch.on && <span className="badge-brand">Teacher view</span>}
                     </div>
                   </div>
                   {needsRealName && (
@@ -251,6 +255,18 @@ export function Header() {
                     <MenuLink href="/profile" label="Edit profile" />
                     {/* School mode turns messages off (src/lib/school-mode.ts). */}
                     {!school && <MenuLink href="/messages" label="Messages" badge={unread} />}
+                    {teacherSwitch.available && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          teacherSwitch.toggle();
+                        }}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
+                      >
+                        {teacherSwitch.on ? "Leave teacher view" : "View as a teacher"}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => signOut()}

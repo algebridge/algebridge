@@ -15,7 +15,7 @@ import { setActivityIdentity } from "@/lib/activity-client";
 
 /** Mounted once in the root layout: handles daily streak tracking and global overlays. */
 export function AppInit() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, realAdmin } = useAuth();
 
   // Learning insights need to know who is here before they count anything:
   // the role goes on each fact, and an admin's own activity is left out.
@@ -27,10 +27,10 @@ export function AppInit() {
       return;
     }
     const role = profile?.role === "teacher" || profile?.role === "tutor" || profile?.role === "student" ? profile.role : "guest";
-    setInsightsIdentity({ role, admin: profile?.isAdmin ?? false });
+    setInsightsIdentity({ role, admin: realAdmin });
     // The activity ticker posts a student's moments under their first name.
     setActivityIdentity(user && profile ? { userId: user.id, displayName: profile.displayName, role: profile.role } : null);
-  }, [user, profile, loading]);
+  }, [user, profile, loading, realAdmin]);
 
   // Activity heartbeat. This is what the admin console's "active in the last
   // 24h / 7d / 30d" numbers count, so it lives here rather than on one page.

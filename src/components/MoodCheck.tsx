@@ -36,8 +36,9 @@ function writeAsked(now: number): void {
  */
 export function MoodCheck() {
   const pathname = usePathname() ?? "/";
-  const { profile, loading } = useAuth();
-  const isAdmin = profile?.isAdmin ?? false;
+  const { loading, realAdmin } = useAuth();
+  // The real admin flag, so the founder is never asked, in teacher view either.
+  const isAdmin = realAdmin;
   const [show, setShow] = useState(false);
   const [thanks, setThanks] = useState(false);
   // After Frustrated (1) or Bored (2), the card asks why before it closes.

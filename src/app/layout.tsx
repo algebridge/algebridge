@@ -11,6 +11,7 @@ import "./theme-accents.css";
 import "./feel.css";
 import Link from "next/link";
 import { Header } from "@/components/Header";
+import { TeacherViewBar } from "@/components/TeacherViewBar";
 import { SideNav } from "@/components/SideNav";
 import { AppNavProvider } from "@/components/AppNavProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -124,6 +125,7 @@ export default function RootLayout({
               {/* Everything under the header moves over for the docked AI
                   sidebar (helper.css: .helper-shift). The header stays full width. */}
               <div className="helper-shift flex flex-1 flex-col">
+              <TeacherViewBar />
               <LoginBanner />
               <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 scroll-mt-14 px-4 py-7 focus:outline-none sm:px-6 lg:px-8">
                 {children}

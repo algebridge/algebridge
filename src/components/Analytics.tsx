@@ -103,9 +103,10 @@ function visitorId(): string {
  */
 export function Analytics() {
   const pathname = usePathname();
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, realAdmin } = useAuth();
   const counted = useRef<string | null>(null);
-  const isAdmin = profile?.isAdmin ?? false;
+  // The real admin flag: teacher view hides it on the profile, and the founder's visits stay out either way.
+  const isAdmin = realAdmin;
   const waiting = loading || (Boolean(user) && !profile);
 
   useEffect(() => {

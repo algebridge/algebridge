@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { forgetThisDevice } from "@/lib/push";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -21,12 +21,23 @@ import { claimRole, ensureAllTutorsMembership, signAvatarUrls } from "@/lib/soci
 import { setDisplayName } from "@/lib/profile";
 import { checkFullName, isRealName } from "@/lib/name";
 import type { Profile, UserRole } from "@/types";
+import { TEACHER_VIEW_KEY, readTeacherView, writeTeacherView } from "@/lib/teacher-view";
 
 interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
   configured: boolean;
+  /**
+   * The account is an admin in the database, whatever view is on. `profile`
+   * hides it in teacher view, so the few places that must still know (the
+   * switch itself, and leaving the founder's visits out of the numbers) ask here.
+   */
+  realAdmin: boolean;
+  /** Teacher view (lib/teacher-view.ts) is on: `profile` reads as a teacher's. */
+  teacherView: boolean;
+  /** Turns teacher view on or off. Does nothing for an account that is not an admin. */
+  setTeacherView: (on: boolean) => void;
   /**
    * Signed in, but the account is still carrying an auto-generated name (older
    * accounts got the email prefix). Practice is blocked until it's a real name.
@@ -97,6 +108,7 @@ const PERSONAL_KEYS = [
   "algebridge-calc-scientific",
   "algebridge-desmos-state-graphing",
   "algebridge-desmos-state-scientific",
+  TEACHER_VIEW_KEY,
 ];
 
 /**
@@ -179,6 +191,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const configured = isSupabaseConfigured();
+  // Teacher view, read after mount so the server and the first paint agree.
+  const [teacherViewOn, setTeacherViewOn] = useState(false);
+  useEffect(() => {
+    setTeacherViewOn(readTeacherView());
+  }, []);
   /** The current display name, for the autosave below, which outlives any one render. */
   const nameRef = useRef<string | null>(null);
   useEffect(() => {
@@ -729,9 +746,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!err && role === "tutor" && profile?.isAdmin) {
       await ensureAllTutorsMembership();
     }
+    // A real change of role ends the view, so the account menu shows the truth.
+    setTeacherView(false);
     await refreshProfile(user.id);
     return err;
   }
+
+  function setTeacherView(on: boolean) {
+    writeTeacherView(on);
+    setTeacherViewOn(on);
+  }
+
+  // What the app is shown. In teacher view an admin's profile reads as a plain
+  // teacher's, so every page, menu and gate behaves as it does for a teacher.
+  // Everything above this line keeps using the real profile.
+  const realAdmin = !!profile?.isAdmin;
+  const teacherView = realAdmin && teacherViewOn;
+  const shownProfile = useMemo<Profile | null>(
+    () => (profile && teacherView ? { ...profile, role: "teacher", isAdmin: false } : profile),
+    [profile, teacherView]
+  );
 
   // The shop's allowance follows the profile the database handed back, so it
   // is on for every one of the founder's accounts and off the moment anyone
@@ -750,7 +784,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, profile, loading, configured, needsRealName, progressLoaded, signUp, signIn, signInWithGoogle, signInWithGoogleIdToken, signOut, syncProgress, switchRole, refreshProfile, saveRealName, deleteAccount }}
+      value={{ user, profile: shownProfile, loading, configured, realAdmin, teacherView, setTeacherView, needsRealName, progressLoaded, signUp, signIn, signInWithGoogle, signInWithGoogleIdToken, signOut, syncProgress, switchRole, refreshProfile, saveRealName, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>
