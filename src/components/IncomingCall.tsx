@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { refreshPush } from "@/lib/push";
@@ -12,6 +12,7 @@ import { isBlocked, readBlocked } from "@/lib/safety";
 import { useSchoolMode } from "@/components/SchoolModePanel";
 import { setManagedAccount } from "@/lib/school-mode";
 import { useDialogFocus } from "@/components/useDialogFocus";
+import { wantsLiveRing } from "@/lib/realtime-scope";
 
 /**
  * App-wide listener that "rings" the current user when someone calls them.
@@ -38,6 +39,11 @@ export function IncomingCall() {
   const { user, profile } = useAuth();
   const school = useSchoolMode();
   const router = useRouter();
+  const pathname = usePathname();
+  // Live only where it matters for students, everywhere for staff
+  // (src/lib/realtime-scope.ts). Elsewhere a call reaches a student by push.
+  const isStaff = !!profile?.isAdmin || (!!profile?.role && profile.role !== "student");
+  const live = wantsLiveRing(pathname, isStaff);
   const [incoming, setIncoming] = useState<RingPayload | null>(null);
   const audioRef = useRef<{ ctx: AudioContext; timer: ReturnType<typeof setInterval> } | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -119,7 +125,7 @@ export function IncomingCall() {
   }, [user, school]);
 
   useEffect(() => {
-    if (!user || school) return;
+    if (!user || school || !live) return;
     const unsub = subscribeToRing(
       user.id,
       (payload) => {
@@ -152,7 +158,7 @@ export function IncomingCall() {
       setIncoming(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, school]);
+  }, [user?.id, school, live]);
 
   useDialogFocus(dialogRef, !!incoming, () => decline());
   // Runs right after the focus moves to Answer. Key presses are timed by when

@@ -10,6 +10,8 @@ import { getReviewQueueCount } from "@/lib/spaced-repetition";
 import { COURSES } from "@/data/curriculum";
 import { getUnreadCount, subscribeToIncomingMessages, MESSAGES_READ_EVENT } from "@/lib/social";
 import { buildNav, type NavSection } from "@/lib/nav";
+import { UNREAD_POLL_MS, wantsLiveInbox } from "@/lib/realtime-scope";
+import { usePathname } from "next/navigation";
 import type { CourseStats, ContinueTarget } from "@/lib/progress";
 
 interface AppNavState {
@@ -44,6 +46,12 @@ export function AppNavProvider({ children }: { children: React.ReactNode }) {
     setReviewCount(getReviewQueueCount(getProgress().skills, skillMeta));
   }, [stats.completedSkills, course]);
 
+  // The unread badge. Live (one Realtime channel) only on the pages that need
+  // it (src/lib/realtime-scope.ts); everywhere else the count is fetched on
+  // load and every UNREAD_POLL_MS while the tab is visible, so lesson and
+  // practice pages open no inbox websocket.
+  const pathname = usePathname();
+  const live = wantsLiveInbox(pathname);
   useEffect(() => {
     if (!user) {
       setUnread(0);
@@ -52,14 +60,42 @@ export function AppNavProvider({ children }: { children: React.ReactNode }) {
     let active = true;
     const load = () => getUnreadCount().then((n) => active && setUnread(n));
     load();
-    const unsub = subscribeToIncomingMessages(user.id, load);
     window.addEventListener(MESSAGES_READ_EVENT, load);
+
+    if (live) {
+      const unsub = subscribeToIncomingMessages(user.id, load);
+      return () => {
+        active = false;
+        unsub();
+        window.removeEventListener(MESSAGES_READ_EVENT, load);
+      };
+    }
+
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      if (!timer) timer = setInterval(load, UNREAD_POLL_MS);
+    };
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        load();
+        start();
+      }
+    };
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
-      unsub();
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener(MESSAGES_READ_EVENT, load);
     };
-  }, [user?.id]);
+  }, [user?.id, live]);
 
   const arcadeTester = configured && isArcadeTester(profile?.displayName);
   const sections = useMemo(
