@@ -41,6 +41,19 @@ export function createView(g) {
   const plankMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
   const logGeo = (() => { const r = new THREE.Group(), P = parts(r); P.cyl(1, 1, M("#b0713a"), 0, 0, 0); P.cyl(0.78, 1.02, M("#e2b77e"), 0, 0, 0); P.cyl(0.42, 1.03, M("#c98a4b"), 0, 0, 0); P.box(0.5, 0.12, 1.04, M("#8a5a22"), 0.5, 0, 0); const ge = bake(r).userData.baked.geometry; ge.userData.own = false; return ge; })();
   const skyTex = THEMES.map((t) => { const s = canvasTex(4, 256, (x) => { const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, t.sky[0]); gr.addColorStop(0.62, t.sky[1]); gr.addColorStop(1, t.fog); x.fillStyle = gr; x.fillRect(0, 0, 4, 256); }); s.userData.own = false; return s; });
+  // painted skies (art/sky0..3.webp), one per theme: fetched the first time a theme is used and laid over the plain
+  // gradient, which stays if the file does not arrive. The picture already sits on the theme's own sky colors.
+  const skyArt = [];
+  const paintSky = (ti) => {
+    if (skyArt[ti]) { scene.background = skyArt[ti]; if (cloudMesh) cloudMesh.visible = false; return; }
+    if (skyArt[ti] !== undefined) return;
+    skyArt[ti] = null;
+    new THREE.TextureLoader().load(new URL(`./art/sky${ti}.webp`, import.meta.url).href, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.userData.own = false;
+      skyArt[ti] = t;
+      if (L && (L.def.th || 0) === ti) paintSky(ti);
+    }, undefined, () => {});
+  };
   const flagTex = canvasTex(96, 64, (x) => { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? "#0f172a" : "#ffffff"; x.fillRect(i * 16, j * 16, 16, 16); } });
   flagTex.userData.own = false; flagTex.magFilter = THREE.NearestFilter;
   const stopGeo = new THREE.PlaneGeometry(1.4, 1.4), stopMat = new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(128, 128, (x) => { x.fillStyle = "#dc2626"; x.strokeStyle = "#ffffff"; x.lineWidth = 7; x.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + (i * Math.PI) / 4; x.lineTo(64 + Math.cos(a) * 58, 64 + Math.sin(a) * 58); } x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#fff"; x.font = "900 38px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("STOP", 64, 67); }) });
@@ -49,7 +62,7 @@ export function createView(g) {
   scene.add(fx.mesh);
 
   let L = null, th = THEMES[0], world = null, car = null, ghost = null, ghostRoot = null, low = 0, carZ = 0;
-  let crates = null, crateList = [], planks = null, plankList = [], logs = null, logList = [], nodes = [], ropes = [], coins = null, flag = null, maths = [], sunDisc = null;
+  let crates = null, crateList = [], planks = null, plankList = [], logs = null, logList = [], nodes = [], ropes = [], coins = null, flag = null, maths = [], sunDisc = null, cloudMesh = null;
   const view = { THREE, renderer, scene, camera, canvas, fx, tags: [], yaw: 0.2, pitch: 0.14, onResize: (f) => resizers.push(f), get size() { return [W, H]; }, get carZ() { return carZ; } };
 
   view.groundY = (x) => { let best = -1e9; if (!L) return best; for (const ln of L.lines) { const p = ln.pts; if (x < p[0][0] || x > p[p.length - 1][0]) continue; for (let i = 0; i < p.length - 1; i++) if (x >= p[i][0] && x <= p[i + 1][0]) { const t = (x - p[i][0]) / (p[i + 1][0] - p[i][0] || 1), y = p[i][1] + (p[i + 1][1] - p[i][1]) * t; if (y > best) best = y; break; } } return best; };
@@ -145,7 +158,7 @@ export function createView(g) {
     for (let i = 0; i < 16; i++) { const x = x0 - 80 + hash(i * 7.7 + seed) * (x1 - x0 + 260), y = low + 16 + hash(i * 3.3) * 30, z = -150 - hash(i * 5.1) * 110, s = 7 + hash(i * 2.9) * 8; for (const [ex, ey, rx, ry] of [[0, 0, 1.6, 0.5], [0.9, 0.35, 1.0, 0.55], [-0.8, 0.25, 0.85, 0.45]]) cl.push([x + ex * s, y + ey * s, z, rx * s, ry * s]); }
     const cm = new THREE.InstancedMesh(SPH, own(new THREE.MeshBasicMaterial({ color: th.cloud, fog: false, transparent: true, opacity: 0.9 })), cl.length);
     cl.forEach((c, i) => { _o.position.set(c[0], c[1], c[2]); _o.scale.set(c[3], c[4], c[3] * 0.6); _o.rotation.set(0, 0, 0); _o.updateMatrix(); cm.setMatrixAt(i, _o.matrix); });
-    cm.frustumCulled = false; world.add(cm);
+    cm.frustumCulled = false; world.add(cm); cloudMesh = cm;
     sunDisc = new THREE.Group();
     const s1 = new THREE.Mesh(own(new THREE.CircleGeometry(1, 28)), own(new THREE.MeshBasicMaterial({ color: th.sun, fog: false }))); s1.geometry.userData.own = true; s1.scale.setScalar(15);
     const s2 = new THREE.Mesh(s1.geometry, own(new THREE.MeshBasicMaterial({ color: th.sun, fog: false, transparent: true, opacity: 0.25 }))); s2.scale.setScalar(25); s2.position.z = -1;
@@ -303,6 +316,7 @@ export function createView(g) {
     scene.background = skyTex[L.def.th || 0]; scene.fog = new THREE.Fog(th.fog, 60, 330);
     hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]); hemi.intensity = th.kind === 3 ? 1.05 : 1.25; sun.color.set(th.sunc); sun.intensity = th.kind === 3 ? 1.5 : 2.2;
     buildTerrain(); buildScenery(); buildProps(); buildDynamics(); buildMaths();
+    paintSky(L.def.th || 0);
     car = buildCar(L.car.key, o.look || {}); world.add(car.hull, ...car.wheels);
     ghost = buildCar(L.car.key, o.look || {}, { ghost: true }); ghostRoot = new THREE.Group(); const inner = restPose(ghost); inner.position.set(L.car.off[0], L.car.off[1], 0); ghostRoot.add(inner); ghostRoot.visible = false; world.add(ghostRoot);
   };
@@ -337,6 +351,7 @@ export function createView(g) {
     camera.updateMatrixWorld();
     sun.target.position.set(T.x, T.y - 2, 0); sun.position.set(T.x - 16, T.y + 34, 26);
     if (sunDisc) { sunDisc.position.set(camera.position.x + 95 * (s.poster ? -0.2 : 1), camera.position.y + 34, -330); sunDisc.quaternion.copy(camera.quaternion); }
+    if (scene.background && scene.background.isTexture) scene.background.offset.x = camera.position.x * 0.0007 + t * 0.0012;
     syncMaths(s, D, T);
     renderer.render(scene, camera);
   };

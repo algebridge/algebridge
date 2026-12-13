@@ -4,6 +4,7 @@ import * as THREE from "../vendor/three.module.min.js";
 import { math, clamp } from "../kit/kit.js";
 import { Batch } from "./geom.js";
 import { buildVehicle, VEH } from "./vehicles.js";
+import { glossy } from "./look.js";
 
 const CAR_COLS = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981", "#f8fafc", "#94a3b8", "#8b5cf6", "#fb7185", "#14b8a6", "#fde047", "#f97316"];
 const SHIRTS = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#f8fafc", "#84cc16", "#0ea5e9"];
@@ -24,12 +25,13 @@ export function createLife(scene, world, o = {}) {
   const meshes = TYPES.map(([type, n]) => {
     const b = new Batch();
     buildVehicle(b, type, "#ffffff");
-    const m = new THREE.InstancedMesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true }), n);
+    const m = new THREE.InstancedMesh(b.build(), glossy(new THREE.MeshLambertMaterial({ vertexColors: true })), n);
     m.castShadow = true; m.frustumCulled = false;
     for (let i = 0; i < n; i++) {
       const e = streets[Math.floor(R() * streets.length)];
-      const c = { mesh: m, slot: i, len: VEH[type].len, e, dir: R() < 0.5 ? 0 : 1, s: 8 + R() * (e.len - 20), v: 0, cruise: 7.5 + R() * 4.5, px: 0, pz: 0, y: 0, h: 0, bump: 0, stuck: 0, release: null, first: true };
-      m.setColorAt(i, color.set(pick(CAR_COLS)));
+      const col = pick(CAR_COLS);
+      const c = { type, col, gone: false, mesh: m, slot: i, len: VEH[type].len, e, dir: R() < 0.5 ? 0 : 1, s: 8 + R() * (e.len - 20), v: 0, cruise: 7.5 + R() * 4.5, px: 0, pz: 0, y: 0, h: 0, bump: 0, stuck: 0, release: null, first: true };
+      m.setColorAt(i, color.set(col));
       cars.push(c);
     }
     scene.add(m);
@@ -37,7 +39,7 @@ export function createLife(scene, world, o = {}) {
   });
   function resetCars() {
     for (const n of world.nodes) n.lock = null;
-    for (const c of cars) { c.e = streets[Math.floor(R() * streets.length)]; c.dir = R() < 0.5 ? 0 : 1; c.s = 8 + R() * (c.e.len - 20); c.v = 0; c.bump = 0; c.release = null; c.first = true; }
+    for (const c of cars) { c.gone = false; c.e = streets[Math.floor(R() * streets.length)]; c.dir = R() < 0.5 ? 0 : 1; c.s = 8 + R() * (c.e.len - 20); c.v = 0; c.bump = 0; c.release = null; c.first = true; }
   }
 
   // ----- people -----
@@ -64,12 +66,34 @@ export function createLife(scene, world, o = {}) {
 
   const ends = (c) => (c.dir ? [c.e.b, c.e.a] : [c.e.a, c.e.b]);
   const life = { cars, people, honks: 0, hops: 0, resetCars };
+  const unlock = (c) => { for (const n of world.nodes) if (n.lock === c) n.lock = null; c.release = null; };
+  /** The player takes a car out of traffic. Its driver hops out onto the sidewalk. */
+  life.take = (c, P) => {
+    c.gone = true; c.v = 0; c.bump = 0; unlock(c);
+    dummy.position.set(0, -50, 0); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(0); dummy.updateMatrix();
+    c.mesh.setMatrixAt(c.slot, dummy.matrix); c.mesh.instanceMatrix.needsUpdate = true;
+    if (c.e.diag) return;
+    // the driver: borrow the walker who is farthest from the player
+    let far = null, fd = -1;
+    for (const p of people) { const d = (p.px - P.x) ** 2 + (p.pz - P.z) ** 2; if (d > fd && p.hop <= 0) { fd = d; far = p; } }
+    if (!far) return;
+    const [from, to] = ends(c), dx = (to.x - from.x) / c.e.len, dz = (to.z - from.z) / c.e.len;
+    Object.assign(far, { e: c.e, dir: c.dir, s: clamp(c.s, 0, c.e.len - 0.5), side: 1, px: c.px - dz * 1.6, pz: c.pz + dx * 1.6, h: c.h + Math.PI / 2, ox: 0, oz: 0, hop: 0.6, hx: 0, hz: 0, first: false });
+    life.hops++;
+  };
+  /** A taken car goes back into traffic on a street away from the player. */
+  life.giveBack = (c, P) => {
+    let e = c.e;
+    for (let k = 0; k < 24; k++) { e = streets[Math.floor(R() * streets.length)]; const mx = (e.a.x + e.b.x) / 2 - P.x, mz = (e.a.z + e.b.z) / 2 - P.z; if (mx * mx + mz * mz > 110 * 110) break; }
+    c.e = e; c.dir = R() < 0.5 ? 0 : 1; c.s = 8 + R() * Math.max(1, e.len - 20); c.v = 0; c.bump = 0; c.stuck = 0; c.first = true; c.gone = false;
+  };
 
   /** P: { x, z, vx, vz, speed, driving, boat } */
   life.update = (dt, P, time) => {
     // cars
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i], e = c.e, [from, to] = ends(c);
+      if (c.gone) continue;
       const dx = (to.x - from.x) / e.len, dz = (to.z - from.z) / e.len;
       let tv = c.cruise;
       if (c.s > e.len - 11) { if (to.lock === null || to.lock === c) to.lock = c; else if (c.stuck < 7) tv = 0; }
@@ -77,7 +101,7 @@ export function createLife(scene, world, o = {}) {
       let byPlayer = false;
       if (!P.boat) { const ax = P.x - c.px, az = P.z - c.pz, ahead = ax * hx + az * hz, side = Math.abs(az * hx - ax * hz); if (ahead > 0 && ahead < 8 + c.v * 0.5 && side < 2.5) { tv = 0; byPlayer = true; } }
       for (let j = 0; j < cars.length && tv > 0; j++) {
-        if (j === i) continue;
+        if (j === i || cars[j].gone) continue;
         const q = cars[j], ax = q.px - c.px, az = q.pz - c.pz;
         if (Math.abs(ax) > 9 || Math.abs(az) > 9) continue;
         const ahead = ax * hx + az * hz, side = Math.abs(az * hx - ax * hz);

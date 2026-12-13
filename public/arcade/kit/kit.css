@@ -93,3 +93,13 @@ html, body { margin: 0; height: 100%; background: #0b1020; overflow: hidden; }
 .ak-topicb b { font-size: clamp(12px, 1.8cqw, 19px); font-weight: 900; }
 .ak-topicb span { font-size: clamp(9px, 1.15cqw, 13px); color: #475569; font-weight: 600; }
 .ak-topicb.on { background: #fef3c7; border-color: #f59e0b; }
+
+/* Small stages (a phone held upright gives a stage about 390 px wide): the top-right buttons must not sit on the game's own HUD. */
+@container (max-width: 600px) {
+  .ak-icon { width: 28px; height: 28px; }
+  .ak-icon svg { width: 15px; height: 15px; }
+  .ak-icon.ak-topic { display: block; line-height: 28px; padding: 0 0.8em; font-size: 10px; max-width: 26cqw; overflow: hidden; text-overflow: ellipsis; }
+  .ak-topic-pre { display: none; }
+  .ak-stage[data-state="playing"] [data-a="mute"], .ak-stage[data-state="playing"] [data-a="full"],
+  .ak-stage[data-state="asking"] [data-a="mute"], .ak-stage[data-state="asking"] [data-a="full"] { display: none; }
+}

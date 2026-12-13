@@ -52,7 +52,8 @@ export const vtoon = toon({ vertexColors: true });
 
 // ---------- sky, sun, light ----------
 export const SUN = new THREE.Vector3(0.34, 0.15, -1).normalize();
-scene.add(skyDome({ top: "#3f6ee0", mid: "#f6a5b6", low: "#ffd38f", sun: "#ffb35a", sunDir: [SUN.x, SUN.y, SUN.z], sunSize: 0.9988, glow: 7 }));
+const sky = skyDome({ top: "#3f6ee0", mid: "#f6a5b6", low: "#ffd38f", sun: "#ffb35a", sunDir: [SUN.x, SUN.y, SUN.z], sunSize: 0.9988, glow: 7 });
+scene.add(sky);
 scene.add(new THREE.HemisphereLight("#ffe1cf", "#6f7fd8", 1.25));
 export const sunLight = new THREE.DirectionalLight("#fff0da", 2.3);
 sunLight.position.set(9, 15, -13);
@@ -145,6 +146,11 @@ scene.add(water);
   clouds.count = n;
   clouds.frustumCulled = false;
   scene.add(clouds);
+  // painted sunset clouds (art/clouds.webp) take over from the round ones once they arrive; if they never do, nothing changes
+  new THREE.TextureLoader().load(new URL("./art/clouds.webp", import.meta.url).href, (t) => {
+    t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
+    sky.material.uniforms.tCloud.value = t; sky.material.uniforms.cloudOn.value = 1; clouds.visible = false;
+  }, undefined, () => {});
 }
 
 // ---------- deck (static mesh, scrolling texture) ----------

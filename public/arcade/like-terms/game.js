@@ -301,6 +301,7 @@ function update(dt) {
 }
 
 // ---------- drawing ----------
+let woodImg = null;
 const bg = document.createElement("canvas");
 bg.width = W * 2; bg.height = H * 2;
 function rr(x, y, w, h, r, k = ctx) { k.beginPath(); k.roundRect(x, y, w, h, r); }
@@ -311,6 +312,14 @@ function bakeBackground() {
   let gr = k.createLinearGradient(0, 0, 0, 486);
   gr.addColorStop(0, "#4b301e"); gr.addColorStop(1, "#38220f");
   k.fillStyle = gr; k.fillRect(0, 0, W, 486);
+  if (woodImg) {
+    // the painted planks, turned upright for the wall and stained dark
+    const ih = woodImg.naturalHeight, sw = (ih * 486) / W;
+    k.save(); k.translate(W, 0); k.rotate(Math.PI / 2);
+    k.drawImage(woodImg, (woodImg.naturalWidth - sw) / 2, 0, sw, ih, 0, 0, 486, W);
+    k.restore();
+    k.globalCompositeOperation = "multiply"; k.fillStyle = "#7380ab"; k.fillRect(0, 0, W, 486); k.globalCompositeOperation = "source-over";
+  } else
   for (let x = 0; x < W; x += 96) {
     k.fillStyle = r() < 0.5 ? "rgba(255,220,170,0.035)" : "rgba(0,0,0,0.05)";
     k.fillRect(x, 0, 96, 486);
@@ -371,6 +380,8 @@ function bakeBackground() {
   k.restore();
 }
 bakeBackground();
+// painted plank wood (kit/art/wood.webp): the coded wall shows until it loads, and stays if it never does
+{ const i = new Image(); i.onload = () => { woodImg = i; bakeBackground(); }; i.src = new URL("../kit/art/wood.webp", import.meta.url).href; }
 
 function accent(f, r) {
   ctx.strokeStyle = "rgba(255,255,255,0.42)";

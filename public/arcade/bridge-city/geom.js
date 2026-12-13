@@ -6,13 +6,17 @@ const _c = new THREE.Color();
 const cache = new Map();
 /** Linear rgb triple for a css color or hex number. */
 export function rgb(col) {
+  if (Array.isArray(col)) return col;
   let v = cache.get(col);
   if (!v) { _c.set(col); v = [_c.r, _c.g, _c.b]; cache.set(col, v); }
   return v;
 }
 
 export class Batch {
-  constructor(uv = false) { this.p = []; this.n = []; this.c = []; this.uv = uv ? [] : null; this.ox = 0; this.oy = 0; this.oz = 0; this.rot = 0; }
+  /** uv: keep texture coordinates. tiles: also keep a tile layer and a seed per vertex (see look.js). */
+  constructor(uv = false, tiles = false) { this.p = []; this.n = []; this.c = []; this.uv = uv ? [] : null; this.r = tiles ? [] : null; this.layer = 0; this.seed = 0; this.ox = 0; this.oy = 0; this.oz = 0; this.rot = 0; }
+  /** Tile layer (and seed) for the next parts. */
+  use(layer, seed) { this.layer = layer; if (seed != null) this.seed = seed; return this; }
   /** Local frame for the next parts: translate and yaw. */
   at(x = 0, y = 0, z = 0, rot = 0) { this.ox = x; this.oy = y; this.oz = z; this.rot = rot; this.cs = Math.cos(rot); this.sn = Math.sin(rot); return this; }
   _v(pt, col, u, v) {
@@ -21,6 +25,7 @@ export class Batch {
     this.p.push(x + this.ox, pt[1] + this.oy, z + this.oz);
     this.c.push(col[0], col[1], col[2]);
     if (this.uv) this.uv.push(u, v);
+    if (this.r) this.r.push(this.layer, this.seed);
   }
   tri(a, b, c, col, ua = 0, va = 0, ub = 0, vb = 0, uc = 0, vc = 0) {
     const k = rgb(col);
@@ -36,6 +41,26 @@ export class Batch {
   quad(a, b, c, d, col, nu = 0, nv = 0) {
     this.tri(a, b, c, col, 0, 0, nu, 0, nu, nv);
     this.tri(a, c, d, col, 0, 0, nu, nv, 0, nv);
+  }
+  /** Quad with its own texture coordinates: a (u0, v0), b (u1, v0), c (u1, v1), d (u0, v1). */
+  quadUV(a, b, c, d, col, u0, v0, u1, v1) {
+    this.tri(a, b, c, col, u0, v0, u1, v0, u1, v1);
+    this.tri(a, c, d, col, u0, v0, u1, v1, u0, v1);
+  }
+  /** Convex polygon as a fan. Points go counter-clockwise seen from the side it faces. */
+  fan(pts, col) { for (let i = 1; i < pts.length - 1; i++) this.tri(pts[0], pts[i], pts[i + 1], col); }
+  /**
+   * A band between two rings of [x, z] points at heights y0 and y1 (same count, clockwise seen from above
+   * like hex8). cols: one color, or one per side. cap: color of a lid on the top ring.
+   */
+  slab(y0, r0, y1, r1, cols, cap) {
+    const n = r0.length;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, c = Array.isArray(cols) && typeof cols[0] !== "number" ? cols[i % cols.length] : cols;
+      if (c == null) continue;
+      this.quad([r0[i][0], y0, r0[i][1]], [r0[j][0], y0, r0[j][1]], [r1[j][0], y1, r1[j][1]], [r1[i][0], y1, r1[i][1]], c);
+    }
+    if (cap != null) this.fan(r1.map((q) => [q[0], y1, q[1]]), cap);
   }
   /**
    * Eight corners: bottom ring b0..b3 then top ring t0..t3, each ring counter-clockwise seen from above
@@ -89,23 +114,56 @@ export class Batch {
     }
   }
   /** Low-poly ball. */
-  ball(x, y, z, r, col, seg = 7, rings = 5, sy = 1) {
+  ball(x, y, z, r, col, seg = 7, rings = 5, sy = 1, low = null) {
     const pt = (i, j) => { const th = (j / rings) * Math.PI, ph = (i / seg) * Math.PI * 2; return [x + Math.sin(th) * Math.cos(ph) * r, y + Math.cos(th) * r * sy, z - Math.sin(th) * Math.sin(ph) * r]; };
+    // low: a second color for the underside, blended ring by ring (two-tone foliage, cloud bellies)
+    const A = rgb(col), B = low ? rgb(low) : null;
+    const tone = (j) => { if (!B) return A; const k = Math.min(1, Math.max(0, (j + 0.5) / rings * 1.5 - 0.2)); return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k]; };
+    for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) {
+      const a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1), k = tone(j);
+      if (j > 0) this.tri(a, d, b, k);
+      if (j < rings - 1) this.tri(b, d, c, k);
+    }
+  }
+  /**
+   * A soft ball for foliage: the light rolls over it (rounded shading instead of flat faces), the outline is a
+   * little lumpy, and the color runs smoothly from `col` on top to `low` underneath. wob: how lumpy, 0 to 0.3.
+   */
+  blob(x, y, z, r, col, seg = 8, rings = 5, sy = 1, low = null, wob = 0.12, seed = 1) {
+    const A = rgb(col), B = low ? rgb(low) : null;
+    const hs = (i, j) => { const s = Math.sin((i % seg) * 12.9898 + j * 78.233 + seed * 37.719) * 43758.5453; return s - Math.floor(s); };
+    const pt = (i, j) => {
+      const th = (j / rings) * Math.PI, ph = (i / seg) * Math.PI * 2, k = j === 0 || j === rings ? 1 : 1 + (hs(i, j) - 0.5) * 2 * wob;
+      const nx = Math.sin(th) * Math.cos(ph), ny = Math.cos(th), nz = -Math.sin(th) * Math.sin(ph), t = B ? Math.min(1, Math.max(0, (j / rings) * 1.6 - 0.3)) : 0;
+      return { p: [x + nx * r * k, y + ny * r * sy * k, z + nz * r * k], n: [nx, ny, nz], c: B ? [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t] : A };
+    };
+    const put = (v) => {
+      this._v(v.p, v.c, 0, 0);
+      let nx = v.n[0], nz = v.n[2];
+      if (this.rot) { const X = nx * this.cs + nz * this.sn; nz = -nx * this.sn + nz * this.cs; nx = X; }
+      this.n.push(nx, v.n[1], nz);
+    };
     for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) {
       const a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1);
-      if (j > 0) this.tri(a, d, b, col);
-      if (j < rings - 1) this.tri(b, d, c, col);
+      if (j > 0) { put(a); put(d); put(b); }
+      if (j < rings - 1) { put(b); put(d); put(c); }
     }
   }
   /** Gable roof over a w x d rectangle, ridge along the longer side unless o.alongX is given. */
   gable(x, y, z, w, h, d, col, o = {}) {
     const a = w / 2, b = d / 2, end = o.end ?? col;
+    // o.tile: size of one roof tile, so a textured batch can repeat shingles over the slopes; o.ends: false skips the gable ends
+    const t = o.tile || 0, ends = o.ends !== false;
     if (o.alongX ?? w >= d) {
       const A = [x - a, y, z - b], B = [x - a, y, z + b], C = [x + a, y, z + b], D = [x + a, y, z - b], E = [x - a, y + h, z], F = [x + a, y + h, z];
-      this.quad(B, C, F, E, col); this.quad(D, A, E, F, col); this.tri(A, B, E, end); this.tri(C, D, F, end);
+      const nu = t ? Math.max(1, Math.round(w / t)) : 0, nv = t ? Math.max(1, Math.round(Math.hypot(b, h) / t)) : 0;
+      this.quad(B, C, F, E, col, nu, nv); this.quad(D, A, E, F, col, nu, nv);
+      if (ends) { this.tri(A, B, E, end); this.tri(C, D, F, end); }
     } else {
       const A = [x - a, y, z - b], B = [x - a, y, z + b], C = [x + a, y, z + b], D = [x + a, y, z - b], E = [x, y + h, z - b], F = [x, y + h, z + b];
-      this.quad(A, B, F, E, col); this.quad(C, D, E, F, col); this.tri(B, C, F, end); this.tri(D, A, E, end);
+      const nu = t ? Math.max(1, Math.round(d / t)) : 0, nv = t ? Math.max(1, Math.round(Math.hypot(a, h) / t)) : 0;
+      this.quad(A, B, F, E, col, nu, nv); this.quad(C, D, E, F, col, nu, nv);
+      if (ends) { this.tri(B, C, F, end); this.tri(D, A, E, end); }
     }
   }
   /** A straight beam between two points with a square section. */
@@ -134,8 +192,9 @@ export class Batch {
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.c, 3));
     if (this.uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
+    if (this.r) g.setAttribute("aTile", new THREE.Float32BufferAttribute(this.r, 2));
     g.computeBoundingSphere();
-    this.p = this.n = this.c = this.uv = null;
+    this.p = this.n = this.c = this.uv = this.r = null;
     return g;
   }
 }
@@ -147,7 +206,8 @@ export function canvasTex(w, h, draw, o = {}) {
   draw(c.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = o.data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.wrapS = o.clampS ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+  t.wrapT = o.clampT ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
   t.anisotropy = o.aniso || 4;
   return t;
 }

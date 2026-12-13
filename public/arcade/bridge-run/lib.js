@@ -97,16 +97,24 @@ export function label(w = 512, h = 256, aniso = 8) {
   return { canvas, ctx, tex, draw };
 }
 
-/** Sky dome with a vertical gradient (3 stops) and a soft sun. */
+/**
+ * Sky dome with a vertical gradient (3 stops) and a soft sun. Painted clouds can be laid on it afterwards:
+ * set uniforms.tCloud to a strip that holds what the clouds add to the sky (mid grey = nothing), and cloudOn to 1.
+ * cloudSpan is [copies around the horizon, lowest angle, highest angle] in radians.
+ */
 export function skyDome({ top, mid, low, sun, sunDir, sunSize = 0.9995, glow = 6 }) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(top) }, mid: { value: new THREE.Color(mid) }, low: { value: new THREE.Color(low) }, sun: { value: new THREE.Color(sun) }, sunDir: { value: new THREE.Vector3(...sunDir).normalize() }, sunSize: { value: sunSize }, glow: { value: glow } },
+    uniforms: { top: { value: new THREE.Color(top) }, mid: { value: new THREE.Color(mid) }, low: { value: new THREE.Color(low) }, sun: { value: new THREE.Color(sun) }, sunDir: { value: new THREE.Vector3(...sunDir).normalize() }, sunSize: { value: sunSize }, glow: { value: glow }, tCloud: { value: null }, cloudOn: { value: 0 }, cloudSpan: { value: new THREE.Vector3(4, 0.0, 0.56) } },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`,
-    fragmentShader: `varying vec3 vDir; uniform vec3 top, mid, low, sun, sunDir; uniform float sunSize, glow;
+    fragmentShader: `varying vec3 vDir; uniform vec3 top, mid, low, sun, sunDir, cloudSpan; uniform float sunSize, glow, cloudOn; uniform sampler2D tCloud;
       void main(){ vec3 d = normalize(vDir); float h = d.y;
         vec3 c = mix(low, mid, smoothstep(-0.02, 0.22, h)); c = mix(c, top, smoothstep(0.18, 0.75, h));
         c = mix(c, low * 0.92, smoothstep(0.0, -0.25, h));
+        if (cloudOn > 0.5) {
+          float cv = (asin(clamp(h, -1.0, 1.0)) - cloudSpan.y) / (cloudSpan.z - cloudSpan.y);
+          if (cv > 0.0 && cv < 1.0) c = max(c + (texture2D(tCloud, vec2(atan(d.x, -d.z) * 0.15915494 * cloudSpan.x + 0.37, cv)).rgb - 0.50196) * 2.0, 0.0);
+        }
         float s = max(dot(d, sunDir), 0.0);
         c += sun * (pow(s, 900.0 / glow) * 0.55 + pow(s, 40.0 / glow * 6.0) * 0.35);
         c = mix(c, vec3(1.0, 0.98, 0.9), smoothstep(sunSize, sunSize + 0.0004, s));

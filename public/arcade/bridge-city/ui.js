@@ -128,6 +128,8 @@ export function createUI(g, world) {
   const base = document.createElement("canvas");
   base.width = 960; base.height = 792;
   const T = world.drawMap(base.getContext("2d"), base.width, base.height);
+  // the painted island goes under the streets once it has loaded; the minimap and the big map both copy from `base`
+  world.art.then((art) => { if (art.map) world.drawMap(base.getContext("2d"), base.width, base.height, { base: art.map }); });
   const mctx = el.mini.getContext("2d"), bctx = el.bigC.getContext("2d");
   const dot = (ctx, x, y, r, col, letter) => {
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = Math.max(1.5, r * 0.28); ctx.strokeStyle = "#fff"; ctx.stroke();

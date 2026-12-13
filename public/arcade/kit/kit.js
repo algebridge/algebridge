@@ -278,7 +278,7 @@ export function createGame(opts) {
   });
   // The math topic is the player's pick, for every game. Games that use math.problem() follow it by themselves.
   const topicBtn = mount.querySelector('[data-a="topic"]');
-  const paintTopic = () => { const c = math.TOPIC_CHOICES.find((x) => x.id === math.getTopic()) || math.TOPIC_CHOICES[0]; topicBtn.textContent = "Topic: " + c.label; };
+  const paintTopic = () => { const c = math.TOPIC_CHOICES.find((x) => x.id === math.getTopic()) || math.TOPIC_CHOICES[0]; topicBtn.textContent = ""; const row = document.createElement("span"), pre = document.createElement("span"); pre.className = "ak-topic-pre"; pre.textContent = "Topic: "; row.append(pre, c.label); topicBtn.append(row); };
   paintTopic();
   const topicCard = () => {
     if (g.state === "asking") return;

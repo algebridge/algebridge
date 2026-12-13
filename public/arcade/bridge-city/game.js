@@ -9,13 +9,15 @@ import { MISSIONS, createMissions, KIND, KIND_COLOR, checkMath } from "./mission
 import { createUI } from "./ui.js";
 import { createShop, UPG, OUTFITS } from "./shop.js";
 import { Batch } from "./geom.js";
+import { cloudCards, glossy } from "./look.js";
+import { createFilm } from "./film.js";
 
 const g = createGame({
   slug: "bridge-city",
   title: "Bridge City",
   tagline: "One scooter, one island. Build your business.",
   how: ["Walk or drive anywhere. Take jobs from the map. Buy vehicles and businesses."],
-  controls: [{ keys: "WASD", does: "Move or drive" }, { keys: "E", does: "Get in, start jobs" }, { keys: "Space", does: "Jump or drift" }, { keys: "Shift", does: "Run or boost" }, { keys: "B", does: "Shop" }, { keys: "Q", does: "Map" }],
+  controls: [{ keys: "WASD", does: "Move or drive" }, { keys: "E", does: "Get in, take a car, start jobs" }, { keys: "Space", does: "Jump or drift" }, { keys: "Shift", does: "Run or boost" }, { keys: "B", does: "Shop" }, { keys: "Q", does: "Map" }],
   aspect: 16 / 9,
   bg: "#8fd0ff",
   instant: true,
@@ -39,33 +41,66 @@ const canvas = g.canvas3d((w, h, dpr) => { W = w; H = h; DPR = dpr; applySize();
 renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+const film = createFilm(renderer);
 applySize();
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog("#cfe9ff", 150, 560);
-const hemi = new THREE.HemisphereLight("#ffffff", "#8aa37a", 1.3);
-const sun = new THREE.DirectionalLight("#fff3d6", 2.4);
+scene.fog = new THREE.Fog("#cfe9ff", 170, 640);
+// a warm key light and a cool fill, so every shape has a light side and a blue shade side
+const hemi = new THREE.HemisphereLight("#cfe4ff", "#a8977e", 1.3);
+const sun = new THREE.DirectionalLight("#fff0d2", 2.4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, near: 10, far: 420 });
-sun.shadow.bias = -0.0006;
-sun.shadow.normalBias = 0.06;
+Object.assign(sun.shadow.camera, { left: -92, right: 92, top: 92, bottom: -92, near: 10, far: 430 });
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.07;
 scene.add(hemi, sun, sun.target);
 const skyMat = new THREE.ShaderMaterial({
-  side: THREE.BackSide, fog: false, depthWrite: false,
-  uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() }, sunCol: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) } },
+  side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false,
+  uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() }, sunCol: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, tCloud: { value: null }, cloudOn: { value: 0 }, cloudTint: { value: new THREE.Color("#ffffff") }, cloudDrift: { value: 0 } },
   vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `varying vec3 vD; uniform vec3 top, low, sunCol, sunDir;
-    void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0);
-      vec3 c = mix(low, top, pow(h, 0.5));
+  fragmentShader: `varying vec3 vD; uniform vec3 top, low, sunCol, sunDir, cloudTint; uniform float night, cloudOn, cloudDrift; uniform sampler2D tCloud;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.0);
+      // haze at the horizon, a clear band above it, deep color overhead
+      vec3 mid = mix(low, top, 0.62);
+      vec3 c = mix(low, mid, smoothstep(0.0, 0.2, h));
+      c = mix(c, top, smoothstep(0.1, 0.7, h));
       float s = max(dot(d, sunDir), 0.0);
-      c += sunCol * (smoothstep(0.9993, 0.9996, s) * 1.2 + pow(s, 24.0) * 0.22);
+      float day = 1.0 - night;
+      // the sun: a soft disc, a tight glow and a wide warm scatter near it
+      vec3 sunL = sunCol * (smoothstep(0.99915, 0.9996, s) * 1.6 + pow(s, 420.0) * 0.55 + pow(s, 40.0) * 0.2 + pow(s, 6.0) * 0.1);
+      // the moon: a pale crisp disc with a thin halo
+      float md = smoothstep(0.99905, 0.9993, s);
+      vec3 q = d - sunDir;
+      float spots = smoothstep(0.011, 0.006, length(q.xy - vec2(0.012, 0.006))) * 0.16 + smoothstep(0.008, 0.004, length(q.xy + vec2(0.014, 0.010))) * 0.12;
+      vec3 moonL = vec3(0.93, 0.95, 1.0) * md * (1.0 - spots) + sunCol * (pow(s, 300.0) * 0.3 + pow(s, 24.0) * 0.1);
+      // a painted bank of clouds along the horizon, twice around: its color is the top half of the strip, its cover the bottom half
+      float ca = 0.0;
+      if (cloudOn > 0.5) {
+        float cv = clamp((asin(clamp(d.y, -1.0, 1.0)) + 0.03) / 0.27, 0.0, 1.0) * 0.494 + 0.003;
+        vec2 cu = vec2(atan(d.z, d.x) / 3.14159265 + cloudDrift, cv);
+        ca = texture2D(tCloud, cu).g;
+        vec3 cc = texture2D(tCloud, cu + vec2(0.0, 0.5)).rgb * cloudTint + sunCol * pow(s, 10.0) * 0.3 * day;
+        // the bases sink into the haze, the tops stand clear
+        c = mix(c, mix(low, cc, 0.3 + 0.7 * smoothstep(-0.02, 0.14, d.y)), ca);
+      }
+      c += mix(sunL, moonL, night) * (1.0 - 0.65 * ca);
+      if (night > 0.02 && d.y > 0.0) {
+        vec2 p = d.xz / (0.4 + d.y) * 46.0; vec2 ip = floor(p), fp = fract(p) - 0.5;
+        float r = hash(ip); vec2 o = vec2(hash(ip + 3.1), hash(ip + 7.7)) - 0.5;
+        float st = smoothstep(0.1 + 0.07 * hash(ip + 5.5), 0.0, length(fp - o * 0.7)) * step(0.72, r);
+        c += vec3(0.9, 0.95, 1.0) * st * night * (0.35 + 0.65 * hash(ip + 1.3)) * smoothstep(0.03, 0.3, d.y) * (1.0 - md) * (1.0 - ca);
+      }
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
 });
-const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 24, 12), skyMat);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 32, 16), skyMat);
 sky.renderOrder = -10; sky.frustumCulled = false;
+sky.onBeforeRender = () => { skyMat.uniforms.cloudDrift.value = (performance.now() * 0.0000006) % 2; };
 scene.add(sky);
 
 // ---------- the city ----------
@@ -76,44 +111,72 @@ const wheel = new THREE.Mesh(world.wheelGeo, new THREE.MeshLambertMaterial({ ver
 wheel.position.set(...world.wheelPos); wheel.castShadow = true;
 scene.add(wheel);
 const beacons = [world.mastTop, world.lightTop].map((p, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(i ? 1.1 : 0.5, 8, 6), new THREE.MeshBasicMaterial({ color: i ? "#fff3b0" : "#ff4d4d" })); m.position.set(...p); scene.add(m); return m; });
-// clouds
+// clouds: soft heaps with flat shaded bellies, drifting slowly
 {
   const b = new Batch(), r = math.rng(5);
-  for (let i = 0; i < 16; i++) { const x = (r() - 0.5) * 1300, z = (r() - 0.5) * 1100, y = 120 + r() * 60; for (let k = 0; k < 4; k++) b.ball(x + (k - 1.5) * 14 + r() * 6, y + r() * 5, z + r() * 10, 11 + r() * 8, "#ffffff", 7, 5, 0.55); }
-  const m = new THREE.Mesh(b.build(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, transparent: true, opacity: 0.92 }));
+  for (let i = 0; i < 20; i++) {
+    const x = (r() - 0.5) * 1500, z = (r() - 0.5) * 1300, y = 125 + r() * 70, big = 0.8 + r() * 0.9, n = 5 + Math.floor(r() * 3);
+    for (let k = 0; k < n; k++) {
+      const t = k / (n - 1) - 0.5, rad = (15 - Math.abs(t) * 13 + r() * 5) * big;
+      b.ball(x + t * 50 * big + r() * 6, y + rad * 0.28 + r() * 3, z + (r() - 0.5) * 18 * big, rad, "#ffffff", 8, 5, 0.6, "#c3d2e8");
+    }
+  }
+  const m = new THREE.Mesh(b.build(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, transparent: true, opacity: 0.94, toneMapped: false }));
+  m.onBeforeRender = () => { m.position.x = Math.sin(performance.now() * 0.000012) * 120; };
   scene.add(m);
   world.clouds = m;
 }
+world.art.then((art) => {
+  if (art.clouds) { skyMat.uniforms.tCloud.value = art.clouds; skyMat.uniforms.cloudOn.value = 1; }
+  if (art.puffs) { // painted clouds take over from the coded heaps, which stay as the fallback and still hold the tint
+    const cards = cloudCards(art.puffs, world.clouds.material.color);
+    cards.onBeforeRender = () => { cards.position.x = Math.sin(performance.now() * 0.000012) * 120; };
+    world.clouds.visible = false;
+    scene.add(cards);
+  }
+});
 
 // ---------- day to dusk ----------
 const DAY = 360;
+// time of day, sky top, horizon haze, key light, key and fill strength, night 0..1, light height in degrees,
+// fog near and far, fill sky color, fill ground color, cloud tint
 const KEYS = [
-  [0.0, "#4aa3f0", "#cfe9ff", "#fff3d6", 2.3, 1.25, 0, 34],
-  [0.34, "#2f8be8", "#c4e6ff", "#ffffff", 2.6, 1.35, 0, 60],
-  [0.6, "#3d8fe0", "#ffe6c2", "#ffe1a8", 2.3, 1.2, 0, 30],
-  [0.76, "#5b6fc7", "#ffb37a", "#ff9d5c", 1.7, 0.95, 0.4, 11],
-  [0.86, "#2b3a7a", "#d98a86", "#b9a2ff", 0.8, 0.78, 1, 7],
-  [0.95, "#1c2759", "#5f70ad", "#8fa4ff", 0.6, 0.72, 1, 14],
-  [1.0, "#4aa3f0", "#cfe9ff", "#fff3d6", 2.3, 1.25, 0, 34],
-].map((k) => ({ t: k[0], top: new THREE.Color(k[1]), low: new THREE.Color(k[2]), sun: new THREE.Color(k[3]), si: k[4], ai: k[5], night: k[6], el: k[7] }));
+  [0.0, "#3f93ea", "#cfe7fb", "#fff0d6", 2.5, 1.25, 0, 34, 170, 640, "#cfe4ff", "#a8977e", "#ffffff"],
+  [0.34, "#2f80e2", "#c8e4fb", "#fff6e6", 2.75, 1.3, 0, 60, 190, 680, "#cfe4ff", "#a8977e", "#ffffff"],
+  [0.58, "#3a84dc", "#f3e2c8", "#ffe2b0", 2.5, 1.2, 0, 32, 170, 620, "#d3e2ff", "#b09a7c", "#fff6e8"],
+  [0.7, "#4f7fd0", "#ffc98f", "#ffb469", 2.3, 1.05, 0.08, 15, 150, 560, "#c9d0ff", "#b8936c", "#ffd9b8"],
+  [0.78, "#4a55ad", "#ff9463", "#ff7e45", 1.5, 0.9, 0.5, 6, 130, 500, "#a9a8f0", "#a67c6a", "#ff9f8a"],
+  [0.83, "#1d2a66", "#a2607e", "#8f86e8", 0.55, 0.8, 1, 5, 110, 440, "#7f8fe0", "#5c5a80", "#6d5f95"],
+  [0.88, "#0b1436", "#2f3f7a", "#a9bcff", 0.95, 0.85, 1, 30, 100, 420, "#6f86e0", "#3e4a78", "#3a4674"],
+  [0.95, "#0b1436", "#2f3f7a", "#a9bcff", 0.95, 0.85, 1, 38, 100, 420, "#6f86e0", "#3e4a78", "#3a4674"],
+  [0.98, "#3d5cb0", "#ffb08c", "#ffb89a", 1.2, 0.95, 0.45, 8, 130, 500, "#b6b9f2", "#a08878", "#ffc2b0"],
+  [1.0, "#3f93ea", "#cfe7fb", "#fff0d6", 2.5, 1.25, 0, 34, 170, 640, "#cfe4ff", "#a8977e", "#ffffff"],
+].map((k) => ({ t: k[0], top: new THREE.Color(k[1]), low: new THREE.Color(k[2]), sun: new THREE.Color(k[3]), si: k[4], ai: k[5], night: k[6], el: k[7], fn: k[8], ff: k[9], hs: new THREE.Color(k[10]), hg: new THREE.Color(k[11]), cl: new THREE.Color(k[12]) }));
 const sunDir = new THREE.Vector3();
 let nightNow = -1;
 function applyLight(tod) {
   let i = 0;
   while (i < KEYS.length - 2 && tod >= KEYS[i + 1].t) i++;
-  const a = KEYS[i], b = KEYS[i + 1], k = clamp((tod - a.t) / (b.t - a.t), 0, 1);
-  skyMat.uniforms.top.value.copy(a.top).lerp(b.top, k);
-  skyMat.uniforms.low.value.copy(a.low).lerp(b.low, k);
-  skyMat.uniforms.sunCol.value.copy(a.sun).lerp(b.sun, k);
-  scene.fog.color.copy(skyMat.uniforms.low.value);
-  sun.color.copy(skyMat.uniforms.sunCol.value);
-  sun.intensity = lerp(a.si, b.si, k);
-  hemi.intensity = lerp(a.ai, b.ai, k);
+  const a = KEYS[i], b = KEYS[i + 1], k = clamp((tod - a.t) / (b.t - a.t), 0, 1), U = skyMat.uniforms;
+  U.top.value.copy(a.top).lerp(b.top, k);
+  U.low.value.copy(a.low).lerp(b.low, k);
+  U.sunCol.value.copy(a.sun).lerp(b.sun, k);
+  scene.fog.color.copy(U.low.value);
+  scene.fog.near = lerp(a.fn, b.fn, k); scene.fog.far = lerp(a.ff, b.ff, k);
+  sun.color.copy(U.sunCol.value);
+  // the filmic curve eats some light, so both lights run a little hotter than their table values
+  sun.intensity = lerp(a.si, b.si, k) * 1.42;
+  hemi.intensity = lerp(a.ai, b.ai, k) * 1.18;
+  hemi.color.copy(a.hs).lerp(b.hs, k); hemi.groundColor.copy(a.hg).lerp(b.hg, k);
   const el = (lerp(a.el, b.el, k) * Math.PI) / 180;
   sunDir.set(Math.cos(el) * 0.5, Math.sin(el), Math.cos(el) * 0.866).normalize();
-  skyMat.uniforms.sunDir.value.copy(sunDir);
+  U.sunDir.value.copy(sunDir);
   const night = lerp(a.night, b.night, k);
-  if (Math.abs(night - nightNow) > 0.01) { nightNow = night; world.setNight(night); world.clouds.material.color.setScalar(1 - night * 0.45); }
+  U.night.value = night;
+  world.clouds.material.color.copy(a.cl).lerp(b.cl, k);
+  U.cloudTint.value.copy(world.clouds.material.color);
+  if (world.setSky) world.setSky(sunDir, U.sunCol.value, U.top.value, U.low.value, night);
+  if (Math.abs(night - nightNow) > 0.01) { nightNow = night; world.setNight(night); }
 }
 
 // ---------- save ----------
@@ -165,12 +228,12 @@ dress();
 scene.add(hero);
 
 // ---------- vehicles in the world ----------
-const vehMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const vehMat = glossy(new THREE.MeshLambertMaterial({ vertexColors: true }));
 const fleet = {}; // id -> { id, s (state), mesh }
-let loaner = null, cur = null;
-function makeVeh(id, x, z, h) {
+let loaner = null, cur = null, taken = null, takenT = 0;
+function makeVeh(id, x, z, h, col) {
   const b = new Batch();
-  buildVehicle(b, id, VEH[id].color);
+  buildVehicle(b, id, col || VEH[id].color);
   const mesh = new THREE.Mesh(b.build(), vehMat);
   mesh.castShadow = true; mesh.rotation.order = "YXZ";
   if (id === "scooter") mesh.scale.setScalar(1.3);
@@ -205,7 +268,7 @@ const info = { x: 0, y: 0, z: 0, vx: 0, vz: 0, speed: 0, driving: false, boat: f
 function pinfo() {
   info.x = P.x; info.y = P.y; info.z = P.z; info.vx = P.vx; info.vz = P.vz; info.speed = P.speed;
   info.driving = P.mode === "drive"; info.boat = info.driving && cur.s.def.kind === "boat";
-  info.type = info.driving ? cur.id : null; info.perk = info.driving && cur !== loaner ? cur.s.def.perk : null;
+  info.type = info.driving ? cur.id : null; info.perk = info.driving && cur !== loaner && cur !== taken ? cur.s.def.perk : null;
   return info;
 }
 const inBox = (x, y, z, pad) => { const l = world.near(x, z, 1); for (let i = 0; i < l.length; i++) { const b = l[i]; if (x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && y < b.y1 - 0.3 && y + 1.6 > b.y0) return true; } return false; };
@@ -228,6 +291,37 @@ function getOut(force) {
   }
   if (!force) g.toast(s.def.kind === "boat" ? "Pull up to a pier or the shore" : "No room to get out here", 1400);
   return false;
+}
+// ---------- taking a car out of traffic ----------
+const SHOUTS = ["Hey, that is my car!", "I was driving that!", "Bring it back in one piece!", "Not again!", "My car! I just washed it!", "Careful with the paint!"];
+function dropTaken() {
+  if (!taken) return;
+  if (cur === taken) return;
+  for (let i = 0; i < 8; i++) puff(taken.s.x + (Math.random() - 0.5) * 2.4, taken.s.y + 0.6 + Math.random(), taken.s.z + (Math.random() - 0.5) * 2.4, "#e5e7eb", { vy: 1.2, s: 0.5, grow: 1.4, life: 0.5 });
+  scene.remove(taken.mesh); taken.mesh.geometry.dispose();
+  life.giveBack(taken.src, P);
+  taken = null;
+}
+function takeCar(c) {
+  if (taken) { const old = taken; if (cur === old) return; dropTaken(); }
+  const v = makeVeh(c.type, c.px, c.pz, c.h, c.col);
+  v.src = c;
+  v.s.vx = Math.sin(c.h) * c.v * 0.6; v.s.vz = Math.cos(c.h) * c.v * 0.6;
+  life.take(c, P);
+  taken = v; takenT = 0;
+  placeMesh(v);
+  getIn(v);
+  sfx.play("whoosh");
+  g.shake(5, 0.2);
+  burst(c.px, c.y + 1.4, c.pz, ["#ffffff", "#fde047"], 10, 5);
+  g.toast(SHOUTS[Math.floor(Math.random() * SHOUTS.length)], 1700);
+  st.took = (st.took || 0) + 1;
+  if (st.took === 1) say(2.2, "It goes back to its owner when you leave it.", 3000);
+}
+function nearestTraffic() {
+  let best = null, bd = 5.4;
+  for (let i = 0; i < life.cars.length; i++) { const c = life.cars[i]; if (c.gone) continue; const d = Math.hypot(c.px - P.x, c.pz - P.z); if (d < bd) { bd = d; best = c; } }
+  return best;
 }
 function teleport(x, z, h = P.h) { if (P.mode === "drive") { cur.s.vx = cur.s.vz = 0; hero.visible = true; cur = null; } P.mode = "foot"; P.x = x; P.z = z; P.h = h; P.y = world.groundY(x, z); P.vy = 0; P.sp = 0; camSnap = true; }
 
@@ -380,7 +474,7 @@ g.onPause = (on) => {
 function save() {
   for (const id of Object.keys(fleet)) { const s = fleet[id].s; st.parked[id] = [Math.round(s.x * 10) / 10, Math.round(s.z * 10) / 10, Math.round(s.h * 100) / 100]; }
   if (P.mode === "foot" && P.ground) st.pos = [Math.round(P.x * 10) / 10, Math.round(P.z * 10) / 10, Math.round(P.h * 100) / 100];
-  else if (P.mode === "drive" && cur !== loaner && cur.s.def.kind !== "boat") st.pos = [Math.round(cur.s.x * 10) / 10, Math.round(cur.s.z * 10) / 10, Math.round(cur.s.h * 100) / 100];
+  else if (P.mode === "drive" && cur !== loaner && cur !== taken && cur.s.def.kind !== "boat") st.pos = [Math.round(cur.s.x * 10) / 10, Math.round(cur.s.z * 10) / 10, Math.round(cur.s.h * 100) / 100];
   g.save("state", st);
 }
 
@@ -418,9 +512,11 @@ g.onStart = () => {
   loadState();
   M.active = null;
   if (loaner) { scene.remove(loaner.mesh); loaner.mesh.geometry.dispose(); loaner = null; }
+  if (taken) { cur = null; dropTaken(); }
   cur = null; later.length = 0; earned = 0; jobsToday = 0; saveT = 0; incomeT = 0; auto = null;
   syncFleet(); dress();
-  const p = st.pos && standable(st.pos[0], st.pos[1]) ? st.pos : [world.SPAWN.x, world.SPAWN.z, world.SPAWN.h];
+  // a first arrival stands on the sidewalk (clear of the traffic lane) looking at the scooter and the garage, with the camera out over the street
+  const p = st.pos && standable(st.pos[0], st.pos[1]) ? st.pos : standable(world.SPAWN.x - 0.4, world.SPAWN.z + 1) ? [world.SPAWN.x - 0.4, world.SPAWN.z + 1, 0.58] : [world.SPAWN.x, world.SPAWN.z, world.SPAWN.h];
   Object.assign(P, { mode: "foot", x: p[0], z: p[1], h: p[2], y: world.groundY(p[0], p[1]), vy: 0, sp: 0, speed: 0, vx: 0, vz: 0, ground: true });
   // if the day ended in a car, step out beside it instead of standing inside it
   for (const v of Object.values(fleet)) if (Math.hypot(v.s.x - P.x, v.s.z - P.z) < 1.6) for (const sd of [-2.3, 2.3, -3.6, 3.6]) { const x = v.s.x - Math.cos(v.s.h) * -sd, z = v.s.z + Math.sin(v.s.h) * -sd; if (standable(x, z)) { P.x = x; P.z = z; P.y = world.groundY(x, z); P.h = v.s.h; break; } }
@@ -536,7 +632,7 @@ function update(dt) {
     // traffic: bounce off, nobody gets hurt
     if (s.def.kind !== "boat") for (let i = 0; i < life.cars.length; i++) {
       const c = life.cars[i], dx = s.x - c.px, dz = s.z - c.pz, rr = s.def.r + 1.35, d2 = dx * dx + dz * dz;
-      if (d2 > rr * rr || d2 < 1e-6) continue;
+      if (c.gone || d2 > rr * rr || d2 < 1e-6) continue;
       const d = Math.sqrt(d2), nx = dx / d, nz = dz / d, vn = s.vx * nx + s.vz * nz;
       s.x += nx * (rr - d); s.z += nz * (rr - d);
       if (vn < 0) { s.vx -= 1.5 * vn * nx; s.vz -= 1.5 * vn * nz; hit = Math.max(hit, -vn); }
@@ -553,8 +649,10 @@ function update(dt) {
     placeMesh(cur, g.time);
   }
   honkT -= dt;
+  // a taken car that Archie has left goes back to its owner
+  if (taken && cur !== taken) { takenT += dt; if (takenT > 40 || Math.hypot(taken.s.x - P.x, taken.s.z - P.z) > 70) dropTaken(); } else takenT = 0;
   // on foot, cars and Archie never overlap
-  if (P.mode === "foot" && P.y < world.groundY(P.x, P.z) + 1.5) for (let i = 0; i < life.cars.length; i++) { const c = life.cars[i], dx = P.x - c.px, dz = P.z - c.pz, d = Math.hypot(dx, dz); if (d < 1.9 && d > 0.01) { const nx = P.x + (dx / d) * (1.9 - d), nz = P.z + (dz / d) * (1.9 - d); if (world.walkable(nx, nz)) { P.x = nx; P.z = nz; } } }
+  if (P.mode === "foot" && P.y < world.groundY(P.x, P.z) + 1.5) for (let i = 0; i < life.cars.length; i++) { const c = life.cars[i], dx = P.x - c.px, dz = P.z - c.pz, d = Math.hypot(dx, dz); if (!c.gone && d < 1.9 && d > 0.01) { const nx = P.x + (dx / d) * (1.9 - d), nz = P.z + (dz / d) * (1.9 - d); if (world.walkable(nx, nz)) { P.x = nx; P.z = nz; } } }
   life.update(dt, pinfo(), g.time);
   const hadJob = M.active;
   M.update(dt);
@@ -593,7 +691,7 @@ function update(dt) {
 let promptAct = null;
 function nearestVeh() {
   let best = null, bd = 4.6;
-  const all = Object.values(fleet); if (loaner) all.push(loaner);
+  const all = Object.values(fleet); if (loaner) all.push(loaner); if (taken) all.push(taken);
   for (const v of all) { const d = Math.hypot(v.s.x - P.x, v.s.z - P.z); if (d < bd) { bd = d; best = v; } }
   return best;
 }
@@ -615,7 +713,9 @@ function interact() {
       if (P.mode === "drive") { if (Math.abs(cur.s.vf) < 1.2 && !(A && A.phase === "serve")) { key = "E"; text = cur === loaner ? "" : "Get out"; if (cur !== loaner) promptAct = () => getOut(); else key = null; } }
       else {
         const v = nearestVeh();
+        const c = v ? null : nearestTraffic();
         if (v) { key = "E"; text = `Drive the ${v.s.def.name}`; promptAct = () => getIn(v); }
+        else if (c) { key = "E"; text = `Take the ${VEH[c.type].name}`; promptAct = () => takeCar(c); }
         else { const G = world.GARAGES.find((q) => Math.hypot(q.x - P.x, q.z - P.z) < 5); if (G) { key = "E"; text = `Open the ${G.name}`; promptAct = () => openShop("veh"); } }
       }
     }
@@ -677,7 +777,7 @@ function render() {
     sun.target.position.set(-40, 0, -40); sun.position.set(-40 + sunDir.x * 200, sunDir.y * 200, -40 + sunDir.z * 200); sun.target.updateMatrixWorld();
     hero.position.set(world.SPAWN.x, 0, world.SPAWN.z);
   } else if (!g.posterMode) placeCamera();
-  renderer.render(scene, camera);
+  film.render(scene, camera, nightNow < 0 ? 0 : nightNow);
   const t1 = performance.now();
   perf.ren += (t1 - t0 - perf.ren) * 0.05;
   if (g.state === "playing") {
@@ -686,14 +786,15 @@ function render() {
       perf.frame += (f - perf.frame) * 0.05; perf.n++;
       // drop quality if this machine cannot hold the frame rate
       perf.slow = perf.frame > 24 && perf.n > 120 ? perf.slow + 1 : 0;
-      if (perf.slow > 150 && Q.level < 3) { Q.level++; perf.slow = 0; perf.n = 0; if (Q.level === 1) Q.dprCap = 1; if (Q.level === 2) { sun.castShadow = false; renderer.shadowMap.autoUpdate = false; } if (Q.level === 3) Q.dprCap = 0.75; applySize(); }
+      if (perf.slow > 150 && Q.level < 3) { Q.level++; perf.slow = 0; perf.n = 0; if (Q.level === 1) { Q.dprCap = 1; film.on = false; } if (Q.level === 2) { sun.castShadow = false; renderer.shadowMap.autoUpdate = false; } if (Q.level === 3) Q.dprCap = 0.75; applySize(); }
     }
   }
 }
 
 // ---------- test hooks and the poster ----------
 g.debug = {
-  get st() { return st; }, P, world, M, life, perf, Q, fleet, shop, checkMath, MISSIONS,
+  get st() { return st; }, P, world, M, life, perf, Q, film, fleet, shop, checkMath, MISSIONS,
+  get taken() { return taken; }, takeCar, nearestTraffic,
   info: () => ({ mode: P.mode, veh: cur ? cur.id : null, x: +P.x.toFixed(1), y: +P.y.toFixed(1), z: +P.z.toFixed(1), speed: +P.speed.toFixed(1), cash: st.cash, earned, xp: g.xp, level: level(), job: M.active ? { id: M.active.def.id, i: M.active.i, left: +M.active.left.toFixed(1), q: M.active.q, phase: M.active.phase } : null, done: { ...st.done }, owned: [...st.owned], props: [...st.props], prompt: interact.text }),
   tp(x, z, h = 0) { if (P.mode === "drive") { Object.assign(cur.s, { x, z, h, vx: 0, vz: 0 }); P.x = x; P.z = z; P.h = h; } else teleport(x, z, h); camSnap = true; },
   /** Drive or walk to a point along the streets with the player's own controls (inside update). */

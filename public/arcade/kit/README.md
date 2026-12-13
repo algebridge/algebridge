@@ -7,7 +7,7 @@ Each game is a self-contained static folder: `public/arcade/<slug>/` with
 - `meta.json` (same fields as `_template/meta.json`)
 - `thumb.jpg` (the tile: a real 512 x 512 screenshot of the game in play, HUD hidden. Never drawn art: the tile must show what the game looks like)
 
-No build step, no npm packages, no asset files: all art is drawn in code (canvas or three.js), all sound comes from `sfx`.
+No build step, no npm packages, no asset files: all art is drawn in code (canvas or three.js), all sound comes from `sfx`. The one exception is painted art in `art/` folders: small webp textures that load over a game already complete without them, so a failed download only leaves the plainer coded look. `bridge-city/art/` holds ground grain, clouds, the billboard sheet, the painted island under the map, the wall and roof surfaces and the shop window displays, `slope-rider/art/` a sky per theme, `bridge-run/art/` the sunset clouds, `number-snake/art/` the floor plates and `kit/art/` the plank wood that Sum Blocks and Like Terms share. `scripts/arcade-art.cjs`, `scripts/arcade-art-more.cjs` and `scripts/arcade-art-city.cjs` build them from the source paintings.
 The only library is three.js for 3D games: `import * as THREE from "../vendor/three.module.min.js";`
 
 **Read `FUN.md` first. It is the design law for every game here.**

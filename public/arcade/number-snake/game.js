@@ -88,12 +88,14 @@ const glowSprite = makeSprite(128, (x, s) => {
   gr.addColorStop(0, "rgba(255,255,255,0.75)"); gr.addColorStop(0.35, "rgba(255,255,255,0.28)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   x.fillStyle = gr; x.fillRect(0, 0, s, s);
 });
-const floor = ctx.createPattern(makeSprite(120, (x, s) => {
+let floor = ctx.createPattern(makeSprite(120, (x, s) => {
   x.fillStyle = "#0b1330"; x.fillRect(0, 0, s, s);
   x.strokeStyle = "rgba(96,125,220,0.13)"; x.lineWidth = 2;
   x.beginPath(); x.moveTo(0, 0); x.lineTo(s, 0); x.moveTo(0, 0); x.lineTo(0, s); x.moveTo(s / 2, s / 2 - 7); x.lineTo(s / 2, s / 2 + 7); x.moveTo(s / 2 - 7, s / 2); x.lineTo(s / 2 + 7, s / 2); x.stroke();
   x.fillStyle = "rgba(129,160,255,0.2)"; x.beginPath(); x.arc(0, 0, 4, 0, TAU); x.arc(s, 0, 4, 0, TAU); x.arc(0, s, 4, 0, TAU); x.arc(s, s, 4, 0, TAU); x.fill();
 }), "repeat");
+// painted hex plates (art/floor.webp) replace the drawn grid once they load; the grid stays if they never do
+{ const im = new Image(); im.onload = () => { floor = ctx.createPattern(im, "repeat"); }; im.src = new URL("./art/floor.webp", import.meta.url).href; }
 
 // ---------- snakes ----------
 function skinLook() { return SKINS.find((s) => s.id === g.skin && g.unlocked(s.id)) || SKINS[0]; }

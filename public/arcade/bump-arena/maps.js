@@ -38,7 +38,7 @@ export const MAPS = [
   { name: "Frost Deck", sky: ["#cfe8ff", "#f3f9ff"], build: () => ({
     solids: [box(150, 385, 660, 44, { ice: true }), orb(480, 404, 44, { skin: "rock" })], spawns: [220, 300, 380, 580, 660, 740] }) },
 
-  { name: "Twin Towers", sky: ["#ffd9ec", "#fff0d9"], build: () => ({
+  { name: "Two Stacks", sky: ["#ffd9ec", "#fff0d9"], build: () => ({
     solids: [box(150, 374, 262, 260, { skin: "violet" }), box(548, 374, 262, 260, { skin: "violet" })], spawns: [200, 280, 360, 600, 680, 760] }) },
 
   { name: "Windmill", sky: ["#d5e3ff", "#e9fbe5"], build: () => ({
@@ -91,7 +91,7 @@ export const MAPS = [
   { name: "Carousel", sky: ["#ffe0f3", "#fff6d6"], build: () => {
     const solids = [cap(480, 374, 66, 0, 17, { skin: "wood" })];
     for (let k = 0; k < 3; k++) solids.push(box(0, 0, 176, 30, { skin: "violet", upd(s, t) { const a = t * 0.3 + (k * Math.PI * 2) / 3 + Math.PI; s.x = 480 + Math.cos(a) * 200 - 88; s.y = 350 + Math.sin(a) * 110 - 15; } }));
-    return { solids, spawns: [240, 300, 455, 480, 560, 620] };
+    return { solids, spawns: [240, 300, 425, 478, 560, 620] };
   } },
 
   { name: "Shrink Deck", sky: ["#ffe1d2", "#fff5d6"], build: () => ({

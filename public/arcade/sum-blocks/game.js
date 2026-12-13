@@ -158,9 +158,19 @@ function drawPiece(p, x, y, cs, alpha = 1) {
 }
 
 // ---------- the static layer: desk, tray, board ----------
+// painted plank wood (kit/art/wood.webp): the coded desk shows until it loads, and stays if it never does
+let woodImg = null;
+{ const i = new Image(); i.onload = () => { woodImg = i; staticKey = ""; }; i.src = new URL("../kit/art/wood.webp", import.meta.url).href; }
 /** A deep walnut desk, so the felt and the tiles are the brightest things on screen. */
 function paintDesk(x, W, H, r, planks) {
-  let gr = x.createLinearGradient(0, 0, W * 0.3, H);
+  let gr;
+  if (woodImg) {
+    // the painted planks, cut to fill the desk and stained down to walnut
+    const iw = woodImg.naturalWidth, ih = woodImg.naturalHeight, k = Math.max(W / iw, H / ih), sw = W / k, sh = H / k;
+    x.drawImage(woodImg, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
+    x.globalCompositeOperation = "multiply"; x.fillStyle = "#7d8498"; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "source-over";
+  } else {
+  gr = x.createLinearGradient(0, 0, W * 0.3, H);
   gr.addColorStop(0, "#5e3a20"); gr.addColorStop(0.5, "#4c2c17"); gr.addColorStop(1, "#3b2110");
   x.fillStyle = gr; x.fillRect(0, 0, W, H);
   const plank = H / planks;
@@ -179,6 +189,7 @@ function paintDesk(x, W, H, r, planks) {
     for (let q = 3; q > 0; q--) { x.beginPath(); x.ellipse(kx, ky, q * 7, q * 3.2, 0, 0, 7); x.strokeStyle = "rgba(24,10,2,0.2)"; x.lineWidth = 1.4; x.stroke(); }
     x.fillStyle = "rgba(18,7,1,0.6)"; x.fillRect(0, y0 - 1.2, W, 2.4);
     x.fillStyle = "rgba(255,206,150,0.1)"; x.fillRect(0, y0 + 1.2, W, 1.2);
+  }
   }
   gr = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
   gr.addColorStop(0, "rgba(12,4,0,0)"); gr.addColorStop(1, "rgba(12,4,0,0.5)");
