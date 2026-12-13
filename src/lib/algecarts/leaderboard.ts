@@ -79,10 +79,12 @@ export async function fetchCartsBoard(userId: string | null): Promise<{ rows: Ca
   // Students first; bots fill the seats left, never pushing a student off.
   const picked = [...people.slice(0, BOARD_SIZE), ...bots.slice(0, Math.max(0, BOARD_SIZE - Math.min(people.length, BOARD_SIZE)))];
   picked.sort((a, b) => b.smashes - a.smashes || b.wins - a.wins || b.matches - a.matches || a.name.localeCompare(b.name));
-  return {
-    rows: picked.map((r, i) => ({ key: r.key, name: r.name, isBot: r.is_bot, smashes: r.smashes, wins: r.wins, matches: r.matches, bestStreak: r.best_streak, xp: r.xp, rank: i + 1, isMe: r.is_me })),
-    error: null,
-  };
+  const toRow = (r: (typeof all)[number], rank: number): CartsRow => ({ key: r.key, name: r.name, isBot: r.is_bot, smashes: r.smashes, wins: r.wins, matches: r.matches, bestStreak: r.best_streak, xp: r.xp, rank, isMe: r.is_me });
+  const rows = picked.map((r, i) => toRow(r, i + 1));
+  // Off the top ten, the student still sees their own row and where it stands.
+  const mine = rows.some((r) => r.isMe) ? undefined : all.find((r) => r.is_me);
+  if (mine) rows.push(toRow(mine, Math.max(BOARD_SIZE + 1, all.filter((r) => r.smashes > mine.smashes).length + 1)));
+  return { rows, error: null };
 }
 
 /** The student's own row, from the kart profile on this device. */
