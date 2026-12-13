@@ -1,0 +1,11 @@
+{
+  "slug": "ceo-day",
+  "name": "CEO for a Day",
+  "tagline": "Run Algebridge for one school day. Every choice costs time. See what your day turns into.",
+  "genre": "life sim",
+  "math": "Story problems with rates, ratios and equations",
+  "players": "1",
+  "is3d": true,
+  "color": "#2563eb",
+  "controls": "WASD or arrows to walk, E to open, 1 to 4 to decide. Tap works too."
+}
