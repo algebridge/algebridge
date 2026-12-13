@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { COURSES, SHOW_ALGEBRA_2, units as algebra1Units } from "@/data/curriculum";
 import { CourseHeader } from "@/components/CourseHeader";
 import { CourseGate } from "@/components/CourseGate";
@@ -11,8 +10,13 @@ import { CartsBanner } from "@/components/CartsBanner";
 import { HideForArcadeTesters } from "@/components/games/HideForArcadeTesters";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { VisualizeIt } from "@/components/VisualizeIt";
+import { Algebra2Gate } from "@/components/Algebra2Gate";
 
-export const metadata: Metadata = { title: "AlgeBridge 2" };
+export const metadata: Metadata = {
+  title: "AlgeBridge 2",
+  // Hidden for now: out of search while SHOW_ALGEBRA_2 is off.
+  ...(SHOW_ALGEBRA_2 ? {} : { robots: { index: false, follow: false } }),
+};
 
 const ALGEBRA_2 = COURSES.find((c) => c.id === "algebra-2")!;
 const TOTAL_SKILLS = ALGEBRA_2.units.reduce((sum, u) => sum + u.skills.length, 0);
@@ -23,9 +27,10 @@ const TOTAL_SKILLS = ALGEBRA_2.units.reduce((sum, u) => sum + u.skills.length, 0
  * The outline is open to everyone to read; the unit pages gate the work.
  */
 export default function Algebra2Page() {
-  // Algebra 2 is hidden for now (SHOW_ALGEBRA_2 in curriculum.ts): visitors go home.
-  if (!SHOW_ALGEBRA_2) redirect("/");
+  // Algebra 2 is hidden for now (SHOW_ALGEBRA_2 in curriculum.ts): only Ivan's
+  // accounts see it (src/lib/early-access.ts), everyone else goes home.
   return (
+    <Algebra2Gate>
     <div className="space-y-6">
       <CourseHeader course="algebra-2" />
 
@@ -78,5 +83,6 @@ export default function Algebra2Page() {
         <p className="text-xs text-slate-500">AlgeBridge 2 is new. Something off? Use Feedback in the menu.</p>
       </CourseGate>
     </div>
+    </Algebra2Gate>
   );
 }

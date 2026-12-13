@@ -6,12 +6,19 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { COURSES, courseOfHref, courseOfUnit, visibleCourses, type CourseId } from "@/data/curriculum";
 import { Icon } from "@/components/Icon";
+import { useAlgebra2Access } from "@/components/Algebra2Gate";
 
 const KEY = "algebridge:course";
 
-/** The courses the menu offers, in learning order (Algebra 2 only while SHOW_ALGEBRA_2 is on). */
-const COURSE_LINKS = visibleCourses().map((c) => ({ id: c.id, name: c.name, subject: c.subject, href: c.href }));
-const VISIBLE = new Set<CourseId>(COURSE_LINKS.map((c) => c.id));
+/** Every course, in learning order. */
+const ALL_COURSE_LINKS = COURSES.map((c) => ({ id: c.id, name: c.name, subject: c.subject, href: c.href }));
+/** The courses students and visitors can open (Algebra 2 only while SHOW_ALGEBRA_2 is on). */
+const VISIBLE = new Set<CourseId>(visibleCourses().map((c) => c.id));
+/** The courses the menu offers: the visible ones, plus Algebra 2 for Ivan's accounts (early-access.ts). */
+function useCourseLinks() {
+  const a2 = useAlgebra2Access() === "open";
+  return ALL_COURSE_LINKS.filter((c) => VISIBLE.has(c.id) || (c.id === "algebra-2" && a2));
+}
 
 /** The course a page belongs to, or null for a page outside both (games, house). */
 function courseOfPath(pathname: string | null): CourseId | null {
@@ -31,13 +38,14 @@ export function useCurrentCourse(): CourseId {
   const pathname = usePathname();
   const here = courseOfPath(pathname);
   const [last, setLast] = useState<CourseId>("algebra-1");
+  const a2 = useAlgebra2Access() === "open";
 
   useEffect(() => {
     try {
       if (here) localStorage.setItem(KEY, here);
       else {
         const saved = localStorage.getItem(KEY) as CourseId | null;
-        setLast(saved && VISIBLE.has(saved) ? saved : "algebra-1");
+        setLast(saved && ALL_COURSE_LINKS.some((c) => c.id === saved) ? saved : "algebra-1");
       }
     } catch {
       // Storage blocked: the menu still works, it just forgets.
@@ -45,8 +53,8 @@ export function useCurrentCourse(): CourseId {
   }, [here]);
 
   const course = here ?? last;
-  // A hidden course (Algebra 2 for now) falls back to Algebra 1.
-  return VISIBLE.has(course) ? course : "algebra-1";
+  // A hidden course (Algebra 2 for now) falls back to Algebra 1, except Algebra 2 for Ivan.
+  return VISIBLE.has(course) || (course === "algebra-2" && a2) ? course : "algebra-1";
 }
 
 /**
@@ -55,6 +63,7 @@ export function useCurrentCourse(): CourseId {
  */
 export function CourseSwitch({ size = "base", className = "" }: { size?: "base" | "lg"; className?: string }) {
   const current = useCurrentCourse();
+  const COURSE_LINKS = useCourseLinks();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
