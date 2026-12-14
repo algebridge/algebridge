@@ -47,6 +47,8 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
+  "December 14, 2026: Class rewards. A teacher lists rewards for their class, like a homework pass or picking your seat, on the Rewards tab. Students spend Bridgeys on them on the Classes page and the teacher hands them over. A declined one gives the Bridgeys back.",
+  "December 14, 2026: Invite friends. Every student has an invite link on the Invite friends page. When a friend joins with it and finishes their first skill, the student gets 100 Bridgeys and the friend gets 50.",
   "December 11, 2026: Algebridge speaks 11 languages: English, Spanish, Chinese, Vietnamese, Arabic, Haitian Creole, Portuguese, French, Hindi, Ukrainian and Russian. Pick one in the Display menu. Problems are translated with every number kept the same.",
   "December 10, 2026: Play online. Every arcade game has a public room anyone can join with no code, and the games page shows who is online.",
   "December 9, 2026: every one of the 25 Pre-Algebra lessons has its own lesson video.",
@@ -55,8 +57,6 @@ export const WHATS_NEW: readonly string[] = [
   "December 4, 2026: Night Shift, an imposter math game for 4 to 12 players.",
   "December 3, 2026: a story library of 2,567 interest stories for practice problems.",
   "December 2, 2026: Algebridge Wrapped, a stats page with a share card, plus Play with friends on every arcade game, and the new games Five a Side and Bridge City.",
-  "December 1, 2026: the arcade opened to every signed-in student.",
-  "November 2026: Pre-Algebra and Geometry courses, lesson videos picked by what they actually teach, and Test review, where a photo of a graded test turns into practice on the mistakes.",
 ];
 
 function gamesLine(): string {

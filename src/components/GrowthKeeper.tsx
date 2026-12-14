@@ -9,10 +9,12 @@ import { showToast, fireConfetti } from "@/lib/notify";
 import { schoolModeNow } from "@/lib/school-mode";
 import { captureLanding, forgetInvite, storedInvite, storedSource } from "@/lib/source";
 import { claimReferralRewards, recordReferral } from "@/lib/referrals";
+import { claimClassRewardRefunds } from "@/lib/class-rewards";
 
 /** How often a signed-in student asks whether an invite has paid out. */
 const CLAIM_EVERY_MS = 10 * 60 * 1000;
 const CLAIMED_AT_KEY = "ab-invite-claimed-at";
+const REFUND_AT_KEY = "ab-class-refunds-at";
 /** Long enough to cover a confirmation email opened the next day. */
 const NEW_ACCOUNT_MS = 2 * 24 * 60 * 60 * 1000;
 
@@ -100,6 +102,30 @@ export function GrowthKeeper() {
         claiming.current = false;
       }
     })();
+  }, [configured, user, progressLoaded]);
+
+  // 4. Class rewards a teacher declined (or the student cancelled) give their
+  // Bridgeys back. Class members included, so no school-mode check here.
+  const refunding = useRef(false);
+  useEffect(() => {
+    if (!configured || !user || !progressLoaded || refunding.current) return;
+    const key = `${REFUND_AT_KEY}:${user.id}`;
+    try {
+      if (Date.now() - (Number(sessionStorage.getItem(key)) || 0) < CLAIM_EVERY_MS) return;
+      sessionStorage.setItem(key, String(Date.now()));
+    } catch {
+      /* no session storage: ask once per page load */
+    }
+    refunding.current = true;
+    void claimClassRewardRefunds()
+      .then((back) => {
+        if (back > 0) {
+          showToast({ tone: "reward", icon: "spark", title: `+${back} Bridgeys back`, description: "From a class reward that was declined or cancelled." });
+        }
+      })
+      .finally(() => {
+        refunding.current = false;
+      });
   }, [configured, user, progressLoaded]);
 
   return null;

@@ -16,6 +16,7 @@ import {
   dueLabel,
 } from "@/lib/assignments";
 import { Icon } from "@/components/Icon";
+import { ClassRewardsShop } from "@/components/ClassRewardsShop";
 import type { ClassAssignment, UserProgress } from "@/types";
 
 export default function StudentClassesPage() {
@@ -214,6 +215,8 @@ function ClassPanel({
           ))}
         </ul>
       )}
+
+      <ClassRewardsShop classId={cls.id} />
     </div>
   );
 }

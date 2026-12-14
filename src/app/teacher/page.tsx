@@ -33,6 +33,7 @@ import { showToast } from "@/lib/notify";
 import { useDialogFocus } from "@/components/useDialogFocus";
 import { prefersReducedMotion } from "@/lib/display";
 import { ClassControlsTab } from "@/components/teacher/ClassControlsTab";
+import { ClassRewardsTab } from "@/components/teacher/ClassRewardsTab";
 import { MakeAccounts } from "@/components/teacher/MakeAccounts";
 import { signInName, StudentDetail } from "@/components/teacher/StudentDetail";
 import { classGrade, overallAccuracy } from "@/lib/student-report";
@@ -56,7 +57,7 @@ function colorDot(color: ClassColor): string {
   return COLOR_OPTIONS.find((c) => c.value === color)?.dot ?? "bg-bridge-500";
 }
 
-type Tab = "roster" | "assignments" | "controls" | "settings";
+type Tab = "roster" | "assignments" | "rewards" | "controls" | "settings";
 
 export default function TeacherDashboardPage() {
   const { user, profile, configured, loading } = useAuth();
@@ -531,6 +532,9 @@ function ClassDetail({
     };
   }, [tab, loadRoster]);
 
+  // Requests waiting on the Rewards tab, shown as its count.
+  const [rewardsWaiting, setRewardsWaiting] = useState(0);
+
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(classInfo.joinCode);
@@ -550,6 +554,7 @@ function ClassDetail({
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "roster", label: "Roster", count: roster.length },
     { id: "assignments", label: "Assignments", count: assignments.length },
+    { id: "rewards", label: "Rewards", count: rewardsWaiting || undefined },
     { id: "controls", label: "Controls" },
     { id: "settings", label: "Settings" },
   ];
@@ -650,6 +655,10 @@ function ClassDetail({
           onChanged={loadAssignments}
           otherClasses={otherClasses}
         />
+      </div>
+
+      <div hidden={tab !== "rewards"}>
+        <ClassRewardsTab classInfo={classInfo} onWaitingChange={setRewardsWaiting} />
       </div>
 
       <div hidden={tab !== "controls"}>
