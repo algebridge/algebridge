@@ -17,6 +17,10 @@ const TD = await import("../twelve-days.ts");
 const { getProgress } = await import("../progress.ts");
 const { ALL_CHRISTMAS_LINES } = await import("../archie-christmas.ts");
 const { seasonFor, seasonKey } = await import("../season.ts");
+const CAT = await import("../../data/house-catalog.ts");
+const { hasModel } = await import("../house3d/registry.ts");
+const { furnitureSvg, PRIMARY } = await import("../../data/furniture-art.ts");
+const { pieceUse, USES } = await import("../house-functions.ts");
 
 let pass = 0;
 let fail = 0;
@@ -120,14 +124,34 @@ ok("season key: January counts to the December", seasonKey(d(2027, 1, 3)) === "c
 ok("pay: 510 in all", TD.TWELVE_DAYS.reduce((s, x) => s + TD.bridgeysForDay(x.day), 0) === 510);
 const before = getProgress().bridgeys;
 ok("pay: not before the day opens", TD.recordDaySolved(2, d(2026, 12, 25)).bridgeys === 0);
+ok("gift: not before the day opens", !getProgress().ownedFurniture.includes("gift-turtle-doves"));
 const first = TD.recordDaySolved(1, d(2026, 12, 25));
 ok("pay: day 1 pays 15", first.bridgeys === 15 && getProgress().bridgeys === before + 15);
-ok("pay: once only", TD.recordDaySolved(1, d(2026, 12, 26)).bridgeys === 0);
+ok("gift: day 1 puts the pear tree in the house", first.gift === "gift-pear-tree" && getProgress().ownedFurniture.includes("gift-pear-tree"));
+const again = TD.recordDaySolved(1, d(2026, 12, 26));
+ok("pay: once only", again.bridgeys === 0);
+ok("gift: once only", again.gift === null && getProgress().ownedFurniture.filter((id) => id === "gift-pear-tree").length === 1);
 let title = false;
-for (let n = 2; n <= 12; n++) title = TD.recordDaySolved(n, d(2027, 1, 6)).title || title;
+const given: (string | null)[] = [];
+for (let n = 2; n <= 12; n++) {
+  const r = TD.recordDaySolved(n, d(2027, 1, 6));
+  title = r.title || title;
+  given.push(r.gift);
+}
+ok("gift: every day gives its own piece", given.every((g, i) => g === CAT.getTwelveDaysGift(i + 2)?.id));
+ok("gift: all twelve in the house", CAT.TWELVE_DAYS_GIFTS.every((p) => getProgress().ownedFurniture.includes(p.id)));
 ok("title: all twelve give it", title && getProgress().ownedTitles.includes(TD.TWELVE_DAYS_TITLE));
 ok("title: recorded under 2026", (getProgress().twelveDays?.["2026"]?.solved.length ?? 0) === 12);
 ok("pay: nothing after the season", TD.recordDaySolved(1, d(2027, 2, 1)).bridgeys === 0);
+
+// The gifts as house pieces.
+ok("gifts: twelve, one per day, in order", CAT.TWELVE_DAYS_GIFTS.length === 12 && CAT.TWELVE_DAYS_GIFTS.every((p, i) => p.twelveDay === i + 1));
+ok("gifts: never in the shop", CAT.TWELVE_DAYS_GIFTS.every((p) => p.price === 0 && !CAT.SHOP_ITEMS.includes(p) && !CAT.UNIT_PRIZES.includes(p)));
+ok("gifts: each has a line under its name", CAT.TWELVE_DAYS_GIFTS.every((p) => (p.blurb?.length ?? 0) > 10));
+for (const p of CAT.TWELVE_DAYS_GIFTS) {
+  ok(`gift ${p.id}: 3D model, drawing, colour, job`, hasModel(p.id) && !!furnitureSvg(p.id) && !!PRIMARY[p.id] && !!USES[pieceUse(p.id)]);
+  ok(`gift ${p.id}: no em dashes`, !`${p.name} ${p.blurb}`.includes("—"));
+}
 
 // Archie's lines.
 ok("archie: no em dashes", ALL_CHRISTMAS_LINES.every((l) => !l.includes("—")));

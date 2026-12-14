@@ -202,9 +202,156 @@ function screen(x: number, y: number, w: number, h: number, glow = C.sky): strin
 
 const SPINES = [C.red, C.blue, C.green, C.purple, C.orange, C.gold, C.teal, C.pink];
 
+// --- Twelve Days of Christmas gifts (lib/twelve-days.ts) ---------------------
+
+/** A small songbird facing `dir` (1 right, -1 left), `s` its scale. */
+function songbird(x: number, y: number, s: number, body: string, beak = C.orange, dir = 1): string {
+  return (
+    poly([[x - dir * 8 * s, y - 1 * s], [x - dir * 16 * s, y - 6 * s], [x - dir * 15 * s, y + 3 * s]], shade(body, 0.22)) +
+    oval(x, y, 9 * s, 6 * s, body) +
+    ellipse(x - dir * 1.5 * s, y - 0.5 * s, 5 * s, 3 * s, shade(body, 0.14)) +
+    ball(x + dir * 7 * s, y - 6 * s, 4.5 * s, body) +
+    poly([[x + dir * 11 * s, y - 7.5 * s], [x + dir * 15 * s, y - 6 * s], [x + dir * 11 * s, y - 4.5 * s]], beak) +
+    ball(x + dir * 8.2 * s, y - 7 * s, 0.9 * s, C.ink)
+  );
+}
+
+/** An ellipse drawn as a line: rings, rims. */
+function hoop(cx: number, cy: number, rx: number, ry: number, color: string, w = 2): string {
+  return stroke(`M${f(cx - rx)} ${f(cy)} A${f(rx)} ${f(ry)} 0 1 0 ${f(cx + rx)} ${f(cy)} A${f(rx)} ${f(ry)} 0 1 0 ${f(cx - rx)} ${f(cy)}`, color, w);
+}
+
+/** A swan on the water: body, S neck, head and beak. */
+function swan(x: number, y: number, s: number, dir = 1): string {
+  return (
+    oval(x, y, 7 * s, 3.6 * s, C.paper) +
+    stroke(`M${f(x + dir * 4 * s)} ${f(y - 2 * s)} Q${f(x + dir * 8 * s)} ${f(y - 6 * s)} ${f(x + dir * 5 * s)} ${f(y - 10 * s)}`, C.paper, 1.8 * s) +
+    ball(x + dir * 5.4 * s, y - 10.5 * s, 1.8 * s, C.paper) +
+    poly([[x + dir * 6.8 * s, y - 11 * s], [x + dir * 9.5 * s, y - 10 * s], [x + dir * 6.8 * s, y - 9.6 * s]], C.orange)
+  );
+}
+
+/** A milk churn standing on the floor at y. */
+function churn(x: number, y: number, s: number): string {
+  return (
+    block(x - 7 * s, y - 20 * s, 14 * s, 20 * s, C.chrome, { rx: 2 * s, right: 2.5 * s }) +
+    poly([[x - 7 * s, y - 20 * s], [x + 7 * s, y - 20 * s], [x + 4 * s, y - 26 * s], [x - 4 * s, y - 26 * s]], tint(C.chrome, 0.2)) +
+    rect(x - 4 * s, y - 31 * s, 8 * s, 5 * s, shade(C.chrome, 0.1), 1) +
+    rect(x - 5 * s, y - 33 * s, 10 * s, 2.5 * s, shade(C.chrome, 0.3), 1) +
+    rect(x - 7 * s, y - 12 * s, 14 * s, 2.4 * s, C.blue)
+  );
+}
+
+/** A lord mid-leap: robe, crown, arms up, legs apart. */
+function lord(x: number, y: number, s: number, robe: string): string {
+  return (
+    line(x - 2 * s, y + 4 * s, x - 6 * s, y + 10 * s, C.ink, 1.6 * s) +
+    line(x + 2 * s, y + 4 * s, x + 6 * s, y + 9 * s, C.ink, 1.6 * s) +
+    line(x - 3 * s, y - 3 * s, x - 7 * s, y - 9 * s, robe, 1.6 * s) +
+    line(x + 3 * s, y - 3 * s, x + 7 * s, y - 9 * s, robe, 1.6 * s) +
+    poly([[x - 4 * s, y + 5 * s], [x + 4 * s, y + 5 * s], [x + 2.5 * s, y - 4 * s], [x - 2.5 * s, y - 4 * s]], robe) +
+    ball(x, y - 7 * s, 2.8 * s, C.cream) +
+    poly([[x - 2.6 * s, y - 9 * s], [x + 2.6 * s, y - 9 * s], [x + 3 * s, y - 13 * s], [x + 1 * s, y - 11 * s], [x, y - 13.5 * s], [x - 1 * s, y - 11 * s], [x - 3 * s, y - 13 * s]], C.gold)
+  );
+}
+
+/** A dancer: a bell skirt, a body, a head. */
+function dancer(x: number, y: number, s: number, dress: string): string {
+  return poly([[x - 3.2 * s, y], [x + 3.2 * s, y], [x, y - 6 * s]], dress) + rect(x - 0.9 * s, y - 9 * s, 1.8 * s, 4 * s, dress) + ball(x, y - 10.5 * s, 1.6 * s, C.cream);
+}
+
+const PEAR = (x: number, y: number) => ball(x, y + 2, 3.6, C.lime) + ball(x, y - 1.5, 2.5, C.lime) + rect(x - 0.4, y - 5.5, 0.9, 2.4, C.walnut);
+
 // --- The pieces -------------------------------------------------------------
 
 const ART: Record<string, () => string> = {
+  // ---- Twelve Days of Christmas gifts (lib/twelve-days.ts) ----------------
+  "gift-pear-tree": () =>
+    block(37, 72, 26, 18, C.red, { rx: 3, depth: 4, right: 3 }) +
+    rect(35, 69, 30, 5, shade(C.red, 0.12), 2) +
+    rect(47.5, 40, 5, 31, C.walnut, 1) +
+    ball(50, 38, 21, C.green) + ball(33, 44, 11, C.leaf) + ball(67, 42, 12, C.leaf) + ball(50, 22, 11, tint(C.green, 0.15)) +
+    PEAR(38, 46) + PEAR(60, 50) + PEAR(48, 56) + PEAR(66, 34) +
+    songbird(49, 17, 0.62, "#a0785a", C.orange, 1),
+  "gift-turtle-doves": () =>
+    oval(50, 89, 18, 3.5, shade(C.walnut, 0.1)) +
+    rect(48, 40, 4, 49, C.walnut, 1) +
+    rect(22, 38, 56, 4, C.walnut, 2) +
+    songbird(34, 30, 0.95, "#cbb8c4", C.rose, 1) +
+    songbird(66, 30, 0.95, "#cbb8c4", C.rose, -1) +
+    path("M50 26 C46 21 42 25 50 31 C58 25 54 21 50 26Z", C.rose),
+  "gift-french-hens": () =>
+    block(12, 62, 76, 26, C.wood, { rx: 3, depth: 5, right: 4 }) +
+    repeat(3, (i) => rect(12, 68 + i * 7, 76, 1.5, shade(C.wood, 0.18))) +
+    repeat(12, (i) => rect(14 + i * 6, 58 + (i % 3), 7, 2, i % 2 ? C.gold : tint(C.gold, 0.3), 1)) +
+    repeat(3, (i) => {
+      const x = 24 + i * 26;
+      const d = i === 2 ? -1 : 1;
+      return songbird(x, 52, 0.95, C.cream, C.gold, d) + poly([[x + d * 5, 43], [x + d * 8, 41.5], [x + d * 8, 44.5]], C.red);
+    }),
+  "gift-calling-birds": () =>
+    oval(50, 88, 24, 4, shade(C.brass, 0.2)) +
+    rect(26, 80, 48, 6, C.brass, 2) +
+    repeat(7, (i) => line(28 + i * 7.3, 80, 28 + i * 7.3, 34 + Math.abs(i - 3) * 2.2, shade(C.brass, 0.1), 1.4)) +
+    stroke("M27 40 Q50 6 73 40", C.brass, 2.5) +
+    ball(50, 15, 3, C.brass) +
+    line(32, 56, 68, 56, C.walnut, 2) + line(32, 72, 68, 72, C.walnut, 2) +
+    songbird(41, 51, 0.6, C.ink, C.gold, 1) + songbird(59, 51, 0.6, C.ink, C.gold, -1) +
+    songbird(40, 67, 0.6, C.ink, C.gold, 1) + songbird(60, 67, 0.6, C.ink, C.gold, -1),
+  "gift-gold-rings": () =>
+    oval(50, 87, 20, 4.5, C.walnut) +
+    poly([[46, 86], [54, 86], [51, 18], [49, 18]], shade(C.walnut, 0.1)) +
+    repeat(5, (i) => hoop(50, 78 - i * 12, 17 - i * 2.6, 4.5 - i * 0.45, i % 2 ? C.gold : tint(C.gold, 0.25), 3.2)),
+  "gift-geese": () =>
+    oval(50, 82, 40, 9, C.gold) +
+    repeat(16, (i) => rect(12 + i * 4.8, 76 + (i % 3) * 2, 6, 1.6, i % 2 ? shade(C.gold, 0.2) : tint(C.gold, 0.35), 1)) +
+    repeat(6, (i) => oval(18 + i * 13, 78, 4.4, 5.6, C.cream)) +
+    songbird(50, 58, 1.5, C.paper, C.orange, 1),
+  "gift-swans": () =>
+    oval(50, 74, 46, 15, C.chrome) +
+    ellipse(50, 72, 40, 11, C.sky) +
+    ellipse(44, 70, 22, 4, tint(C.sky, 0.35)) +
+    repeat(7, (i) => {
+      const a = (i / 7) * Math.PI * 2 + 0.3;
+      return swan(50 + Math.cos(a) * 28, 73 + Math.sin(a) * 6, 0.85, Math.cos(a + Math.PI / 2) > 0 ? 1 : -1);
+    }),
+  "gift-milk-churns": () =>
+    repeat(4, (i) => churn(24 + i * 17, 70, 0.75)) +
+    repeat(4, (i) => churn(16 + i * 22.5, 90, 0.95)),
+  "gift-music-box": () =>
+    block(22, 62, 56, 26, C.rose, { rx: 3, depth: 4, right: 4 }) +
+    rect(22, 72, 56, 2.5, C.gold) +
+    poly([[22, 62], [78, 62], [74, 30], [26, 30]], shade(C.rose, 0.3)) +
+    rect(46, 76, 8, 5, C.gold, 1) +
+    ellipse(50, 60, 22, 5, tint(C.cream, 0.2)) +
+    repeat(9, (i) => {
+      const a = (i / 9) * Math.PI * 2;
+      return dancer(50 + Math.cos(a) * 17, 61 + Math.sin(a) * 3.5, 0.85, [C.pink, C.sky, C.purple][i % 3]);
+    }),
+  "gift-leaping-lords": () =>
+    block(6, 76, 88, 6, C.wood, { rx: 1, depth: 3, right: 2 }) +
+    rect(14, 82, 4, 8, shade(C.wood, 0.2)) + rect(82, 82, 4, 8, shade(C.wood, 0.2)) +
+    repeat(10, (i) => {
+      const x = 12 + i * 8.4;
+      const t = (x - 50) / 40;
+      return lord(x, 60 - 30 * (1 - t * t) + 4, 0.75, [C.purple, C.red, C.blue, C.green][i % 4]);
+    }),
+  "gift-pipe-organ": () =>
+    block(12, 62, 76, 28, C.walnut, { rx: 2, depth: 4, right: 4 }) +
+    rect(18, 70, 64, 6, C.paper, 1) + repeat(15, (i) => rect(19 + i * 4.2, 70, 2.4, 4, C.ink)) +
+    repeat(11, (i) => {
+      const h = 14 + i * 3.6;
+      const x = 15 + i * 6.6;
+      return rect(x, 62 - h, 5, h, i % 2 ? C.chrome : tint(C.chrome, 0.2), 2) + poly([[x, 62 - h * 0.25], [x + 5, 62 - h * 0.25], [x + 2.5, 62 - h * 0.25 - 3]], C.ink);
+    }),
+  "gift-drum": () =>
+    block(22, 46, 56, 38, C.red, { rx: 2, right: 5 }) +
+    stroke("M23 48 L31 82 L40 48 L50 82 L60 48 L69 82 L77 48", C.gold, 1.6) +
+    oval(50, 84, 28, 5, C.paper) +
+    oval(50, 46, 28, 7, C.paper) +
+    ellipse(50, 45.5, 25, 5.2, C.cream) +
+    line(30, 24, 52, 42, C.wood, 2.6) + line(70, 24, 48, 42, C.wood, 2.6) +
+    ball(30, 24, 2.6, tint(C.wood, 0.3)) + ball(70, 24, 2.6, tint(C.wood, 0.3)),
   // ---- Halloween and fall (lib/season.ts) ---------------------------------
   "jack-o-lantern": () =>
     rect(47, 24, 6, 10, C.leaf, 2) +
@@ -1148,6 +1295,9 @@ export const ART_IDS: string[] = Object.keys(ART);
  * the legs or the frame.
  */
 export const PRIMARY: Record<string, ColorKey> = {
+  "gift-pear-tree": "red", "gift-turtle-doves": "walnut", "gift-french-hens": "wood", "gift-calling-birds": "brass",
+  "gift-gold-rings": "walnut", "gift-geese": "gold", "gift-swans": "sky", "gift-milk-churns": "blue", "gift-music-box": "rose",
+  "gift-leaping-lords": "wood", "gift-pipe-organ": "walnut", "gift-drum": "red",
   "jack-o-lantern": "orange", "candy-bowl": "ink", cobweb: "ink", "pumpkin-pile": "orange", "hay-bale": "red",
   "autumn-wreath": "orange", "witch-broom": "walnut", "ghost-lamp": "paper", cauldron: "green", scarecrow: "red",
   rug: "wood", plant: "orange", lamp: "gold", poster: "blue", chair: "gold", bookshelf: "walnut",

@@ -54,7 +54,7 @@ function ChristmasBanner() {
       <div className="relative">
         <p className="text-xs font-semibold uppercase tracking-[0.1em] text-emerald-100">Until {CHRISTMAS_ENDS}</p>
         <h2 className="mt-1 font-display text-2xl tracking-wide sm:text-[28px]">The Twelve Days of Christmas</h2>
-        <p className="mt-1 max-w-xl text-sm text-emerald-50/90">One hard problem a day from December 25 to January 5. Like the song, every day adds one: day 1 takes 1 tool, day 12 takes 12.</p>
+        <p className="mt-1 max-w-xl text-sm text-emerald-50/90">One hard problem a day from December 25 to January 5. Like the song, every day adds one: day 1 takes 1 tool, day 12 takes 12. Each day you solve puts its gift in your house.</p>
         <ul className="mt-3 flex flex-wrap gap-2 text-sm">
           <li>
             <Link href="/twelve-days" className={CHIP}>

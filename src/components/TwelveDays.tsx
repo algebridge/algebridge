@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Archie } from "@/components/archie/Archie";
 import { BridgeysLogo } from "@/components/house/BridgeysLogo";
+import { PieceShot } from "@/components/house/PieceShot";
+import { getTwelveDaysGift } from "@/data/house-catalog";
 import { Icon } from "@/components/Icon";
 import { fireConfetti, showToast } from "@/lib/notify";
 import { getProgress, PROGRESS_UPDATED_EVENT } from "@/lib/progress";
@@ -80,7 +82,8 @@ export function TwelveDays() {
             <h1 className="mt-1 font-display text-3xl tracking-wide sm:text-4xl">The Twelve Days of Christmas</h1>
             <p className="mt-2 text-sm leading-relaxed text-emerald-50/90">
               Like the song, every day adds one: day 1 takes 1 tool, day 12 takes 12. Each day names its tools first, then you work it one step at a
-              time. Solve all twelve for the Twelfth Day Drummer title, which is never sold.
+              time. Every day you solve puts its gift in your house, from the pear tree to the drum. Solve all twelve for the Twelfth Day Drummer
+              title. None of these are ever sold.
             </p>
           </div>
           <div className="rounded-2xl bg-white/10 px-4 py-3 text-right ring-1 ring-inset ring-white/15">
@@ -160,6 +163,8 @@ export function TwelveDays() {
             fireConfetti("small");
           }
           if (res.bridgeys > 0) showToast({ icon: "coin", tone: "reward", title: `Day ${day.day} solved: +${res.bridgeys} Bridgeys` });
+          const piece = res.gift ? getTwelveDaysGift(day.day) : null;
+          if (piece) showToast({ icon: "star", tone: "reward", title: `${piece.name} is in your house now. Place it from Bridgey House.` });
         }}
       />
 
@@ -193,6 +198,8 @@ function DayView({
   const inputRef = useRef<HTMLInputElement>(null);
   const finished = step >= day.steps.length;
   const song = verse(day.day);
+  const gift = getTwelveDaysGift(day.day);
+  const owned = solved && !preview;
 
   function check(e: React.FormEvent) {
     e.preventDefault();
@@ -307,9 +314,15 @@ function DayView({
                 <div>
                   <p className="text-sm font-semibold text-amber-900">Solved. {day.solved}</p>
                   <p className="mt-0.5 text-sm text-amber-800">
-                    Your gift: {day.gift}
-                    {preview ? "." : ", and Bridgeys."}
+                    {preview
+                      ? `Your gift would be the ${gift?.name ?? day.gift}. Preview saves nothing.`
+                      : `Your gift: the ${gift?.name ?? day.gift}, in your house for good, and Bridgeys.`}
                   </p>
+                  {!preview && (
+                    <Link href="/house" className="mt-1 inline-block text-xs font-semibold text-bridge-700 hover:underline">
+                      Place it in your house
+                    </Link>
+                  )}
                 </div>
                 {!preview && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-amber-900 ring-1 ring-amber-200">
@@ -323,6 +336,20 @@ function DayView({
       </div>
 
       <aside className="space-y-3">
+        {gift && (
+          <section className="card overflow-hidden p-0">
+            <div className={`flex h-36 items-center justify-center border-b border-slate-200 bg-gradient-to-b from-emerald-50 to-red-50 ${owned ? "" : "grayscale-[0.35]"}`}>
+              <PieceShot itemId={gift.id} alt={gift.name} className="h-full w-full" />
+            </div>
+            <div className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-emerald-700">Day {day.day} gift for your house</p>
+              <h3 className="mt-0.5 text-sm font-semibold text-slate-900">{gift.name}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                {owned ? "Yours for good. Place it from Bridgey House." : "Solve the day and it goes in your house, kept for good. Never sold in the shop."}
+              </p>
+            </div>
+          </section>
+        )}
         <section className="card p-5">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
             <Icon name="hint" size={16} className="text-emerald-700" />

@@ -315,6 +315,8 @@ export interface FurnitureItem {
   price: number;
   /** A prize for finishing this unit. Never sold; price is 0. */
   earnedBy?: string;
+  /** A Twelve Days of Christmas gift (lib/twelve-days.ts): given for solving this day. Never sold; price is 0. */
+  twelveDay?: number;
   /** One line under the name in the shop. */
   blurb?: string;
   /** In the shop only during this season (lib/season.ts); owned ones stay. */

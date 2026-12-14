@@ -217,6 +217,7 @@ export function buyFurniture(itemId: string, color?: string | null): PurchaseRes
   const item = getFurnitureItem(itemId);
   if (!item) return { ok: false, message: "That furniture item doesn't exist." };
   if (item.earnedBy) return { ok: false, message: `${item.name} is a prize for finishing a unit, so it is earned rather than bought.` };
+  if (item.twelveDay) return { ok: false, message: `${item.name} is the gift for day ${item.twelveDay} of the Twelve Days of Christmas, so it is earned rather than bought.` };
   if (item.season && currentSeason() !== item.season) return { ok: false, message: `${item.name} comes back to the shop next ${item.season === "christmas" ? "December" : "October"}.` };
 
   const progress = store.get();

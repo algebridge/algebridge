@@ -19,6 +19,7 @@
  * step's answer against its own check.
  */
 
+import { getTwelveDaysGift } from "@/data/house-catalog";
 import { awardBridgeys } from "@/lib/bridgeys";
 import { getProgress, saveProgress } from "@/lib/progress";
 import { seasonYear } from "@/lib/season";
@@ -946,6 +947,8 @@ export interface SolveResult {
   bridgeys: number;
   /** True the moment the twelfth day of the twelve is solved and the title goes to the student. */
   title: boolean;
+  /** The house piece for this day (data/house-catalog.ts), when this solve gave it; null if already owned. */
+  gift: string | null;
 }
 
 /**
@@ -953,7 +956,7 @@ export interface SolveResult {
  * title when all twelve are solved. Only inside the season's window.
  */
 export function recordDaySolved(day: number, now: Date = new Date()): SolveResult {
-  const none = { bridgeys: 0, title: false };
+  const none = { bridgeys: 0, title: false, gift: null };
   if (!windowOpen(now) || songDay(now) < day) return none;
   const progress = getProgress();
   const key = String(seasonYear(now));
@@ -965,6 +968,13 @@ export function recordDaySolved(day: number, now: Date = new Date()): SolveResul
     bridgeys = awardBridgeys(progress, bridgeysForDay(day));
   }
   progress.twelveDays = { ...(progress.twelveDays ?? {}), [key]: rec };
+  // The day's gift goes into the house, once: a piece kept for good.
+  let gift: string | null = null;
+  const piece = getTwelveDaysGift(day);
+  if (piece && !progress.ownedFurniture.includes(piece.id)) {
+    progress.ownedFurniture = [...progress.ownedFurniture, piece.id];
+    gift = piece.id;
+  }
   let title = false;
   if (rec.solved.length === 12) {
     if (!progress.ownedTitles.includes(TWELVE_DAYS_TITLE)) {
@@ -973,7 +983,7 @@ export function recordDaySolved(day: number, now: Date = new Date()): SolveResul
     }
   }
   saveProgress(progress);
-  return { bridgeys, title };
+  return { bridgeys, title, gift };
 }
 
 // ---- The song -------------------------------------------------------------

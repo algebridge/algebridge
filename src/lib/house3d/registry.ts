@@ -12,6 +12,7 @@ import { GRAND_ITEMS } from "./items/grand";
 import { PRIZE_ITEMS } from "./items/prizes";
 import { EXTRA_ITEMS } from "./items/extra";
 import { HALLOWEEN_ITEMS } from "./items/halloween";
+import { TWELVE_DAYS_ITEMS } from "./items/twelve-days";
 import { ORNAMENT_MODELS } from "./garden";
 import type { ItemModel } from "./types";
 
@@ -23,6 +24,7 @@ export const MODELS: Record<string, ItemModel> = {
   ...PRIZE_ITEMS,
   ...EXTRA_ITEMS,
   ...HALLOWEEN_ITEMS,
+  ...TWELVE_DAYS_ITEMS,
   ...CORE_ITEMS,
 };
 

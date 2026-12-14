@@ -223,6 +223,20 @@ export const FURNITURE_ITEMS: FurnitureItem[] = [
   { id: "scarecrow", name: "Study Scarecrow", price: 150, slot: "back-left", prestige: 40, rarity: "rare", displayWidth: 84, season: "halloween", blurb: "Keeps the crows and the careless mistakes away." },
   { id: "cauldron", name: "Bubbling Cauldron", price: 180, slot: "mid-center", prestige: 44, rarity: "rare", displayWidth: 72, season: "halloween", blurb: "Something is brewing. Probably a quadratic." },
 
+  // ---- Twelve Days of Christmas gifts (lib/twelve-days.ts): one for solving each day, never sold ----
+  { id: "gift-pear-tree", name: "Partridge in a Pear Tree", price: 0, twelveDay: 1, slot: "back-left", prestige: 30, rarity: "legendary", displayWidth: 72, blurb: "One tool, one bird, one tree." },
+  { id: "gift-turtle-doves", name: "Two Turtle Doves", price: 0, twelveDay: 2, slot: "mid-right", prestige: 35, rarity: "legendary", displayWidth: 58, blurb: "Two doves, one perch, both sides equal." },
+  { id: "gift-french-hens", name: "Three French Hens", price: 0, twelveDay: 3, slot: "mid-left", prestige: 40, rarity: "legendary", displayWidth: 84, blurb: "Three hens on a nest box, growing the flock." },
+  { id: "gift-calling-birds", name: "Four Calling Birds", price: 0, twelveDay: 4, slot: "back-right", prestige: 45, rarity: "legendary", displayWidth: 60, blurb: "Four birds in a cage, each calling a step." },
+  { id: "gift-gold-rings", name: "Five Gold Rings", price: 0, twelveDay: 5, slot: "mid-right", prestige: 50, rarity: "legendary", displayWidth: 52, blurb: "Five rings, smallest on top." },
+  { id: "gift-geese", name: "Six Geese a-Laying", price: 0, twelveDay: 6, slot: "mid-left", prestige: 55, rarity: "legendary", displayWidth: 84, blurb: "A goose on her nest, and a row of eggs." },
+  { id: "gift-swans", name: "Seven Swans a-Swimming", price: 0, twelveDay: 7, slot: "mid-center", prestige: 60, rarity: "legendary", displayWidth: 104, blurb: "A round pond, seven swans, one circle." },
+  { id: "gift-milk-churns", name: "Eight Milk Churns", price: 0, twelveDay: 8, slot: "mid-right", prestige: 65, rarity: "legendary", displayWidth: 84, blurb: "From the eight maids a-milking." },
+  { id: "gift-music-box", name: "Nine Ladies Music Box", price: 0, twelveDay: 9, slot: "mid-right", prestige: 70, rarity: "legendary", displayWidth: 62, blurb: "Nine dancers turning round a circle." },
+  { id: "gift-leaping-lords", name: "Ten Leaping Lords", price: 0, twelveDay: 10, slot: "back-center", prestige: 75, rarity: "legendary", displayWidth: 98, blurb: "Ten lords mid-leap, each at the top of a parabola." },
+  { id: "gift-pipe-organ", name: "Eleven Pipers' Organ", price: 0, twelveDay: 11, slot: "back-center", prestige: 80, rarity: "legendary", displayWidth: 92, blurb: "Eleven pipes, each a little longer." },
+  { id: "gift-drum", name: "Twelve Drummers' Drum", price: 0, twelveDay: 12, slot: "mid-left", prestige: 90, rarity: "legendary", displayWidth: 70, blurb: "The drum for the whole song." },
+
   // ---- Unit prizes: one per unit, earned by finishing it -----------------
   { id: "prize-ruler", name: "Golden Ruler", price: 0, earnedBy: "working-with-units", slot: "back-left", prestige: 60, rarity: "legendary", displayWidth: 72, blurb: "Every unit measured, starting with this one." },
   { id: "prize-scale", name: "Brass Balance", price: 0, earnedBy: "solving-equations", slot: "mid-right", prestige: 70, rarity: "legendary", displayWidth: 68, blurb: "Both sides, always equal." },
@@ -260,13 +274,20 @@ export function canHang(itemId: string): boolean {
 }
 
 /** The furniture a student can buy all year. Unit prizes are earned instead; seasonal pieces have their own shelf. */
-export const SHOP_ITEMS: FurnitureItem[] = FURNITURE_ITEMS.filter((i) => !i.earnedBy && !i.season);
+export const SHOP_ITEMS: FurnitureItem[] = FURNITURE_ITEMS.filter((i) => !i.earnedBy && !i.season && !i.twelveDay);
 
 /** The pieces on sale only in a season (lib/season.ts), cheapest first. */
 export const SEASONAL_ITEMS: FurnitureItem[] = FURNITURE_ITEMS.filter((i) => !!i.season).sort((a, b) => a.price - b.price);
 
 /** The prize for finishing a unit, in course order. */
 export const UNIT_PRIZES: FurnitureItem[] = FURNITURE_ITEMS.filter((i) => !!i.earnedBy);
+
+/** The Twelve Days of Christmas gifts, day 1 to day 12. */
+export const TWELVE_DAYS_GIFTS: FurnitureItem[] = FURNITURE_ITEMS.filter((i) => !!i.twelveDay).sort((a, b) => a.twelveDay! - b.twelveDay!);
+
+export function getTwelveDaysGift(day: number): FurnitureItem | undefined {
+  return TWELVE_DAYS_GIFTS.find((i) => i.twelveDay === day);
+}
 
 export function getUnitPrize(unitId: string): FurnitureItem | undefined {
   return UNIT_PRIZES.find((i) => i.earnedBy === unitId);

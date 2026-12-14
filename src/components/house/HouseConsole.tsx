@@ -19,6 +19,7 @@ import {
   SEASONAL_ITEMS,
   SHOP_ITEMS,
   UNIT_PRIZES,
+  TWELVE_DAYS_GIFTS,
 } from "@/data/house-catalog";
 import { DISPLAY_TITLES } from "@/data/titles-catalog";
 import { ORNAMENTS } from "@/data/ornament-catalog";
@@ -136,7 +137,8 @@ export function HouseConsole({ progress, onUpdate, unlimited = false, school = f
     return {
       owned: progress.ownedFurniture.filter((id) => shopIds.has(id)).length,
       total: SHOP_ITEMS.length,
-      prizes: progress.ownedFurniture.filter((id) => !shopIds.has(id)).length,
+      prizes: UNIT_PRIZES.filter((p) => progress.ownedFurniture.includes(p.id)).length,
+      gifts: TWELVE_DAYS_GIFTS.filter((p) => progress.ownedFurniture.includes(p.id)).length,
       placed: placed.length,
       prestige,
       houses: progress.ownedHouseStyles.length,
@@ -429,6 +431,54 @@ export function HouseConsole({ progress, onUpdate, unlimited = false, school = f
               })}
             </div>
           </section>
+
+          {/* ── Twelve Days gifts: one per day solved, never sold ───── */}
+          {(season === "christmas" || stats.gifts > 0) && (
+            <section>
+              <div className="season-band season-band-xmas px-5 py-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-emerald-200">The Twelve Days of Christmas</p>
+                <h2 className="mt-1 font-display text-2xl tracking-wide">Gifts for your house</h2>
+                <p className="mt-1 max-w-lg text-sm text-emerald-50/90">
+                  One for each day you solve, December 25 to January 5. Earned, never sold, and yours for good.
+                </p>
+                <p className="mt-2 text-sm font-semibold tabular-nums">
+                  {stats.gifts} of {TWELVE_DAYS_GIFTS.length} earned
+                </p>
+              </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {TWELVE_DAYS_GIFTS.map((item) => {
+                  const earned = progress.ownedFurniture.includes(item.id);
+                  return (
+                    <article key={item.id} className="card shop-card flex flex-col overflow-hidden p-0">
+                      <div className={`flex h-32 items-center justify-center border-b bg-gradient-to-b from-emerald-50 to-red-50 ${earned ? "" : "grayscale opacity-60"}`}>
+                        <PieceShot itemId={item.id} color={colorOf(item.id, earned)} alt={item.name} className="h-full w-full" />
+                      </div>
+                      <div className="flex flex-1 flex-col p-3.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-emerald-700">Day {item.twelveDay}</p>
+                        <h3 className="mt-0.5 text-sm font-semibold text-slate-900">{item.name}</h3>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.blurb}</p>
+                        {earned && (
+                          <div className="mt-2">
+                            <ColorDots itemId={item.id} value={colorOf(item.id, true)} onPick={(s) => pickColor(item.id, true, s)} size={14} />
+                          </div>
+                        )}
+                        <div className="mt-3 flex flex-1 items-end justify-between gap-2">
+                          <p className="text-xs text-slate-500 tabular-nums">{item.prestige} prestige</p>
+                          {earned ? (
+                            <span className="badge-success">Earned</span>
+                          ) : (
+                            <Link href="/twelve-days" target={target} className="btn-secondary btn-sm">
+                              Solve day {item.twelveDay}
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* ── Unit prizes: earned, never sold ────────────────────── */}
           <section>

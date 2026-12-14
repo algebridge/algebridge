@@ -69,6 +69,19 @@ export const PIECE_USE: Record<string, UseKind> = {
   "pumpkin-pile": "study",
   "witch-broom": "draw",
   "autumn-wreath": "certificates",
+  // The Twelve Days of Christmas gifts (lib/twelve-days.ts)
+  "gift-pear-tree": "water",
+  "gift-turtle-doves": "review",
+  "gift-french-hens": "study",
+  "gift-calling-birds": "ask",
+  "gift-gold-rings": "certificates",
+  "gift-geese": "break",
+  "gift-swans": "break",
+  "gift-milk-churns": "study",
+  "gift-music-box": "listen",
+  "gift-leaping-lords": "play",
+  "gift-pipe-organ": "listen",
+  "gift-drum": "play",
   // Study
   desk: "study",
   chair: "study",
@@ -277,6 +290,8 @@ export function pieceNote(itemId: string, live: LiveData, rest: { available: boo
     tv: live.skillTitle ? `Showing: ${live.skillTitle}.` : "Showing the skill you are on.",
     poster: live.keyIdea ? `The key idea of ${live.skillTitle ?? "your skill"}.` : "A classic formula, until you start a skill.",
     cauldron: "Something is brewing: a fun fact, a joke or a quick quiz from Archie.",
+    "gift-calling-birds": "Four birds calling: Archie answers with a hint or a first step.",
+    "gift-leaping-lords": "Ten lords on a parabola. Leap into the games: every right answer pays Bridgeys.",
     cobweb: "Dusty skills gather here. Review brings back the ones that are due.",
     scarecrow: "It watches for careless mistakes. Review keeps finished skills sharp.",
   };

@@ -45,7 +45,8 @@ await send("Page.navigate", { url: `${BASE}/demo/pictures` }, s);
 for (let i = 0; i < 240 && !(await ev("!!window.__picturesReady")); i++) await sleep(500);
 const ids = await ev("window.__pictureIds");
 const only = process.env.ONLY; // e.g. ONLY=porch to redo just those
-const jobs = [...ids.pieces.map((x) => ["piece", x]), ...ids.ornaments.map((x) => ["ornament", x]), ...ids.rooms.map((x) => ["room", x]), ...ids.porches.map((x) => ["porch", x])].filter(([k]) => !only || k === only);
+const onlyIds = process.env.IDS ? new Set(process.env.IDS.split(",")) : null; // with ONLY, e.g. IDS=gift-drum,gift-swans to add just those
+const jobs = [...ids.pieces.map((x) => ["piece", x]), ...ids.ornaments.map((x) => ["ornament", x]), ...ids.rooms.map((x) => ["room", x]), ...ids.porches.map((x) => ["porch", x])].filter(([k, x]) => (!only || k === only) && (!onlyIds || onlyIds.has(x)));
 const done = { piece: [], ornament: [], room: [], porch: [] };
 const hash = createHash("sha1");
 for (const [kind, x] of jobs) {
