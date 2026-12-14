@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { REPORT_REASONS } from "@/lib/safety";
 import type { UserRole } from "@/types";
+import { isSignupAs } from "@/lib/signup-as";
 
 /**
  * Admin console data. Every call here goes through a SECURITY DEFINER RPC that
@@ -42,6 +43,14 @@ export interface AdminUserRow {
   isAdmin: boolean;
   /** The shop charges this account nothing (an admin-set allowance). */
   unlimitedBridgeys: boolean;
+  /**
+   * What they picked at sign-up ("I am a..."), self-reported and granting
+   * nothing. Null for accounts made before Dec 14 2026, or before
+   * schema-2026-12-14-signup-as.sql is applied.
+   */
+  signedUpAs: "student" | "teacher" | "parent" | "tutor" | null;
+  /** The school a teacher waiting for a check typed on /welcome. */
+  schoolName: string | null;
 }
 
 function num(v: unknown): number {
@@ -89,6 +98,8 @@ export async function fetchAdminUserRows(): Promise<AdminUserRow[]> {
     lastSeenAt: (r.last_seen_at as string) ?? null,
     isAdmin: Boolean(r.is_admin),
     unlimitedBridgeys: Boolean(r.unlimited_bridgeys),
+    signedUpAs: isSignupAs(r.signed_up_as) ? r.signed_up_as : null,
+    schoolName: typeof r.school_name === "string" && r.school_name ? r.school_name : null,
   }));
 }
 

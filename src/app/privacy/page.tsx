@@ -23,7 +23,7 @@ export default function PrivacyPage() {
   return (
     <article className="prose-slate mx-auto max-w-2xl">
       <h1 className="page-title">Privacy Policy</h1>
-      <p className="mt-1 text-sm text-slate-500">Last updated: November 3, 2026</p>
+      <p className="mt-1 text-sm text-slate-500">Last updated: December 14, 2026</p>
 
       {/* Ten sections over several screens: an index, so a parent or a
           district reviewer can go straight to the part they need. */}
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
         <section id="what-we-collect" className="scroll-mt-20">
           <h2 className="text-lg font-bold text-slate-900">What we collect</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li><strong>Account info</strong>: your email, your real first and last name, and your role (student, teacher or tutor). If you sign up with a password, it is stored hashed by our sign-in service, Supabase, and nobody at AlgeBridge can read it. If you sign in with Google, Google gives us your name and email.</li>
+            <li><strong>Account info</strong>: your email, your real first and last name, your role (student, teacher or tutor), and what you picked at sign-up (student, teacher, parent or tutor). A teacher waiting for their account to be checked can add their school name, which only the AlgeBridge team sees. If you sign up with a password, it is stored hashed by our sign-in service, Supabase, and nobody at AlgeBridge can read it. If you sign in with Google, Google gives us your name and email.</li>
             <li><strong>Learning progress</strong>: skills completed, practice results, XP, Bridgeys, streaks, the interests you pick or describe, and your notebook. It is saved to your account, and the teacher of any class you are in can read it.</li>
             <li><strong>Profile</strong>: an optional photo and bio. Photos are not at a public link: only the people allowed to see you, while signed in, can open yours. A bio with a phone number, email address or social media username is not saved.</li>
             <li><strong>Messages and calls</strong>: direct messages, group messages, requests for help from a tutor, and call records, including the text recap written after a call.</li>

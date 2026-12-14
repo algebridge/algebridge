@@ -22,6 +22,7 @@ import { setDisplayName } from "@/lib/profile";
 import { checkFullName, isRealName } from "@/lib/name";
 import { isSchoolEmail } from "@/lib/school-email";
 import type { Profile, UserRole } from "@/types";
+import { recordSignupAs, type SignupAs } from "@/lib/signup-as";
 import { TEACHER_VIEW_KEY, readTeacherView, writeTeacherView } from "@/lib/teacher-view";
 
 interface AuthContextValue {
@@ -55,7 +56,8 @@ interface AuthContextValue {
     password: string,
     fullName: string,
     role?: UserRole,
-    code?: string
+    code?: string,
+    signedUpAs?: SignupAs
   ) => Promise<string | null>;
   signIn: (email: string, password: string) => Promise<string | null>;
   signInWithGoogle: (next?: string) => Promise<string | null>;
@@ -549,7 +551,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string,
     fullName: string,
     role: UserRole = "student",
-    code?: string
+    code?: string,
+    signedUpAs: SignupAs = role === "teacher" || role === "tutor" ? role : "student"
   ) {
     if (!configured) return "Cloud login is not configured yet. Progress is saved locally.";
     const supabase = createClient();
@@ -582,7 +585,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
         password,
         options: {
-          data: { full_name: nameCheck.formatted },
+          data: { full_name: nameCheck.formatted, signed_up_as: signedUpAs },
           emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/login?confirmed=1` : undefined,
         },
       });
@@ -600,6 +603,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data = made.data;
     }
     if (!data.user) return "Sign-up succeeded, but no session was returned. Try signing in.";
+
+    // The school path makes the account through a function that only carries
+    // the name, so the answer to "I am a..." is written here.
+    await recordSignupAs(supabase, data.user, signedUpAs);
 
     // The signup trigger reads full_name from the auth metadata, but write it
     // explicitly too so the name is right even on an older database schema.
@@ -622,7 +629,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const snapshot = getLeaderboardSnapshot(getProgress());
     await syncLeaderboardStats(data.user.id, nameCheck.formatted, snapshot);
 
-    if (role !== "student") {
+    if (role !== "student" && code) {
       // Teacher/tutor roles are gated by an access code (checked server-side
       // in the claim_role RPC). If the code is wrong the account is still
       // created as a student and we surface the error.
