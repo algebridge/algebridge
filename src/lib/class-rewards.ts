@@ -32,14 +32,75 @@ export interface RewardRequest {
   studentName?: string;
 }
 
-/** Starting points a teacher can add with one tap. Prices against pay of 10 to 34 a skill. */
-export const REWARD_IDEAS: { title: string; cost: number }[] = [
-  { title: "Music while you work", cost: 100 },
-  { title: "Teacher's helper for a day", cost: 120 },
-  { title: "Pick your seat for a day", cost: 150 },
-  { title: "Choose the class game", cost: 200 },
-  { title: "Homework pass", cost: 300 },
+export type RewardArtId =
+  | "music" | "helper" | "seat" | "game" | "homework" | "swap" | "board" | "chair"
+  | "teddy" | "note" | "flag" | "cap" | "break" | "lunch" | "desk" | "teach" | "gift";
+
+export interface RewardIdea {
+  title: string;
+  cost: number;
+  art: RewardArtId;
+}
+
+/**
+ * Rewards a teacher adds with one tap, cheapest first. Prices against pay of
+ * 10 to 34 Bridgeys a skill: 60 is a few skills, 400 is a few weeks.
+ * Nothing here trades on grades, hints or answers.
+ */
+export const REWARD_IDEAS: RewardIdea[] = [
+  { title: "Line leader", cost: 60, art: "flag" },
+  { title: "Write the warm-up on the board", cost: 80, art: "board" },
+  { title: "A good-news note home", cost: 80, art: "note" },
+  { title: "Music while you work", cost: 100, art: "music" },
+  { title: "Pick the brain break", cost: 100, art: "break" },
+  { title: "Bring a stuffed animal to class", cost: 100, art: "teddy" },
+  { title: "Teacher's helper for a day", cost: 120, art: "helper" },
+  { title: "Wear a hat in class", cost: 120, art: "cap" },
+  { title: "Pick your seat for a day", cost: 150, art: "seat" },
+  { title: "Sit in the comfy chair", cost: 150, art: "chair" },
+  { title: "Swap one homework problem", cost: 150, art: "swap" },
+  { title: "Choose the class game", cost: 200, art: "game" },
+  { title: "Sit at the teacher's desk", cost: 250, art: "desk" },
+  { title: "Homework pass", cost: 300, art: "homework" },
+  { title: "Teach the class for 5 minutes", cost: 300, art: "teach" },
+  { title: "Lunch with the teacher", cost: 400, art: "lunch" },
 ];
+
+/** Prices a teacher picks from, so nobody types a number. */
+export const PRICE_STEPS = [25, 50, 60, 75, 80, 100, 120, 150, 200, 250, 300, 400, 500, 750, 1000];
+
+/** Prices a reward's current price may need that the steps lack (an older custom price). */
+export function priceChoices(current: number): number[] {
+  return PRICE_STEPS.includes(current) ? PRICE_STEPS : [...PRICE_STEPS, current].sort((a, b) => a - b);
+}
+
+const ART_WORDS: [RegExp, RewardArtId][] = [
+  [/music|song|headphone|playlist|dj/, "music"],
+  [/homework|pass\b/, "homework"],
+  [/swap|skip|trade/, "swap"],
+  [/desk/, "desk"],
+  [/chair|couch|bean ?bag|sofa|pillow/, "chair"],
+  [/seat|sit\b|spot/, "seat"],
+  [/game|dice|puzzle|kahoot|bingo/, "game"],
+  [/board|marker|chalk|draw|warm.?up/, "board"],
+  [/teddy|stuffed|plush|toy|pet/, "teddy"],
+  [/note|letter|call home|postcard|phone/, "note"],
+  [/leader|\bline\b|go first/, "flag"],
+  [/hat|cap|hood|sunglasses/, "cap"],
+  [/break|stretch|recess|minute|walk/, "break"],
+  [/lunch|snack|treat|candy|food|eat|drink/, "lunch"],
+  [/teach|explain|present/, "teach"],
+  [/help|assistant|monitor|job/, "helper"],
+];
+
+/** The picture for a reward: an idea's own, or one guessed from a teacher's own name for it. */
+export function rewardArt(title: string): RewardArtId {
+  const t = title.trim().toLowerCase();
+  const idea = REWARD_IDEAS.find((i) => i.title.toLowerCase() === t);
+  if (idea) return idea.art;
+  for (const [re, art] of ART_WORDS) if (re.test(t)) return art;
+  return "gift";
+}
 
 export const MAX_REWARDS = 12;
 export const MAX_WAITING = 3;
