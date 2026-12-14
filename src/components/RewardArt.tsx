@@ -17,12 +17,12 @@ const TILE: Record<RewardArtId, string> = {
   swap: "#E0F2FE",
   board: "#DCFCE7",
   chair: "#FEE2E2",
-  teddy: "#FFEDD5",
   note: "#FCE7F3",
-  flag: "#DBEAFE",
   cap: "#E0E7FF",
   break: "#CCFBF1",
-  lunch: "#FEF3C7",
+  snack: "#FEF3C7",
+  pair: "#E0F2FE",
+  calendar: "#FEE2E2",
   desk: "#F5F5F4",
   teach: "#DCFCE7",
   gift: "#FCE7F3",
@@ -128,38 +128,12 @@ const ART: Record<RewardArtId, ReactElement> = {
       <rect x="45" y="50" width="4" height="6" rx="2" fill="#7F1D1D" />
     </>
   ),
-  teddy: (
-    <>
-      <circle cx="21" cy="16" r="6" fill="#B45309" />
-      <circle cx="43" cy="16" r="6" fill="#B45309" />
-      <circle cx="21" cy="16" r="3" fill="#FCD34D" />
-      <circle cx="43" cy="16" r="3" fill="#FCD34D" />
-      <ellipse cx="32" cy="45" rx="15" ry="13" fill="#B45309" />
-      <ellipse cx="32" cy="47" rx="8" ry="7" fill="#FCD34D" />
-      <circle cx="32" cy="26" r="13" fill="#D97706" />
-      <ellipse cx="32" cy="31" rx="6" ry="4.5" fill="#FCD34D" />
-      <circle cx="27" cy="24" r="1.8" fill="#451A03" />
-      <circle cx="37" cy="24" r="1.8" fill="#451A03" />
-      <ellipse cx="32" cy="29.5" rx="2.2" ry="1.6" fill="#451A03" />
-      <circle cx="18" cy="45" r="4.5" fill="#92400E" />
-      <circle cx="46" cy="45" r="4.5" fill="#92400E" />
-    </>
-  ),
   note: (
     <>
       <rect x="8" y="18" width="48" height="32" rx="4" fill="#FFFFFF" />
       <path d="M8 22 l24 16 24-16 v-1 a3 3 0 0 0 -3-3 h-42 a3 3 0 0 0 -3 3z" fill="#F9A8D4" />
       <path d="M8 50 l18-14 M56 50 l-18-14" stroke="#FBCFE8" strokeWidth="2" />
       <path d="M32 34 c-6-5-10-9-6-13 2.5-2.5 5 -1 6 1 1-2 3.5-3.5 6-1 4 4 0 8-6 13z" fill="#EC4899" />
-    </>
-  ),
-  flag: (
-    <>
-      <rect x="16" y="8" width="4" height="50" rx="2" fill="#64748B" />
-      <circle cx="18" cy="8" r="3.5" fill="#FBBF24" />
-      <path d="M20 12 h26 l-6 9 6 9 h-26z" fill="#3B82F6" />
-      <path d="M20 26 h26 l-2.7 4 h-23.3z" fill="#1D4ED8" />
-      <rect x="10" y="54" width="16" height="5" rx="2.5" fill="#475569" />
     </>
   ),
   cap: (
@@ -178,19 +152,6 @@ const ART: Record<RewardArtId, ReactElement> = {
       <circle cx="32" cy="36" r="15" fill="#F0FDFA" />
       <path d="M34 24 l-8 14 h6 l-3 10 9-15 h-6z" fill="#F59E0B" />
       <rect x="47" y="15" width="5" height="7" rx="2" fill="#0F766E" transform="rotate(40 49.5 18.5)" />
-    </>
-  ),
-  lunch: (
-    <>
-      <rect x="6" y="44" width="52" height="8" rx="3" fill="#94A3B8" />
-      <rect x="6" y="49" width="52" height="3" rx="1.5" fill="#64748B" />
-      <path d="M12 44 l12-20 12 20z" fill="#FCD34D" />
-      <path d="M14 41 h20 l-1.5 3 h-17z" fill="#22C55E" />
-      <path d="M15 38 h18 l-1.5 2.5 h-15z" fill="#EF4444" />
-      <circle cx="46" cy="35" r="9" fill="#EF4444" />
-      <ellipse cx="43" cy="32" rx="2.5" ry="3.5" fill="#FCA5A5" />
-      <rect x="45.5" y="22" width="2" height="6" rx="1" fill="#78350F" />
-      <path d="M47 25 q6-4 8 1 q-5 1-8-1z" fill="#22C55E" />
     </>
   ),
   desk: (
@@ -219,6 +180,49 @@ const ART: Record<RewardArtId, ReactElement> = {
       <circle cx="51" cy="44" r="8" fill="#FBBF24" />
       <circle cx="51" cy="44" r="4" fill="#FEF3C7" />
       <rect x="24" y="40" width="4" height="16" fill="#166534" />
+    </>
+  ),
+  snack: (
+    <>
+      <path d="M12 16 h22 l-2 4 2 4 v26 l2 4 -2 2 h-22 l-2-2 2-4 v-26 l-2-4 2-4z" fill="#F97316" />
+      <rect x="12" y="26" width="22" height="16" rx="2" fill="#FDBA74" />
+      <circle cx="20" cy="33" r="4" fill="#FBBF24" />
+      <circle cx="27" cy="36" r="3.5" fill="#F59E0B" />
+      <rect x="12" y="50" width="22" height="4" fill="#EA580C" />
+      <rect x="38" y="24" width="16" height="32" rx="3" fill="#22C55E" />
+      <rect x="38" y="24" width="16" height="7" rx="3" fill="#16A34A" />
+      <rect x="41" y="36" width="10" height="10" rx="2" fill="#DCFCE7" />
+      <rect x="47" y="12" width="3" height="14" rx="1.5" fill="#F472B6" transform="rotate(12 48.5 19)" />
+    </>
+  ),
+  pair: (
+    <>
+      <path d="M8 14 h28 a5 5 0 0 1 5 5 v14 a5 5 0 0 1 -5 5 h-16 l-8 7 v-7 h-4 a5 5 0 0 1 -5-5 v-14 a5 5 0 0 1 5-5z" fill="#0EA5E9" transform="translate(2 0)" />
+      <rect x="15" y="22" width="18" height="3" rx="1.5" fill="#E0F2FE" />
+      <rect x="15" y="28" width="12" height="3" rx="1.5" fill="#E0F2FE" />
+      <path d="M30 28 h22 a5 5 0 0 1 5 5 v12 a5 5 0 0 1 -5 5 h-2 v7 l-8-7 h-12 a5 5 0 0 1 -5-5 v-12 a5 5 0 0 1 5-5z" fill="#F472B6" />
+      <circle cx="35" cy="39" r="2.4" fill="#FFF" />
+      <circle cx="42" cy="39" r="2.4" fill="#FFF" />
+      <circle cx="49" cy="39" r="2.4" fill="#FFF" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="10" y="14" width="44" height="40" rx="5" fill="#FFFFFF" />
+      <path d="M10 19 a5 5 0 0 1 5-5 h34 a5 5 0 0 1 5 5 v6 h-44z" fill="#EF4444" />
+      <rect x="19" y="9" width="4" height="10" rx="2" fill="#7F1D1D" />
+      <rect x="41" y="9" width="4" height="10" rx="2" fill="#7F1D1D" />
+      <g fill="#FECACA">
+        <rect x="15" y="30" width="7" height="6" rx="1.5" />
+        <rect x="25" y="30" width="7" height="6" rx="1.5" />
+        <rect x="35" y="30" width="7" height="6" rx="1.5" />
+        <rect x="15" y="40" width="7" height="6" rx="1.5" />
+        <rect x="25" y="40" width="7" height="6" rx="1.5" />
+      </g>
+      <rect x="35" y="40" width="14" height="10" rx="2.5" fill="#22C55E" />
+      <rect x="39.5" y="44" width="5" height="2" rx="1" fill="#FFF" />
+      <rect x="41" y="42.5" width="2" height="5" rx="1" fill="#FFF" />
+      <rect x="45" y="30" width="5" height="6" rx="1.5" fill="#FECACA" />
     </>
   ),
   gift: (

@@ -34,7 +34,7 @@ export interface RewardRequest {
 
 export type RewardArtId =
   | "music" | "helper" | "seat" | "game" | "homework" | "swap" | "board" | "chair"
-  | "teddy" | "note" | "flag" | "cap" | "break" | "lunch" | "desk" | "teach" | "gift";
+  | "note" | "cap" | "break" | "snack" | "desk" | "teach" | "pair" | "calendar" | "gift";
 
 export interface RewardIdea {
   title: string;
@@ -43,27 +43,28 @@ export interface RewardIdea {
 }
 
 /**
- * Rewards a teacher adds with one tap, cheapest first. Prices against pay of
- * 10 to 34 Bridgeys a skill: 60 is a few skills, 400 is a few weeks.
- * Nothing here trades on grades, hints or answers.
+ * Rewards a teacher adds with one tap, cheapest first, picked for middle and
+ * high school. Prices against pay of 10 to 34 Bridgeys a skill: 80 is a few
+ * skills, 300 is a couple of weeks. Nothing here trades on grades, hints or
+ * answers.
  */
 export const REWARD_IDEAS: RewardIdea[] = [
-  { title: "Line leader", cost: 60, art: "flag" },
   { title: "Write the warm-up on the board", cost: 80, art: "board" },
   { title: "A good-news note home", cost: 80, art: "note" },
   { title: "Music while you work", cost: 100, art: "music" },
   { title: "Pick the brain break", cost: 100, art: "break" },
-  { title: "Bring a stuffed animal to class", cost: 100, art: "teddy" },
   { title: "Teacher's helper for a day", cost: 120, art: "helper" },
   { title: "Wear a hat in class", cost: 120, art: "cap" },
+  { title: "Snack during class", cost: 120, art: "snack" },
   { title: "Pick your seat for a day", cost: 150, art: "seat" },
   { title: "Sit in the comfy chair", cost: 150, art: "chair" },
   { title: "Swap one homework problem", cost: 150, art: "swap" },
+  { title: "Choose your group partner", cost: 150, art: "pair" },
   { title: "Choose the class game", cost: 200, art: "game" },
+  { title: "One-day late pass", cost: 200, art: "calendar" },
   { title: "Sit at the teacher's desk", cost: 250, art: "desk" },
   { title: "Homework pass", cost: 300, art: "homework" },
   { title: "Teach the class for 5 minutes", cost: 300, art: "teach" },
-  { title: "Lunch with the teacher", cost: 400, art: "lunch" },
 ];
 
 /** Prices a teacher picks from, so nobody types a number. */
@@ -76,19 +77,19 @@ export function priceChoices(current: number): number[] {
 
 const ART_WORDS: [RegExp, RewardArtId][] = [
   [/music|song|headphone|playlist|dj/, "music"],
+  [/late|extension|deadline|extra day/, "calendar"],
   [/homework|pass\b/, "homework"],
   [/swap|skip|trade/, "swap"],
   [/desk/, "desk"],
   [/chair|couch|bean ?bag|sofa|pillow/, "chair"],
+  [/partner|group|friend|team/, "pair"],
   [/seat|sit\b|spot/, "seat"],
   [/game|dice|puzzle|kahoot|bingo/, "game"],
-  [/board|marker|chalk|draw|warm.?up/, "board"],
-  [/teddy|stuffed|plush|toy|pet/, "teddy"],
+  [/board|marker|chalk|warm.?up/, "board"],
   [/note|letter|call home|postcard|phone/, "note"],
-  [/leader|\bline\b|go first/, "flag"],
   [/hat|cap|hood|sunglasses/, "cap"],
-  [/break|stretch|recess|minute|walk/, "break"],
-  [/lunch|snack|treat|candy|food|eat|drink/, "lunch"],
+  [/break|stretch|minute|walk/, "break"],
+  [/snack|treat|candy|food|eat|drink|gum/, "snack"],
   [/teach|explain|present/, "teach"],
   [/help|assistant|monitor|job/, "helper"],
 ];
