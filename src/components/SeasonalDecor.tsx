@@ -38,6 +38,49 @@ const BATS = [
   { y: 5, t: 41, d: -29 },
 ];
 
+/** Snowflakes for Christmas season: dots and a few six-armed flakes. */
+const FLAKES = Array.from({ length: 22 }, (_, i) => ({
+  star: i % 4 === 0,
+  x: (i * 47 + 7) % 100,
+  size: i % 4 === 0 ? 12 + ((i * 3) % 6) : 4 + ((i * 5) % 5),
+  time: 12 + ((i * 3.3) % 10),
+  delay: -((i * 2.9) % 20),
+  opacity: 0.6 + ((i * 7) % 4) / 10,
+}));
+
+function Snow() {
+  return (
+    <div className="season-sky" aria-hidden="true">
+      {FLAKES.map((f, i) => (
+        <span
+          key={i}
+          className="season-flake"
+          style={
+            {
+              "--x": `${f.x}%`,
+              "--s": `${f.size}px`,
+              "--t": `${f.time}s`,
+              "--d": `${f.delay}s`,
+              "--o": f.opacity,
+            } as React.CSSProperties
+          }
+        >
+          {f.star ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" />
+              <path d="M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 10 10">
+              <circle cx="5" cy="5" r="5" fill="currentColor" />
+            </svg>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function SeasonalDecor() {
   const season = useSeason();
 
@@ -46,6 +89,7 @@ export function SeasonalDecor() {
     else document.documentElement.removeAttribute("data-season");
   }, [season]);
 
+  if (season === "christmas") return <Snow />;
   if (season !== "halloween") return null;
   return (
     <div className="season-sky" aria-hidden="true">

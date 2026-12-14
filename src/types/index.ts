@@ -214,6 +214,11 @@ export interface UserProgress {
   daily?: { day: string; right: number; paid: boolean; /** Bridgeys today's answers paid, toward ANSWER_PAY_CAP. */ coins?: number };
   /** The days the daily goal was reached (YYYY-MM-DD, the latest 30): the house's plants grow with them. */
   goalDays?: string[];
+  /**
+   * The Twelve Days of Christmas (lib/twelve-days.ts), by season year
+   * ("2026"): the days solved, and the days whose Bridgeys were paid.
+   */
+  twelveDays?: Record<string, { solved: number[]; paid: number[] }>;
   /** Arcade saves (lib/arcade/saves.ts): every public/arcade game's localStorage entries, copied here so they follow the account. */
   arcade?: { at: string; saves: Record<string, string> };
   /** The unit arena (lib/arena.ts): bosses beaten (unit ids) and best scores by "unitId:mode". */
@@ -313,7 +318,7 @@ export interface FurnitureItem {
   /** One line under the name in the shop. */
   blurb?: string;
   /** In the shop only during this season (lib/season.ts); owned ones stay. */
-  season?: "halloween";
+  season?: "halloween" | "christmas";
   /** @deprecated Legacy slot id, only used when migrating old saves. */
   slot: FurnitureSlot;
   /** Prestige value used for "best item in house" on the leaderboard. */
@@ -342,7 +347,9 @@ export interface DisplayTitle {
   price: number;
   description: string;
   /** On sale only in this season (lib/season.ts); owned ones stay. */
-  season?: "halloween";
+  season?: "halloween" | "christmas";
+  /** Never sold: given for something done (the price only sets the plate's tier). */
+  earnedBy?: "twelve-days";
 }
 
 export interface LeaderboardEntry {

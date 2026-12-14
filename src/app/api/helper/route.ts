@@ -195,7 +195,7 @@ function cleanStudent(body: HelperRequest): StudentForPrompt {
     })
     .filter((t): t is { label: string; details: string; specifics?: string } => t !== null);
   // The calendar decides; the client may only ask for the season it shows (a preview out of season).
-  const season: Season = body.season === "halloween" ? "halloween" : body.season === null ? null : seasonFor();
+  const season: Season = body.season === "halloween" || body.season === "christmas" ? body.season : body.season === null ? null : seasonFor();
   const lang = isLang(body.lang) ? body.lang : "en";
   return { firstName, interests: sanitizeTopics(topics).slice(0, 6), season, lang, snapshot: cleanSnapshot(body.snapshot) };
 }

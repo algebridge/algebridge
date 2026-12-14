@@ -217,7 +217,7 @@ export function buyFurniture(itemId: string, color?: string | null): PurchaseRes
   const item = getFurnitureItem(itemId);
   if (!item) return { ok: false, message: "That furniture item doesn't exist." };
   if (item.earnedBy) return { ok: false, message: `${item.name} is a prize for finishing a unit, so it is earned rather than bought.` };
-  if (item.season && currentSeason() !== item.season) return { ok: false, message: `${item.name} comes back to the shop next October.` };
+  if (item.season && currentSeason() !== item.season) return { ok: false, message: `${item.name} comes back to the shop next ${item.season === "christmas" ? "December" : "October"}.` };
 
   const progress = store.get();
   ensureBridgeyFields(progress);
@@ -416,6 +416,7 @@ export function buyTitle(titleId: string): PurchaseResult {
     store.save(progress);
     return { ok: true, message: `Equipped: ${title.name}!` };
   }
+  if (title.earnedBy) return { ok: false, message: `${title.name} is earned, never sold.` };
 
   const cantAfford = spendBridgeys(progress, title.price);
   if (cantAfford) return cantAfford;

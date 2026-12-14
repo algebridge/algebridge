@@ -522,6 +522,20 @@ export function buildFigure(k: Kit, spec: AvatarSpec): Figure {
     head.add(k.torus(R + 0.018, 0.013, k.fabric(shade(spec.topColor, 0.8), { repeat: [6, 6] }), { at: [0, hc + 0.056, -0.004], rot: [Math.PI / 2, 0, 0], seg: 24 }));
     head.add(k.sphere(0.028, white, { at: [0, hc + 0.176, -0.004], seg: 12 }));
   }
+  if (spec.extras.includes("santa-hat")) {
+    // A red felt cone that bends over to one side, a white fur band, a pom.
+    const felt = k.fabric("#c81e2b");
+    const fur = k.fabric("#fbf8f1", { repeat: [8, 8] });
+    const base = hc + 0.05;
+    // Lower crown follows the beanie's shape so it covers every hairstyle.
+    head.add(k.lathe([[R + 0.02, 0], [R + 0.024, 0.035], [R * 0.86, 0.085], [0.074, 0.12]], felt, { at: [0, base, -0.004], seg: 24 }));
+    // The top bends over to one side.
+    const lean = 0.75;
+    const tipH = 0.14;
+    head.add(k.lathe([[0.076, 0], [0.046, 0.07], [0.0001, tipH]], felt, { at: [0, base + 0.115, -0.004], rot: [0, 0, -lean], seg: 20 }));
+    head.add(k.torus(R + 0.024, 0.024, fur, { at: [0, base + 0.006, -0.004], rot: [Math.PI / 2, 0, 0], seg: 24 }));
+    head.add(k.sphere(0.03, fur, { at: [Math.sin(lean) * tipH, base + 0.115 + Math.cos(lean) * tipH, -0.004], seg: 12 }));
+  }
   if (spec.extras.includes("glasses")) {
     const frame = k.metal("black", 0.35);
     const lens = k.glass("#cfe3ec", 0.22);

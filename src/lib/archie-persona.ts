@@ -27,6 +27,23 @@ import { listTopics, type InterestTopic } from "@/lib/interests";
 // language, new slang) still reaches the model, which answers with the one
 // word CRISIS; /api/helper and the panel turn that into the fixed help.
 import { CRISIS_MODEL_RULE } from "@/lib/helper";
+import {
+  CHRISTMAS_BYE_LINES,
+  CHRISTMAS_FIRST_OPEN_LINES,
+  CHRISTMAS_FUN_FACTS,
+  CHRISTMAS_GREETINGS,
+  CHRISTMAS_HELLO_REPLIES,
+  CHRISTMAS_IDLE_NUDGES,
+  CHRISTMAS_JOKES,
+  ALL_CHRISTMAS_LINES,
+  CHRISTMAS_MOTIVATE_LINES,
+  CHRISTMAS_NEW_PROBLEM_LINES,
+  CHRISTMAS_PROMPT_NOTE,
+  CHRISTMAS_RIGHT_LINES,
+  CHRISTMAS_STREAK_LINES,
+  CHRISTMAS_THANKS_REPLIES,
+  CHRISTMAS_WRONG_LINES,
+} from "@/lib/archie-christmas";
 import type { Season } from "@/lib/season";
 import {
   ALL_HALLOWEEN_LINES,
@@ -45,6 +62,7 @@ import {
   HALLOWEEN_STREAK_LINES,
   HALLOWEEN_WRONG_LINES,
   withSeason,
+  seasonPool,
 } from "@/lib/archie-season";
 
 // ---------------------------------------------------------------------------
@@ -105,6 +123,7 @@ export function archiePersonaPrompt(
   if (name) lines.push(`The student's first name is ${name}.`);
   if (lite) return lines.join("\n");
   if (season === "halloween") lines.push(HALLOWEEN_PROMPT_NOTE);
+  if (season === "christmas") lines.push(CHRISTMAS_PROMPT_NOTE);
   const topics = (student.interests ?? []).filter((t) => t && typeof t.label === "string").slice(0, 6);
   if (topics.length)
     lines.push(
@@ -283,12 +302,12 @@ export function greetingFor(g: GreetingInput): string {
   const season = g.season ?? null;
   if (g.mode === "reminder") return FORMULAS_INTRO;
   if (g.spoken) {
-    return g.problem ? pickFresh(withSeason(NEW_PROBLEM_LINES, HALLOWEEN_NEW_PROBLEM_LINES, season), recent, random) : "Still here! Ask me anything about Algebra 1.";
+    return g.problem ? pickFresh(withSeason(NEW_PROBLEM_LINES, seasonPool(season, HALLOWEEN_NEW_PROBLEM_LINES, CHRISTMAS_NEW_PROBLEM_LINES), season), recent, random) : "Still here! Ask me anything about Algebra 1.";
   }
   const hello = fillName(
     g.met
-      ? pickFresh(withSeason(GREETINGS[timeOfDay(g.hour)], HALLOWEEN_GREETINGS, season), recent, random)
-      : pickFresh(withSeason(FIRST_OPEN_LINES, HALLOWEEN_FIRST_OPEN_LINES, season), recent, random),
+      ? pickFresh(withSeason(GREETINGS[timeOfDay(g.hour)], seasonPool(season, HALLOWEEN_GREETINGS, CHRISTMAS_GREETINGS), season), recent, random)
+      : pickFresh(withSeason(FIRST_OPEN_LINES, seasonPool(season, HALLOWEEN_FIRST_OPEN_LINES, CHRISTMAS_FIRST_OPEN_LINES), season), recent, random),
     g.name
   );
   const intro = g.problem
@@ -359,11 +378,11 @@ export function practiceTemplate(
 ): string {
   if (outcome === "correct" && STREAK_LINES[streak]) {
     // In season, every other milestone gets the costume version.
-    const spooky = season === "halloween" ? HALLOWEEN_STREAK_LINES[streak] : undefined;
+    const spooky = season === "halloween" ? HALLOWEEN_STREAK_LINES[streak] : season === "christmas" ? CHRISTMAS_STREAK_LINES[streak] : undefined;
     return spooky && random() < 0.5 ? spooky : STREAK_LINES[streak];
   }
   return pickFresh(
-    outcome === "correct" ? withSeason(RIGHT_LINES, HALLOWEEN_RIGHT_LINES, season) : withSeason(WRONG_LINES, HALLOWEEN_WRONG_LINES, season),
+    outcome === "correct" ? withSeason(RIGHT_LINES, seasonPool(season, HALLOWEEN_RIGHT_LINES, CHRISTMAS_RIGHT_LINES), season) : withSeason(WRONG_LINES, seasonPool(season, HALLOWEEN_WRONG_LINES, CHRISTMAS_WRONG_LINES), season),
     recent,
     random
   );
@@ -383,25 +402,25 @@ export function practiceLine(
 
 /** The pools that take seasonal lines, by season (lib/season.ts). */
 export function idleNudges(season: Season): readonly string[] {
-  return withSeason(IDLE_NUDGES, HALLOWEEN_IDLE_NUDGES, season);
+  return withSeason(IDLE_NUDGES, seasonPool(season, HALLOWEEN_IDLE_NUDGES, CHRISTMAS_IDLE_NUDGES), season);
 }
 export function byeLines(season: Season): readonly string[] {
-  return withSeason(BYE_LINES, HALLOWEEN_BYE_LINES, season);
+  return withSeason(BYE_LINES, seasonPool(season, HALLOWEEN_BYE_LINES, CHRISTMAS_BYE_LINES), season);
 }
 export function jokes(season: Season): readonly string[] {
-  return withSeason(MATH_JOKES, HALLOWEEN_JOKES, season);
+  return withSeason(MATH_JOKES, seasonPool(season, HALLOWEEN_JOKES, CHRISTMAS_JOKES), season);
 }
 export function funFacts(season: Season): readonly string[] {
-  return withSeason(MATH_FUN_FACTS, HALLOWEEN_FUN_FACTS, season);
+  return withSeason(MATH_FUN_FACTS, seasonPool(season, HALLOWEEN_FUN_FACTS, CHRISTMAS_FUN_FACTS), season);
 }
 export function thanksReplies(season: Season): readonly string[] {
-  return withSeason(THANKS_REPLIES, HALLOWEEN_THANKS_REPLIES, season);
+  return withSeason(THANKS_REPLIES, seasonPool(season, HALLOWEEN_THANKS_REPLIES, CHRISTMAS_THANKS_REPLIES), season);
 }
 export function helloReplies(season: Season): readonly string[] {
-  return withSeason(HELLO_REPLIES, HALLOWEEN_HELLO_REPLIES, season);
+  return withSeason(HELLO_REPLIES, seasonPool(season, HALLOWEEN_HELLO_REPLIES, CHRISTMAS_HELLO_REPLIES), season);
 }
 export function motivateLines(season: Season): readonly string[] {
-  return withSeason(MOTIVATE_LINES, HALLOWEEN_MOTIVATE_LINES, season);
+  return withSeason(MOTIVATE_LINES, seasonPool(season, HALLOWEEN_MOTIVATE_LINES, CHRISTMAS_MOTIVATE_LINES), season);
 }
 
 /**
@@ -744,4 +763,5 @@ export const ALL_PERSONA_LINES: readonly string[] = [
   ...EASY_QUIZ.flatMap((i) => [i.q, i.why]),
   HONEST_ABOUT_HIMSELF,
   ...ALL_HALLOWEEN_LINES,
+  ...ALL_CHRISTMAS_LINES,
 ];

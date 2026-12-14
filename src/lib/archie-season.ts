@@ -141,5 +141,10 @@ export const ALL_HALLOWEEN_LINES: readonly string[] = [
  * costume, and the rest is still plain Archie.
  */
 export function withSeason<T extends string>(base: readonly T[], seasonal: readonly string[], season: Season): readonly string[] {
-  return season === "halloween" ? [...base, ...seasonal, ...seasonal] : base;
+  return season ? [...base, ...seasonal, ...seasonal] : base;
+}
+
+/** The season's own pool: Halloween's or Christmas's (lib/archie-christmas.ts), none out of season. */
+export function seasonPool(season: Season, halloween: readonly string[], christmas: readonly string[]): readonly string[] {
+  return season === "halloween" ? halloween : season === "christmas" ? christmas : [];
 }

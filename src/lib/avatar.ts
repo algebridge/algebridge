@@ -64,11 +64,16 @@ export const EXTRAS: Choice[] = [
   { id: "bow", label: "Hair bow" },
   { id: "cap", label: "Cap" },
   { id: "beanie", label: "Beanie" },
+  { id: "santa-hat", label: "Santa hat" },
   { id: "headphones", label: "Headphones" },
   { id: "backpack", label: "Backpack" },
 ];
 /** Extras that cannot be worn together: picking one takes the other off. */
-export const EXCLUSIVE_EXTRAS: [string, string][] = [["cap", "beanie"]];
+export const EXCLUSIVE_EXTRAS: [string, string][] = [
+  ["cap", "beanie"],
+  ["cap", "santa-hat"],
+  ["beanie", "santa-hat"],
+];
 /** A dress is a top and a bottom in one: the bottom choice is covered. */
 export const COVERS_BOTTOM = new Set(["dress"]);
 
@@ -212,7 +217,8 @@ export function sanitizeAvatar(raw: unknown): AvatarSpec {
 /** A character picked at random, for a "surprise me" button: a girl or a boy, half and half. */
 export function randomAvatar(random: () => number = Math.random): AvatarSpec {
   const pick = <T>(list: readonly T[]): T => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
-  const extras = settleExtras(EXTRAS.filter(() => random() < 0.25).map((e) => e.id));
+  // The Santa hat is a pick of its own, never a surprise.
+  const extras = settleExtras(EXTRAS.filter((e) => e.id !== "santa-hat" && random() < 0.25).map((e) => e.id));
   return {
     figure: random() < 0.5 ? "girl" : "boy",
     skin: pick(SKIN_TONES),

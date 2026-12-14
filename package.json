@@ -31,6 +31,7 @@
     "test:tutor-test": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/tutor-test.test.ts",
     "stories:shapes": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs scripts/story-shapes.ts",
     "stories:import": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs scripts/story-import.ts",
+    "test:twelve-days": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/twelve-days.test.ts",
     "test:translate": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/translate.test.ts"
   },
   "dependencies": {

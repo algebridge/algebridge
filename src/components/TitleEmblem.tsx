@@ -11,6 +11,49 @@ import type { DisplayTitle } from "@/types";
  * differently on every phone and read as a placeholder).
  */
 const EMBLEMS: Record<string, React.ReactNode> = {
+  // ---- Christmas season ----
+  // A six-armed snowflake.
+  "snowflake-solver": (
+    <>
+      <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+      <path d="M10 4.6 12 6.6l2-2M10 19.4l2-2 2 2M4.9 10.2l2.7-.7-.7-2.7M19.1 13.8l-2.7.7.7 2.7M6.9 16.5l.7-2.7-2.7-.7M17.1 7.5l-.7 2.7 2.7.7" />
+    </>
+  ),
+  // A gingerbread figure.
+  "gingerbread-grapher": (
+    <>
+      <circle cx="12" cy="6" r="2.8" />
+      <path d="M9.4 9.4H6.2a1.6 1.6 0 0 0 0 3.2h2.6l-1.9 5.6a1.7 1.7 0 0 0 3.1 1.2L12 16l2 3.4a1.7 1.7 0 0 0 3.1-1.2l-1.9-5.6h2.6a1.6 1.6 0 0 0 0-3.2h-3.2" />
+      <path d="M12 11.2v.01M12 13.6v.01" />
+    </>
+  ),
+  // A sleigh on a slope.
+  "sleigh-slope": (
+    <>
+      <path d="M3 20.5 21 9.5" />
+      <path d="M6 15.6h7.6l2.6-4.4" />
+      <path d="M6 15.6c-1.2 0-2-1-1.6-2.2L6 9.6h3.4l1.2 3.4h3.4" />
+    </>
+  ),
+  // A nutcracker's head with its tall hat.
+  "nutcracker-factorer": (
+    <>
+      <path d="M8 3.5h8v5H8Z" />
+      <path d="M7 8.5h10" />
+      <path d="M8.5 8.5v6.5a3.5 3.5 0 0 0 7 0V8.5" />
+      <path d="M10 15h4M10.5 11.5h.01M13.5 11.5h.01" />
+      <path d="M9.5 20.5h5" />
+    </>
+  ),
+  // A drum with crossed sticks.
+  "twelfth-day-drummer": (
+    <>
+      <ellipse cx="12" cy="11" rx="7" ry="2.6" />
+      <path d="M5 11v6.4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V11" />
+      <path d="M5 11l3.5 8.4M12 13.6v6.4M19 11l-3.5 8.4" />
+      <path d="M6 2.8l6.4 6.4M18 2.8l-6.4 6.4" />
+    </>
+  ),
   // ---- Halloween season ----
   // A candy in a twist wrapper.
   "candy-counter": (

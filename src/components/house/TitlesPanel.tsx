@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { BridgeyPrice } from "@/components/house/BridgeyPrice";
 import { TitleBadge } from "@/components/TitleEmblem";
 import { TitlePlate } from "@/components/TitlePlate";
-import { getDisplayTitle, titlesForSeason } from "@/data/titles-catalog";
-import { HALLOWEEN_ENDS } from "@/lib/season";
+import { DISPLAY_TITLES, getDisplayTitle, titlesForSeason } from "@/data/titles-catalog";
+import { CHRISTMAS_ENDS, HALLOWEEN_ENDS } from "@/lib/season";
 import { useSeason } from "@/lib/use-season";
 import { useAuth } from "@/lib/auth";
 import { buyTitle, equipTitle, unequipTitle } from "@/lib/bridgeys";
@@ -45,7 +46,8 @@ export function TitlesPanel({
   const season = useSeason();
   // Everything on sale now, plus any seasonal title the student already owns.
   const inShop = titlesForSeason(season);
-  const all = [...inShop, ...progress.ownedTitles.map((id) => getDisplayTitle(id)).filter((t): t is NonNullable<typeof t> => !!t && !!t.season && !inShop.includes(t))];
+  const earnable = DISPLAY_TITLES.filter((t) => t.earnedBy && t.season === season);
+  const all = [...inShop, ...earnable, ...progress.ownedTitles.map((id) => getDisplayTitle(id)).filter((t): t is NonNullable<typeof t> => !!t && !!t.season && !inShop.includes(t) && !earnable.includes(t))];
   const seasonalTitles = all.filter((t) => t.season);
   const where = school ? "on your profile and in your account menu" : "on your profile, in your account menu and on the leaderboard";
 
@@ -94,6 +96,8 @@ export function TitlesPanel({
               <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                 {mine ? (
                   <span className="text-xs font-medium text-slate-500">In your collection</span>
+                ) : title.earnedBy ? (
+                  <span className="text-xs font-medium text-slate-500">Never sold</span>
                 ) : (
                   <BridgeyPrice amount={title.price} size="sm" muted={!affordable} />
                 )}
@@ -103,6 +107,10 @@ export function TitlesPanel({
                   <button type="button" onClick={() => act(title.id, "wear")} className="btn-secondary btn-sm">
                     Wear
                   </button>
+                ) : title.earnedBy ? (
+                  <Link href="/twelve-days" className="btn-secondary btn-sm">
+                    Earn it
+                  </Link>
                 ) : (
                   <button
                     type="button"
@@ -116,7 +124,7 @@ export function TitlesPanel({
                 )}
               </div>
 
-              {!mine && !affordable && (
+              {!mine && !affordable && !title.earnedBy && (
                 <div className="mt-2">
                   <div className="h-1 overflow-hidden rounded-full bg-slate-100">
                     <div className="h-full rounded-full bg-amber-300" style={{ width: `${Math.round((Math.max(0, balance) / title.price) * 100)}%` }} />
@@ -166,19 +174,36 @@ export function TitlesPanel({
         )}
       </div>
 
-      {seasonalTitles.length > 0 && (
-        <div className="mt-8">
-          <div className="season-band px-5 py-4">
-            <span className="season-moon" aria-hidden="true" />
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-orange-200">Halloween titles</p>
-            <h3 className="mt-1 font-display text-2xl tracking-wide">Wear something spooky</h3>
-            <p className="mt-1 max-w-lg text-sm text-orange-50/90">
-              {season === "halloween" ? `In the shop until ${HALLOWEEN_ENDS}. Buy one and it is yours for good.` : "Yours from a past Halloween. They come back to the shop every October."}
-            </p>
+      {(["christmas", "halloween"] as const).map((which) => {
+        const list = seasonalTitles.filter((t) => t.season === which);
+        if (list.length === 0) return null;
+        const now = season === which;
+        const copy =
+          which === "christmas"
+            ? {
+                eyebrow: "Christmas titles",
+                heading: "Wear something festive",
+                body: now
+                  ? `In the shop until ${CHRISTMAS_ENDS}. Buy one and it is yours for good. Solve all twelve days of Christmas for the one that is never sold.`
+                  : "Yours from a past Christmas. They come back to the shop every December.",
+              }
+            : {
+                eyebrow: "Halloween titles",
+                heading: "Wear something spooky",
+                body: now ? `In the shop until ${HALLOWEEN_ENDS}. Buy one and it is yours for good.` : "Yours from a past Halloween. They come back to the shop every October.",
+              };
+        return (
+          <div key={which} className="mt-8">
+            <div className={`season-band px-5 py-4 ${which === "christmas" ? "season-band-xmas" : ""}`}>
+              <span className="season-moon" aria-hidden="true" />
+              <p className={`text-xs font-semibold uppercase tracking-[0.1em] ${which === "christmas" ? "text-emerald-100" : "text-orange-200"}`}>{copy.eyebrow}</p>
+              <h3 className="mt-1 font-display text-2xl tracking-wide">{copy.heading}</h3>
+              <p className={`mt-1 max-w-lg text-sm ${which === "christmas" ? "text-emerald-50/90" : "text-orange-50/90"}`}>{copy.body}</p>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map(renderTitle)}</div>
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{seasonalTitles.map(renderTitle)}</div>
-        </div>
-      )}
+        );
+      })}
 
       {titlesByTier(inShop.filter((t) => !t.season)).map(({ tier, titles }) => {
         const have = titles.filter((t) => owned.has(t.id)).length;

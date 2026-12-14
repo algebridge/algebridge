@@ -653,3 +653,107 @@ html[data-season="halloween"] .player-cheer .pom-0 { stroke: #f0781e; }
 html[data-season="halloween"] .player-cheer .pom-1 { stroke: #ffa052; }
 html[data-season="halloween"] .player-cheer .pom-2 { stroke: #b4500f; }
 html[data-season="halloween"] .player-cheer .pom-3 { stroke: #2e1065; }
+
+/* ==========================================================================
+ * Christmas and winter: December 1 to January 6 (src/lib/season.ts).
+ *
+ * Same rules as Halloween above: everything hangs off
+ * html[data-season="christmas"], the brand blue stays, text stays slate on
+ * white. The season is in a cool snowy ground, a red and green strip on the
+ * header, the falling snow, the band on the course page and Archie's hat.
+ * ========================================================================== */
+
+html[data-season="christmas"] {
+  --season-bg: #f1f5f9;
+  --season-line: #dbe4ee;
+  --season-red: #c81e2b;
+  --season-green: #15803d;
+  --season-gold: #e8b23a;
+  --season-snow: #ffffff;
+}
+
+html[data-season="christmas"] body {
+  background-color: var(--season-bg);
+}
+html[data-season="christmas"] .season-dots {
+  fill: rgb(148 163 184 / 0.35);
+}
+html[data-season="christmas"] .card,
+html[data-season="christmas"] .card-link,
+html[data-season="christmas"] .panel,
+html[data-season="christmas"] .skill-card {
+  border-color: var(--season-line);
+}
+html[data-season="christmas"] ::selection {
+  background: #fecaca;
+  color: #7f1d1d;
+}
+
+/* A red, gold and green strip along the top of the header. */
+html[data-season="christmas"] header.season-header {
+  border-bottom-color: var(--season-line);
+}
+html[data-season="christmas"] header.season-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--season-red) 0 18px, #fff 18px 24px, var(--season-green) 24px 42px, #fff 42px 48px);
+  pointer-events: none;
+}
+html[data-season="christmas"] aside.season-sidenav {
+  border-right-color: var(--season-line);
+}
+
+/* The signed-out hero: a winter night with snow on the horizon. */
+html[data-season="christmas"] .season-hero {
+  background: radial-gradient(circle at 84% 22%, rgb(255 255 255 / 0.16), transparent 24%),
+    linear-gradient(180deg, #0b1e3f 0%, #17386b 60%, #2f5f8f 100%);
+}
+
+/* The Christmas band (course page banner, Christmas titles). */
+.season-band.season-band-xmas {
+  background: radial-gradient(circle at 88% 18%, rgb(255 255 255 / 0.14), transparent 26%), linear-gradient(135deg, #0b2a1f 0%, #14532d 55%, #7f1d1d 100%);
+  color: #f0fdf4;
+}
+.season-band.season-band-xmas .season-moon {
+  display: none;
+}
+
+/* Falling snow (SeasonalDecor.tsx). */
+.season-flake {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  color: #fff;
+  opacity: var(--o);
+  animation: season-snow var(--t) linear var(--d) infinite;
+  will-change: transform;
+}
+.season-flake > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 1px rgb(30 58 95 / 0.45));
+}
+@keyframes season-snow {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(14px, 55vh, 0) rotate(160deg);
+  }
+  100% {
+    transform: translate3d(-8px, 110vh, 0) rotate(320deg);
+  }
+}
+
+html[data-theme="dark"][data-season="christmas"] {
+  --season-bg: #0c0c0e;
+  --season-line: #27272a;
+}
+html[data-theme="dark"][data-season="christmas"] .season-dots {
+  fill: rgb(148 163 184 / 0.16);
+}

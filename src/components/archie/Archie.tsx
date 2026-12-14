@@ -22,7 +22,7 @@ import { prefersReducedMotion } from "@/lib/display";
 export type ArchiePose = "idle" | "wave" | "thinking" | "party" | "encourage" | "happy";
 
 /** What he wears: the season decides ("auto", lib/season.ts), or a caller asks for a hat or none. */
-export type ArchieCostume = "auto" | "none" | "witch";
+export type ArchieCostume = "auto" | "none" | "witch" | "santa";
 
 /** A small drawn mark that floats up beside him in the happy pose. */
 export type ArchieMark = "heart" | "star";
@@ -161,11 +161,39 @@ function WitchHat() {
   );
 }
 
+const SANTA = { red: "#d42a2a", shade: "#a81c22", fur: "#fffdf7", furShade: "#e6e1d6" };
+
+/**
+ * A Santa hat for Christmas season: a white fur band across the dome, a red
+ * cap that flops over to the right, a pom on the end. Same outline as the
+ * body, so it reads as part of him, like the witch hat.
+ */
+function SantaHat() {
+  return (
+    <g className="archie-hat">
+      {/* The cap, flopping right. */}
+      <path
+        d="M31 26 C33 12 47 3 62 2.5 C76 2 88 8 95 19 C96.5 21.5 96 24 94 25.5 C91 21 87 18.5 83 18.5 C85.5 21 87.5 23.5 89 26 Z"
+        fill={SANTA.red}
+        stroke={C.line}
+        strokeWidth={LW}
+        strokeLinejoin="round"
+      />
+      <path d="M44 11 C52 6 62 5 70 6.5" fill="none" stroke={SANTA.shade} strokeWidth={2.2} strokeLinecap="round" />
+      {/* Fur band, over the top of the dome. */}
+      <path d="M24 28 C24 21.5 96 21.5 96 28 C96 34 24 34 24 28 Z" fill={SANTA.fur} stroke={C.line} strokeWidth={LW} strokeLinejoin="round" />
+      <path d="M30 30.5 C50 32.5 70 32.5 90 30.5" fill="none" stroke={SANTA.furShade} strokeWidth={2} strokeLinecap="round" />
+      {/* The pom. */}
+      <circle cx={96} cy={24} r={6.2} fill={SANTA.fur} stroke={C.line} strokeWidth={LW} />
+    </g>
+  );
+}
+
 /** The costume the season calls for, unless the caller said otherwise. */
-function useCostume(costume: ArchieCostume): "none" | "witch" {
+function useCostume(costume: ArchieCostume): "none" | "witch" | "santa" {
   const season = useSeason();
   if (costume !== "auto") return costume;
-  return season === "halloween" ? "witch" : "none";
+  return season === "halloween" ? "witch" : season === "christmas" ? "santa" : "none";
 }
 
 /** A heart or a star that pops up beside him and floats away (helper.css). */
@@ -373,6 +401,7 @@ export function Archie({
           <Mouth pose={pose} />
           {pose === "thinking" && <Limb d="M96 78 Q96 90 82 84 Q77 82 76 79" hand={[73, 73]} />}
           {wearing === "witch" && <WitchHat />}
+          {wearing === "santa" && <SantaHat />}
         </g>
       </g>
     </svg>
@@ -419,6 +448,11 @@ export function ArchieFace({
       {wearing === "witch" && (
         <g transform="translate(-13.9 -9.5) scale(0.632)">
           <WitchHat />
+        </g>
+      )}
+      {wearing === "santa" && (
+        <g transform="translate(-13.9 -9.5) scale(0.632)">
+          <SantaHat />
         </g>
       )}
       <path d="M8.5 19 C9.6 13.5 13 9.4 17.6 7.6" fill="none" stroke={C.shine} strokeWidth={3} strokeLinecap="round" />

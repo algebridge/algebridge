@@ -1,0 +1,137 @@
+// The Twelve Days of Christmas: every step accepts its own answer, traps are
+// never the answer, the song adds up, and the calendar opens and pays right.
+//
+//   npm run test:twelve-days
+
+const store = new Map<string, string>();
+Object.assign(globalThis, {
+  window: { dispatchEvent: () => true, addEventListener() {}, removeEventListener() {}, location: { search: "" } },
+  localStorage: {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  },
+});
+
+const TD = await import("../twelve-days.ts");
+const { getProgress } = await import("../progress.ts");
+const { ALL_CHRISTMAS_LINES } = await import("../archie-christmas.ts");
+const { seasonFor, seasonKey } = await import("../season.ts");
+
+let pass = 0;
+let fail = 0;
+function ok(name: string, cond: boolean) {
+  if (cond) pass++;
+  else {
+    fail++;
+    console.log("FAIL", name);
+  }
+}
+
+/** How a student would type the step's answer. */
+function typed(a: import("../twelve-days.ts").StepAnswer): string {
+  if (a.kind === "number") return String(Math.round(a.value * 10000) / 10000);
+  if (a.kind === "point") return `(${a.x}, ${a.y})`;
+  return a.values.join(", ");
+}
+
+ok("twelve days", TD.TWELVE_DAYS.length === 12 && TD.TWELVE_DAYS.every((d, i) => d.day === i + 1));
+for (const d of TD.TWELVE_DAYS) {
+  ok(`day ${d.day}: takes exactly ${d.day} tool(s), like the song (has ${d.tools.length})`, d.tools.length === d.day);
+  ok(`day ${d.day}: tool names are distinct`, new Set(d.tools.map((t) => t.name)).size === d.tools.length);
+  ok(`day ${d.day}: every step names its tools`, d.steps.every((s) => s.tools.length > 0));
+  ok(`day ${d.day}: at least three steps`, d.steps.length >= 3);
+  for (const [i, s] of d.steps.entries()) {
+    ok(`day ${d.day} step ${i + 1}: its own answer is right`, TD.checkStep(s, typed(s.answer)).right);
+    for (const t of s.traps ?? []) ok(`day ${d.day} step ${i + 1}: a trap is never the answer`, !TD.matches(s.answer, typed(t.match)));
+    const text = [s.prompt, s.hint, s.why, ...(s.traps ?? []).map((t) => t.message)].join(" ");
+    ok(`day ${d.day} step ${i + 1}: no em dashes`, !text.includes("—"));
+  }
+  ok(`day ${d.day}: no em dashes in the story`, ![d.story, d.solved, d.title].join(" ").includes("—"));
+}
+
+// The math, worked again independently of the data.
+const pear = (t: number) => -16 * t * t + 8 * t + 24;
+ok("day 1: discriminant 1600, lands at 1.5", 8 * 8 - 4 * -16 * 24 === 1600 && pear(1.5) === 0 && pear(-1) === 0);
+ok("day 2: (3, 4) is on both", 9 - 12 + 7 === 4 && 2 * 3 - 2 === 4);
+ok("day 3: month 9", 3 * 1.5 ** 8 < 100 && 3 * 1.5 ** 9 > 100);
+ok("day 3: t = 8.65", Math.abs(Math.log(100 / 3) / Math.log(1.5) - 8.65) < 0.005);
+ok("day 4: 8 minutes, 80 dB", 5 * 8 + 40 === 80 && 2 * 8 + 64 === 80);
+ok("day 5: 1.005^12 = 1.0617", Math.abs(1.005 ** 12 - 1.0617) < 0.00005);
+ok("day 5: 11.58 years, 139 months", Math.abs(Math.log(2) / Math.log(1.005 ** 12) - 11.58) < 0.005 && Math.round((Math.log(2) / Math.log(1.005)) * 1) === 139);
+ok("day 5: continuous 11.55", Math.abs(Math.log(2) / 0.06 - 11.55) < 0.005);
+ok("day 6: 6 and 12 hours", Math.abs(1 / 6 + 1 / 12 - 1 / 4) < 1e-12 && 6 * 6 - 2 * 6 - 24 === 0 && 16 + 8 - 24 === 0);
+ok("day 7: 9 works, 2 does not", Math.sqrt(16) + 5 === 9 && Math.sqrt(9) + 5 !== 2 && 121 - 72 === 49);
+const V = (x: number) => x ** 3 - 8 * x ** 2 + 19 * x - 12;
+ok("day 8: roots 1, 3, 4", V(1) === 0 && V(3) === 0 && V(4) === 0 && Math.abs(V(3.5) + 0.625) < 1e-9);
+ok("day 9: circle, tangent", (0 - 3) ** 2 + (0 + 4) ** 2 === 25 && (6 - 3) ** 2 + (-8 + 4) ** 2 === 25 && 0.75 * 6 - 12.5 === -8);
+const H = (x: number) => -0.5 * x * x + 4 * x + 10;
+ok("day 10: peak 18, lands at 10, mirror 7", H(4) === 18 && H(10) === 0 && H(-2) === 0 && H(1) === 13.5 && H(7) === 13.5 && (H(4) - H(0)) / 4 === 2);
+ok("day 11: bills", 1.25 * (20 * 10 + 40) === 300 && 25 * 14 + 50 === 400 && 25 * 8.4 + 50 === 260 && 20 * 12.5 + 40 === 290 && 25 * 6 + 50 === 30 * 6 + 20);
+let gifts = 0;
+const running: number[] = [];
+for (let n = 1; n <= 12; n++) {
+  gifts += (n * (n + 1)) / 2;
+  running.push(gifts);
+}
+let squares = 0;
+for (let n = 1; n <= 12; n++) squares += n * n;
+ok("day 12: 364 gifts", gifts === 364 && squares === 650 && (650 + 78) / 2 === 364);
+ok("day 12: geese and swans 42, first past 100 on day 8", 6 * 7 === 42 && running[6] === 84 && running[7] === 120 && Math.abs((42 / 364) * 100 - 11.5) < 0.05);
+
+// Reading answers.
+ok("read: fractions", TD.readNumbers("100/3")[0] === 100 / 3);
+ok("read: unicode minus", TD.readNumbers("−4")[0] === -4 || TD.readNumbers("−4")[0] === -4);
+ok("read: point", TD.readNumbers("(3,-4)").join() === "3,-4");
+ok("read: words around it", TD.readNumbers("t = 1.5 seconds").join() === "1.5");
+ok("set: any order", TD.matches({ kind: "set", values: [1, 3, 4] }, "4, 1, 3"));
+ok("set: missing one is wrong", !TD.matches({ kind: "set", values: [1, 3, 4] }, "1, 3"));
+ok("set: extra one is wrong", !TD.matches({ kind: "set", values: [9] }, "9, 2"));
+ok("point: order matters", !TD.matches({ kind: "point", x: 3, y: 4 }, "(4, 3)"));
+ok("empty: asks for a number", !TD.checkStep(TD.TWELVE_DAYS[0].steps[0], "abc").right);
+
+// The song.
+ok("verse 1", TD.verse(1).gifts.join("|") === "a partridge in a pear tree");
+ok("verse 3", TD.verse(3).gifts.join("|") === "three French hens|two turtle doves|and a partridge in a pear tree");
+ok("verse 12 opening", TD.verse(12).opening === "On the twelfth day of Christmas, Archie gave to me");
+
+// The calendar.
+const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
+ok("calendar: Dec 24 is before day 1", TD.songDay(d(2026, 12, 24)) === 0);
+ok("calendar: Dec 25 is day 1", TD.songDay(d(2026, 12, 25)) === 1);
+ok("calendar: Dec 31 is day 7", TD.songDay(d(2026, 12, 31)) === 7);
+ok("calendar: Jan 5 is day 12", TD.songDay(d(2027, 1, 5)) === 12);
+ok("calendar: Jan 6 is past the twelve", TD.songDay(d(2027, 1, 6)) === 13);
+ok("calendar: day 3 closed Dec 26", !TD.dayOpen(3, d(2026, 12, 26)));
+ok("calendar: day 3 open Dec 27", TD.dayOpen(3, d(2026, 12, 27)));
+ok("calendar: missed days stay open Jan 6", TD.dayOpen(1, d(2027, 1, 6)));
+ok("calendar: closed Jan 7", !TD.dayOpen(1, d(2027, 1, 7)));
+ok("calendar: preview opens all", TD.dayOpen(12, d(2026, 12, 14), true));
+ok("calendar: opens on", TD.opensOn(12, d(2026, 12, 14)).getDate() === 5 && TD.opensOn(12, d(2026, 12, 14)).getMonth() === 0);
+ok("calendar: countdown", TD.daysUntilStart(d(2026, 12, 14)) === 11);
+ok("season: Dec 1 christmas", seasonFor(d(2026, 12, 1)) === "christmas");
+ok("season: Jan 6 christmas", seasonFor(d(2027, 1, 6)) === "christmas");
+ok("season: Jan 7 none", seasonFor(d(2027, 1, 7)) === null);
+ok("season: Nov 30 none", seasonFor(d(2026, 11, 30)) === null);
+ok("season: Oct still halloween", seasonFor(d(2026, 10, 15)) === "halloween");
+ok("season key: January counts to the December", seasonKey(d(2027, 1, 3)) === "christmas-2026");
+
+// Paying.
+ok("pay: 510 in all", TD.TWELVE_DAYS.reduce((s, x) => s + TD.bridgeysForDay(x.day), 0) === 510);
+const before = getProgress().bridgeys;
+ok("pay: not before the day opens", TD.recordDaySolved(2, d(2026, 12, 25)).bridgeys === 0);
+const first = TD.recordDaySolved(1, d(2026, 12, 25));
+ok("pay: day 1 pays 15", first.bridgeys === 15 && getProgress().bridgeys === before + 15);
+ok("pay: once only", TD.recordDaySolved(1, d(2026, 12, 26)).bridgeys === 0);
+let title = false;
+for (let n = 2; n <= 12; n++) title = TD.recordDaySolved(n, d(2027, 1, 6)).title || title;
+ok("title: all twelve give it", title && getProgress().ownedTitles.includes(TD.TWELVE_DAYS_TITLE));
+ok("title: recorded under 2026", (getProgress().twelveDays?.["2026"]?.solved.length ?? 0) === 12);
+ok("pay: nothing after the season", TD.recordDaySolved(1, d(2027, 2, 1)).bridgeys === 0);
+
+// Archie's lines.
+ok("archie: no em dashes", ALL_CHRISTMAS_LINES.every((l) => !l.includes("—")));
+ok("archie: no emoji", ALL_CHRISTMAS_LINES.every((l) => !/\p{Extended_Pictographic}/u.test(l)));
+
+console.log(`${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);

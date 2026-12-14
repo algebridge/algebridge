@@ -21,7 +21,7 @@ function subscribe(fn: () => void) {
 }
 
 /** Set the season for this browser (null clears the override). */
-export function setSeasonOverride(value: "halloween" | "off" | null) {
+export function setSeasonOverride(value: "halloween" | "christmas" | "off" | null) {
   try {
     if (value) window.localStorage.setItem(SEASON_OVERRIDE_KEY, value);
     else window.localStorage.removeItem(SEASON_OVERRIDE_KEY);

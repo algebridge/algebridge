@@ -55,11 +55,19 @@ export const DISPLAY_TITLES: DisplayTitle[] = [
   { id: "phantom-factorer", name: "Phantom Factorer", price: 320, description: "Trinomials vanish when you walk in.", season: "halloween" },
   { id: "witch-of-x", name: "Witch of x", price: 460, description: "One spell and the unknown gives itself up.", season: "halloween" },
   { id: "count-quadratic", name: "Count Quadratic", price: 720, description: "Rises at night. Opens upward. Never misses a root.", season: "halloween" },
+
+  // Christmas season (lib/season.ts): in the shop December 1 to January 6. Bought ones stay for good.
+  { id: "snowflake-solver", name: "Snowflake Solver", price: 95, description: "No two solutions alike, and every one of them right.", season: "christmas" },
+  { id: "gingerbread-grapher", name: "Gingerbread Grapher", price: 150, description: "Plots every point, then decorates it.", season: "christmas" },
+  { id: "sleigh-slope", name: "Sleigh Slope Rider", price: 260, description: "Rise over run, all the way down the hill.", season: "christmas" },
+  { id: "nutcracker-factorer", name: "Nutcracker Factorer", price: 340, description: "Cracks every trinomial in one clean bite.", season: "christmas" },
+  // Earned, never sold: solve all twelve days of the Twelve Days of Christmas.
+  { id: "twelfth-day-drummer", name: "Twelfth Day Drummer", price: 720, description: "Solved all twelve days of Christmas. Every single one.", season: "christmas", earnedBy: "twelve-days" },
 ];
 
-/** The titles on sale in a season, and the ones that are always there. */
-export function titlesForSeason(season: "halloween" | null): DisplayTitle[] {
-  return DISPLAY_TITLES.filter((t) => !t.season || t.season === season);
+/** The titles on sale in a season, and the ones that are always there. Earned titles are never on sale. */
+export function titlesForSeason(season: "halloween" | "christmas" | null): DisplayTitle[] {
+  return DISPLAY_TITLES.filter((t) => (!t.season || t.season === season) && !t.earnedBy);
 }
 
 export function getDisplayTitle(id: string): DisplayTitle | undefined {
