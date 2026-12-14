@@ -8,6 +8,7 @@ import {
   MAX_REWARDS,
   PRICE_STEPS,
   priceChoices,
+  REWARD_GROUPS,
   REWARD_IDEAS,
   rewardArt,
   saveClassReward,
@@ -178,28 +179,40 @@ export function ClassRewardsTab({
               Add rewards
             </h2>
           </div>
-          {ideas.length > 0 && (
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-3 p-4">
-              {ideas.map((i) => (
-                <li key={i.title}>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => add(i.title, i.cost)}
-                    aria-label={`Add ${i.title}, ${i.cost} Bridgeys`}
-                    className="group flex h-full w-full flex-col items-center gap-2 rounded-xl border border-slate-200 bg-surface p-3 text-center transition hover:border-bridge-300 hover:shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500 focus-visible:ring-offset-2 disabled:opacity-60"
-                  >
-                    <RewardArt art={i.art} size={64} />
-                    <span className="text-sm font-medium leading-snug text-slate-900">{i.title}</span>
-                    <span className="mt-auto text-xs text-slate-500">{i.cost} Bridgeys</span>
-                    <span className="rounded-full bg-bridge-50 px-3 py-1 text-xs font-semibold text-bridge-700 group-hover:bg-bridge-100">
-                      Add
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          {REWARD_GROUPS.map((g) => {
+            const inGroup = ideas.filter((i) => i.group === g);
+            if (inGroup.length === 0) return null;
+            const headId = `rw-g-${g.replace(/\W+/g, "-").toLowerCase()}`;
+            return (
+              <div key={g} className="px-4 pt-4">
+                <h3 id={headId} className="text-sm font-semibold text-slate-700">
+                  {g}
+                </h3>
+                <ul aria-labelledby={headId} className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2.5">
+                  {inGroup.map((i) => (
+                    <li key={i.title}>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => add(i.title, i.cost)}
+                        aria-label={`Add ${i.title}, ${i.cost} Bridgeys`}
+                        className="group flex h-full min-h-11 w-full flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-surface p-2.5 text-center transition hover:border-bridge-300 hover:shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500 focus-visible:ring-offset-2 disabled:opacity-60"
+                      >
+                        <RewardArt art={i.art} size={52} />
+                        <span className="text-sm font-medium leading-snug text-slate-900">{i.title}</span>
+                        <span className="mt-auto flex items-center gap-2 pt-1 text-xs text-slate-500">
+                          {i.cost} Bridgeys
+                          <span className="rounded-full bg-bridge-50 px-2.5 py-0.5 font-semibold text-bridge-700 group-hover:bg-bridge-100">
+                            Add
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
           <OwnReward busy={busy} onAdd={add} />
         </section>
       )}

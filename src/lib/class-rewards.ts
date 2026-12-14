@@ -34,37 +34,81 @@ export interface RewardRequest {
 
 export type RewardArtId =
   | "music" | "helper" | "seat" | "game" | "homework" | "swap" | "board" | "chair"
-  | "note" | "cap" | "break" | "snack" | "desk" | "teach" | "pair" | "calendar" | "gift";
+  | "note" | "cap" | "break" | "snack" | "desk" | "teach" | "pair" | "calendar" | "gift"
+  | "star" | "trophy" | "phone" | "dj" | "door" | "retry" | "half" | "bonus" | "sticker"
+  | "pencil" | "mug";
+
+export type RewardGroup = "Shout-outs" | "Class perks" | "Seats" | "Class jobs" | "Homework and tests" | "Treats and things";
 
 export interface RewardIdea {
   title: string;
   cost: number;
   art: RewardArtId;
+  group: RewardGroup;
 }
 
+/** Gallery order of the groups. */
+export const REWARD_GROUPS: RewardGroup[] = [
+  "Class perks",
+  "Seats",
+  "Homework and tests",
+  "Class jobs",
+  "Shout-outs",
+  "Treats and things",
+];
+
 /**
- * Rewards a teacher adds with one tap, cheapest first, picked for middle and
- * high school. Prices against pay of 10 to 34 Bridgeys a skill: 80 is a few
- * skills, 300 is a couple of weeks. Nothing here trades on grades, hints or
- * answers.
+ * Rewards a teacher adds with one tap, gathered Dec 14 2026 from what middle
+ * and high school teachers say works on Reddit (r/Teachers,
+ * r/MiddleSchoolTeacher, r/ScienceTeachers, r/highschool). Prices against
+ * pay of 10 to 34 Bridgeys a skill: 80 is a few skills, 300 is a couple of
+ * weeks. The ones that touch grades are each teacher's call to list.
  */
 export const REWARD_IDEAS: RewardIdea[] = [
-  { title: "Write the warm-up on the board", cost: 80, art: "board" },
-  { title: "A good-news note home", cost: 80, art: "note" },
-  { title: "Music while you work", cost: 100, art: "music" },
-  { title: "Pick the brain break", cost: 100, art: "break" },
-  { title: "Teacher's helper for a day", cost: 120, art: "helper" },
-  { title: "Wear a hat in class", cost: 120, art: "cap" },
-  { title: "Snack during class", cost: 120, art: "snack" },
-  { title: "Pick your seat for a day", cost: 150, art: "seat" },
-  { title: "Sit in the comfy chair", cost: 150, art: "chair" },
-  { title: "Swap one homework problem", cost: 150, art: "swap" },
-  { title: "Choose your group partner", cost: 150, art: "pair" },
-  { title: "Choose the class game", cost: 200, art: "game" },
-  { title: "One-day late pass", cost: 200, art: "calendar" },
-  { title: "Sit at the teacher's desk", cost: 250, art: "desk" },
-  { title: "Homework pass", cost: 300, art: "homework" },
-  { title: "Teach the class for 5 minutes", cost: 300, art: "teach" },
+  // Class perks
+  { title: "Music while you work", cost: 100, art: "music", group: "Class perks" },
+  { title: "Pick the brain break", cost: 100, art: "break", group: "Class perks" },
+  { title: "Wear a hat in class", cost: 120, art: "cap", group: "Class perks" },
+  { title: "Earbuds in during work time", cost: 150, art: "music", group: "Class perks" },
+  { title: "Five minutes of free time", cost: 150, art: "break", group: "Class perks" },
+  { title: "Be the class DJ for the day", cost: 200, art: "dj", group: "Class perks" },
+  { title: "Choose the class game", cost: 200, art: "game", group: "Class perks" },
+  { title: "Pick a dance the teacher has to try", cost: 250, art: "dj", group: "Class perks" },
+  // Seats
+  { title: "Pick your seat for a day", cost: 150, art: "seat", group: "Seats" },
+  { title: "Sit in the comfy chair", cost: 150, art: "chair", group: "Seats" },
+  { title: "Choose your group partner", cost: 150, art: "pair", group: "Seats" },
+  { title: "Use the teacher's chair for a day", cost: 200, art: "chair", group: "Seats" },
+  { title: "Sit at the teacher's desk", cost: 250, art: "desk", group: "Seats" },
+  { title: "Sit with a friend for a week", cost: 400, art: "pair", group: "Seats" },
+  // Homework and tests
+  { title: "Extra hall pass", cost: 100, art: "door", group: "Homework and tests" },
+  { title: "Swap one homework problem", cost: 100, art: "swap", group: "Homework and tests" },
+  { title: "Skip one homework problem", cost: 150, art: "swap", group: "Homework and tests" },
+  { title: "One-day late pass", cost: 200, art: "calendar", group: "Homework and tests" },
+  { title: "Retry one quiz question", cost: 200, art: "retry", group: "Homework and tests" },
+  { title: "50/50 on one test question", cost: 250, art: "half", group: "Homework and tests" },
+  { title: "5 extra credit points", cost: 250, art: "bonus", group: "Homework and tests" },
+  { title: "Homework pass", cost: 300, art: "homework", group: "Homework and tests" },
+  { title: "Drop your lowest homework score", cost: 500, art: "bonus", group: "Homework and tests" },
+  // Class jobs
+  { title: "Write the warm-up on the board", cost: 80, art: "board", group: "Class jobs" },
+  { title: "Teacher's helper for a day", cost: 120, art: "helper", group: "Class jobs" },
+  { title: "Host the review game", cost: 200, art: "game", group: "Class jobs" },
+  { title: "Teach the class for 5 minutes", cost: 300, art: "teach", group: "Class jobs" },
+  // Shout-outs
+  { title: "Sign the class wall of fame", cost: 60, art: "star", group: "Shout-outs" },
+  { title: "A good-news note home", cost: 80, art: "note", group: "Shout-outs" },
+  { title: "A good-news call home", cost: 120, art: "phone", group: "Shout-outs" },
+  { title: "Keep the class trophy for a week", cost: 200, art: "trophy", group: "Shout-outs" },
+  // Treats and things
+  { title: "Pick a sticker", cost: 50, art: "sticker", group: "Treats and things" },
+  { title: "A fun pencil or gel pen", cost: 60, art: "pencil", group: "Treats and things" },
+  { title: "Chew gum in class", cost: 80, art: "snack", group: "Treats and things" },
+  { title: "Pick from the snack box", cost: 100, art: "snack", group: "Treats and things" },
+  { title: "Snack during class", cost: 120, art: "snack", group: "Treats and things" },
+  { title: "Hot chocolate", cost: 150, art: "mug", group: "Treats and things" },
+  { title: "Pick from the prize box", cost: 150, art: "gift", group: "Treats and things" },
 ];
 
 /** Prices a teacher picks from, so nobody types a number. */
@@ -76,20 +120,31 @@ export function priceChoices(current: number): number[] {
 }
 
 const ART_WORDS: [RegExp, RewardArtId][] = [
-  [/music|song|headphone|playlist|dj/, "music"],
+  [/\bdj\b|dance|speaker/, "dj"],
+  [/music|song|headphone|earbud|playlist/, "music"],
   [/late|extension|deadline|extra day/, "calendar"],
+  [/50.?50|half|eliminate|lifeline/, "half"],
+  [/retry|retake|redo|again|second chance/, "retry"],
+  [/extra credit|bonus|points|lowest|drop/, "bonus"],
+  [/hall pass|bathroom|water|leave/, "door"],
   [/homework|pass\b/, "homework"],
   [/swap|skip|trade/, "swap"],
   [/desk/, "desk"],
   [/chair|couch|bean ?bag|sofa|pillow/, "chair"],
   [/partner|group|friend|team/, "pair"],
   [/seat|sit\b|spot/, "seat"],
-  [/game|dice|puzzle|kahoot|bingo/, "game"],
+  [/game|dice|puzzle|kahoot|bingo|quizlet|gimkit|blooket/, "game"],
   [/board|marker|chalk|warm.?up/, "board"],
-  [/note|letter|call home|postcard|phone/, "note"],
+  [/call|phone|text/, "phone"],
+  [/note|letter|postcard|email/, "note"],
+  [/trophy|award|champion|goat|mvp|medal/, "trophy"],
+  [/fame|star|shout|sign/, "star"],
   [/hat|cap|hood|sunglasses/, "cap"],
-  [/break|stretch|minute|walk/, "break"],
-  [/snack|treat|candy|food|eat|drink|gum/, "snack"],
+  [/sticker|stamp|tattoo/, "sticker"],
+  [/pencil|pen\b|eraser|marker|highlighter|supplies/, "pencil"],
+  [/hot chocolate|cocoa|tea\b|coffee|mug/, "mug"],
+  [/break|stretch|minute|walk|free time/, "break"],
+  [/snack|treat|candy|food|eat|drink|gum|chips|cookie/, "snack"],
   [/teach|explain|present/, "teach"],
   [/help|assistant|monitor|job/, "helper"],
 ];

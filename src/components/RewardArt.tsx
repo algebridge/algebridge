@@ -26,6 +26,17 @@ const TILE: Record<RewardArtId, string> = {
   desk: "#F5F5F4",
   teach: "#DCFCE7",
   gift: "#FCE7F3",
+  star: "#FEF9C3",
+  trophy: "#FEF3C7",
+  phone: "#DCFCE7",
+  dj: "#EDE9FE",
+  door: "#E0F2FE",
+  retry: "#DCFCE7",
+  half: "#E0E7FF",
+  bonus: "#FEE2E2",
+  sticker: "#FCE7F3",
+  pencil: "#FEF9C3",
+  mug: "#FFEDD5",
 };
 
 const ART: Record<RewardArtId, ReactElement> = {
@@ -223,6 +234,130 @@ const ART: Record<RewardArtId, ReactElement> = {
       <rect x="39.5" y="44" width="5" height="2" rx="1" fill="#FFF" />
       <rect x="41" y="42.5" width="2" height="5" rx="1" fill="#FFF" />
       <rect x="45" y="30" width="5" height="6" rx="1.5" fill="#FECACA" />
+    </>
+  ),
+  star: (
+    <>
+      <rect x="10" y="12" width="44" height="40" rx="4" fill="#FFFFFF" />
+      <rect x="10" y="12" width="44" height="7" rx="3" fill="#CA8A04" />
+      <path d="M32 22 l4.2 8.6 9.4 1.4 -6.8 6.6 1.6 9.4 -8.4-4.4 -8.4 4.4 1.6-9.4 -6.8-6.6 9.4-1.4z" fill="#FACC15" />
+      <path d="M32 22 l4.2 8.6 9.4 1.4 -6.8 6.6 1.6 9.4 -8.4-4.4z" fill="#EAB308" />
+      <rect x="14" y="44" width="9" height="2.5" rx="1.2" fill="#A8A29E" transform="rotate(-8 18 45)" />
+      <rect x="42" y="45" width="8" height="2.5" rx="1.2" fill="#A8A29E" transform="rotate(6 46 46)" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M14 16 h8 v4 h-5 a5 5 0 0 0 5 8 v4 a9 9 0 0 1 -8-16z" fill="#F59E0B" />
+      <path d="M50 16 h-8 v4 h5 a5 5 0 0 1 -5 8 v4 a9 9 0 0 0 8-16z" fill="#F59E0B" />
+      <path d="M20 12 h24 v14 a12 12 0 0 1 -24 0z" fill="#FBBF24" />
+      <path d="M32 12 h12 v14 a12 12 0 0 1 -12 12z" fill="#F59E0B" />
+      <rect x="29" y="37" width="6" height="8" fill="#D97706" />
+      <rect x="22" y="44" width="20" height="6" rx="2" fill="#92400E" />
+      <rect x="19" y="49" width="26" height="5" rx="2" fill="#78350F" />
+      <path d="M32 17 l2 4 4.4.6 -3.2 3 .8 4.4 -4-2.2 -4 2.2 .8-4.4 -3.2-3 4.4-.6z" fill="#FFFBEB" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="20" y="8" width="24" height="48" rx="5" fill="#16A34A" />
+      <rect x="23" y="14" width="18" height="34" rx="2" fill="#DCFCE7" />
+      <rect x="29" y="10.5" width="6" height="1.6" rx=".8" fill="#14532D" />
+      <circle cx="32" cy="52" r="2" fill="#14532D" />
+      <path d="M32 38 c-6-4.4 -8-7 -8-9.6 a4 4 0 0 1 8-1.2 a4 4 0 0 1 8 1.2 c0 2.6 -2 5.2 -8 9.6z" fill="#F43F5E" />
+      <path d="M48 18 a8 8 0 0 1 0 12" fill="none" stroke="#22C55E" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M52 14 a14 14 0 0 1 0 20" fill="none" stroke="#86EFAC" strokeWidth="2.6" strokeLinecap="round" />
+    </>
+  ),
+  dj: (
+    <>
+      <circle cx="28" cy="34" r="20" fill="#1E1B4B" />
+      <circle cx="28" cy="34" r="15" fill="none" stroke="#312E81" strokeWidth="1.6" />
+      <circle cx="28" cy="34" r="10" fill="none" stroke="#312E81" strokeWidth="1.6" />
+      <circle cx="28" cy="34" r="6.5" fill="#A78BFA" />
+      <circle cx="28" cy="34" r="1.8" fill="#1E1B4B" />
+      <rect x="46" y="10" width="4" height="30" rx="2" fill="#94A3B8" transform="rotate(18 48 25)" />
+      <rect x="38" y="37" width="9" height="6" rx="2" fill="#64748B" transform="rotate(18 42 40)" />
+      <circle cx="49" cy="12" r="4" fill="#CBD5E1" />
+      <path d="M8 14 v-6 l6 -2 v6" fill="none" stroke="#F472B6" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="6.5" cy="14.5" r="2" fill="#F472B6" />
+      <circle cx="12.5" cy="12.5" r="2" fill="#F472B6" />
+    </>
+  ),
+  door: (
+    <>
+      <rect x="16" y="8" width="32" height="48" rx="2" fill="#0284C7" />
+      <rect x="20" y="12" width="24" height="44" fill="#38BDF8" />
+      <path d="M20 12 l16 4 v40 l-16-0z" fill="#0EA5E9" />
+      <circle cx="33" cy="35" r="1.8" fill="#FACC15" />
+      <rect x="40" y="22" width="18" height="11" rx="2.5" fill="#FFFFFF" transform="rotate(-10 49 27)" />
+      <rect x="43" y="25.5" width="9" height="2" rx="1" fill="#0284C7" transform="rotate(-10 47 26)" />
+      <rect x="43" y="29" width="6" height="2" rx="1" fill="#7DD3FC" transform="rotate(-10 46 30)" />
+    </>
+  ),
+  retry: (
+    <>
+      <rect x="14" y="10" width="36" height="44" rx="4" fill="#FFFFFF" />
+      <rect x="19" y="16" width="20" height="3" rx="1.5" fill="#CBD5E1" />
+      <rect x="19" y="22" width="14" height="3" rx="1.5" fill="#CBD5E1" />
+      <path d="M44 38 a12 12 0 1 1 -4-9" fill="none" stroke="#16A34A" strokeWidth="5" strokeLinecap="round" />
+      <path d="M36 22 l7 6 -8 3z" fill="#16A34A" />
+    </>
+  ),
+  half: (
+    <>
+      <rect x="10" y="10" width="44" height="44" rx="5" fill="#FFFFFF" />
+      <rect x="15" y="15" width="16" height="16" rx="3" fill="#6366F1" />
+      <rect x="33" y="15" width="16" height="16" rx="3" fill="#C7D2FE" />
+      <rect x="15" y="33" width="16" height="16" rx="3" fill="#C7D2FE" />
+      <rect x="33" y="33" width="16" height="16" rx="3" fill="#6366F1" />
+      <path d="M36 18 l10 10 M46 18 l-10 10" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
+      <path d="M18 36 l10 10 M28 36 l-10 10" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  bonus: (
+    <>
+      <path d="M32 6 l6 5 8-1 2 8 7 4 -3 7 3 7 -7 4 -2 8 -8-1 -6 5 -6-5 -8 1 -2-8 -7-4 3-7 -3-7 7-4 2-8 8 1z" fill="#EF4444" />
+      <circle cx="32" cy="32" r="17" fill="#F87171" />
+      <rect x="18" y="30" width="10" height="4" rx="2" fill="#FFFFFF" />
+      <rect x="21" y="27" width="4" height="10" rx="2" fill="#FFFFFF" />
+      <path d="M44 25 h-8 l-1 7 c2-1.4 8-1 8 3.6 s-6 4.6 -9 2" fill="none" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  sticker: (
+    <>
+      <circle cx="30" cy="34" r="20" fill="#EC4899" />
+      <path d="M50 34 a20 20 0 0 1 -20 20 v-14 a6 6 0 0 1 6-6z" fill="#FBCFE8" />
+      <path d="M30 54 v-14 a6 6 0 0 1 6-6 h14 z" fill="#DB2777" />
+      <circle cx="23" cy="29" r="2.6" fill="#FFFFFF" />
+      <circle cx="35" cy="29" r="2.6" fill="#FFFFFF" />
+      <path d="M22 38 q6 6 12 0" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M50 8 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6-3.4 -3.4-1.6 3.4-1.6z" fill="#F59E0B" />
+    </>
+  ),
+  pencil: (
+    <>
+      <g transform="rotate(-40 32 32)">
+        <rect x="26" y="4" width="12" height="9" rx="2" fill="#F472B6" />
+        <rect x="26" y="12" width="12" height="4" fill="#A8A29E" />
+        <rect x="26" y="16" width="12" height="30" fill="#FACC15" />
+        <rect x="32" y="16" width="6" height="30" fill="#EAB308" />
+        <path d="M26 46 h12 l-6 12z" fill="#FDE68A" />
+        <path d="M30 54 h4 l-2 4z" fill="#334155" />
+      </g>
+      <path d="M44 46 l2 4 4 2 -4 2 -2 4 -2-4 -4-2 4-2z" fill="#8B5CF6" />
+    </>
+  ),
+  mug: (
+    <>
+      <path d="M44 28 h4 a7 7 0 0 1 0 14 h-4" fill="none" stroke="#C2410C" strokeWidth="4" />
+      <path d="M12 24 h34 v20 a10 10 0 0 1 -10 10 h-14 a10 10 0 0 1 -10-10z" fill="#EA580C" />
+      <path d="M29 24 h17 v20 a10 10 0 0 1 -10 10 h-7z" fill="#C2410C" />
+      <ellipse cx="29" cy="24" rx="17" ry="3.4" fill="#78350F" />
+      <circle cx="22" cy="23" r="2.4" fill="#FFFFFF" />
+      <circle cx="28" cy="22.4" r="2.4" fill="#FFFFFF" />
+      <circle cx="25" cy="21" r="2.4" fill="#FFF7ED" />
+      <path d="M22 16 q-3-3 0-6 M30 16 q-3-3 0-6 M38 16 q-3-3 0-6" fill="none" stroke="#FDBA74" strokeWidth="2.2" strokeLinecap="round" />
     </>
   ),
   gift: (
