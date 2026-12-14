@@ -1,6 +1,7 @@
 import { ActiveTimeTracker } from "@/components/ActiveTimeTracker";
 import type { Metadata } from "next";
-import { Anton, Inter, Space_Grotesk } from "next/font/google";
+import "./fonts.css";
+import "./console-fonts.css";
 import "./globals.css";
 import "./helper.css";
 import "./polish.css";
@@ -35,25 +36,8 @@ import { ScratchpadProvider } from "@/components/Scratchpad";
 import { SeasonalDecor } from "@/components/SeasonalDecor";
 import { seasonBootScript } from "@/lib/season";
 
-// Bold condensed display font, matches the AlgeBridge wordmark.
-const anton = Anton({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-display",
-});
-
-// Geometric and a little technical: the landing page's headings (feel.css).
-const grotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-future",
-});
-
-// Clean, highly-readable body font.
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-});
+// Fonts: Anton (display, matches the wordmark), Space Grotesk (landing headings)
+// and Inter (body), self-hosted in fonts.css as --font-display, --font-future, --font-body.
 
 export const metadata: Metadata = {
   // Search Console ownership of learn.algebridge.org (the same token verifies algebridge.org).
@@ -86,7 +70,7 @@ export default function RootLayout({
   return (
     // suppressHydrationWarning: the script below may set the sidebar's width
     // and dock flag on <html> before React starts. One level deep only.
-    <html lang="en" className={`${anton.variable} ${inter.variable} ${grotesk.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Room for Archie's sidebar from the first frame when it was left open. */}
         <script dangerouslySetInnerHTML={{ __html: sidebarBootScript() }} />
