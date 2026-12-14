@@ -46,11 +46,13 @@ check("assigned-only closes the next skill on the path", !P.skillAccess(done, se
 // Merging.
 const unitId = first.unitId;
 const merged = C.mergeControls([
-  { ...C.emptyControls("a"), blockedUnits: [unitId], blockedFeatures: ["games"] },
+  { ...C.emptyControls("a"), blockedUnits: [unitId], blockedFeatures: ["games"], blockedGames: ["bridge-run"] },
   { ...C.emptyControls("b"), blockedSkills: ["x-skill"], blockedFeatures: ["house"], assignedOnly: true },
 ]);
 check("a blocked unit blocks its skills", merged.blockedSkills.has(first.skillId));
 check("skills from every class add up", merged.blockedSkills.has("x-skill"));
+check("blocked games from every class add up", merged.blockedGames.has("bridge-run") && merged.blockedGames.size === 1);
+check("a row with no blocked games reads as none", C.toControls({ class_id: "c", blocked_units: null, blocked_skills: null, blocked_features: null, assigned_only: null, allow_leave: null }).blockedGames.length === 0);
 check("features from every class add up", merged.blockedFeatures.has("games") && merged.blockedFeatures.has("house"));
 check("assigned-only in any class applies", merged.assignedOnly);
 check("unknown features in a row are dropped", C.toControls({ class_id: "c", blocked_units: null, blocked_skills: null, blocked_features: ["games", "nope"], assigned_only: null, allow_leave: null }).blockedFeatures.join() === "games");

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArcadeGate } from "@/components/games/ArcadeGate";
 import { ArcadePlayer } from "@/components/games/ArcadePlayer";
+import { GameGate } from "@/components/SchoolModePanel";
 import { ARCADE_GAMES, getArcadeGame } from "@/lib/arcade/games";
 
 export function generateStaticParams() {
@@ -31,7 +32,9 @@ export default async function ArcadePlayPage({ params }: { params: Promise<{ slu
         </div>
       }
     >
-      <ArcadePlayer game={game} />
+      <GameGate slug={game.slug} name={game.name}>
+        <ArcadePlayer game={game} />
+      </GameGate>
     </ArcadeGate>
   );
 }

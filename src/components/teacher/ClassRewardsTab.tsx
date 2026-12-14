@@ -1,17 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   decideClassReward,
   getClassRewardRequests,
   getClassRewards,
-  MAX_REWARDS,
-  PRICE_STEPS,
-  priceChoices,
-  REWARD_GROUPS,
-  REWARD_IDEAS,
   rewardArt,
-  saveClassReward,
   type ClassReward,
   type RewardRequest,
 } from "@/lib/class-rewards";
@@ -19,16 +13,19 @@ import { RewardArt } from "@/components/RewardArt";
 import type { ClassInfo } from "@/types";
 
 /**
- * Rewards: what is waiting to be handed over, the class's rewards, and a
- * gallery of ideas to add with one tap. Short on purpose (teacher screens
- * carry no explanations).
+ * Rewards: what is waiting to be handed over, how the class goals are
+ * filling, and the last two weeks. Which rewards are on, and their prices,
+ * live in Controls (onOpenControls). Short on purpose (teacher screens carry
+ * no explanations).
  */
 export function ClassRewardsTab({
   classInfo,
   onWaitingChange,
+  onOpenControls,
 }: {
   classInfo: ClassInfo;
   onWaitingChange?: (n: number) => void;
+  onOpenControls?: () => void;
 }) {
   const [rewards, setRewards] = useState<ClassReward[]>([]);
   const [requests, setRequests] = useState<RewardRequest[]>([]);
@@ -57,6 +54,8 @@ export function ClassRewardsTab({
 
   const waiting = requests.filter((q) => q.status === "pending");
   const history = requests.filter((q) => q.status !== "pending").slice(0, 20);
+  const goals = rewards.filter((r) => r.kind === "class" && r.active);
+  const onCount = rewards.filter((r) => r.kind === "student" && r.active).length;
 
   useEffect(() => {
     onWaitingChange?.(waiting.length);
@@ -72,14 +71,7 @@ export function ClassRewardsTab({
     await load();
   }
 
-  const add = (title: string, cost: number) =>
-    run(`Added ${title}.`, () => saveClassReward(classInfo.id, { id: null, title, cost, active: true }));
-
   if (loading) return <p className="py-8 text-center text-sm text-slate-500">Loading…</p>;
-
-  const full = rewards.length >= MAX_REWARDS;
-  const have = new Set(rewards.map((r) => r.title.toLowerCase()));
-  const ideas = REWARD_IDEAS.filter((i) => !have.has(i.title.toLowerCase()));
 
   return (
     <div className="space-y-5" aria-busy={busy}>
@@ -103,118 +95,87 @@ export function ClassRewardsTab({
           <p className="px-5 py-4 text-sm text-slate-500">Nothing waiting.</p>
         ) : (
           <ul className="divide-y divide-slate-100">
-            {waiting.map((q) => (
-              <li key={q.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                <RewardArt art={rewardArt(q.title)} size={44} />
-                <p className="min-w-0 flex-1 text-sm text-slate-700">
-                  <span className="font-semibold text-slate-900">{q.studentName}</span> · {q.title}
-                  <span className="block text-xs text-slate-500">
-                    {q.cost} Bridgeys · {ago(q.createdAt)}
-                  </span>
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="btn-primary min-h-11"
-                    disabled={busy}
-                    aria-label={`Given: ${q.title} for ${q.studentName}`}
-                    onClick={() => run(`Marked given for ${q.studentName}.`, () => decideClassReward(q.id, "given"))}
-                  >
-                    Given
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary min-h-11"
-                    disabled={busy}
-                    aria-label={`Decline ${q.title} for ${q.studentName}. Their Bridgeys go back.`}
-                    onClick={() => run(`Declined. ${q.studentName} gets the Bridgeys back.`, () => decideClassReward(q.id, "declined"))}
-                  >
-                    Decline
-                  </button>
-                </div>
-              </li>
-            ))}
+            {waiting.map((q) => {
+              const who = q.forClass ? "the whole class" : q.studentName;
+              return (
+                <li key={q.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                  <RewardArt art={rewardArt(q.title)} size={44} />
+                  <p className="min-w-0 flex-1 text-sm text-slate-700">
+                    <span className="font-semibold text-slate-900">{q.studentName}</span> · {q.title}
+                    <span className="block text-xs text-slate-500">
+                      {q.cost} Bridgeys · {ago(q.createdAt)}
+                    </span>
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="btn-primary min-h-11"
+                      disabled={busy}
+                      aria-label={`Given: ${q.title} for ${who}`}
+                      onClick={() => run(`Marked given for ${who}.`, () => decideClassReward(q.id, "given"))}
+                    >
+                      Given
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary min-h-11"
+                      disabled={busy}
+                      aria-label={`Decline ${q.title} for ${who}. The Bridgeys go back.`}
+                      onClick={() => run(`Declined. The Bridgeys go back.`, () => decideClassReward(q.id, "declined"))}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
 
-      <section className="panel" aria-labelledby="rw-mine">
-        <div className="panel-head">
-          <h2 id="rw-mine" className="panel-title">
-            Your rewards
-          </h2>
-          <span className="text-sm text-slate-500">
-            {rewards.length} of {MAX_REWARDS}
-          </span>
-        </div>
-        {rewards.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-slate-500">Pick some below.</p>
-        ) : (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 p-4">
-            {rewards.map((r) => (
-              <MyReward
-                key={r.id}
-                reward={r}
-                busy={busy}
-                onPrice={(cost) =>
-                  run(`${r.title} now costs ${cost}.`, () =>
-                    saveClassReward(classInfo.id, { id: r.id, title: r.title, cost, active: true }),
-                  )
-                }
-                onRemove={() =>
-                  run(`Removed ${r.title}.`, () =>
-                    saveClassReward(classInfo.id, { id: r.id, title: r.title, cost: r.cost, active: false, removed: true }),
-                  )
-                }
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {!full && (
-        <section className="panel" aria-labelledby="rw-add">
+      {goals.length > 0 && (
+        <section className="panel" aria-labelledby="rw-goals">
           <div className="panel-head">
-            <h2 id="rw-add" className="panel-title">
-              Add rewards
+            <h2 id="rw-goals" className="panel-title">
+              Class goals
             </h2>
           </div>
-          {REWARD_GROUPS.map((g) => {
-            const inGroup = ideas.filter((i) => i.group === g);
-            if (inGroup.length === 0) return null;
-            const headId = `rw-g-${g.replace(/\W+/g, "-").toLowerCase()}`;
-            return (
-              <div key={g} className="px-4 pt-4">
-                <h3 id={headId} className="text-sm font-semibold text-slate-700">
-                  {g}
-                </h3>
-                <ul aria-labelledby={headId} className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2.5">
-                  {inGroup.map((i) => (
-                    <li key={i.title}>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => add(i.title, i.cost)}
-                        aria-label={`Add ${i.title}, ${i.cost} Bridgeys`}
-                        className="group flex h-full min-h-11 w-full flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-surface p-2.5 text-center transition hover:border-bridge-300 hover:shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500 focus-visible:ring-offset-2 disabled:opacity-60"
-                      >
-                        <RewardArt art={i.art} size={52} />
-                        <span className="text-sm font-medium leading-snug text-slate-900">{i.title}</span>
-                        <span className="mt-auto flex items-center gap-2 pt-1 text-xs text-slate-500">
-                          {i.cost} Bridgeys
-                          <span className="rounded-full bg-bridge-50 px-2.5 py-0.5 font-semibold text-bridge-700 group-hover:bg-bridge-100">
-                            Add
-                          </span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-          <OwnReward busy={busy} onAdd={add} />
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 p-4">
+            {goals.map((g) => {
+              const pct = Math.min(100, Math.round((g.raised / g.cost) * 100));
+              return (
+                <li key={g.id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-surface p-3">
+                  <RewardArt art={rewardArt(g.title)} size={48} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium leading-snug text-slate-900">{g.title}</p>
+                    <div
+                      role="progressbar"
+                      aria-label={`${g.title}: ${g.raised} of ${g.cost} Bridgeys`}
+                      aria-valuemin={0}
+                      aria-valuemax={g.cost}
+                      aria-valuenow={g.raised}
+                      className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"
+                    >
+                      <div className="h-full rounded-full bg-bridge-500" style={{ width: `${pct}%` }} />
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {g.raised} of {g.cost}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </section>
+      )}
+
+      {onOpenControls && (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-slate-600">{onCount} rewards on</span>
+          <button type="button" className="btn-secondary min-h-11" onClick={onOpenControls}>
+            Change rewards
+          </button>
+        </div>
       )}
 
       {history.length > 0 && (
@@ -245,110 +206,6 @@ const STATUS: Record<RewardRequest["status"], string> = {
   declined: "Declined",
   cancelled: "Cancelled",
 };
-
-function MyReward({
-  reward,
-  busy,
-  onPrice,
-  onRemove,
-}: {
-  reward: ClassReward;
-  busy: boolean;
-  onPrice: (cost: number) => void;
-  onRemove: () => void;
-}) {
-  const priceId = useId();
-  return (
-    <li className="flex items-center gap-3 rounded-xl border border-slate-200 bg-surface p-3">
-      <RewardArt art={rewardArt(reward.title)} size={52} />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-snug text-slate-900">{reward.title}</p>
-        <label htmlFor={priceId} className="sr-only">
-          Price of {reward.title}
-        </label>
-        <select
-          id={priceId}
-          className="field mt-1 min-h-9 w-auto py-1 pr-8 text-xs"
-          value={reward.cost}
-          disabled={busy}
-          onChange={(e) => onPrice(Number(e.target.value))}
-        >
-          {priceChoices(reward.cost).map((p) => (
-            <option key={p} value={p}>
-              {p} Bridgeys
-            </option>
-          ))}
-        </select>
-      </div>
-      <button
-        type="button"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-        disabled={busy}
-        aria-label={`Remove ${reward.title}`}
-        title="Remove"
-        onClick={onRemove}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      </button>
-    </li>
-  );
-}
-
-function OwnReward({ busy, onAdd }: { busy: boolean; onAdd: (title: string, cost: number) => void }) {
-  const [title, setTitle] = useState("");
-  const [cost, setCost] = useState(150);
-  const nameId = useId();
-  const priceId = useId();
-  const clean = title.trim();
-  return (
-    <form
-      className="flex flex-wrap items-end gap-3 border-t border-slate-100 px-5 py-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!clean) return;
-        onAdd(clean, cost);
-        setTitle("");
-      }}
-    >
-      <RewardArt art={rewardArt(clean)} size={44} className="hidden sm:inline-flex" />
-      <div className="min-w-[12rem] flex-1">
-        <label htmlFor={nameId} className="text-sm font-medium text-slate-700">
-          Your own
-        </label>
-        <input
-          id={nameId}
-          className="field mt-1 min-h-11 w-full"
-          value={title}
-          maxLength={60}
-          placeholder="Pick the class playlist"
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </div>
-      <div>
-        <label htmlFor={priceId} className="text-sm font-medium text-slate-700">
-          Price
-        </label>
-        <select
-          id={priceId}
-          className="field mt-1 block min-h-11"
-          value={cost}
-          onChange={(e) => setCost(Number(e.target.value))}
-        >
-          {PRICE_STEPS.map((p) => (
-            <option key={p} value={p}>
-              {p} Bridgeys
-            </option>
-          ))}
-        </select>
-      </div>
-      <button type="submit" className="btn-primary min-h-11" disabled={!clean || busy}>
-        Add
-      </button>
-    </form>
-  );
-}
 
 function ago(iso: string): string {
   const t = Date.parse(iso);

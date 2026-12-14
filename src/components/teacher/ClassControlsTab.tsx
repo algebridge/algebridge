@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { visibleCourses } from "@/data/curriculum";
 import { Icon } from "@/components/Icon";
 import {
@@ -11,6 +11,9 @@ import {
   type ClassControls,
 } from "@/lib/class-controls";
 import { CLASS_ALWAYS_OFF, type ClassFeature } from "@/lib/school-mode";
+import { ARCADE_GAMES } from "@/lib/arcade/games";
+import { getClassRewards, saveClassReward, setClassRewards, type ClassReward, type RewardKind } from "@/lib/class-rewards";
+import { RewardSwitches } from "@/components/teacher/RewardSwitches";
 
 /**
  * What joining a class keeps off for safety (profiles.managed): talking to
@@ -34,6 +37,20 @@ export function ClassControlsTab({ classInfo, assignmentCount }: { classInfo: Cl
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
+  // Rewards: the saved list, and unsaved switches and prices by id.
+  const [rewards, setRewards] = useState<ClassReward[]>([]);
+  const [rewardEdits, setRewardEdits] = useState<Record<string, { active: boolean; cost: number }>>({});
+  const [rewardBusy, setRewardBusy] = useState(false);
+
+  const loadRewards = useCallback(async () => {
+    const r = await getClassRewards(classInfo.id);
+    setRewards(r.rewards);
+  }, [classInfo.id]);
+
+  useEffect(() => {
+    setRewardEdits({});
+    void loadRewards();
+  }, [loadRewards]);
 
   useEffect(() => {
     let live = true;
@@ -50,9 +67,39 @@ export function ClassControlsTab({ classInfo, assignmentCount }: { classInfo: Cl
     };
   }, [classInfo.id]);
 
-  const dirty = JSON.stringify(saved) !== JSON.stringify(draft);
+  const rewardChanges = rewards
+    .filter((r) => rewardEdits[r.id] && (rewardEdits[r.id].active !== r.active || rewardEdits[r.id].cost !== r.cost))
+    .map((r) => ({ id: r.id, ...rewardEdits[r.id] }));
+  const shownRewards = rewards.map((r) => (rewardEdits[r.id] ? { ...r, ...rewardEdits[r.id] } : r));
+  const dirty = JSON.stringify(saved) !== JSON.stringify(draft) || rewardChanges.length > 0;
 
-  function toggle<K extends "blockedUnits" | "blockedSkills" | "blockedFeatures">(key: K, value: string) {
+  function editReward(id: string, patch: { active?: boolean; cost?: number }) {
+    setStatus(null);
+    setRewardEdits((e) => {
+      const r = rewards.find((x) => x.id === id);
+      if (!r) return e;
+      const cur = e[id] ?? { active: r.active, cost: r.cost };
+      return { ...e, [id]: { ...cur, ...patch } };
+    });
+  }
+
+  async function addOwn(title: string, cost: number, kind: RewardKind) {
+    setRewardBusy(true);
+    const err = await saveClassReward(classInfo.id, { id: null, title, cost, active: true, kind });
+    setRewardBusy(false);
+    setStatus(err ? { ok: false, text: err } : { ok: true, text: `Added ${title}` });
+    await loadRewards();
+  }
+
+  async function removeOwn(r: ClassReward) {
+    setRewardBusy(true);
+    const err = await saveClassReward(classInfo.id, { id: r.id, title: r.title, cost: r.cost, active: false, removed: true });
+    setRewardBusy(false);
+    setStatus(err ? { ok: false, text: err } : { ok: true, text: `Removed ${r.title}` });
+    await loadRewards();
+  }
+
+  function toggle<K extends "blockedUnits" | "blockedSkills" | "blockedFeatures" | "blockedGames">(key: K, value: string) {
     setStatus(null);
     setDraft((d) => {
       const list = d[key] as string[];
@@ -64,14 +111,25 @@ export function ClassControlsTab({ classInfo, assignmentCount }: { classInfo: Cl
   async function handleSave() {
     setSaving(true);
     setStatus(null);
-    const err = await saveClassControls(draft);
-    setSaving(false);
+    const err = JSON.stringify(saved) !== JSON.stringify(draft) ? await saveClassControls(draft) : null;
     if (err) {
+      setSaving(false);
       setStatus({ ok: false, text: err });
       return;
     }
     setSaved(draft);
-    setStatus({ ok: true, text: "Saved" });
+    const rewardErr = await setClassRewards(classInfo.id, rewardChanges);
+    if (!rewardErr) {
+      await loadRewards();
+      setRewardEdits({});
+    }
+    setSaving(false);
+    setStatus(rewardErr ? { ok: false, text: rewardErr } : { ok: true, text: "Saved" });
+  }
+
+  function undo() {
+    setDraft(saved);
+    setRewardEdits({});
   }
 
   if (loading) return <p className="py-8 text-center text-sm text-slate-500">Loading…</p>;
@@ -139,6 +197,41 @@ export function ClassControlsTab({ classInfo, assignmentCount }: { classInfo: Cl
           </ul>
         </div>
       </div>
+
+      {!draft.blockedFeatures.includes("games") && (
+        <div className="panel">
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center gap-3 px-5 py-3">
+              <span className="panel-title flex-1">Games</span>
+              <span className="text-xs text-slate-500">
+                {ARCADE_GAMES.length - draft.blockedGames.length} of {ARCADE_GAMES.length} on
+              </span>
+            </summary>
+            <ul className="divide-y divide-slate-100 border-t border-slate-100">
+              {ARCADE_GAMES.map((g) => (
+                <li key={g.slug} className="px-5 py-3">
+                  <Switch
+                    checked={draft.blockedGames.includes(g.slug)}
+                    onChange={() => toggle("blockedGames", g.slug)}
+                    label={g.name}
+                    offWords
+                  />
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
+
+      {rewards.length > 0 && (
+        <RewardSwitches
+          rewards={shownRewards}
+          busy={rewardBusy}
+          onChange={editReward}
+          onAddOwn={(t, c, k) => void addOwn(t, c, k)}
+          onRemoveOwn={(r) => void removeOwn(r)}
+        />
+      )}
 
       <div className="panel">
         <div className="panel-head">
@@ -213,7 +306,7 @@ export function ClassControlsTab({ classInfo, assignmentCount }: { classInfo: Cl
           </p>
         )}
         {dirty && !status && <p className="text-sm text-slate-500">Unsaved changes</p>}
-        <button type="button" disabled={!dirty} onClick={() => setDraft(saved)} className="btn-secondary">
+        <button type="button" disabled={!dirty} onClick={undo} className="btn-secondary">
           Undo
         </button>
         <button type="button" disabled={!dirty || saving} onClick={handleSave} className="btn-primary">

@@ -47,7 +47,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
-  "December 14, 2026: Class rewards. A teacher lists rewards for their class, like a homework pass or picking your seat, on the Rewards tab. Students spend Bridgeys on them on the Classes page and the teacher hands them over. A declined one gives the Bridgeys back.",
+  "December 14, 2026: Class rewards. Every class starts with about 40 rewards on, like a homework pass or picking your seat, plus class goals like a pizza party that the whole class chips in Bridgeys for. Students find them on the Classes page; the teacher hands them over from the Rewards tab and turns rewards or single games on and off in Controls. A declined one gives the Bridgeys back.",
   "December 14, 2026: Invite friends. Every student has an invite link on the Invite friends page. When a friend joins with it and finishes their first skill, the student gets 100 Bridgeys and the friend gets 50.",
   "December 11, 2026: Algebridge speaks 11 languages: English, Spanish, Chinese, Vietnamese, Arabic, Haitian Creole, Portuguese, French, Hindi, Ukrainian and Russian. Pick one in the Display menu. Problems are translated with every number kept the same.",
   "December 10, 2026: Play online. Every arcade game has a public room anyone can join with no code, and the games page shows who is online.",

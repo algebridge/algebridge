@@ -9,6 +9,7 @@ import {
   SCHOOL_MODE_EVENT,
   SCHOOL_MODE_PREVIEW_KEY,
   classBlockedNow,
+  classBlockedGamesNow,
   schoolModeNow,
   schoolOffNow,
   type ClassFeature,
@@ -45,13 +46,28 @@ export function useSchoolOff(feature: SchoolFeature): boolean {
 
 const NONE: ReadonlySet<ClassFeature> = new Set();
 
+/** Arcade games this student's teachers turned off, by slug. */
+export function useClassBlockedGames(): ReadonlySet<string> {
+  return useSyncExternalStore(subscribe, classBlockedGamesNow, () => NO_GAMES);
+}
+
+const NO_GAMES: ReadonlySet<string> = new Set();
+
+/** One arcade game, or the teacher's panel when their class turned it (or all games) off. */
+export function GameGate({ slug, name, children }: { slug: string; name: string; children: ReactNode }) {
+  const games = useClassBlockedGames();
+  const blocked = useClassBlocked();
+  if (blocked.has("games")) return <TeacherOffPanel feature="games" />;
+  return games.has(slug) ? <TeacherOffPanel feature="games" label={name} /> : <>{children}</>;
+}
+
 /** What this student's teachers turned off. Empty on the server and for staff. */
 export function useClassBlocked(): ReadonlySet<ClassFeature> {
   return useSyncExternalStore(subscribe, classBlockedNow, () => NONE);
 }
 
 /** The panel a page shows when the student's teacher turned it off. */
-export function TeacherOffPanel({ feature }: { feature: ClassFeature }) {
+export function TeacherOffPanel({ feature, label }: { feature: ClassFeature; label?: string }) {
   return (
     <section
       aria-labelledby="teacher-off-title"
@@ -60,7 +76,7 @@ export function TeacherOffPanel({ feature }: { feature: ClassFeature }) {
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-bridge-50 text-bridge-600 ring-1 ring-inset ring-bridge-100" aria-hidden>
         <Icon name="school" size={24} />
       </span>
-      <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{CLASS_FEATURE_NAMES[feature]}</p>
+      <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{label ?? CLASS_FEATURE_NAMES[feature]}</p>
       <h1 id="teacher-off-title" className="mt-1 text-xl font-semibold tracking-tight text-slate-900">
         Your teacher turned this off
       </h1>

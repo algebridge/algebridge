@@ -658,7 +658,7 @@ function ClassDetail({
       </div>
 
       <div hidden={tab !== "rewards"}>
-        <ClassRewardsTab classInfo={classInfo} onWaitingChange={setRewardsWaiting} />
+        <ClassRewardsTab classInfo={classInfo} onWaitingChange={setRewardsWaiting} onOpenControls={() => onTabChange("controls")} />
       </div>
 
       <div hidden={tab !== "controls"}>

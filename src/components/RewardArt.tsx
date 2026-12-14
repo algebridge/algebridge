@@ -37,6 +37,9 @@ const TILE: Record<RewardArtId, string> = {
   sticker: "#FCE7F3",
   pencil: "#FEF9C3",
   mug: "#FFEDD5",
+  movie: "#E0E7FF",
+  pizza: "#FEF3C7",
+  outside: "#DCFCE7",
 };
 
 const ART: Record<RewardArtId, ReactElement> = {
@@ -358,6 +361,42 @@ const ART: Record<RewardArtId, ReactElement> = {
       <circle cx="28" cy="22.4" r="2.4" fill="#FFFFFF" />
       <circle cx="25" cy="21" r="2.4" fill="#FFF7ED" />
       <path d="M22 16 q-3-3 0-6 M30 16 q-3-3 0-6 M38 16 q-3-3 0-6" fill="none" stroke="#FDBA74" strokeWidth="2.2" strokeLinecap="round" />
+    </>
+  ),
+  movie: (
+    <>
+      <rect x="8" y="24" width="48" height="30" rx="4" fill="#312E81" />
+      <rect x="12" y="28" width="40" height="22" rx="2" fill="#6366F1" />
+      <path d="M28 33 l10 6 -10 6z" fill="#FFFFFF" />
+      <path d="M8 14 l46 -6 2 10 -46 6z" fill="#1E1B4B" />
+      <path d="M14 13.2 l6 9 M24 11.9 l6 9 M34 10.6 l6 9 M44 9.3 l6 9" stroke="#FACC15" strokeWidth="3" />
+      <rect x="8" y="22" width="48" height="4" fill="#1E1B4B" />
+    </>
+  ),
+  pizza: (
+    <>
+      <path d="M32 58 L8 14 a48 48 0 0 1 48 0z" fill="#FBBF24" />
+      <path d="M8 14 a48 48 0 0 1 48 0 l-3 6 a42 42 0 0 0 -42 0z" fill="#B45309" />
+      <path d="M32 58 L11 20 a42 42 0 0 1 42 0z" fill="#FCD34D" />
+      <circle cx="26" cy="28" r="4.5" fill="#DC2626" />
+      <circle cx="39" cy="30" r="4.5" fill="#DC2626" />
+      <circle cx="32" cy="42" r="4" fill="#DC2626" />
+      <circle cx="22" cy="24" r="1.4" fill="#166534" />
+      <circle cx="35" cy="37" r="1.4" fill="#166534" />
+      <circle cx="43" cy="25" r="1.4" fill="#166534" />
+    </>
+  ),
+  outside: (
+    <>
+      <circle cx="46" cy="16" r="8" fill="#FACC15" />
+      <rect x="4" y="46" width="56" height="12" rx="3" fill="#22C55E" />
+      <rect x="4" y="46" width="56" height="4" rx="2" fill="#4ADE80" />
+      <rect x="19" y="32" width="5" height="16" rx="1.5" fill="#92400E" />
+      <circle cx="21.5" cy="26" r="11" fill="#16A34A" />
+      <circle cx="17" cy="22" r="5" fill="#22C55E" />
+      <path d="M36 44 h18 l-2 4 h-14z" fill="#F43F5E" />
+      <rect x="44" y="34" width="2" height="10" fill="#64748B" />
+      <path d="M45 34 q-8 1 -8 6 h16 q0-5 -8-6z" fill="#FB7185" />
     </>
   ),
   gift: (
