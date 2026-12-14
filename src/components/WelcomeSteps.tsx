@@ -8,9 +8,10 @@ import { schoolNameOf } from "@/lib/signup-as";
 
 /** The parent's and the teacher's next step after sign-up, shown on /welcome. */
 export function ParentStep() {
-  const [link, setLink] = useState("https://learn.algebridge.org/login");
+  const [link, setLink] = useState("https://learn.algebridge.org/login?ref=parent-share");
   const [note, setNote] = useState("");
-  useEffect(() => setLink(`${window.location.origin}/login`), []);
+  // Tagged, so the admin console counts the kids who joined from a parent's link.
+  useEffect(() => setLink(`${window.location.origin}/login?ref=parent-share`), []);
 
   async function copy() {
     try {

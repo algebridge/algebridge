@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import { REPORT_REASONS } from "@/lib/safety";
 import type { UserRole } from "@/types";
 import { isSignupAs } from "@/lib/signup-as";
+import { isSourceLabel } from "@/lib/source";
 
 /**
  * Admin console data. Every call here goes through a SECURITY DEFINER RPC that
@@ -51,6 +52,17 @@ export interface AdminUserRow {
   signedUpAs: "student" | "teacher" | "parent" | "tutor" | null;
   /** The school a teacher waiting for a check typed on /welcome. */
   schoolName: string | null;
+  /**
+   * Where the account came from (src/lib/source.ts): "facebook.com",
+   * "ref.fb-parent", "ref.invite", "direct". Null before Dec 14 2026 or before
+   * schema-2026-12-14-referrals.sql is applied.
+   */
+  signupSource: string | null;
+  /** The name of the student whose invite link brought this account. */
+  referredBy: string | null;
+  /** Accounts made with this person's invite link, and of those, friends who finished a skill. */
+  invitesJoined: number;
+  invitesCounted: number;
 }
 
 function num(v: unknown): number {
@@ -100,6 +112,10 @@ export async function fetchAdminUserRows(): Promise<AdminUserRow[]> {
     unlimitedBridgeys: Boolean(r.unlimited_bridgeys),
     signedUpAs: isSignupAs(r.signed_up_as) ? r.signed_up_as : null,
     schoolName: typeof r.school_name === "string" && r.school_name ? r.school_name : null,
+    signupSource: isSourceLabel(r.signup_source) ? r.signup_source : null,
+    referredBy: typeof r.referred_by === "string" && r.referred_by ? r.referred_by : null,
+    invitesJoined: num(r.invites_joined),
+    invitesCounted: num(r.invites_counted),
   }));
 }
 

@@ -25,6 +25,8 @@ import { Calculator } from "@/components/Calculator";
 import { StudyHelper } from "@/components/StudyHelper";
 import { ClassControlsLoader } from "@/components/ClassControlsLoader";
 import { WelcomeTour } from "@/components/WelcomeTour";
+import { GrowthKeeper } from "@/components/GrowthKeeper";
+import { LanguagePrompt } from "@/components/LanguagePrompt";
 import { sidebarBootScript } from "@/lib/sidebar";
 import { bareRouteBootScript } from "@/lib/bare-route";
 import { displayBootScript } from "@/lib/display";
@@ -100,6 +102,7 @@ export default function RootLayout({
             <AppInit />
             <LandingFlag />
             <Analytics />
+            <GrowthKeeper />
             <ActiveTimeTracker />
             <IncomingCall />
             <SideNav />
@@ -144,6 +147,8 @@ export default function RootLayout({
             <ClassControlsLoader />
             {/* A first visit without an account is walked through the course, the games and the house, up to a free account. */}
             <WelcomeTour />
+            {/* First visit: keep English or switch, in the top right. */}
+            <LanguagePrompt />
           </ScratchpadProvider>
           </AppNavProvider>
         </AuthProvider>

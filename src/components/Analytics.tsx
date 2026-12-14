@@ -21,6 +21,7 @@ import {
   randomId,
   referrerHost,
 } from "@/lib/traffic";
+import { trafficLabel } from "@/lib/source";
 
 declare global {
   interface Window {
@@ -130,7 +131,8 @@ export function Analytics() {
       s: "app",
       v: visitorId(),
       p: path,
-      r: referrerHost(document.referrer, window.location.hostname),
+      // A tagged link (?ref=), an invite (?r=) or the home page passing its visitor's source (?from=) wins over the referrer.
+      r: trafficLabel(window.location.search) ?? referrerHost(document.referrer, window.location.hostname),
       d: deviceClass(coarse, Math.min(window.screen.width, window.screen.height)),
     });
 

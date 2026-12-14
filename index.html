@@ -1103,9 +1103,33 @@ img{display:block;max-width:100%;}
     }
     var ref = null;
     try {
-      var r = new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m)\./, '');
+      var r = new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m|l|lm)\./, '');
       if (r && r !== host.replace(/^(www|m)\./, '') && /^[a-z0-9.-]{1,100}$/.test(r)) ref = r;
     } catch (e) {}
+    /* A tagged link (?ref=fb-parent) or a student's invite (?r=code) wins over the referrer,
+       and both ride along on the buttons to the app, which records them at sign-up
+       (src/lib/source.ts there). */
+    var invite = null;
+    try {
+      var q = new URLSearchParams(location.search);
+      var tag = (q.get('ref') || '').toLowerCase();
+      var code = (q.get('r') || '').toLowerCase();
+      if (/^[a-z0-9]{6,12}$/.test(code)) { invite = code; ref = 'ref.invite'; }
+      else if (/^[a-z0-9-]{1,40}$/.test(tag)) ref = 'ref.' + tag;
+    } catch (e) {}
+    function carry() {
+      if (!ref && !invite) return;
+      var links = document.querySelectorAll('a[href^="https://learn.algebridge.org"]');
+      for (var i = 0; i < links.length; i++) {
+        try {
+          var u = new URL(links[i].href);
+          if (ref && !u.searchParams.has('from')) u.searchParams.set('from', ref);
+          if (invite && !u.searchParams.has('r')) u.searchParams.set('r', invite);
+          links[i].href = u.toString();
+        } catch (e) {}
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', carry); else carry();
     var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     var shortSide = Math.min(screen.width, screen.height);
     send({ t: 'view', s: 'site', v: id, p: location.pathname, r: ref, d: coarse ? (shortSide < 600 ? 'phone' : 'tablet') : 'computer' });

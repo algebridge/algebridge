@@ -36,12 +36,13 @@ import { TrafficPanel, lastDays } from "./TrafficPanel";
 import { InsightsPanel } from "./InsightsPanel";
 import { adminDeleteUser, adminSetRole } from "@/lib/social";
 import type { UserRole } from "@/types";
+import { describeSource } from "@/lib/source";
 
 type Tab = "overview" | "traffic" | "insights" | "people" | "feedback" | "reports" | "interests";
 type RoleFilter = "all" | "student" | "tutor" | "teacher" | "nontutor" | "waiting" | "parent";
 type SeenFilter = "all" | "1d" | "7d" | "30d" | "dormant";
 
-const CSV_HEAD = ["id", "email", "display_name", "role", "is_admin", "created_at", "last_seen_at", "signed_up_as", "school_name"];
+const CSV_HEAD = ["id", "email", "display_name", "role", "is_admin", "created_at", "last_seen_at", "signed_up_as", "school_name", "signup_source", "referred_by", "invites_joined", "invites_counted"];
 
 /**
  * Deleting an account is irreversible and cascades progress, messages, and
@@ -53,7 +54,7 @@ function exportCsv(rows: AdminUserRow[]) {
     return /["\n,]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = rows.map((u) =>
-    [u.id, u.email, u.displayName, u.role, u.isAdmin, u.createdAt, u.lastSeenAt, u.signedUpAs, u.schoolName].map(esc).join(",")
+    [u.id, u.email, u.displayName, u.role, u.isAdmin, u.createdAt, u.lastSeenAt, u.signedUpAs, u.schoolName, u.signupSource, u.referredBy, u.invitesJoined, u.invitesCounted].map(esc).join(",")
   );
   const blob = new Blob([[CSV_HEAD.join(","), ...lines].join("\n")], {
     type: "text/csv;charset=utf-8",
@@ -476,6 +477,7 @@ export default function AdminPage() {
       {tab === "people" && (
         <>
           <SignupMix rows={rows} onShowWaiting={() => setRoleFilter("waiting")} />
+          <SourceMix rows={rows} />
           <div className="sbc-filters">
             <div className="sbc-search">
               <input
@@ -626,6 +628,17 @@ export default function AdminPage() {
                             </span>
                           )}
                           {u.schoolName && <small style={{ display: "block" }}>{u.schoolName}</small>}
+                          {(u.signupSource || u.referredBy || u.invitesJoined > 0) && (
+                            <small style={{ display: "block" }} title="Where this account came from, and its invite link">
+                              {[
+                                u.signupSource ? `from ${describeSource(u.signupSource)}` : null,
+                                u.referredBy ? `invited by ${u.referredBy}` : null,
+                                u.invitesJoined > 0 ? `invited ${u.invitesJoined} (${u.invitesCounted} finished a skill)` : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
+                          )}
                         </td>
                         <td className="sbc-num" title={fullDate(u.lastSeenAt)}>
                           {shortAgo(u.lastSeenAt)}
@@ -971,6 +984,51 @@ function SignupMix({ rows, onShowWaiting }: { rows: AdminUserRow[]; onShowWaitin
           <button type="button" className="sbc-btn is-small" onClick={onShowWaiting}>
             {waiting} waiting for teacher access
           </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Where the last 30 days of accounts came from (signup_source, recorded from
+ * Dec 14 2026), and the students whose invite links brought the most friends.
+ */
+function SourceMix({ rows }: { rows: AdminUserRow[] }) {
+  const since = Date.now() - 30 * 864e5;
+  const recent = rows.filter((u) => u.signupSource && Date.parse(u.createdAt) >= since);
+  const inviters = rows
+    .filter((u) => u.invitesJoined > 0)
+    .sort((a, b) => b.invitesCounted - a.invitesCounted || b.invitesJoined - a.invitesJoined)
+    .slice(0, 5);
+  if (recent.length === 0 && inviters.length === 0) return null;
+  const by = new Map<string, number>();
+  for (const u of recent) by.set(u.signupSource!, (by.get(u.signupSource!) ?? 0) + 1);
+  const top = [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  return (
+    <div className="sbc-panel" style={{ marginBottom: 12 }}>
+      <div className="sbc-panel-body" style={{ display: "grid", gap: 8, fontSize: 13 }}>
+        {top.length > 0 && (
+          <span>
+            Sign-ups by source, 30 days ({recent.length} recorded):{" "}
+            {top.map(([label, n], i) => (
+              <span key={label}>
+                {i > 0 && ", "}
+                {describeSource(label)} <strong>{n}</strong>
+              </span>
+            ))}
+          </span>
+        )}
+        {inviters.length > 0 && (
+          <span>
+            Top inviters:{" "}
+            {inviters.map((u, i) => (
+              <span key={u.id}>
+                {i > 0 && ", "}
+                {u.displayName ?? "(no name)"} <strong>{u.invitesJoined}</strong> joined, {u.invitesCounted} finished a skill
+              </span>
+            ))}
+          </span>
         )}
       </div>
     </div>
