@@ -222,7 +222,7 @@ export function VisitorLanding({ units }: { units: Unit[] }) {
           {pickLabel ? `Your round, set in ${pickLabel}` : "Your first round"}
         </h2>
         <p className="landing-sub mx-auto mt-3 max-w-xl text-center" data-reveal style={{ "--d": "90ms" } as CSSProperties}>
-          {ROUND_SIZE} real problems from the first skill of the course. Get them right on the first try to build a combo.
+          {ROUND_SIZE} real two-step equations from the course. Get them right on the first try to build a combo.
           A miss shows you which step went wrong.
         </p>
         <div className="mx-auto mt-6 max-w-2xl" data-reveal style={{ "--d": "150ms" } as CSSProperties}>
