@@ -944,7 +944,7 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
   ok("pickFresh: respects allowed", P.pickFresh(["a 7", "b"], [], () => 0, (l) => !l.includes("7")) === "b");
   ok("streak line at three", P.practiceTemplate("correct", 3, []) === P.STREAK_LINES[3]);
   ok("no streak line on a miss", (P.WRONG_LINES as readonly string[]).includes(P.practiceTemplate("wrong", 3, [])));
-  ok("practice line takes the name", P.practiceLine("correct", 3, "Maya", []) === "Three in a row, Maya! You're on a roll.");
+  ok("practice line takes the name", P.practiceLine("correct", 3, "Maya", []) === "Three in a row, Maya! Okay, nobody jinx this.");
 
   // --- what he answers himself: whole messages only ----------------------
   const talk: [string, string | null][] = [

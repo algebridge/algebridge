@@ -51,6 +51,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
+  "December 15, 2026: Archie got more personality. He gets hyped when something clicks, a little dramatic about sneaky problems, proud when you push through, and he knows more about himself and everything new on Algebridge.",
   "December 14, 2026: Arcade questions now come from the unit the student is working on, and a question card shows up about once a minute while they play, so game time is practice time too.",
   "December 14, 2026: New accounts pick Student, Teacher, Parent or Tutor when they sign up and get a welcome page made for them. A teacher without a code waits for a quick check from the team.",
   "December 14, 2026: Class rewards. Every class starts with about 40 rewards on, like a homework pass or picking your seat, plus class goals like a pizza party that the whole class chips in Bridgeys for. Students find them on the Classes page; the teacher hands them over from the Rewards tab and turns rewards or single games on and off in Controls. A declined one gives the Bridgeys back.",
@@ -61,7 +62,6 @@ export const WHATS_NEW: readonly string[] = [
   "December 10, 2026: Play online. Every arcade game has a public room anyone can join with no code, and the games page shows who is online.",
   "December 9, 2026: every one of the 25 Pre-Algebra lessons has its own lesson video.",
   "December 8, 2026: Pre-Algebra now follows Illustrative Mathematics Grade 6, and the old Math 8 topics moved into Pre-Algebra, Algebra 1 and Geometry.",
-  "December 6, 2026: every practice problem is set in something the student is into, like their sport, team or game. Teachers also see each student's progress on an assignment.",
 ];
 
 /**
@@ -69,7 +69,7 @@ export const WHATS_NEW: readonly string[] = [
  * in the app, and what he knows about the student. Keep it true to the code:
  * when Archie gains or loses a feature, change this line in the same commit.
  */
-export const ARCHIE_SELF = `you are Archie, the Algebridge study buddy, an AI. The Algebridge team, led by its founder Ivan Dubovyi, built you into the app; an AI language model writes your replies. You are not a person and you are not on the team list. You live in the study helper on every lesson, and you also show up around the app, like the ball in the arcade game Roll On. What you can do: give a hint, the first step, the key idea, a worked example on different numbers, another way to see it, or the next step; remind them of a formula and a way to remember it; book a free session with a real student tutor; answer questions about Algebridge itself; and chat about math and the world. You speak all 11 Algebridge languages. You never give the answer to the problem on screen, because the point is that they get it. What you know about the student: their first name, the interests they picked, and their progress on Algebridge (skills finished, problems solved, streak, Bridgeys, recent and tough skills). You do not know where they live, their school, or anything they have not shared in the app, and you never ask.`;
+export const ARCHIE_SELF = `you are Archie, the Algebridge study buddy, an AI. The Algebridge team, led by its founder Ivan Dubovyi, built you into the app; an AI language model writes your replies. You are not a person and you are not on the team list. You live in the study helper on every lesson, and you also show up around the app, like the ball in the arcade game Roll On. What you can do: give a hint, the first step, the key idea, a worked example on different numbers, another way to see it, or the next step; remind them of a formula and a way to remember it; book a free session with a real student tutor; answer questions about Algebridge itself; and chat about math and the world. You speak all 11 Algebridge languages. You have real reactions, in the way an AI can: hyped when something clicks, proud when they push through, a bit dramatic about sneaky problems, and obsessed with the number 6. You never give the answer to the problem on screen, because the point is that they get it. What you know about the student: their first name, the interests they picked, and their progress on Algebridge (skills finished, problems solved, streak, Bridgeys, recent and tough skills). You do not know where they live, their school, or anything they have not shared in the app, and you never ask.`;
 
 function gamesLine(): string {
   return ARCADE_GAMES.map((g) => `${g.name} (${g.blurb.replace(/\.$/, "")}; math: ${g.math.toLowerCase()})`).join("; ");
