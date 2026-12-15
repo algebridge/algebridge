@@ -37,6 +37,7 @@ import {
   type PublicView,
 } from "@/lib/night-shift/engine";
 import { useRoom, type Room } from "@/lib/night-shift/use-room";
+import { getContinueLearning } from "@/lib/progress";
 import { BridgeScene, CREW_COLORS, Helmet } from "./Scene";
 
 /**
@@ -223,7 +224,12 @@ function Entrance({
 function RoomScreen({ code, me, isHost, onLeave }: { code: string; me: { id: string; name: string }; isHost: boolean; onLeave: () => void }) {
   const seat = useMemo(() => ({ id: me.id, name: me.name }), [me.id, me.name]);
   const room = useRoom(code, seat, isHost);
+  // Questions go up to the unit the host is on in Algebra 1 (Continue's unit); the host can still change it.
   const [unitCap, setUnitCap] = useState(3);
+  useEffect(() => {
+    const here = getContinueLearning(units);
+    setUnitCap(here ? here.unitNumber : units.length);
+  }, []);
   const { pub, priv, status } = room;
 
   if (status === "error" || status === "closed" || status === "late" || status === "lost") {

@@ -278,7 +278,7 @@ function startQuiz(index, n) {
 }
 function askQuiz() {
   mode = "asking";
-  const p = math.problem({ level: 2 });
+  const p = math.problem({ level: 2, card: true });
   g.ask(p, { title: `Quiz question ${quiz.total - quiz.left + 1} of ${quiz.total}` }).then((ok) => queue.push({ type: "quizDone", ok }));
 }
 

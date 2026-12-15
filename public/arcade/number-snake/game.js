@@ -235,7 +235,7 @@ function newProblem() {
   const n = life ? life.correct : 0, len = player.len, tier = n < 3 ? ["quick", 1] : len < 260 ? ["quick", n < 7 ? 1 : 2] : len < 520 ? ["prealgebra", 1] : ["prealgebra", 2];
   let p = null;
   for (let t = 0; t < 14; t++) {
-    p = math.problem({ topic: tier[0], level: tier[1] });
+    p = math.problem({ topic: tier[0], level: tier[1], fit: { text: 24, choice: 4 } });
     if (p.text !== probRaw && p.choices.every((v) => String(v).length <= 4) && p.choices.filter((v) => p.check(v)).length === 1) break;
   }
   prob = p; probRaw = p.text; probText = p.text.includes("=") ? p.text : p.text + " = ?"; probState = "live"; probT = 45; probBorn = T; probSeen++;

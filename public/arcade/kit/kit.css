@@ -93,6 +93,23 @@ html, body { margin: 0; height: 100%; background: #0b1020; overflow: hidden; }
 .ak-topicb b { font-size: clamp(12px, 1.8cqw, 19px); font-weight: 900; }
 .ak-topicb span { font-size: clamp(9px, 1.15cqw, 13px); color: #475569; font-weight: 600; }
 .ak-topicb.on { background: #fef3c7; border-color: #f59e0b; }
+/* The student's unit: the HUD button that names it, and the required question card. */
+.ak-icon.ak-topic.ak-unitb { max-width: 34cqw; overflow: hidden; text-overflow: ellipsis; }
+.ak-card.ak-req { width: min(94%, 64cqw); }
+.ak-unit { margin: 0.35em auto 0; display: table; padding: 0.2em 0.8em; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 800; font-size: clamp(10px, 1.3cqw, 14px); }
+.ak-unitcard .ak-unit { background: none; padding: 0; color: #64748b; }
+.ak-unitcard a.ak-btn { text-decoration: none; box-sizing: border-box; }
+.ak-q.ak-q-long { font-size: clamp(14px, 2.3cqw, 25px); font-weight: 700; line-height: 1.38; text-align: left; margin: 0.6em 0 0.7em; }
+.ak-q sup { font-size: 0.62em; line-height: 0; }
+.ak-qtable { border-collapse: collapse; margin: 0.5em 0 0.1em; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+.ak-qtable th, .ak-qtable td { border: 2px solid #cbd5e1; padding: 0.15em 0.6em; text-align: center; }
+.ak-qtable th { background: #f1f5f9; text-align: left; font-weight: 800; }
+.ak-choices.ak-choices-wide { grid-template-columns: 1fr; }
+.ak-choices-wide .ak-choice { font-size: clamp(13px, 2cqw, 22px); padding-left: 2.2em; }
+.ak-why { margin-top: 0.7em; text-align: left; color: #334155; font-weight: 600; font-size: clamp(12px, 1.6cqw, 17px); line-height: 1.4; }
+.ak-why p { margin: 0; }
+.ak-why b { color: #047857; }
+.ak-why .ak-btn { margin-top: 0.6em; }
 
 /* Small stages (a phone held upright gives a stage about 390 px wide): the top-right buttons must not sit on the game's own HUD. */
 @container (max-width: 600px) {

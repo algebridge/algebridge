@@ -277,20 +277,48 @@ export function createGame(opts) {
     if (a === "topic") topicCard();
   });
   // The math topic is the player's pick, for every game. Games that use math.problem() follow it by themselves.
+  // On the site the questions come from the student's unit instead: the button names the unit and opens a card about it.
   const topicBtn = mount.querySelector('[data-a="topic"]');
-  const paintTopic = () => { const c = math.TOPIC_CHOICES.find((x) => x.id === math.getTopic()) || math.TOPIC_CHOICES[0]; topicBtn.textContent = ""; const row = document.createElement("span"), pre = document.createElement("span"); pre.className = "ak-topic-pre"; pre.textContent = "Topic: "; row.append(pre, c.label); topicBtn.append(row); };
+  const paintTopic = () => {
+    const u = math.getUnit();
+    topicBtn.textContent = "";
+    const row = document.createElement("span"), pre = document.createElement("span");
+    pre.className = "ak-topic-pre";
+    if (u) {
+      pre.textContent = `Unit ${u.unitNumber}: `;
+      row.append(pre, u.unitTitle);
+      topicBtn.classList.add("ak-unitb");
+      topicBtn.title = "Your questions come from this unit";
+      topicBtn.setAttribute("aria-label", `Questions from unit ${u.unitNumber}, ${u.unitTitle}`);
+    } else {
+      const c = math.TOPIC_CHOICES.find((x) => x.id === math.getTopic()) || math.TOPIC_CHOICES[0];
+      pre.textContent = "Topic: ";
+      row.append(pre, c.label);
+    }
+    topicBtn.append(row);
+  };
   paintTopic();
+  math.onUnit(paintTopic);
   const topicCard = () => {
     if (g.state === "asking") return;
     const was = g.state;
     if (was === "playing") { g.state = "paused"; stage.dataset.state = "paused"; g.onPause?.(true); }
+    const back = () => { if (was === "playing" || was === "paused") { g.state = "playing"; g.pause(); } else if (was === "over") { g.state = "menu"; g.menu(); } else g.menu(); };
+    const u = math.getUnit();
+    if (u) {
+      show(`<div class="ak-card ak-small ak-unitcard"><p class="ak-unit">Your questions come from</p><h2>Unit ${esc(u.unitNumber)}: ${esc(u.unitTitle)}</h2>
+        <p class="ak-line">${esc(u.courseName)}, up to the lesson you are on: ${esc(u.skillTitle)}. When you finish lessons, the questions move on with you.</p>
+        <a class="ak-btn" href="/unit/${encodeURIComponent(u.unitId)}" target="_top">Open the unit</a><button class="ak-btn ak-ghost" data-back>Back to the game</button></div>`);
+      overlay.querySelector("[data-back]").addEventListener("click", (e) => { e.stopPropagation(); sfx.play("click"); back(); });
+      return;
+    }
     show(`<div class="ak-card ak-small"><h2>What do you want to practice?</h2><div class="ak-topics">${math.TOPIC_CHOICES.map((c) => `<button class="ak-topicb${c.id === math.getTopic() ? " on" : ""}" data-topic="${c.id}"><b>${esc(c.label)}</b><span>${esc(c.note)}</span></button>`).join("")}</div></div>`);
     overlay.querySelector(".ak-topics").addEventListener("click", (e) => {
       const id = e.target.closest("[data-topic]")?.dataset.topic;
       if (!id) return;
       e.stopPropagation();
       math.setTopic(id); paintTopic(); sfx.play("click"); g.onTopic?.(id);
-      if (was === "playing" || was === "paused") { g.state = "playing"; g.pause(); } else if (was === "over") { g.state = "menu"; g.menu(); } else g.menu();
+      back();
     });
   };
 
@@ -370,6 +398,12 @@ export function createGame(opts) {
     if (g.state === "playing") raf = requestAnimationFrame(frame);
   };
   const step = () => {
+    // A required question is due: at a break (a new run or level) once REQUIRED_EVERY seconds have been played,
+    // or in the middle of a long run REQUIRED_LATE seconds after that. Never over a card the game has up.
+    if (!requiring && !asking && played >= REQUIRED_EVERY + (atBreak ? 0 : REQUIRED_LATE)) {
+      if (!overlay.classList.contains("on")) { atBreak = false; g.require(); return; }
+    } else atBreak = false;
+    played += STEP;
     g.time += STEP;
     if (shakeT > 0) shakeT = Math.max(0, shakeT - STEP);
     update?.(STEP);
@@ -434,6 +468,7 @@ export function createGame(opts) {
     g.state = "playing";
     stage.dataset.state = "playing";
     g.time = 0;
+    atBreak = true;
     pressed.clear();
     down.clear();
     g.onStart?.();
@@ -520,7 +555,7 @@ export function createGame(opts) {
       show(`<div class="ak-mini" data-a="next"><h2>${esc(o.title || "Level clear")}</h2>${stars}${(o.lines || []).map((l) => `<p class="ak-line">${esc(l)}</p>`).join("")}${unlockBar()}<p class="ak-go">${esc(o.prompt || "Next")}</p></div>`, "mini");
       sfx.play("win");
       let done = false;
-      const go = () => { if (done) return; done = true; removeEventListener("keydown", key); clearTimeout(t); hide(); g.state = was; stage.dataset.state = was; wake(); resolve(); };
+      const go = () => { if (done) return; done = true; removeEventListener("keydown", key); clearTimeout(t); hide(); g.state = was; stage.dataset.state = was; atBreak = true; wake(); resolve(); };
       const t0 = performance.now();
       const key = (e) => { if (performance.now() - t0 > 250 && !e.repeat) go(); };
       addEventListener("keydown", key);
@@ -535,8 +570,78 @@ export function createGame(opts) {
   // ----- the question card -----
   let asking = null;
   const askKey = (e) => {
+    if ((e.code === "Enter" || e.code === "Space" || e.code === "NumpadEnter") && asking?.next) { e.preventDefault(); asking.next(); return; }
     const i = ["Digit1", "Digit2", "Digit3", "Digit4", "Numpad1", "Numpad2", "Numpad3", "Numpad4"].indexOf(e.code) % 4;
     if (i >= 0) overlay.querySelectorAll(".ak-choice")[i]?.click();
+  };
+  /** The question and its choices as card HTML; a long question (a sentence, a table) gets the smaller reading size. */
+  const qHtml = (p) => {
+    const long = !!p.html?.includes("<table") || String(p.text).length > 28;
+    const wide = p.choices.some((c) => String(c).length > 14);
+    return `<div class="ak-q${long ? " ak-q-long" : ""}">${p.html || esc(p.text)}</div>
+      <div class="ak-choices${wide ? " ak-choices-wide" : ""}">${p.choices.map((c, i) => `<button class="ak-choice" data-i="${i}"><kbd>${i + 1}</kbd>${esc(c)}</button>`).join("")}</div>`;
+  };
+
+  // ----- the required question -----
+  // Playing takes math. The first run of a visit starts with a question from the student's unit (math.getUnit(),
+  // sent by the site), and after every REQUIRED_EVERY seconds of play another one waits for the next break: a new
+  // run or a new level. A run that goes on REQUIRED_LATE seconds past that gets it in the middle. There is no skip:
+  // only a right answer lets play go on. A wrong one shows the right answer and why, then a new question.
+  const REQUIRED_EVERY = 60, REQUIRED_LATE = 30;
+  let played = REQUIRED_EVERY, atBreak = false, requiring = false, answeredOnce = false;
+  /** Ask the required question now (the kit does this by itself). Resolves once it has been answered right. */
+  g.require = async () => {
+    if (requiring || asking || g.state !== "playing") return false;
+    requiring = true;
+    g.state = "asking";
+    stage.dataset.state = "asking";
+    // On the site the unit arrives a moment after the game opens: wait a little for it rather than ask off the unit.
+    if (!math.getUnit() && parent !== window) await math.whenUnit(1500);
+    await new Promise((resolve) => {
+      const finish = () => {
+        asking = null;
+        requiring = false;
+        played = 0;
+        answeredOnce = true;
+        hide();
+        g.state = "playing";
+        stage.dataset.state = "playing";
+        down.clear();
+        pressed.clear();
+        wake();
+        resolve();
+      };
+      const next = () => {
+        const p = math.problem({ card: true, topic: "algebra", level: 2 });
+        const u = math.getUnit();
+        show(`<div class="ak-card ak-ask ak-req">
+          <div class="ak-ask-top"><span class="ak-archie-s">${archieSVG("idle", 44)}</span><span>${answeredOnce ? "Answer to keep playing" : "Answer to play"}</span></div>
+          ${u ? `<p class="ak-unit">Unit ${esc(u.unitNumber)}: ${esc(u.unitTitle)}</p>` : ""}
+          ${qHtml(p)}
+          <div class="ak-why" hidden></div>
+        </div>`, "ask");
+        const btns = [...overlay.querySelectorAll(".ak-choice")];
+        const me = { locked: false, next: null };
+        const answer = (i) => {
+          if (asking !== me || me.locked) return;
+          me.locked = true;
+          const ok = i >= 0 && p.check(p.choices[i]);
+          sfx.play(ok ? "correct" : "wrong");
+          btns.forEach((b, j) => { if (p.check(p.choices[j])) b.classList.add("right"); else if (j === i) b.classList.add("wrong"); b.disabled = true; });
+          if (ok) { setTimeout(finish, 450); return; }
+          const why = overlay.querySelector(".ak-why");
+          why.hidden = false;
+          why.innerHTML = `<p><b>The answer is ${esc(p.answer)}.</b> ${p.why ? esc(p.why) : ""}</p><button class="ak-btn" data-next>Next question</button>`;
+          me.next = next;
+          why.querySelector("[data-next]").addEventListener("click", (e) => { e.stopPropagation(); sfx.play("click"); next(); });
+        };
+        me.pick = (right) => answer(p.choices.findIndex((c) => p.check(c) === right));
+        asking = me;
+        btns.forEach((b, i) => b.addEventListener("click", () => answer(i)));
+      };
+      next();
+    });
+    return true;
   };
   /**
    * Pause the game and ask one problem (from math.problem()). Resolves true or false.
@@ -544,7 +649,7 @@ export function createGame(opts) {
    */
   g.ask = (p, o = {}) =>
     new Promise((resolve) => {
-      if (asking || (g.state !== "playing" && g.state !== "asking")) return resolve(false);
+      if (asking || requiring || (g.state !== "playing" && g.state !== "asking")) return resolve(false);
       const was = g.state;
       g.state = "asking";
       stage.dataset.state = "asking";
@@ -564,8 +669,7 @@ export function createGame(opts) {
       asking = { done };
       show(`<div class="ak-card ak-ask">
         <div class="ak-ask-top"><span class="ak-archie-s">${archieSVG("idle", 44)}</span><span>${esc(o.title || "Quick one")}</span>${o.seconds ? `<span class="ak-timer"><i></i></span>` : ""}</div>
-        <div class="ak-q">${esc(p.text)}</div>
-        <div class="ak-choices">${p.choices.map((c, i) => `<button class="ak-choice" data-i="${i}"><kbd>${i + 1}</kbd>${esc(c)}</button>`).join("")}</div>
+        ${qHtml(p)}
       </div>`, "ask");
       const btns = [...overlay.querySelectorAll(".ak-choice")];
       const answer = (i) => {
@@ -589,7 +693,9 @@ export function createGame(opts) {
       }
     });
   /** Test hook: answer the open question card. */
-  g.answerOpen = (right = true) => { if (!asking?.pick) return false; asking.pick(right); return true; };
+  g.answerOpen = (right = true) => { if (!asking?.pick) return false; if (asking.next) asking.next(); asking.pick(right); return true; };
+  /** Test hook for the required question only. Some games put their own answerOpen on g for their own question; this one is the kit's. */
+  g.answerRequired = (right = true) => (requiring && asking?.pick ? (asking.next && asking.next(), asking.pick(right), true) : false);
 
   document.addEventListener("visibilitychange", () => { if (document.hidden && g.state === "playing" && !opts.noAutoPause) g.pause(); });
   window.__arcade = g;

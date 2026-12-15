@@ -112,7 +112,7 @@ function newProblem() {
   if (!L.k) return;
   const lvl = cur < 30 ? 1 : cur < 54 ? 2 : 3;
   for (let i = 0; i < 40; i++) {
-    const q = math.problem({ topic: "quick", level: lvl });
+    const q = math.problem({ topic: "quick", level: lvl, fit: { text: 12, choice: 4 } });
     const wrong = q.choices.filter((v) => !q.check(v) && String(v).length <= 4);
     if (wrong.length < L.k - 1 || String(q.answer).length > 4 || q.text.length > 12) continue;
     prob = q; slot = auto.slot ?? Math.floor(Math.random() * L.k);
