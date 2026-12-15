@@ -10,9 +10,15 @@ import { BridgeysLogo } from "@/components/house/BridgeysLogo";
 import { Icon } from "@/components/Icon";
 
 /** The balance and the cheapest piece the student does not own yet, kept current. */
-function useWallet() {
+function useWallet(sample?: number) {
   const [wallet, setWallet] = useState<{ balance: number; goal: { name: string; price: number } | null } | null>(null);
   useEffect(() => {
+    if (sample !== undefined) {
+      // A visitor's round: only what this round earned, nothing read or saved.
+      const goal = SHOP_ITEMS.filter((i) => i.price > 0).sort((a, b) => a.price - b.price)[0] ?? null;
+      setWallet({ balance: sample, goal: goal ? { name: goal.name, price: goal.price } : null });
+      return;
+    }
     const read = () => {
       const p = getProgress();
       const balance = spendable(p);
@@ -24,7 +30,7 @@ function useWallet() {
     read();
     window.addEventListener(PROGRESS_UPDATED_EVENT, read);
     return () => window.removeEventListener(PROGRESS_UPDATED_EVENT, read);
-  }, []);
+  }, [sample]);
   return wallet;
 }
 
@@ -37,6 +43,7 @@ export function RunHud({
   combo,
   pay,
   broke,
+  sample,
 }: {
   /** First-try right answers in a row. */
   combo: number;
@@ -44,8 +51,10 @@ export function RunHud({
   pay: { amount: number; key: number } | null;
   /** The run a miss just ended (keyed), so the meter can crack. */
   broke: { run: number; key: number } | null;
+  /** A visitor's round with no account: show what this round earned, and send the wallet to sign-up instead of the house. */
+  sample?: number;
 }) {
-  const wallet = useWallet();
+  const wallet = useWallet(sample);
   const rate = answerPay(Math.max(1, combo + 1));
   const next = nextComboTier(combo);
   const from = [...COMBO_TIERS].reverse().find((t) => t.run <= combo)?.run ?? 0;
@@ -70,7 +79,11 @@ export function RunHud({
         </span>
       </div>
       {wallet && (
-        <Link href="/house" className="run-wallet" title="Your Bridgeys. Spend them in your house.">
+        <Link
+          href={sample !== undefined ? "/login" : "/house"}
+          className="run-wallet"
+          title={sample !== undefined ? "Bridgeys from this round. With an account they go to your own 3D house." : "Your Bridgeys. Spend them in your house."}
+        >
           <span key={`w${pay?.key ?? 0}`} className={pay ? "run-wallet-pulse inline-flex items-center gap-1.5" : "inline-flex items-center gap-1.5"}>
             <BridgeysLogo size={15} />
             <span className="font-bold tabular-nums">{Number.isFinite(wallet.balance) ? wallet.balance : "Unlimited"}</span>

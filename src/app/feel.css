@@ -1292,3 +1292,41 @@ html[data-motion="reduce"][data-landing] {
 html[data-motion="reduce"] .landing-hero .feel-cta::after {
   display: none;
 }
+
+/* The visitor's world chips: tap one and the round under the hero is set in it. */
+.landing-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(var(--sl-200));
+  background: var(--glass-fill, rgb(255 255 255 / 0.72));
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgb(var(--sl-700));
+  transition: transform 0.25s var(--feel-spring), border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+.landing-chip:hover {
+  transform: translateY(-2px);
+  border-color: #60a5fa;
+}
+.landing-chip:active {
+  transform: translateY(1px) scale(0.97);
+}
+.landing-chip[aria-pressed="true"] {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+.landing-chip-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+}
+html[data-motion="reduce"] .landing-chip {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-chip {
+    transition: none;
+  }
+}

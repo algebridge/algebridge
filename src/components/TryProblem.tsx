@@ -8,6 +8,9 @@ import { answerIsRight } from "@/lib/grading";
 import { getInterests } from "@/lib/progress";
 import { sceneStories, topicsOrDefault } from "@/lib/interest-scenes";
 import type { PersonalizableProblem } from "@/lib/personalize";
+import type { InterestTopic } from "@/lib/interests";
+import { answerPay } from "@/lib/gamification";
+import { RunHud } from "@/components/RunHud";
 import { fullStory } from "@/lib/world-stories";
 import { useLibraryTemplates } from "@/lib/use-library-stories";
 import { SceneLine } from "@/components/SceneLine";
@@ -89,6 +92,12 @@ interface TryProblemProps {
   reportHeight?: boolean;
   /** The visitor has moved past the last problem. */
   onFinish?: () => void;
+  /** Set the problems in these worlds instead of this browser's saved interests. */
+  topics?: InterestTopic[];
+  /** A round: a combo meter and the Bridgeys it would pay, and a finish card with the round's score. Nothing is saved. */
+  play?: boolean;
+  /** Called when a right answer lands, with the run it makes (for the page around the card). */
+  onRight?: (run: number) => void;
 }
 
 /**
@@ -109,6 +118,9 @@ export function TryProblem({
   card = true,
   reportHeight = true,
   onFinish,
+  topics: topicsProp,
+  play = false,
+  onRight,
 }: TryProblemProps) {
   const { unit, skill } = useMemo(() => findSkill(skillId), [skillId]);
   const [problems, setProblems] = useState<PracticeProblem[]>([]);
@@ -118,6 +130,12 @@ export function TryProblem({
   const [state, setState] = useState<"open" | "wrong" | "right" | "shown">("open");
   const [diagnosis, setDiagnosis] = useState<Diagnosis | null>(null);
   const [given, setGiven] = useState("");
+  // The round's game: first-try right answers in a row, what they paid, and the longest run.
+  const [combo, setCombo] = useState(0);
+  const [bank, setBank] = useState(0);
+  const [best, setBest] = useState(0);
+  const [pay, setPay] = useState<{ amount: number; key: number } | null>(null);
+  const [broke, setBroke] = useState<{ run: number; key: number } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const silentRef = useRef<HTMLDivElement>(null);
@@ -153,7 +171,10 @@ export function TryProblem({
   // Set in the visitor's interests when this browser has some saved, and in
   // the default mix otherwise: the card shows what practice really looks like.
   // A full story from the shipped library where one exists, a scene otherwise.
-  const topics = useMemo(() => (problems.length ? topicsOrDefault(getInterests()?.topics) : []), [problems]);
+  const topics = useMemo(
+    () => (problems.length ? (topicsProp?.length ? topicsProp : topicsOrDefault(getInterests()?.topics)) : []),
+    [problems, topicsProp]
+  );
   const scenes = useMemo(() => sceneStories(problems.map((p) => p.prompt), topics), [problems, topics]);
   const library = useLibraryTemplates(problems as PersonalizableProblem[], topics);
   const stories = useMemo(() => {
@@ -173,6 +194,13 @@ export function TryProblem({
   useEffect(() => {
     shownStory.current = new Map();
   }, [problems]);
+  // A new world picked on purpose does swap the text: start the record over.
+  const topicsKey = topics.map((t) => t.label).join("|");
+  const lastTopics = useRef(topicsKey);
+  if (lastTopics.current !== topicsKey) {
+    lastTopics.current = topicsKey;
+    shownStory.current = new Map();
+  }
   const problem = problems[index];
   const loading = problems.length === 0 || !library.ready;
   let story: string | null = null;
@@ -220,14 +248,28 @@ export function TryProblem({
       if (right) {
         setState("right");
         setDiagnosis(null);
+        if (play && tries === 0) {
+          const run = combo + 1;
+          const amount = answerPay(run);
+          setCombo(run);
+          setBest((b) => Math.max(b, run));
+          setBank((b) => b + amount);
+          setPay({ amount, key: Date.now() });
+          onRight?.(run);
+        }
         return;
+      }
+      if (play && tries === 0 && combo > 0) {
+        setBroke({ run: combo, key: Date.now() });
+        setCombo(0);
+        setPay(null);
       }
       const next = tries + 1;
       setTries(next);
       setDiagnosis(diagnoseMistake(problem, { given: trimmed }));
       setState("wrong");
     },
-    [problem, state, tries, helper]
+    [problem, state, tries, helper, play, combo, onRight]
   );
 
   function advance() {
@@ -249,6 +291,11 @@ export function TryProblem({
     setAnswer("");
     setTries(0);
     setDiagnosis(null);
+    setCombo(0);
+    setBank(0);
+    setBest(0);
+    setPay(null);
+    setBroke(null);
     round.current += 1;
     setTimeout(() => setProblems(sampleFor(skill, count, false, seedFor())), 0);
   }
@@ -273,6 +320,27 @@ export function TryProblem({
     <div ref={rootRef} className={shell} aria-busy={loading || undefined} data-tour="try">
       {loading ? (
         <p className="text-sm text-slate-500">Setting up a problem…</p>
+      ) : done && play ? (
+        <div className="flex items-start gap-4">
+          <Archie pose="happy" size={64} mark="star" />
+          <div>
+            <p className="text-lg font-semibold text-slate-900">
+              Round done: {bank} {bank === 1 ? "Bridgey" : "Bridgeys"}, best run {best}.
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              With an account, every Bridgey goes to a 3D house you furnish, your interests stay on every problem,
+              and your progress saves. Nothing from this round was kept.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a href="/login" target="_top" className="btn-primary">
+                Create a free account
+              </a>
+              <button type="button" onClick={restart} className="btn-secondary">
+                Play another round
+              </button>
+            </div>
+          </div>
+        </div>
       ) : done ? (
         <div className="flex items-start gap-4">
           <Archie pose="happy" size={64} mark="star" />
@@ -294,6 +362,11 @@ export function TryProblem({
         </div>
       ) : (
         <>
+          {play && (
+            <div className="mb-4">
+              <RunHud combo={combo} pay={pay} broke={broke} sample={bank} />
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="eyebrow text-xs">
               Unit {unit.number} · {unit.title} · {skill.title}

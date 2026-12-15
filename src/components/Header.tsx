@@ -102,6 +102,7 @@ export function Header() {
 
         {/* A visitor on the landing page has no side menu: three plain links instead (feel.css). */}
         <nav aria-label="Landing" className="landing-nav">
+          <a href="#play">Play a round</a>
           <a href="#landing-how">How it works</a>
           <a href="#units">The course</a>
           <Link href="/games">Games</Link>

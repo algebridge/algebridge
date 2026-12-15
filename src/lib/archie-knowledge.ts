@@ -51,6 +51,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
+  "December 15, 2026: The home page for visitors now starts with a game. Pick what you are into, like basketball or Minecraft, and play a five-problem round set in it, with the combo meter and Bridgeys, no account needed.",
   "December 15, 2026: Archie got more personality. He gets hyped when something clicks, a little dramatic about sneaky problems, proud when you push through, and he knows more about himself and everything new on Algebridge.",
   "December 14, 2026: Arcade questions now come from the unit the student is working on, and a question card shows up about once a minute while they play, so game time is practice time too.",
   "December 14, 2026: New accounts pick Student, Teacher, Parent or Tutor when they sign up and get a welcome page made for them. A teacher without a code waits for a quick check from the team.",
@@ -61,7 +62,6 @@ export const WHATS_NEW: readonly string[] = [
   "December 11, 2026: Algebridge speaks 11 languages: English, Spanish, Chinese, Vietnamese, Arabic, Haitian Creole, Portuguese, French, Hindi, Ukrainian and Russian. Pick one in the Display menu. Problems are translated with every number kept the same.",
   "December 10, 2026: Play online. Every arcade game has a public room anyone can join with no code, and the games page shows who is online.",
   "December 9, 2026: every one of the 25 Pre-Algebra lessons has its own lesson video.",
-  "December 8, 2026: Pre-Algebra now follows Illustrative Mathematics Grade 6, and the old Math 8 topics moved into Pre-Algebra, Algebra 1 and Geometry.",
 ];
 
 /**
