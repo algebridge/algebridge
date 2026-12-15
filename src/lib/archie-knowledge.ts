@@ -51,6 +51,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
+  "December 15, 2026: Interest stories got more honest. A problem tagged with your interest is now really about it (no more camping trips tagged Cars & racing), picking new interests rewrites the problem you are looking at, and stories keep the dollar signs.",
   "December 15, 2026: The home page for visitors now starts with a game. Pick what you are into, like basketball or Minecraft, and play a five-problem round set in it, with the combo meter and Bridgeys, no account needed.",
   "December 15, 2026: Archie got more personality. He gets hyped when something clicks, a little dramatic about sneaky problems, proud when you push through, and he knows more about himself and everything new on Algebridge.",
   "December 14, 2026: Arcade questions now come from the unit the student is working on, and a question card shows up about once a minute while they play, so game time is practice time too.",

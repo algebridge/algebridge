@@ -13,7 +13,7 @@ import { INTEREST_OPTIONS, type InterestTopic } from "@/lib/interests";
 import { checkRewrite, stripVariantTag, type PersonalizableProblem } from "@/lib/personalize";
 import { libraryStory, sayUnits, type LibraryStory, type StoredTemplate } from "@/lib/story-lookup";
 import { readsWrongAtOne, templateId } from "@/lib/story-templates";
-import { WORLD_OF_GROUP, WORLD_STORIES, type StoryWorld } from "@/data/world-stories";
+import { WORLD_OF_INTEREST, WORLD_STORIES, type StoryWorld } from "@/data/world-stories";
 
 const NUMBER = /\d+(?:\.\d+)?/g;
 
@@ -27,12 +27,16 @@ export function numberShape(prompt: string): { shape: string; values: string[] }
   return { shape, values };
 }
 
-const GROUP_BY_LABEL = new Map(INTEREST_OPTIONS.map((o) => [o.label.toLowerCase(), o.group as string]));
+const ID_BY_LABEL = new Map(INTEREST_OPTIONS.map((o) => [o.label.toLowerCase(), o.id]));
 
-/** The world an interest belongs to. An interest in the student's own words has none. */
+/**
+ * The world whose stories are truly about this interest, or null. An interest
+ * in the student's own words has none, and neither does one no world fits
+ * (WORLD_OF_INTEREST says why).
+ */
 export function worldOfTopic(topic: Pick<InterestTopic, "label">): StoryWorld | null {
-  const group = GROUP_BY_LABEL.get(topic.label.toLowerCase());
-  return group ? WORLD_OF_GROUP[group] ?? null : null;
+  const id = ID_BY_LABEL.get(topic.label.toLowerCase());
+  return id ? WORLD_OF_INTEREST[id] ?? null : null;
 }
 
 /** A world template with a problem's numbers in it, if it still is that problem. */

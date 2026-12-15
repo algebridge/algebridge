@@ -295,6 +295,9 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     }
   }, []);
   const [attempts, setAttempts] = useState(0);
+  /** The problem on screen has been tried, so new interests leave it as it is. */
+  const answeredRef = useRef(false);
+  answeredRef.current = attempts > 0 || feedback !== null;
   /** What was tried last, read for where it went wrong once it is marked. */
   const [lastTry, setLastTry] = useState<Attempt | null>(null);
   const [mastery, setMastery] = useState<MasteryLevel>("locked");
@@ -424,8 +427,14 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
   }, [startSession]);
 
   // New interests: problems not yet on screen get written again for them.
+  // The problem on screen is written again too, unless the student already
+  // answered it: picking interests from the "Pick yours" link used to leave
+  // the problem they were looking at set in the old ones.
   useEffect(() => {
-    if (topicsLoaded) resetStories();
+    if (!topicsLoaded) return;
+    const current = sessionProblemsRef.current[problemIndexRef.current];
+    if (current && !answeredRef.current) shownRef.current.delete(current.id);
+    resetStories();
   }, [topicsKey, topicsLoaded, resetStories]);
 
   const allProblems: ActiveProblem[] = useMemo(

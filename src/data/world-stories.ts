@@ -27,6 +27,44 @@ export const WORLD_OF_GROUP: Record<string, StoryWorld> = {
   Life: "trips",
 };
 
+/**
+ * Which interests a world's stories are really about, by option id. A world
+ * story is shown under the interest's name, so it is only served where that
+ * name is true: a student into cars was getting the camping trip tagged
+ * "Cars & racing", and a cooking fan the band's parade route. Every interest
+ * left out here gets a story written for it by the AI, or a scene.
+ *
+ * The "making" stories jump between a band, a mural and a bake sale from one
+ * shape to the next, so no single interest owns them; they are left unused.
+ */
+export const WORLD_OF_INTEREST: Record<string, StoryWorld> = {
+  basketball: "sports",
+  soccer: "sports",
+  football: "sports",
+  baseball: "sports",
+  volleyball: "sports",
+  hockey: "sports",
+  track: "sports",
+  swimming: "sports",
+  gymnastics: "sports",
+  tennis: "sports",
+  skate: "sports",
+  golf: "sports",
+  lacrosse: "sports",
+  snowsports: "sports",
+  surfing: "sports",
+  cricket: "sports",
+  bowling: "sports",
+  combat: "sports",
+  "video-games": "games",
+  minecraft: "games",
+  roblox: "games",
+  esports: "games",
+  creators: "screens",
+  outdoors: "trips",
+  travel: "trips",
+};
+
 export const WORLD_STORIES: Record<string, Partial<Record<StoryWorld, string>>> = {
   "A hiking trail is {1} miles long. You have walked {2},{3} feet of it. How many feet are left? ({4} mile = {5},{6} ft)": {
     sports: "Your cross-country course is {1} miles long, and your watch says you have run {2},{3} feet so far. How many feet are left to the finish? ({4} mile = {5},{6} ft)",
