@@ -8,8 +8,8 @@ import { hasAlgebra2Access } from "@/lib/early-access";
 
 /**
  * Whether this visitor may open Algebra 2: everyone when SHOW_ALGEBRA_2 is on,
- * otherwise only the accounts in src/lib/early-access.ts. "checking" while the
- * sign-in loads.
+ * otherwise only the accounts in src/lib/early-access.ts, and on the live site
+ * nobody while OPEN_ON_LIVE_SITE is off. "checking" while the sign-in loads.
  */
 export function useAlgebra2Access(): "checking" | "open" | "closed" {
   const { user, loading } = useAuth();
@@ -30,7 +30,7 @@ export function useAlgebra2Access(): "checking" | "open" | "closed" {
 
 /**
  * Wraps Algebra 2's pages while the course is hidden. Ivan's accounts see the
- * page; anyone else is sent home, the same as a hidden course's old links.
+ * page on localhost; anyone else, and everyone on the live site, is sent home.
  */
 export function Algebra2Gate({ children }: { children: ReactNode }) {
   const access = useAlgebra2Access();
