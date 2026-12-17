@@ -68,7 +68,30 @@ export interface TwelveDay {
   steps: Step[];
   /** The whole answer in one line, shown when the day is solved. */
   solved: string;
+  /**
+   * The day as one board, Wordle style: the answer line with each number in
+   * braces, like "Peak {18} feet up". Digits inside braces are tiles to fill;
+   * a "." or "-" inside braces is shown already in place. Six tries, then the
+   * steps open as the way through.
+   */
+  quick: string;
 }
+
+/** The answer line for each day's board (see TwelveDay.quick). The tests check each number against the steps. */
+const QUICK: Record<number, string> = {
+  1: "The pear lands after {1.5} seconds",
+  2: "The dove lands at ({3}, {4})",
+  3: "The flock passes 100 hens in month {9}, with {115} hens (round down)",
+  4: "After {8} minutes both birds call at {80} decibels",
+  5: "Monthly interest doubles it in {139} months. Nonstop growth takes {11.55} years",
+  6: "Goose A alone takes {6} hours, Goose B takes {12} hours",
+  7: "The real x is {9}. The decoy is {2}",
+  8: "The tank is empty at x = {1}, {3} and {4}, smallest first",
+  9: "Center ({3}, {-4}), radius {5}",
+  10: "He peaks {18} feet up and lands {10} feet out",
+  11: "$300 buys {10} hours, $260 buys {8}, and the bands cost the same at {6} hours",
+  12: "{364} gifts in all",
+};
 
 const T = {
   quadFormula: { name: "Quadratic formula", formula: "x = (-b ± √(b² - 4ac)) / 2a", href: "/learn/quadratic-functions/quadratic-formula" },
@@ -134,10 +157,10 @@ const point = (x: number, y: number): StepAnswer => ({ kind: "point", x, y });
 const TWO = "two numbers, like 2, -5";
 
 /** A day, with its tools read off its steps. */
-function day(d: Omit<TwelveDay, "tools">): TwelveDay {
+function day(d: Omit<TwelveDay, "tools" | "quick">): TwelveDay {
   const tools: Tool[] = [];
   for (const s of d.steps) for (const t of s.tools) if (!tools.includes(t)) tools.push(t);
-  return { ...d, tools };
+  return { ...d, tools, quick: QUICK[d.day] };
 }
 
 export const TWELVE_DAYS: TwelveDay[] = [
@@ -880,6 +903,56 @@ export function checkStep(step: Step, input: string): StepVerdict {
   return { right: false, message: "Not yet. Check that step again, or open the hint." };
 }
 
+// ---- The board (Wordle style) ----------------------------------------------
+
+export const BOARD_TRIES = 6;
+
+/** One piece of the answer line: fixed text, a fixed mark inside a number (".", "-"), or a digit tile. */
+export type BoardPart = { kind: "text"; text: string } | { kind: "mark"; text: string } | { kind: "tile"; index: number };
+
+/** The answer line split into parts, and the digits the tiles hold, in order. */
+export function parseBoard(quick: string): { parts: BoardPart[][]; digits: string } {
+  const parts: BoardPart[][] = [];
+  let digits = "";
+  for (const piece of quick.split(/(\{[^}]*\})/)) {
+    if (!piece) continue;
+    if (piece.startsWith("{")) {
+      const group: BoardPart[] = [];
+      for (const ch of piece.slice(1, -1)) {
+        if (/\d/.test(ch)) {
+          group.push({ kind: "tile", index: digits.length });
+          digits += ch;
+        } else group.push({ kind: "mark", text: ch });
+      }
+      parts.push(group);
+    } else parts.push([{ kind: "text", text: piece }]);
+  }
+  return { parts, digits };
+}
+
+export type TileMark = "right" | "near" | "out";
+
+/**
+ * Colors a guess the Wordle way: right digit in the right tile is "right",
+ * a digit the answer has elsewhere (not already used up) is "near", else "out".
+ */
+export function scoreGuess(guess: string, answer: string): TileMark[] {
+  const marks: TileMark[] = Array(guess.length).fill("out");
+  const left: Record<string, number> = {};
+  for (let i = 0; i < answer.length; i++) {
+    if (guess[i] === answer[i]) marks[i] = "right";
+    else left[answer[i]] = (left[answer[i]] ?? 0) + 1;
+  }
+  for (let i = 0; i < guess.length; i++) {
+    if (marks[i] === "right") continue;
+    if ((left[guess[i]] ?? 0) > 0) {
+      marks[i] = "near";
+      left[guess[i]]--;
+    }
+  }
+  return marks;
+}
+
 // ---- The calendar ---------------------------------------------------------
 
 export const PREVIEW_KEY = "algebridge:twelve-days";
@@ -932,9 +1005,9 @@ export function dayOpen(day: number, now: Date = new Date(), preview = false): b
 
 // ---- Saving ---------------------------------------------------------------
 
-/** Bridgeys for solving a day: 15 on day 1 up to 70 on day 12, 510 in all. */
-export function bridgeysForDay(day: number): number {
-  return 10 + 5 * day;
+/** Bridgeys for solving a day: 100 every day, 1,200 in all. */
+export function bridgeysForDay(_day: number): number {
+  return 100;
 }
 
 export const TWELVE_DAYS_TITLE = "twelfth-day-drummer";

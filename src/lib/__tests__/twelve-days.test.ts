@@ -120,13 +120,34 @@ ok("season: Nov 30 none", seasonFor(d(2026, 11, 30)) === null);
 ok("season: Oct still halloween", seasonFor(d(2026, 10, 15)) === "halloween");
 ok("season key: January counts to the December", seasonKey(d(2027, 1, 3)) === "christmas-2026");
 
+// The board.
+const stepValues = (x: TD.TwelveDay) =>
+  x.steps.flatMap((s) => (s.answer.kind === "number" ? [s.answer.value] : s.answer.kind === "set" ? s.answer.values : [s.answer.x, s.answer.y]));
+for (const x of TD.TWELVE_DAYS) {
+  const board = TD.parseBoard(x.quick);
+  ok(`board day ${x.day}: has a line`, typeof x.quick === "string" && x.quick.length > 0);
+  ok(`board day ${x.day}: at least 2 tiles`, board.digits.length >= 2);
+  ok(`board day ${x.day}: no em dashes`, !x.quick.includes("—"));
+  const nums = [...x.quick.matchAll(/\{([^}]*)\}/g)].map((m) => Number(m[1]));
+  for (const n of nums) {
+    // Day 3's hen count is the one number not in a step: 3(1.5)^9, rounded down.
+    const fromSteps = stepValues(x).some((v) => Math.abs(v - n) < 1e-9) || (x.day === 3 && n === Math.floor(3 * 1.5 ** 9));
+    ok(`board day ${x.day}: ${n} is a worked answer`, fromSteps);
+  }
+}
+ok("board: parse marks and tiles", TD.parseBoard("a {-1.5} b").digits === "15" && TD.parseBoard("a {-1.5} b").parts[1].map((p) => p.kind).join() === "mark,tile,mark,tile");
+ok("board: score all right", TD.scoreGuess("364", "364").every((m) => m === "right"));
+ok("board: score near and out", TD.scoreGuess("436", "364").join() === "near,near,near" && TD.scoreGuess("999", "364").every((m) => m === "out"));
+ok("board: a repeat digit is near once", TD.scoreGuess("33", "13").join() === "out,right" && TD.scoreGuess("31", "13").join() === "near,near");
+ok("board: extra copies are out", TD.scoreGuess("1110", "1023").join() === "right,out,out,near");
+
 // Paying.
-ok("pay: 510 in all", TD.TWELVE_DAYS.reduce((s, x) => s + TD.bridgeysForDay(x.day), 0) === 510);
+ok("pay: 100 a day, 1,200 in all", TD.TWELVE_DAYS.every((x) => TD.bridgeysForDay(x.day) === 100));
 const before = getProgress().bridgeys;
 ok("pay: not before the day opens", TD.recordDaySolved(2, d(2026, 12, 25)).bridgeys === 0);
 ok("gift: not before the day opens", !getProgress().ownedFurniture.includes("gift-turtle-doves"));
 const first = TD.recordDaySolved(1, d(2026, 12, 25));
-ok("pay: day 1 pays 15", first.bridgeys === 15 && getProgress().bridgeys === before + 15);
+ok("pay: day 1 pays 100", first.bridgeys === 100 && getProgress().bridgeys === before + 100);
 ok("gift: day 1 puts the pear tree in the house", first.gift === "gift-pear-tree" && getProgress().ownedFurniture.includes("gift-pear-tree"));
 const again = TD.recordDaySolved(1, d(2026, 12, 26));
 ok("pay: once only", again.bridgeys === 0);
