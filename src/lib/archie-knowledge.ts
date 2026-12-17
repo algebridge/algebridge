@@ -136,6 +136,7 @@ const ABOUT_ALGEBRIDGE: readonly RegExp[] = [
   /\b(?:who made archie|what are you|what do you know about me|do you remember(?: me)?|what can archie do|how do you work)\b/,
   /\b(?:ceo for a day|class rewards?|rewards|invite (?:link|friends)|sign up|signup)\b/,
   /\b(?:congressional app challenge|app challenge|awards?|in the news|news stor(?:y|ies)|podcast)\b/,
+  /\b(?:twelve days|12 days|christmas|xmas|santa(?: hat)?|holiday|partridge|drummer|advent|gifts? for (?:my|the|your) house)\b/,
 ];
 
 export function askingAboutAlgebridge(text: string): boolean {
@@ -151,6 +152,8 @@ export function aboutAlgebridgeReply(text: string): string | null {
   const t = text.toLowerCase().replace(/['’]/g, "");
   const game = ARCADE_GAMES.find((g) => t.includes(g.name.toLowerCase()));
   if (game) return `${game.name} is one of the arcade games: ${game.blurb} The math: ${game.math.replace(/\.$/, "")}. Open Games in the menu to play.`;
+  if (/\b(?:twelve days|12 days)\b/.test(t))
+    return `${twelveDaysToday()} It is one hard Algebra 2 problem a day from December 25 to January 5, and each solved day pays Bridgeys and puts a gift in your house. Open the Twelve Days of Christmas card on the home page.`;
   if (/\b(?:congressional app challenge|app challenge|awards?)\b/.test(t))
     return "Algebridge won the 2026 Congressional App Challenge for Delaware! That's a coding competition for students hosted by members of the U.S. House of Representatives. The official title is Winner, 2026 Congressional App Challenge, Delaware.";
   if (/\b(?:who\s+(?:made|built|created|founded|started|owns|runs)|founder|ceo|creator|owner)\b/.test(t))
