@@ -26,6 +26,7 @@ import { StudyHelper } from "@/components/StudyHelper";
 import { ClassControlsLoader } from "@/components/ClassControlsLoader";
 import { WelcomeTour } from "@/components/WelcomeTour";
 import { GrowthKeeper } from "@/components/GrowthKeeper";
+import { CornerTuck } from "@/components/CornerTuck";
 import { LanguagePrompt } from "@/components/LanguagePrompt";
 import { sidebarBootScript } from "@/lib/sidebar";
 import { bareRouteBootScript } from "@/lib/bare-route";
@@ -103,6 +104,7 @@ export default function RootLayout({
             <LandingFlag />
             <Analytics />
             <GrowthKeeper />
+            <CornerTuck />
             <ActiveTimeTracker />
             <IncomingCall />
             <SideNav />

@@ -208,6 +208,18 @@
   }
 }
 
+/* Phones: while the reader scrolls down, both corner buttons tuck out
+   past the right edge so they stop covering problem text (CornerTuck.tsx).
+   An open calculator keeps its close button. */
+@media (max-width: 639.98px) {
+  html[data-corners-tucked] .helper-launch,
+  html[data-corners-tucked] [data-calc-launch]:not([aria-expanded="true"]) {
+    transform: translateX(calc(100% + 1.5rem));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 /* ─── Chips that feel like buttons ──────────────────────────────── */
 .helper-chip {
   transition: transform 140ms var(--helper-ease), box-shadow 140ms ease, background-color 140ms ease,

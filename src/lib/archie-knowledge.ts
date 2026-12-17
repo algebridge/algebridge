@@ -27,6 +27,7 @@
  */
 
 import { ARCADE_GAMES } from "@/lib/arcade/games";
+import { seasonYear } from "@/lib/season";
 
 // ---------------------------------------------------------------------------
 // Algebridge
@@ -52,7 +53,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
   "December 17, 2026: Algebridge is the winner of the 2026 Congressional App Challenge for Delaware, a coding competition for students hosted by members of the U.S. House of Representatives. algebridge.org now shows the win, plus a strip with every news story and podcast about Algebridge.",
-  "December 17, 2026: Christmas on Algebridge. Snow falls through December, Archie wears a Santa hat, and the shop has a Santa hat and Christmas titles. The Twelve Days of Christmas page has one hard Algebra 2 problem a day from December 25 to January 5, and like the song, day 1 needs one tool and day 12 needs twelve. Each solved day pays Bridgeys and gives a gift for your house, like the Partridge in a Pear Tree, and solving all twelve earns the Twelfth Day Drummer title. Every day stays open until January 6.",
+  "December 17, 2026: Christmas on Algebridge. Snow falls through December, Archie wears a Santa hat, and the shop has a Santa hat and Christmas titles. The Twelve Days of Christmas page has one hard Algebra 2 problem a day from December 25 to January 5 (nothing opens before December 25; until then the page shows which tools each day needs), and like the song, day 1 needs one tool and day 12 needs twelve. Each solved day pays Bridgeys and gives a gift for your house, like the Partridge in a Pear Tree, and solving all twelve earns the Twelfth Day Drummer title. Every day stays open until January 6.",
   "December 15, 2026: Interest stories got more honest. A problem tagged with your interest is now really about it (no more camping trips tagged Cars & racing), picking new interests rewrites the problem you are looking at, and stories keep the dollar signs.",
   "December 15, 2026: The home page for visitors now starts with a game. Pick what you are into, like basketball or Minecraft, and play a five-problem round set in it, with the combo meter and Bridgeys, no account needed.",
   "December 15, 2026: Archie got more personality. He gets hyped when something clicks, a little dramatic about sneaky problems, proud when you push through, and he knows more about himself and everything new on Algebridge.",
@@ -77,6 +78,27 @@ function gamesLine(): string {
 }
 
 /** The full sheet, for a prompt where the student asked about Algebridge. */
+/**
+ * Where the Twelve Days of Christmas stand today, so Archie never invites a
+ * student to solve a day that has not opened. Dates are in US Eastern time,
+ * where most students are.
+ */
+export function twelveDaysToday(now: Date = new Date()): string {
+  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(now)
+    .split("-")
+    .map(Number);
+  const today = new Date(y, m - 1, d);
+  const start = new Date(seasonYear(today), 11, 25);
+  const days = Math.round((today.getTime() - start.getTime()) / 86_400_000);
+  const date = today.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  if (m !== 12 && !(m === 1 && d <= 6)) return `Today is ${date}. The Twelve Days of Christmas are not running right now; they come back December 25.`;
+  if (days < 0) return `Today is ${date}. The Twelve Days of Christmas have not started: day 1 opens December 25, in ${-days} day${days === -1 ? "" : "s"}. No day can be solved yet.`;
+  if (days === 0) return `Today is ${date}. Day 1 of the Twelve Days of Christmas opened today; a new day opens each day through January 5.`;
+  if (days < 12) return `Today is ${date}. Day ${days + 1} of the Twelve Days of Christmas opened today, and days 1 to ${days + 1} can all be solved.`;
+  return `Today is ${date}. Today is the last day: all twelve days are open to make up until tonight.`;
+}
+
 export function algebridgeFacts(): string {
   return `What you know about Algebridge (all true and public; share it freely when they ask, in your own casual words, a few facts at a time, not the whole list):
 - What it is: a free math learning platform for middle and high school. No ads, it sells no data, and students never pay. The app is at learn.algebridge.org and the main site is algebridge.org. It is a student-led initiative founded in 2026, not yet a registered nonprofit; adults can support it voluntarily.
@@ -93,6 +115,7 @@ export function algebridgeFacts(): string {
 - The Algebridge Directory explains 173 math topics from Pre-Algebra through Algebra 2, each twice: once plainly and once in depth.
 - Languages: English, Spanish, Chinese, Vietnamese, Arabic, Haitian Creole, Portuguese, French, Hindi, Ukrainian and Russian.
 - Safety: tutors and teachers need an access code from Algebridge, and a student can only message a tutor, a teacher, or an admin, never another student.
+- Twelve Days of Christmas right now: ${twelveDaysToday()}
 - What is new, newest first: ${WHATS_NEW.join(" ")}
 - About you: ${ARCHIE_SELF}
 Describe a game, a feature or an update only with what is written here: no made-up details, examples of how it plays, or numbers. If they ask something about Algebridge that is not in this list, say you are not sure, and that the Feedback page is where to ask the team. Never make up a feature, a number of users, a date, a review, or a fact about a team member.`;
