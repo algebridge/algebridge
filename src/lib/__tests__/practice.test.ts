@@ -2894,10 +2894,18 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
 // --- World stories: a word problem is rewritten into the kind of interest it is ---
 {
   const W = await import("../world-stories.ts");
-  const { WORLD_STORIES, STORY_WORLDS, WORLD_OF_GROUP } = await import("../../data/world-stories.ts");
+  const { WORLD_STORIES, STORY_WORLDS, WORLD_OF_INTEREST } = await import("../../data/world-stories.ts");
   const { INTEREST_OPTIONS } = await import("../interests.ts");
   const P = await import("../personalize.ts");
-  ok("world: every interest group on the picker has a world", INTEREST_OPTIONS.every((o) => !!WORLD_OF_GROUP[o.group as string]));
+  const optionIds = new Set(INTEREST_OPTIONS.map((o) => o.id));
+  ok("world: every interest given a world is a real option on the picker", Object.keys(WORLD_OF_INTEREST).every((id) => optionIds.has(id)));
+  // A world story is tagged with the interest's name, so it may only go where
+  // that name is true. Cars used to get the camping trip, cooking the parade.
+  const wrongFit = ["cars", "fashion", "business", "beauty", "animals", "cooking", "coding", "space", "books", "art"].filter((id) => {
+    const o = INTEREST_OPTIONS.find((x) => x.id === id)!;
+    return W.worldOfTopic({ label: o.label }) !== null;
+  });
+  ok("world: interests no world is about get no world story (the AI or a scene instead)", !wrongFit.length, wrongFit.join(", "));
   const copy: string[] = [];
   for (const [shape, worlds] of Object.entries(WORLD_STORIES)) for (const w of STORY_WORLDS) {
     const t = worlds[w];
@@ -2906,7 +2914,7 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   }
   ok(`world: all ${Object.keys(WORLD_STORIES).length} shapes are written for all 5 worlds, no dashes or emoji`, !copy.length, copy.slice(0, 3).join("\n"));
   const skill = allUnits().flatMap((u) => u.skills).find((sk) => sk.id === "unit-basics")!;
-  const picks = INTEREST_OPTIONS.map((o) => topicsFromPicks([o.id]));
+  const picks = INTEREST_OPTIONS.filter((o) => WORLD_OF_INTEREST[o.id]).map((o) => topicsFromPicks([o.id]));
   const miss: string[] = [];
   const used = new Set<string>();
   let n = 0;
@@ -2919,13 +2927,19 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
       if (!st || st.prompt === asked || st.topic !== topics[0].label) miss.push(`${topics[0].label}: ${asked.slice(0, 70)}`);
     }
   }
-  ok(`world: every unit conversion problem is rewritten for every interest on the picker (${n} checks)`, n > 1000 && !miss.length, miss.slice(0, 3).join("\n"));
+  ok(`world: every unit conversion problem is rewritten for every interest a world fits (${n} checks)`, n > 800 && !miss.length, miss.slice(0, 3).join("\n"));
   const stale = Object.keys(WORLD_STORIES).filter((k) => !used.has(k));
   ok("world: no world story is written for a problem that no longer exists", !stale.length, stale.slice(0, 3).join("\n"));
   const trail = generateProblemBank(skill.id, skill.problems, 7919).find((p) => /hiking trail/.test(p.prompt));
   if (trail) {
     const st = W.worldStory(trail as never, topicsFromPicks(["minecraft"]), new Set(), 0);
     ok("world: the hiking trail problem is no longer about a hiking trail for a Minecraft fan", !!st && !/hiking trail/i.test(st.prompt));
+  }
+  {
+    const gym = { id: "g", type: "numeric", prompt: "A gym charges a $30 sign-up fee plus $25 a month. Ava has paid $380 in all. How many months has Ava been a member?", answer: 14 } as never;
+    const dropped = P.checkRewrite(gym, "Your race gym costs a 30 sign-up fee plus 25 each month, and you paid 380 in all. How many months have you been a member?");
+    const kept = P.checkRewrite(gym, "Your race gym costs a $30 sign-up fee plus 25 dollars each month, and you paid $380 in all. How many months have you been a member?");
+    ok("money: a story that drops the dollar signs is turned down, one that keeps them passes", !dropped.ok && kept.ok);
   }
   ok("world: an interest in the student's own words gets no world story (it gets a scene)", W.worldOfTopic({ label: "zzz my own thing" }) === null);
   for (const f of ["PracticePanel", "SkillCheck", "TryProblem"]) {

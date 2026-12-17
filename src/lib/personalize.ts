@@ -304,6 +304,13 @@ export function checkRewrite(
       .join("; ");
     return { ok: false, reason: "numbers", detail };
   }
+  // Money stays money: a live story read "a 30 sign-up fee plus 25 each
+  // month" for "$30 ... $25 a month", bare numbers with no unit. A problem
+  // in dollars has to keep dollars, or trade them for a world's own money
+  // (emeralds, Robux, coins), never drop money altogether.
+  if (/\$\s?\d/.test(source) && !/\$|\b(?:dollars?|cents?|coins?|emeralds?|robux|gems?|gold|credits?|bucks|tokens?|yen|euros?|pounds sterling)\b/i.test(text)) {
+    return { ok: false, reason: "numbers", detail: "keep the money: write the dollar amounts with a $ sign" };
+  }
   // When the answer happens to equal a number already in the problem (x = 5
   // in 3x + 5 = 20), the set check above cannot see "You hit 5 threes". A
   // story may restate each number once next to its equation, so the answer

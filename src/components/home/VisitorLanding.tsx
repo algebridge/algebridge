@@ -1,13 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Archie } from "@/components/archie/Archie";
 import { TryProblem } from "@/components/TryProblem";
 import { UnitTiles } from "@/components/UnitTiles";
 import type { Unit } from "@/types";
 import { prefersReducedMotion } from "@/lib/display";
+import { topicsFromPicks } from "@/lib/interests";
+
+/**
+ * The worlds a visitor can play a round in: the ten with the most written
+ * stories in the library, so the round reads as theirs from the first problem.
+ */
+const PLAY_WORLDS = [
+  { id: "basketball", label: "Basketball" },
+  { id: "soccer", label: "Soccer" },
+  { id: "football", label: "Football" },
+  { id: "minecraft", label: "Minecraft" },
+  { id: "roblox", label: "Roblox" },
+  { id: "video-games", label: "Video games" },
+  { id: "music", label: "Music" },
+  { id: "anime", label: "Anime" },
+  { id: "creators", label: "YouTube & TikTok" },
+  { id: "cooking", label: "Cooking" },
+];
+
+/** How many problems a visitor's round has. */
+const ROUND_SIZE = 5;
+
+/** The round's skill: answers that fit in your head, so a first round is quick wins and not long division. */
+const ROUND_SKILL = "two-step-equations";
+
+/** The chips: tap one and the round below is set in it. */
+function WorldChips({ pick, onPick, small = false }: { pick: string | null; onPick: (id: string) => void; small?: boolean }) {
+  return (
+    <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Pick what you are into">
+      {PLAY_WORLDS.map((w) => (
+        <a
+          key={w.id}
+          href="#play"
+          role="button"
+          aria-pressed={pick === w.id}
+          onClick={() => onPick(w.id)}
+          className={`landing-chip ${small ? "landing-chip-sm" : ""}`}
+        >
+          {w.label}
+        </a>
+      ))}
+    </div>
+  );
+}
 
 /** The courses that are open, in the order the headline shows them. */
 const COURSE_NAMES = ["Algebra\u00a01", "Geometry", "Pre-Algebra"];
@@ -131,6 +175,9 @@ function CourseWord() {
 export function VisitorLanding({ units }: { units: Unit[] }) {
   const skills = units.reduce((sum, u) => sum + u.skills.length, 0);
   const first = units[0];
+  const [pick, setPick] = useState<string | null>(null);
+  const topics = useMemo(() => (pick ? topicsFromPicks([pick]) : undefined), [pick]);
+  const pickLabel = PLAY_WORLDS.find((w) => w.id === pick)?.label;
   useReveal();
   return (
     <div className="landing landing-only">
@@ -141,86 +188,50 @@ export function VisitorLanding({ units }: { units: Unit[] }) {
         <span className="feel-orb landing-orb-3" aria-hidden="true" />
         <p className="landing-kicker landing-in" style={{ "--d": "0ms" } as CSSProperties}>Free math courses, grades 7 to 10</p>
         <h1 className="landing-title landing-in mt-5" style={{ "--d": "80ms" } as CSSProperties}>
-          <span className="sr-only">Algebra 1, Geometry and Pre-Algebra, one skill at a time.</span>
+          <span className="sr-only">Algebra 1, Geometry and Pre-Algebra, set in your world.</span>
           <CourseWord />
           <span aria-hidden="true" className="block">
-            one skill at a time.
+            set in your world.
           </span>
         </h1>
         <p className="landing-lead landing-in mx-auto mt-6 max-w-2xl" style={{ "--d": "200ms" } as CSSProperties}>
-          Algebridge is a free website that teaches whole math courses, skill by skill. Watch a short video, practice
-          until you get it, and ask for help the moment you get stuck.
+          Every problem is about what you are into. Right answers in a row build a combo and earn Bridgeys for a 3D
+          house you furnish, and the games you play with friends all run on math.
         </p>
-        <div className="landing-in mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ "--d": "320ms" } as CSSProperties}>
-          <Link href="/login" className="btn-primary feel-cta w-full sm:w-auto">
-            Create free account
-            <Icon name="arrow-right" size={16} />
-          </Link>
-          <a href="#try" className="btn-secondary feel-cta w-full sm:w-auto">
-            Try a problem first
-          </a>
+        <div className="landing-in mx-auto mt-9 max-w-2xl" style={{ "--d": "320ms" } as CSSProperties}>
+          <p className="text-sm font-semibold text-slate-700">Pick one and play a round. No account needed.</p>
+          <div className="mt-4">
+            <WorldChips pick={pick} onPick={setPick} />
+          </div>
         </div>
-        <p className="landing-in mt-5 text-sm text-slate-600" style={{ "--d": "420ms" } as CSSProperties}>
-          No ads and nothing to pay for.{" "}
+        <p className="landing-in mt-8 text-sm text-slate-600" style={{ "--d": "420ms" } as CSSProperties}>
+          Free, with no ads.{" "}
+          <Link href="/login" className="font-semibold text-bridge-700 hover:underline">
+            Create an account
+          </Link>{" "}
+          or{" "}
           <Link href="/login?mode=signin" className="font-semibold text-bridge-700 hover:underline">
-            I already have an account
+            sign in
           </Link>
         </p>
       </section>
 
-      {/* How one skill works: three steps, one at a time. */}
-      <section aria-labelledby="landing-how">
-        <h2 id="landing-how" className="landing-heading text-center" data-reveal>
-          Every skill works the same way
+      {/* The round: play first, read later. */}
+      <section id="play" aria-labelledby="landing-play" className="scroll-mt-24">
+        <h2 id="landing-play" className="landing-heading text-center" data-reveal>
+          {pickLabel ? `Your round, set in ${pickLabel}` : "Your first round"}
         </h2>
         <p className="landing-sub mx-auto mt-3 max-w-xl text-center" data-reveal style={{ "--d": "90ms" } as CSSProperties}>
-          {skills} skills in {units.length} units. Each one is three steps.
+          {ROUND_SIZE} real two-step equations from the course. Get them right on the first try to build a combo.
+          A miss shows you which step went wrong.
         </p>
-
-        <div className="mt-14 space-y-20 sm:mt-20 sm:space-y-28">
-          <Step
-            word="First"
-            title="Watch a short video"
-            body="Each skill opens with one short lesson, a few minutes long. Already know it? Skip straight to the problems."
-          >
-            <HowItWorksVideo />
-            <Link
-              href={`/learn/${first.id}/${first.skills[0].id}`}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline"
-            >
-              Open the first lesson: {first.skills[0].title}
-              <Icon name="arrow-right" size={14} />
-            </Link>
-          </Step>
-
-          <Step
-            id="try"
-            flip
-            word="Then"
-            title="Solve it yourself"
-            body="Type your answer and find out right away. If you miss, you see which step went wrong, and a miss never takes progress away. This one is real, so go ahead."
-          >
-            <div className="feel-pane">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-200/70 px-5 py-3 sm:px-7">
-                <p className="text-sm font-semibold text-slate-900">Try one right now</p>
-                <p className="text-xs font-medium text-slate-500">No account needed</p>
-              </div>
-              <div className="min-h-[15rem]">
-                <TryProblem card={false} reportHeight={false} />
-              </div>
-            </div>
-          </Step>
-
-          <Step
-            word="Any time"
-            title="Stuck? You are never on your own"
-            body="Archie, the study helper, gives hints and checks your work without handing over the answer. Real tutors can message you or join a call with a shared whiteboard."
-          >
-            <div className="landing-help">
-              <Archie pose="idle" size={150} blink bob />
-              <p className="landing-bubble">Want a hint?</p>
-            </div>
-          </Step>
+        <div className="mx-auto mt-6 max-w-2xl" data-reveal style={{ "--d": "150ms" } as CSSProperties}>
+          <WorldChips pick={pick} onPick={setPick} small />
+        </div>
+        <div className="feel-pane mx-auto mt-8 max-w-3xl" data-reveal="pop" style={{ "--d": "200ms" } as CSSProperties}>
+          <div className="min-h-[15rem]">
+            <TryProblem card={false} reportHeight={false} play count={ROUND_SIZE} topics={topics} skillId={ROUND_SKILL} />
+          </div>
         </div>
       </section>
 
@@ -264,6 +275,44 @@ export function VisitorLanding({ units }: { units: Unit[] }) {
             href="/schools"
             link="Algebridge for schools"
           />
+        </div>
+      </section>
+
+      {/* How one skill works: three steps, one at a time. */}
+      <section aria-labelledby="landing-how">
+        <h2 id="landing-how" className="landing-heading text-center" data-reveal>
+          How a skill works
+        </h2>
+        <p className="landing-sub mx-auto mt-3 max-w-xl text-center" data-reveal style={{ "--d": "90ms" } as CSSProperties}>
+          {skills} skills in {units.length} units. A short video for each, and help the moment you are stuck.
+        </p>
+
+        <div className="mt-14 space-y-20 sm:mt-20 sm:space-y-28">
+          <Step
+            word="Want the idea first?"
+            title="Watch a short video"
+            body="Each skill opens with one short lesson, a few minutes long. Already know it? Skip straight to the problems."
+          >
+            <HowItWorksVideo />
+            <Link
+              href={`/learn/${first.id}/${first.skills[0].id}`}
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline"
+            >
+              Open the first lesson: {first.skills[0].title}
+              <Icon name="arrow-right" size={14} />
+            </Link>
+          </Step>
+
+          <Step
+            word="Any time"
+            title="Stuck? You are never on your own"
+            body="Archie, the study helper, gives hints and checks your work without handing over the answer. Real tutors can message you or join a call with a shared whiteboard."
+          >
+            <div className="landing-help">
+              <Archie pose="idle" size={150} blink bob />
+              <p className="landing-bubble">Want a hint?</p>
+            </div>
+          </Step>
         </div>
       </section>
 

@@ -36,6 +36,7 @@ The shell draws the menu (with Archie), HUD pills, pause (P or Esc), sound toggl
 | `g.toast("Nice!", 1200, "good")` | Pop text. Tones: `good`, `bad`, `gold`, or none. |
 | `g.shake(10, 0.3)` then `g.shakeX`, `g.shakeY` | Screen shake offsets to add to your camera or ctx in render. |
 | `await g.ask(problem, { title, seconds })` | Pauses play, shows the problem with 4 choices (keys 1 to 4), resolves `true` or `false`. |
+| `g.require()` | The required question. The kit calls it by itself (see "The required question" below); you never need to. |
 | `g.over({ score, title, lines: [], won, scoreLabel, higherIsBetter })` | Ends the run, saves the best, shows Play again. |
 | `g.panel(html, "ak-wide")`, `g.closePanel()` | A custom card over the game (level select, mode pick). Use `.ak-btn` buttons; handle clicks yourself. `opts.onMenu(el)` lets you add things to the menu card (mode buttons). |
 | `g.save(key, value)`, `g.load(key, fallback)`, `g.best` | localStorage under `arcade:<slug>:`. |
@@ -58,6 +59,13 @@ The shell draws the menu (with Archie), HUD pills, pause (P or Esc), sound toggl
 ## Math: `math` (kit/math.js)
 
 `math.problem({ topic, level })` returns `{ text, answer, choices: [4 values], check(input) }`. `text` is short (about 20 characters at most) and has no words, so it fits on a sign, a tile or a ball.
+
+**The student's unit.** On the site, the games page (`ArcadePlayer` with `useArcadeUnit`) hands every game a pool of real questions from the unit the student is on, up to their current lesson (`src/lib/arcade/unit-questions.ts`, served by `/api/arcade/questions`). It sits in localStorage (`algebridge:arcade-unit`) before the game loads and comes again by message when it changes. While it is there, `math.problem()` deals from it:
+- Sign questions: pure math short enough to paint ("x + 5 = −14", "(x³)²"). The default size is `math.SIGN_FIT` (22 characters of question, 8 per choice). If your signs hold less, say so: `math.problem({ topic, level, fit: { text: 12, choice: 4 } })`. When the unit has too few that fit (most units are sentences), you get the quick math below, so your game never has to care.
+- Card questions: `math.problem({ card: true })` gives any question from the unit, sentences and small tables included, with `html` (the table drawn, powers raised) and `why` (the worked answer). Only for `g.ask`, never for a sign.
+- `math.getUnit()` is the unit (`unitNumber`, `unitTitle`, `courseName`, `skillTitle`, `unitId`) or null; `math.onUnit(fn)` hears changes. The Topic button in the HUD names the unit instead of offering topics while one is set.
+
+**The required question.** Playing takes math, and the kit enforces it for every game: the first run of a visit starts with a card question from the unit, and after every 60 seconds of play (`REQUIRED_EVERY` in kit.js) another waits for the next break, meaning a new run (`g.start`) or a level change (`g.levelDone`). A run that goes 30 seconds past due gets it in the middle. There is no skip and no setting to turn it off: only a right answer lets play go on, and a wrong one shows the right answer and why, then a new question. It never covers a card your game has up; it waits. In tests, answer it with `--answer right` after `--play` (the smoke script calls `g.answerRequired`, which a game cannot replace).
 Topics: `add subtract multiply divide integers oneStep twoStep evaluate likeTerms exponents slope percent squares`, or a mix name: `quick`, `prealgebra`, `algebra`, `all`, or your own array. Level 1 to 3.
 Also: `math.rng(seed)`, `math.dailySeed()`, `math.factors(n)`, `math.isPrime(n)`, `math.gcd`, `math.shuffle(r, arr)`, `math.int(r, lo, hi)`, `math.pick(r, arr)`.
 You may write your own generators when the game needs a special shape of problem. Check every generated answer in code.

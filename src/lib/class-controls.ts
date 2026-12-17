@@ -20,6 +20,8 @@ export interface ClassControls {
   blockedUnits: string[];
   blockedSkills: string[];
   blockedFeatures: ClassFeature[];
+  /** Arcade games turned off, by slug (src/lib/arcade/games.ts). */
+  blockedGames: string[];
   assignedOnly: boolean;
   allowLeave: boolean;
 }
@@ -44,7 +46,7 @@ export const CLASS_FEATURE_NAMES: Record<ClassFeature, string> = Object.fromEntr
 ) as Record<ClassFeature, string>;
 
 export function emptyControls(classId: string): ClassControls {
-  return { classId, blockedUnits: [], blockedSkills: [], blockedFeatures: [], assignedOnly: false, allowLeave: true };
+  return { classId, blockedUnits: [], blockedSkills: [], blockedFeatures: [], blockedGames: [], assignedOnly: false, allowLeave: true };
 }
 
 /** Everything the controls of all a student's classes add up to. */
@@ -52,20 +54,23 @@ export interface MergedControls {
   /** Skill ids that are blocked, units expanded into their skills. */
   blockedSkills: Set<string>;
   blockedFeatures: Set<ClassFeature>;
+  blockedGames: Set<string>;
   assignedOnly: boolean;
 }
 
 export function mergeControls(list: ClassControls[]): MergedControls {
   const blockedSkills = new Set<string>();
   const blockedFeatures = new Set<ClassFeature>();
+  const blockedGames = new Set<string>();
   let assignedOnly = false;
   for (const c of list) {
     for (const unitId of c.blockedUnits) getUnit(unitId)?.skills.forEach((s) => blockedSkills.add(s.id));
     c.blockedSkills.forEach((id) => blockedSkills.add(id));
     c.blockedFeatures.forEach((f) => blockedFeatures.add(f));
+    (c.blockedGames ?? []).forEach((g) => blockedGames.add(g));
     assignedOnly ||= c.assignedOnly;
   }
-  return { blockedSkills, blockedFeatures, assignedOnly };
+  return { blockedSkills, blockedFeatures, blockedGames, assignedOnly };
 }
 
 interface ControlsRow {
@@ -73,6 +78,7 @@ interface ControlsRow {
   blocked_units: string[] | null;
   blocked_skills: string[] | null;
   blocked_features: string[] | null;
+  blocked_games?: string[] | null;
   assigned_only: boolean | null;
   allow_leave: boolean | null;
 }
@@ -83,6 +89,7 @@ export function toControls(row: ControlsRow): ClassControls {
     blockedUnits: row.blocked_units ?? [],
     blockedSkills: row.blocked_skills ?? [],
     blockedFeatures: (row.blocked_features ?? []).filter((f): f is ClassFeature => FEATURE_SET.has(f)),
+    blockedGames: (row.blocked_games ?? []).filter((g) => typeof g === "string"),
     assignedOnly: !!row.assigned_only,
     allowLeave: row.allow_leave ?? true,
   };
@@ -113,6 +120,7 @@ export async function saveClassControls(c: ClassControls): Promise<string | null
     blocked_units: c.blockedUnits,
     blocked_skills: c.blockedSkills,
     blocked_features: c.blockedFeatures,
+    blocked_games: c.blockedGames,
     assigned_only: c.assignedOnly,
     allow_leave: c.allowLeave,
     updated_at: new Date().toISOString(),

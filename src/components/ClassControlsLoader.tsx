@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { CLASS_CONTEXT_EVENT, myClassContext } from "@/lib/my-class-context";
-import { setClassBlocked } from "@/lib/school-mode";
+import { setClassBlocked, setClassBlockedGames } from "@/lib/school-mode";
 
 /**
  * Reads what the signed-in student's teachers turned off and hands it to the
@@ -18,12 +18,15 @@ export function ClassControlsLoader() {
   useEffect(() => {
     if (!userId || staff) {
       setClassBlocked([]);
+      setClassBlockedGames([]);
       return;
     }
     let live = true;
     const load = () =>
       void myClassContext(userId).then((ctx) => {
-        if (live) setClassBlocked(ctx.controls.blockedFeatures);
+        if (!live) return;
+        setClassBlocked(ctx.controls.blockedFeatures);
+        setClassBlockedGames(ctx.controls.blockedGames);
       });
     load();
     window.addEventListener(CLASS_CONTEXT_EVENT, load);

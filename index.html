@@ -1103,13 +1103,58 @@ img{display:block;max-width:100%;}
     }
     var ref = null;
     try {
-      var r = new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m)\./, '');
+      var r = new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m|l|lm)\./, '');
       if (r && r !== host.replace(/^(www|m)\./, '') && /^[a-z0-9.-]{1,100}$/.test(r)) ref = r;
+    } catch (e) {}
+    /* A tagged link (?ref=fb-parent) or a student's invite (?r=code) wins over the referrer. */
+    try {
+      var q0 = new URLSearchParams(location.search);
+      var tag0 = (q0.get('ref') || '').toLowerCase(), code0 = (q0.get('r') || '').toLowerCase();
+      if (/^[a-z0-9]{6,12}$/.test(code0)) ref = 'ref.invite';
+      else if (/^[a-z0-9-]{1,40}$/.test(tag0)) ref = 'ref.' + tag0;
     } catch (e) {}
     var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     var shortSide = Math.min(screen.width, screen.height);
     send({ t: 'view', s: 'site', v: id, p: location.pathname, r: ref, d: coarse ? (shortSide < 600 ? 'phone' : 'tablet') : 'computer' });
     return { click: function(label){ if (/^[a-z0-9-]{1,40}$/.test(label || '')) send({ t: 'click', s: 'site', v: id, l: label }); } };
+  })();
+
+  /* ── Carry the visitor's source to the app ──────────────────
+     The buttons to learn.algebridge.org take along where this visitor
+     came from (?from=) and a student's invite code (?r=), so the app
+     can record them at sign-up (src/lib/source.ts there). Runs apart
+     from the counter above: an invite rides along even with Global
+     Privacy Control, the source then stays behind.                */
+  (function(){
+    if (window.top !== window.self) return;
+    var from = null, invite = null;
+    var gpc = navigator.globalPrivacyControl === true;
+    try {
+      var q = new URLSearchParams(location.search);
+      var tag = (q.get('ref') || '').toLowerCase(), code = (q.get('r') || '').toLowerCase();
+      if (/^[a-z0-9]{6,12}$/.test(code)) invite = code;
+      if (/^[a-z0-9-]{1,40}$/.test(tag)) from = 'ref.' + tag;
+    } catch (e) {}
+    if (!from) {
+      try {
+        var r = new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m|l|lm)\./, '');
+        if (r && r !== location.hostname.replace(/^(www|m)\./, '') && /^[a-z0-9.-]{1,80}$/.test(r)) from = r;
+      } catch (e) {}
+    }
+    if (gpc) from = null;
+    if (!from && !invite) return;
+    function carry() {
+      var links = document.querySelectorAll('a[href^="https://learn.algebridge.org"]');
+      for (var i = 0; i < links.length; i++) {
+        try {
+          var u = new URL(links[i].href);
+          if (from && !u.searchParams.has('from')) u.searchParams.set('from', from);
+          if (invite && !u.searchParams.has('r')) u.searchParams.set('r', invite);
+          links[i].href = u.toString();
+        } catch (e) {}
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', carry); else carry();
   })();
 
   /* ── CTA events ──────────────────────────────────────────────

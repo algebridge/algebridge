@@ -29,6 +29,8 @@ What they share is below. Every rule here is a requirement, and each one can be 
    (boost, coins, combo, shortcut). A wrong answer costs a little and is never the reason a new player quits.
    In the first 20 seconds there is no math at all: the player learns to move first.
    Turn-based and puzzle games may put math in the turn itself.
+   The one card the kit itself shows is the required question (see README): one from the student's unit at the
+   start of a visit and about once a minute of play after, at a break where it can. Games do not add to it or skip it.
 
 ## How to check yourself (do all of these, report the numbers)
 

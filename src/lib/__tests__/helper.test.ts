@@ -944,7 +944,7 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
   ok("pickFresh: respects allowed", P.pickFresh(["a 7", "b"], [], () => 0, (l) => !l.includes("7")) === "b");
   ok("streak line at three", P.practiceTemplate("correct", 3, []) === P.STREAK_LINES[3]);
   ok("no streak line on a miss", (P.WRONG_LINES as readonly string[]).includes(P.practiceTemplate("wrong", 3, [])));
-  ok("practice line takes the name", P.practiceLine("correct", 3, "Maya", []) === "Three in a row, Maya! You're on a roll.");
+  ok("practice line takes the name", P.practiceLine("correct", 3, "Maya", []) === "Three in a row, Maya! Okay, nobody jinx this.");
 
   // --- what he answers himself: whole messages only ----------------------
   const talk: [string, string | null][] = [
@@ -2068,6 +2068,15 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
     ok(`knowledge: "${q}" is not about Algebridge`, !K.askingAboutAlgebridge(q));
   ok("knowledge: no-model founder answer", /Ivan Dubovyi/.test(K.aboutAlgebridgeReply("who founded this") ?? ""));
   ok("knowledge: no-model games answer names a real game", (K.aboutAlgebridgeReply("what games do you have") ?? "").includes(ARCADE_GAMES[0].name));
+  ok("knowledge: Archie's self line is in the sheet", facts.includes(K.ARCHIE_SELF) && /Archie/.test(K.ARCHIE_SELF) && /never give the answer/.test(K.ARCHIE_SELF));
+  {
+    const dates = K.WHATS_NEW.map((l) => Date.parse((/^([A-Z][a-z]+ \d{1,2}, \d{4}):/.exec(l) ?? [])[1] ?? ""));
+    ok("knowledge: every what's-new line starts with a date, newest first", dates.every((d, i) => Number.isFinite(d) && (i === 0 || d <= dates[i - 1])), JSON.stringify(dates));
+  }
+  for (const q of ["what are you", "do you remember me", "what can you do", "what is ceo for a day"])
+    ok(`knowledge: "${q}" is about Algebridge or Archie`, K.askingAboutAlgebridge(q));
+  ok("knowledge: no-model answer for a named game is that game", /^CEO for a Day is one of the arcade games/.test(K.aboutAlgebridgeReply("what is ceo for a day") ?? ""));
+  ok("knowledge: no-model self answer", /Archie/.test(K.aboutAlgebridgeReply("what are you") ?? ""));
   ok("knowledge: no-model reply is null for math", K.aboutAlgebridgeReply("how do i factor x^2+5x+6") === null);
   const snap = K.cleanSnapshot({ skillsDone: 12.7, problemsSolved: -3, streakDays: "9", bridgeys: 450, recentSkills: ["Slope", "<script>", 4, "Two-Step Equations", "A", "x", "y"], toughSkills: ["Factoring Trinomials"], email: "a@b.c" });
   ok("snapshot: numbers clamped, junk dropped", snap.skillsDone === 12 && snap.problemsSolved === undefined && snap.streakDays === undefined && snap.bridgeys === 450, JSON.stringify(snap));

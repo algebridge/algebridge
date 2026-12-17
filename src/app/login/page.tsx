@@ -17,6 +17,14 @@ import { Icon } from "@/components/Icon";
 import { RealNameForm } from "@/components/RealNameForm";
 import { useSchoolMode } from "@/components/SchoolModePanel";
 import type { UserRole } from "@/types";
+import {
+  SIGNUP_AS_PENDING_KEY,
+  isNewAccount,
+  isSignupAs,
+  recordSignupAs,
+  signupAsOf,
+  type SignupAs,
+} from "@/lib/signup-as";
 
 export default function LoginPage() {
   return (
@@ -55,10 +63,13 @@ function LoginPageInner() {
   const [agreed, setAgreed] = useState(false);
   // A teacher's invitation link carries the role and the code
   // (/login?role=teacher&code=...), so neither has to be typed or looked for.
-  const [role, setRole] = useState<UserRole>(() => {
+  // "I am a..." Parent is its own answer but makes the same student account;
+  // a teacher without a code also starts as a student until an admin checks.
+  const [kind, setKind] = useState<SignupAs>(() => {
     const r = params.get("role");
-    return r === "teacher" || r === "tutor" ? r : "student";
+    return r === "teacher" || r === "tutor" || r === "parent" ? r : "student";
   });
+  const role: UserRole = kind === "teacher" || kind === "tutor" ? kind : "student";
   const [roleCode, setRoleCode] = useState(() => params.get("code") ?? "");
   const [switchCode, setSwitchCode] = useState("");
   const [switchFeedback, setSwitchFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -77,7 +88,7 @@ function LoginPageInner() {
   const confirmSettled = useRef(false);
   useEffect(() => {
     if (confirmSettled.current || loading) return;
-    let pending: { role?: string; next?: string | null } | null = null;
+    let pending: { role?: string; kind?: string; code?: boolean; next?: string | null } | null = null;
     try {
       pending = JSON.parse(window.localStorage.getItem(CONFIRM_PENDING_KEY) ?? "null");
     } catch {}
@@ -96,6 +107,11 @@ function LoginPageInner() {
     } catch {}
     void (async () => {
       await syncProgress();
+      // No code was typed: the welcome page has the next step for a teacher or a parent.
+      if (!pending?.code && !pending?.next && (pending?.kind === "teacher" || pending?.kind === "parent")) {
+        router.push("/welcome");
+        return;
+      }
       if (pending?.role === "teacher" || pending?.role === "tutor") {
         setSwitchFeedback({ ok: false, text: `Your email is confirmed. Enter the ${pending.role} access code below to finish setting up your ${pending.role} account.` });
         return;
@@ -150,8 +166,20 @@ function LoginPageInner() {
 
       await syncProgress();
 
+      // A brand-new Google account answers "I am a..." with what was picked
+      // before the button; a returning one keeps whatever it said first.
+      let picked: string | null = null;
+      try {
+        picked = window.sessionStorage.getItem(SIGNUP_AS_PENDING_KEY);
+        window.sessionStorage.removeItem(SIGNUP_AS_PENDING_KEY);
+      } catch {}
+      const fresh = isNewAccount(user) && !signupAsOf(user);
+      const supabase = createClient();
+      if (fresh && supabase) await recordSignupAs(supabase, user, isSignupAs(picked) ? picked : "student");
+
       const dest = safeNext(pending);
       if (dest) router.push(dest);
+      else if (fresh && (picked === "teacher" || picked === "parent")) router.push("/welcome");
       else setMessage("Signed in with Google. Your progress is synced.");
     })();
   }, [loading, user, profile, router, saveRealName, syncProgress]);
@@ -171,15 +199,20 @@ function LoginPageInner() {
         setError("To create an account, agree to the Terms of Service and Privacy Policy.");
         return;
       }
+      if (kind === "tutor" && !roleCode.trim()) {
+        setError("Tutor accounts need the tutor access code. Ask for one at info@algebridge.org.");
+        return;
+      }
       // Show the tidied name back, so "maria" reads "Maria" before they go on.
       setFirstName(formatName(firstName));
       setLastName(formatName(lastName));
       setSubmitting(true);
-      const err = await signUp(email, password, check.formatted, role, roleCode.trim() || undefined);
+      const code = roleCode.trim();
+      const err = await signUp(email, password, check.formatted, role, code || undefined, kind);
       setSubmitting(false);
       if (err === CONFIRM_EMAIL_SENT) {
         try {
-          window.localStorage.setItem(CONFIRM_PENDING_KEY, JSON.stringify({ role, next }));
+          window.localStorage.setItem(CONFIRM_PENDING_KEY, JSON.stringify({ role, kind, code: Boolean(code), next }));
         } catch {}
         setConfirmSentTo(email.trim());
         setPassword("");
@@ -201,7 +234,8 @@ function LoginPageInner() {
       }
       await syncProgress();
       if (next) router.push(next);
-      else if (role === "teacher") router.push("/teacher");
+      else if (role === "teacher" && code) router.push("/teacher");
+      else if (kind === "teacher" || kind === "parent") router.push("/welcome");
       else setMessage("You're all set, your progress now saves to your account.");
       return;
     }
@@ -219,14 +253,24 @@ function LoginPageInner() {
     else setMessage("Signed in. Your progress is synced.");
   }
 
+  // Only a sign-up says who it is; a Google sign-in from the other tab leaves it alone.
+  function rememberKindForGoogle() {
+    try {
+      if (mode === "signup") window.sessionStorage.setItem(SIGNUP_AS_PENDING_KEY, kind);
+      else window.sessionStorage.removeItem(SIGNUP_AS_PENDING_KEY);
+    } catch {}
+  }
+
   async function handleGoogleToken(token: string, nonce: string) {
     setError("");
+    rememberKindForGoogle();
     const err = await signInWithGoogleIdToken(token, nonce, next ?? undefined);
     if (err) setError(err);
   }
 
   async function handleGoogle() {
     setError("");
+    rememberKindForGoogle();
     const err = await signInWithGoogle(next ?? undefined);
     if (err) setError(err);
   }
@@ -538,19 +582,20 @@ function LoginPageInner() {
               <>
                 <div>
                   <span id="role-label" className="label">I am a…</span>
-                  <div role="group" aria-labelledby="role-label" className={`mt-1.5 grid gap-2 ${school ? "grid-cols-2" : "grid-cols-3"}`}>
+                  <div role="group" aria-labelledby="role-label" className={`mt-1.5 grid gap-2 ${school ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}>
                     {([
                       ["student", "Student"],
                       ["teacher", "Teacher"],
+                      ["parent", "Parent"],
                       ["tutor", "Tutor"],
                     ] as const).filter(([value]) => !(school && value === "tutor")).map(([value, label]) => (
                       <button
                         key={value}
                         type="button"
-                        onClick={() => setRole(value)}
-                        aria-pressed={role === value}
+                        onClick={() => setKind(value)}
+                        aria-pressed={kind === value}
                         className={`rounded-lg border px-2 py-2.5 text-sm font-medium transition ${
-                          role === value
+                          kind === value
                             ? "border-bridge-500 bg-bridge-50 text-bridge-700"
                             : "border-slate-300 text-slate-600 hover:border-slate-400"
                         }`}
@@ -559,27 +604,52 @@ function LoginPageInner() {
                       </button>
                     ))}
                   </div>
-                  {role !== "student" && (
+                  {kind === "teacher" && (
                     <div className="mt-3">
                       <label htmlFor="role-code" className="label">
-                        {role === "tutor" ? "Tutor" : "Teacher"} access code
+                        Teacher access code <span className="font-normal text-slate-500">(if you have one)</span>
                       </label>
                       <input
                         id="role-code"
                         value={roleCode}
                         onChange={(e) => setRoleCode(e.target.value)}
+                        autoComplete="off"
+                        className="field mt-1"
+                        placeholder="Optional"
+                      />
+                      <p className="field-hint">
+                        Without a code, sign up anyway: a person at Algebridge checks every teacher account before
+                        it makes classes, which keeps classes safe for kids. A school email makes the check quick.
+                      </p>
+                    </div>
+                  )}
+                  {kind === "tutor" && (
+                    <div className="mt-3">
+                      <label htmlFor="role-code" className="label">
+                        Tutor access code
+                      </label>
+                      <input
+                        id="role-code"
+                        value={roleCode}
+                        onChange={(e) => setRoleCode(e.target.value)}
+                        autoComplete="off"
                         className="field mt-1"
                         placeholder="Enter the code you were given"
                       />
                       <p className="field-hint">
-                        {role === "tutor" ? "Tutor" : "Teacher"} accounts need a shared access code from AlgeBridge.
-                        Ask for one at{" "}
+                        Tutor accounts need a shared access code from Algebridge. Ask for one at{" "}
                         <a href="mailto:info@algebridge.org" className="font-medium text-bridge-700 underline underline-offset-2">
                           info@algebridge.org
                         </a>
                         .
                       </p>
                     </div>
+                  )}
+                  {kind === "parent" && (
+                    <p className="field-hint mt-3">
+                      This makes your own account. Next you&apos;ll get a link to send your kid, so they can make
+                      theirs and their progress saves under their name.
+                    </p>
                   )}
                 </div>
 

@@ -7,6 +7,7 @@ import { ArcadeTile } from "@/components/games/ArcadeTile";
 import { useArcadeTester } from "@/components/games/HideForArcadeTesters";
 import { ARCADE_GAMES as ALL_GAMES, ARCADE_TAGS, arcadeHref, type ArcadeTag } from "@/lib/arcade/games";
 import { useOnlineCounts } from "@/lib/arcade/use-online";
+import { useClassBlockedGames } from "@/components/SchoolModePanel";
 
 export const ARCADE_RECENT_KEY = "algebridge:arcade:recent";
 
@@ -32,7 +33,12 @@ export function ArcadeHub() {
   useEffect(() => setRecent(readRecent()), []);
   // Testers get the arcade in place of Alge Carts, so its tile is left off their board.
   const tester = useArcadeTester();
-  const ARCADE_GAMES = useMemo(() => (tester ? ALL_GAMES.filter((g) => g.slug !== "carts") : ALL_GAMES), [tester]);
+  // Games a teacher turned off for the student's class are left off the board.
+  const off = useClassBlockedGames();
+  const ARCADE_GAMES = useMemo(
+    () => ALL_GAMES.filter((g) => !off.has(g.slug) && !(tester && g.slug === "carts")),
+    [tester, off]
+  );
 
   const q = query.trim().toLowerCase();
   const narrowed = tag !== "all" || q !== "";

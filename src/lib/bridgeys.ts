@@ -192,6 +192,29 @@ function spendBridgeys(progress: UserProgress, price: number): PurchaseResult | 
   return null;
 }
 
+/**
+ * Class rewards (src/lib/class-rewards.ts): the cost comes off when a student
+ * asks for one, before the request is sent. `charged` is false for an account
+ * with the unlimited allowance, so the database knows nothing is owed back.
+ */
+export function payForClassReward(cost: number, title: string): PurchaseResult & { charged: boolean } {
+  const progress = store.get();
+  const charged = !unlimited;
+  const cantAfford = spendBridgeys(progress, cost);
+  if (cantAfford) return { ...cantAfford, charged };
+  store.save(progress);
+  return { ok: true, message: `You asked for ${title}.`, charged };
+}
+
+/** A declined or cancelled class reward, or a request that never reached the teacher. */
+export function giveBackBridgeys(amount: number): void {
+  if (!(amount > 0)) return;
+  const progress = store.get();
+  ensureBridgeyFields(progress);
+  progress.bridgeys += Math.floor(amount);
+  store.save(progress);
+}
+
 export function buyHouseStyle(styleId: string): PurchaseResult {
   const style = getHouseStyle(styleId);
   if (!style) return { ok: false, message: "That house style doesn't exist." };

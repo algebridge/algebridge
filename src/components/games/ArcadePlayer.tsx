@@ -8,6 +8,7 @@ import { ARCADE_RECENT_KEY, readRecent } from "@/components/games/ArcadeHub";
 import { useArcadeTester } from "@/components/games/HideForArcadeTesters";
 import { ARCADE_GAMES as ALL_GAMES, type ArcadeGame } from "@/lib/arcade/games";
 import { restoreArcade, snapshotArcade } from "@/lib/arcade/saves";
+import { useArcadeUnit } from "@/components/games/useArcadeUnit";
 
 /**
  * One arcade game on its stage. The game is a static page under
@@ -16,6 +17,8 @@ import { restoreArcade, snapshotArcade } from "@/lib/arcade/saves";
  */
 export function ArcadePlayer({ game }: { game: ArcadeGame }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  // Every question in the game comes from the unit the student is on.
+  useArcadeUnit(frame);
   // The account's saves come in once, before the game opens, and the game's saves go back out as it plays.
   // The game is never reloaded while it is open: newer saves from another device apply the next time it opens.
   const [ready, setReady] = useState(false);

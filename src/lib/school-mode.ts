@@ -188,6 +188,24 @@ export function classBlockedNow(): ReadonlySet<ClassFeature> {
   return classBlocked;
 }
 
+/** Single arcade games this student's teachers turned off, by slug. */
+let classBlockedGames: ReadonlySet<string> = new Set();
+
+export function setClassBlockedGames(slugs: Iterable<string>): void {
+  const next = new Set(slugs);
+  if (next.size === classBlockedGames.size && [...next].every((g) => classBlockedGames.has(g))) return;
+  classBlockedGames = next;
+  try {
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(SCHOOL_MODE_EVENT));
+  } catch {
+    /* no window in tests */
+  }
+}
+
+export function classBlockedGamesNow(): ReadonlySet<string> {
+  return classBlockedGames;
+}
+
 /**
  * What joining a class keeps off on its own: the parts where a student talks
  * to people outside the class. Games and the leaderboard are the teacher's

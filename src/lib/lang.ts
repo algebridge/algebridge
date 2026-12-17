@@ -87,3 +87,27 @@ export function langBootScript(): string {
   const ids = JSON.stringify(LANGS.map((l) => l.id));
   return `(function(){try{var v=localStorage.getItem(${JSON.stringify(LANG_KEY)});if(${ids}.indexOf(v)>0)document.documentElement.setAttribute("lang",v)}catch(e){}})();`;
 }
+
+/** Set once a visitor answers the first-visit language card (components/LanguagePrompt). */
+export const LANG_ASKED_KEY = "ab-lang-asked";
+/** Fired on window when they answer; the welcome tour waits for it. */
+export const LANG_ASKED_EVENT = "ab-lang-asked";
+
+/** True once the visitor answered the card or picked a language some other way. */
+export function languageAsked(): boolean {
+  try {
+    return Boolean(localStorage.getItem(LANG_ASKED_KEY) || localStorage.getItem(LANG_KEY));
+  } catch {
+    return true;
+  }
+}
+
+/** The first browser language the app speaks, other than English, or null when English comes first. */
+export function browserLang(languages: readonly string[]): Exclude<Lang, "en"> | null {
+  for (const tag of languages) {
+    const base = tag.toLowerCase().split("-")[0];
+    if (base === "en") return null;
+    if (isLang(base)) return base as Exclude<Lang, "en">;
+  }
+  return null;
+}

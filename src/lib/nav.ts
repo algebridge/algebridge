@@ -67,6 +67,8 @@ export function buildNav({
     { href: "/achievements", label: "Achievements", icon: "trophy" },
     { href: "/wrapped", label: "Your Wrapped", icon: "spark", tag: "New" },
   ];
+  // A personal invite link pays Bridgeys (app/invite); it needs an account.
+  if (signedIn) rewards.push({ href: "/invite", label: "Invite friends", icon: "groups", tag: "New" });
 
   const classroom: NavItem[] = [];
   if (isTeacher) classroom.push({ href: "/teacher", label: "My classes", icon: "teach" });

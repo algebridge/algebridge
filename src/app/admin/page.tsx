@@ -36,12 +36,13 @@ import { TrafficPanel, lastDays } from "./TrafficPanel";
 import { InsightsPanel } from "./InsightsPanel";
 import { adminDeleteUser, adminSetRole } from "@/lib/social";
 import type { UserRole } from "@/types";
+import { describeSource } from "@/lib/source";
 
 type Tab = "overview" | "traffic" | "insights" | "people" | "feedback" | "reports" | "interests";
-type RoleFilter = "all" | "student" | "tutor" | "teacher" | "nontutor";
+type RoleFilter = "all" | "student" | "tutor" | "teacher" | "nontutor" | "waiting" | "parent";
 type SeenFilter = "all" | "1d" | "7d" | "30d" | "dormant";
 
-const CSV_HEAD = ["id", "email", "display_name", "role", "is_admin", "created_at", "last_seen_at"];
+const CSV_HEAD = ["id", "email", "display_name", "role", "is_admin", "created_at", "last_seen_at", "signed_up_as", "school_name", "signup_source", "referred_by", "invites_joined", "invites_counted"];
 
 /**
  * Deleting an account is irreversible and cascades progress, messages, and
@@ -53,7 +54,7 @@ function exportCsv(rows: AdminUserRow[]) {
     return /["\n,]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = rows.map((u) =>
-    [u.id, u.email, u.displayName, u.role, u.isAdmin, u.createdAt, u.lastSeenAt].map(esc).join(",")
+    [u.id, u.email, u.displayName, u.role, u.isAdmin, u.createdAt, u.lastSeenAt, u.signedUpAs, u.schoolName, u.signupSource, u.referredBy, u.invitesJoined, u.invitesCounted].map(esc).join(",")
   );
   const blob = new Blob([[CSV_HEAD.join(","), ...lines].join("\n")], {
     type: "text/csv;charset=utf-8",
@@ -64,6 +65,11 @@ function exportCsv(rows: AdminUserRow[]) {
   a.download = `algebridge-accounts-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/** Said "Teacher" at sign-up and is still waiting for an admin to switch them. */
+function waitingForTeacher(u: AdminUserRow): boolean {
+  return u.signedUpAs === "teacher" && u.role !== "teacher";
 }
 
 const ROLE_CLASS: Record<string, string> = {
@@ -135,7 +141,13 @@ export default function AdminPage() {
     const q = query.trim().toLowerCase();
     return rows.filter((u) => {
       if (roleFilter === "nontutor" && u.role === "tutor") return false;
-      if (roleFilter !== "all" && roleFilter !== "nontutor" && u.role !== roleFilter) return false;
+      if (roleFilter === "waiting" && !waitingForTeacher(u)) return false;
+      if (roleFilter === "parent" && u.signedUpAs !== "parent") return false;
+      if (
+        roleFilter !== "all" && roleFilter !== "nontutor" && roleFilter !== "waiting" && roleFilter !== "parent" &&
+        u.role !== roleFilter
+      )
+        return false;
       if (seenFilter === "1d" && !seenWithin(u.lastSeenAt, 1)) return false;
       if (seenFilter === "7d" && !seenWithin(u.lastSeenAt, 7)) return false;
       if (seenFilter === "30d" && !seenWithin(u.lastSeenAt, 30)) return false;
@@ -464,6 +476,8 @@ export default function AdminPage() {
 
       {tab === "people" && (
         <>
+          <SignupMix rows={rows} onShowWaiting={() => setRoleFilter("waiting")} />
+          <SourceMix rows={rows} />
           <div className="sbc-filters">
             <div className="sbc-search">
               <input
@@ -481,6 +495,8 @@ export default function AdminPage() {
                 <option value="tutor">Tutor</option>
                 <option value="teacher">Teacher</option>
                 <option value="nontutor">Everyone except tutors</option>
+                <option value="waiting">Asked for teacher access</option>
+                <option value="parent">Signed up as a parent</option>
               </select>
             </label>
             <button
@@ -597,6 +613,31 @@ export default function AdminPage() {
                             <span className="sbc-pill is-ok" style={{ marginLeft: 4 }} title="The shop charges this account nothing">
                               unlimited
                             </span>
+                          )}
+                          {u.signedUpAs && u.signedUpAs !== u.role && u.signedUpAs !== "student" && (
+                            <span
+                              className={waitingForTeacher(u) ? "sbc-pill is-warn" : "sbc-pill is-muted"}
+                              style={{ marginLeft: 4 }}
+                              title={
+                                waitingForTeacher(u)
+                                  ? "Said Teacher at sign-up. Set the role to teacher once you've checked them."
+                                  : "What they picked at sign-up"
+                              }
+                            >
+                              {waitingForTeacher(u) ? "wants teacher" : u.signedUpAs}
+                            </span>
+                          )}
+                          {u.schoolName && <small style={{ display: "block" }}>{u.schoolName}</small>}
+                          {(u.signupSource || u.referredBy || u.invitesJoined > 0) && (
+                            <small style={{ display: "block" }} title="Where this account came from, and its invite link">
+                              {[
+                                u.signupSource ? `from ${describeSource(u.signupSource)}` : null,
+                                u.referredBy ? `invited by ${u.referredBy}` : null,
+                                u.invitesJoined > 0 ? `invited ${u.invitesJoined} (${u.invitesCounted} finished a skill)` : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
                           )}
                         </td>
                         <td className="sbc-num" title={fullDate(u.lastSeenAt)}>
@@ -919,5 +960,77 @@ function ReportRow({ report: r }: { report: AdminReport }) {
         </p>
       </details>
     </li>
+  );
+}
+
+/**
+ * What people pick at "I am a..." on sign-up, counted over the accounts that
+ * answered (from Dec 14 2026), plus the teachers waiting for a check.
+ */
+function SignupMix({ rows, onShowWaiting }: { rows: AdminUserRow[]; onShowWaiting: () => void }) {
+  const answered = rows.filter((u) => u.signedUpAs);
+  if (answered.length === 0) return null;
+  const count = (k: AdminUserRow["signedUpAs"]) => answered.filter((u) => u.signedUpAs === k).length;
+  const waiting = rows.filter(waitingForTeacher).length;
+  return (
+    <div className="sbc-panel" style={{ marginBottom: 12 }}>
+      <div className="sbc-panel-body" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", fontSize: 13 }}>
+        <span>
+          Signed up as ({answered.length} answered): <strong>{count("student")}</strong> students,{" "}
+          <strong>{count("teacher")}</strong> teachers, <strong>{count("parent")}</strong> parents,{" "}
+          <strong>{count("tutor")}</strong> tutors
+        </span>
+        {waiting > 0 && (
+          <button type="button" className="sbc-btn is-small" onClick={onShowWaiting}>
+            {waiting} waiting for teacher access
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Where the last 30 days of accounts came from (signup_source, recorded from
+ * Dec 14 2026), and the students whose invite links brought the most friends.
+ */
+function SourceMix({ rows }: { rows: AdminUserRow[] }) {
+  const since = Date.now() - 30 * 864e5;
+  const recent = rows.filter((u) => u.signupSource && Date.parse(u.createdAt) >= since);
+  const inviters = rows
+    .filter((u) => u.invitesJoined > 0)
+    .sort((a, b) => b.invitesCounted - a.invitesCounted || b.invitesJoined - a.invitesJoined)
+    .slice(0, 5);
+  if (recent.length === 0 && inviters.length === 0) return null;
+  const by = new Map<string, number>();
+  for (const u of recent) by.set(u.signupSource!, (by.get(u.signupSource!) ?? 0) + 1);
+  const top = [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  return (
+    <div className="sbc-panel" style={{ marginBottom: 12 }}>
+      <div className="sbc-panel-body" style={{ display: "grid", gap: 8, fontSize: 13 }}>
+        {top.length > 0 && (
+          <span>
+            Sign-ups by source, 30 days ({recent.length} recorded):{" "}
+            {top.map(([label, n], i) => (
+              <span key={label}>
+                {i > 0 && ", "}
+                {describeSource(label)} <strong>{n}</strong>
+              </span>
+            ))}
+          </span>
+        )}
+        {inviters.length > 0 && (
+          <span>
+            Top inviters:{" "}
+            {inviters.map((u, i) => (
+              <span key={u.id}>
+                {i > 0 && ", "}
+                {u.displayName ?? "(no name)"} <strong>{u.invitesJoined}</strong> joined, {u.invitesCounted} finished a skill
+              </span>
+            ))}
+          </span>
+        )}
+      </div>
+    </div>
   );
 }

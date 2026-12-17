@@ -11,6 +11,7 @@ import { useSchoolMode } from "@/components/SchoolModePanel";
 import { useAuth } from "@/lib/auth";
 import { isBareRoute } from "@/lib/bare-route";
 import { isFocusRoute } from "@/lib/focus-routes";
+import { languageAsked, LANG_ASKED_EVENT } from "@/components/LanguagePrompt";
 import { placeCard, tourMayStartOn, tourSteps, TOUR_DONE_KEY, TOUR_STEP_KEY, type Box } from "@/lib/tour";
 import { prefersReducedMotion } from "@/lib/display";
 import { useDialogFocus } from "@/components/useDialogFocus";
@@ -67,6 +68,14 @@ export function WelcomeTour() {
   /** The page a step was shown on, and which step. */
   const shownOn = useRef<string | null>(null);
   const shownStep = useRef<number | null>(null);
+  /** The first-visit language card goes first; the tour waits for its answer. */
+  const [langAnswered, setLangAnswered] = useState(true);
+  useEffect(() => {
+    setLangAnswered(languageAsked());
+    const onAsked = () => setLangAnswered(true);
+    window.addEventListener(LANG_ASKED_EVENT, onAsked);
+    return () => window.removeEventListener(LANG_ASKED_EVENT, onAsked);
+  }, []);
 
   const end = useCallback((label: string | null) => {
     if (label) countClick(label);
@@ -96,10 +105,10 @@ export function WelcomeTour() {
       return;
     }
     // The home page is the visitor's landing page now, and it explains itself.
-    if (stored(TOUR_DONE_KEY) || !tourMayStartOn(pathname) || isLandingPath(pathname)) return;
+    if (stored(TOUR_DONE_KEY) || !tourMayStartOn(pathname) || isLandingPath(pathname) || !langAnswered) return;
     const id = window.setTimeout(start, 1200);
     return () => window.clearTimeout(id);
-  }, [loading, configured, user, pathname, step, steps.length, start]);
+  }, [loading, configured, user, pathname, step, steps.length, start, langAnswered]);
 
   // Signing in or up during the tour ends it: there is nothing left to show.
   useEffect(() => {

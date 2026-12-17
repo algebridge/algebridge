@@ -121,7 +121,7 @@ try {
       await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
       await sleep(60);
     }
-    else if (a === "--answer") { i++; await evaluate(`window.__arcade.answerOpen(${v !== "wrong"})`); await sleep(1100); }
+    else if (a === "--answer") { i++; await evaluate(`window.__arcade.answerRequired?.(${v !== "wrong"}) || window.__arcade.answerOpen(${v !== "wrong"})`); await sleep(1100); }
     else if (a === "--eval") { i++; console.log("eval>", JSON.stringify(await evaluate(v))); }
     else if (a === "--shot") {
       i++;

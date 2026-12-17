@@ -1,6 +1,7 @@
 "use client";
 
 import type { AdminTraffic, AdminTrafficResult, TrafficCount } from "@/lib/admin";
+import { describeSource } from "@/lib/source";
 
 /** What each data-cta button on algebridge.org says, and where it sits. */
 export const CTA_LABELS: Record<string, string> = {
@@ -72,6 +73,8 @@ function plural(n: number, one: string, many = `${one}s`) {
 function sourceLabel(c: TrafficCount): string {
   if (c.label === "(direct)") return "Direct, a bookmark or an app";
   if (c.site === "app" && c.label === "algebridge.org") return "algebridge.org, the home page";
+  // Tagged links (?ref=) and invite links (?r=) count as "ref.<tag>" (src/lib/source.ts).
+  if (c.label.startsWith("ref.")) return describeSource(c.label);
   return c.label;
 }
 

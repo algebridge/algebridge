@@ -145,15 +145,84 @@ export const TOPIC_CHOICES = [
 ];
 let chosen = "auto";
 try { chosen = localStorage.getItem("arcade:topic") || "auto"; } catch {}
-export const getTopic = () => chosen;
+/** The player's pick, or "unit" while the student's unit fills the signs (see below). */
+export const getTopic = () => (unitSigns() ? "unit" : chosen);
 export function setTopic(id) { chosen = TOPIC_CHOICES.some((c) => c.id === id) ? id : "auto"; try { localStorage.setItem("arcade:topic", chosen); } catch {} }
+
+// ---------- the student's unit ----------
+// On the site, the games page hands every game a pool of real questions from the unit the student is on
+// (src/lib/arcade/unit-questions.ts): "card" questions for the question card, and "sign" questions short and pure
+// enough to paint in the world. It arrives in localStorage before the game loads and by message when it changes.
+const UNIT_KEY = "algebridge:arcade-unit";
+/** A sign question fits when its text and every choice are at most this long, unless the game asks for less. */
+export const SIGN_FIT = { text: 22, choice: 8 };
+/** Fewer fitting sign questions than this and the signs keep the game's quick math, so they do not repeat every few seconds. */
+const MIN_SIGNS = 6;
+let unit = null;
+const unitWaiters = [];
+const unitListeners = [];
+const decks = new Map();
+function takeUnit(p) {
+  if (!p || p.v !== 1 || typeof p.unitId !== "string" || !Array.isArray(p.card) || !Array.isArray(p.sign)) return;
+  unit = p;
+  decks.clear();
+  unitWaiters.splice(0).forEach((f) => f(unit));
+  unitListeners.forEach((f) => { try { f(unit); } catch (e) { console.error(e); } });
+}
+/** Calls f(unit) whenever the site sends a new unit (a lesson finished, progress arriving from the account). */
+export const onUnit = (f) => { unitListeners.push(f); };
+try { takeUnit(JSON.parse(localStorage.getItem(UNIT_KEY) || "null")); } catch {}
+addEventListener("message", (e) => {
+  if (e.origin === location.origin && e.data?.source === "algebridge-site" && e.data.type === "unit") takeUnit(e.data.pool);
+});
+/** The unit the questions come from: { unitNumber, unitTitle, unitId, courseName, skillTitle, ... }, or null. */
+export const getUnit = () => unit;
+/** Resolves with the unit once known, or null after `ms`. */
+export const whenUnit = (ms = 1500) => (unit ? Promise.resolve(unit) : new Promise((res) => { const t = setTimeout(() => res(null), ms); unitWaiters.push((u) => { clearTimeout(t); res(u); }); }));
+const fits = (q, fit) => q.q.length <= fit.text && q.c.every((c) => String(c).length <= fit.choice);
+/** True while the unit has enough sign questions of the usual size to fill a game's signs. */
+export const unitSigns = () => !!unit && unit.sign.filter((q) => fits(q, SIGN_FIT)).length >= MIN_SIGNS;
+/** Questions in a shuffled deck: none repeats until the deck runs out. */
+function deal(list, key) {
+  let d = decks.get(key);
+  if (!d || !d.length) { d = shuffle(Math.random, list.map((_, i) => i)); decks.set(key, d); }
+  return list[d.pop()];
+}
+function fromPool(q, card) {
+  const answer = q.c[q.a];
+  const choices = shuffle(Math.random, q.c);
+  return { text: q.q, html: card ? questionHtml(q.q) : undefined, answer, choices, why: q.why, topic: "unit", level: 1, check: (input) => normalize(input) === normalize(answer) };
+}
+
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+/** A question as card HTML: its [[label: 1, 2 | label: 3, 4]] table drawn as a table and caret powers raised. */
+export function questionHtml(text) {
+  const raise = (s) => escHtml(s).replace(/\^(\([^()]{1,12}\)|[-−]?\d+(?:\.\d+)?|[a-z])/g, (_, e) => `<sup>${e.startsWith("(") ? e.slice(1, -1) : e}</sup>`);
+  return String(text).split(/(\[\[[^\[\]]+\]\])/).map((part) => {
+    const m = part.match(/^\[\[([^\[\]]+)\]\]$/);
+    if (!m) return raise(part);
+    const rows = m[1].split(" | ").map((r) => { const at = r.indexOf(":"); return [r.slice(0, at), ...r.slice(at + 1).split(",")].map((c) => c.trim()); });
+    return `<table class="ak-qtable">${rows.map((r) => `<tr><th>${raise(r[0])}</th>${r.slice(1).map((c) => `<td>${raise(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  }).join("");
+}
 
 /**
  * One problem.
- *   problem({ topic: "oneStep" | [..topics] | "algebra" (a MIX name), level: 1..3, random })
- * choices always holds 4 distinct values with the answer among them, shuffled.
+ *   problem({ topic: "oneStep" | [..topics] | "algebra" (a MIX name), level: 1..3, random, fit, card })
+ * choices holds the answer among distinct values, shuffled: always 4 for signs, 2 to 4 for a card question.
+ * While the student's unit is known, a problem comes from it:
+ *   fit: { text, choice }  the longest question and choice the game can paint (default SIGN_FIT). When the unit has too
+ *                          few that fit, the game's own quick math below is used instead.
+ *   card: true             the problem is for the question card (g.ask), where any unit question reads. It may carry
+ *                          `html` (a table, raised powers) and `why` (the worked answer).
  */
-export function problem({ topic = "algebra", level = 1, random = Math.random } = {}) {
+export function problem({ topic = "algebra", level = 1, random = Math.random, fit, card = false } = {}) {
+  if (unit) {
+    if (card && unit.card.length) return fromPool(deal(unit.card, "card"), true);
+    const f = { text: fit?.text ?? SIGN_FIT.text, choice: fit?.choice ?? SIGN_FIT.choice };
+    const ok = unit.sign.filter((q) => fits(q, f));
+    if (ok.length >= MIN_SIGNS) return fromPool(deal(ok, `sign:${f.text}:${f.choice}`), card);
+  }
   const pickd = TOPIC_CHOICES.find((c) => c.id === chosen);
   const list = pickd && pickd.topics ? pickd.topics : Array.isArray(topic) ? topic : MIX[topic] || [topic];
   const name = pick(random, list);
@@ -180,6 +249,7 @@ export function problem({ topic = "algebra", level = 1, random = Math.random } =
   const choices = shuffle(random, [answer, ...wrong]);
   return {
     text,
+    html: card ? questionHtml(text) : undefined,
     answer,
     choices,
     topic: name,
