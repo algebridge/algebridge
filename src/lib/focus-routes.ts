@@ -5,7 +5,7 @@
  * about skill videos or favourite sports in the way of the camera is noise.
  * The popups wait for the next ordinary page. The shell (menu, header) stays.
  */
-export const FOCUS_ROUTES = ["/test-review"];
+export const FOCUS_ROUTES = ["/test-review", "/review-sheet"];
 
 export function isFocusRoute(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

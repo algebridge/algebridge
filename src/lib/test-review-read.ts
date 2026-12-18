@@ -20,6 +20,14 @@ Otherwise transcribe:
 Return only the transcript.`;
 
 /**
+ * A teacher's test or worksheet for a review sheet: usually blank, with no
+ * student work, so only the questions are copied.
+ */
+export const SHEET_INSTRUCTIONS = `A photo of a math test or worksheet, often blank. No math at all: reply only NOT_A_TEST. Too blurry to read one question: reply only UNREADABLE.
+Otherwise copy every question, one per line, numbered as on the page: "1) <problem>". Keep every sign. Plain text math: x^2, sqrt(), a/b, - for minus. Skip names, class, date, teacher and instruction lines. Write [unreadable] where you cannot read.
+Return only the questions.`;
+
+/**
  * Two pages side by side in one picture. Groq counts every image as 2,048
  * tokens whatever it shows, so a pair costs about half as much per page
  * (measured on the 9-page eval: 1,124 tokens a page against 2,233 alone, 66 of

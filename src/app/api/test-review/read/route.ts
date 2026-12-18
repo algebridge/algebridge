@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { clientKey, makeRateLimiter } from "@/lib/ai-provider";
 import { callerOf } from "@/lib/server-auth";
 import { cleanTranscript, parseImages, readerVerdict, type TestImage as Img } from "@/lib/test-review";
-import { PAIR_INSTRUCTIONS, READ_INSTRUCTIONS as INSTRUCTIONS, extraReaders, groqRefusingSeconds, groqRestSeconds, ollamaUp, readerRestSeconds, readWithGroq, readWithOllama, readWithReader } from "@/lib/test-review-read";
+import { PAIR_INSTRUCTIONS, READ_INSTRUCTIONS as INSTRUCTIONS, SHEET_INSTRUCTIONS, extraReaders, groqRefusingSeconds, groqRestSeconds, ollamaUp, readerRestSeconds, readWithGroq, readWithOllama, readWithReader } from "@/lib/test-review-read";
 
 /**
  * Turns photos of a graded test into text the student can check.
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
   const caller = await callerOf(request);
   if (!caller.ok) return NextResponse.json({ error: caller.error }, { status: caller.status });
 
-  let body: { images?: unknown; layout?: unknown };
+  let body: { images?: unknown; layout?: unknown; purpose?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -127,8 +127,10 @@ export async function POST(request: Request) {
   // the transcript, never the photo, is kept in this server's memory for an hour.
   // "pair": the page sent two test pages side by side in one image (half the cost per page).
   const pair = body.layout === "pair" && images.length === 1;
-  const instructions = pair ? PAIR_INSTRUCTIONS : INSTRUCTIONS;
-  const key = createHash("sha256").update((pair ? "pair|" : "") + images.map((i) => i.data).join("|")).digest("hex");
+  // "sheet": a teacher's blank test for a review sheet (app/review-sheet): only its questions are copied.
+  const sheet = body.purpose === "sheet" && !pair;
+  const instructions = sheet ? SHEET_INSTRUCTIONS : pair ? PAIR_INSTRUCTIONS : INSTRUCTIONS;
+  const key = createHash("sha256").update((sheet ? "sheet|" : pair ? "pair|" : "") + images.map((i) => i.data).join("|")).digest("hex");
   const seen = recentReads.get(key);
   if (seen && seen.until > Date.now()) return NextResponse.json(seen.body);
 

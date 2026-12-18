@@ -757,3 +757,10 @@ html[data-theme="dark"][data-season="christmas"] {
 html[data-theme="dark"][data-season="christmas"] .season-dots {
   fill: rgb(148 163 184 / 0.16);
 }
+
+/* Falling snow, leaves and bats never print (certificates, review sheets). */
+@media print {
+  .season-sky {
+    display: none !important;
+  }
+}

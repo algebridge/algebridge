@@ -71,7 +71,7 @@ export function buildNav({
   if (signedIn) rewards.push({ href: "/invite", label: "Invite friends", icon: "groups", tag: "New" });
 
   const classroom: NavItem[] = [];
-  if (isTeacher) classroom.push({ href: "/teacher", label: "My classes", icon: "teach" });
+  if (isTeacher) classroom.push({ href: "/teacher", label: "My classes", icon: "teach" }, { href: "/review-sheet", label: "Review sheets", icon: "printer", tag: "New" });
   else classroom.push({ href: "/classes", label: "My classes", icon: "classes" });
   if (isTutor) classroom.push({ href: "/tutor-hub", label: "Students", icon: "students" });
   else classroom.push({ href: "/tutors", label: "Find a tutor", icon: "tutors" });

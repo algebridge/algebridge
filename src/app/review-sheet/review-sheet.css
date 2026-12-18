@@ -1,0 +1,64 @@
+/*
+ * Review sheets print as a plain handout: the app around the page is dropped
+ * and only the sheet (.sheet-paper) and its key are left, black on white.
+ * Scoped with :has(.sheet-paper) so it does nothing to any other page.
+ */
+
+.sheet-paper {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.sheet-problem {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.sheet-key {
+  break-before: page;
+  page-break-before: always;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.55in 0.6in;
+  }
+  html:has(.sheet-paper),
+  body:has(.sheet-paper) {
+    background: #fff !important;
+  }
+  body:has(.sheet-paper) :is(header, aside, footer, nav, .fixed, .sticky, .helper-dock, .helper-sheet, .helper-launch):not(.sheet-paper, .sheet-paper *) {
+    display: none !important;
+  }
+  body:has(.sheet-paper) .helper-shift > :not(main) {
+    display: none !important;
+  }
+  body:has(.sheet-paper) .lg\:pl-60,
+  body:has(.sheet-paper) .helper-shift {
+    padding: 0 !important;
+  }
+  body:has(.sheet-paper) main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .sheet-paper {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+    font-size: 11pt;
+  }
+  .sheet-paper * {
+    color: #000 !important;
+    border-color: #999 !important;
+  }
+  .sheet-key {
+    border-top: 0 !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  .sheet-key-hidden {
+    display: none !important;
+  }
+}
