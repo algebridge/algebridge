@@ -52,7 +52,6 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
-  "December 17, 2026: Algebridge is the winner of the 2026 Congressional App Challenge for Delaware, a coding competition for students hosted by members of the U.S. House of Representatives. algebridge.org now shows the win, plus a strip with every news story and podcast about Algebridge.",
   "December 17, 2026: Christmas on Algebridge. Snow falls through December, Archie wears a Santa hat, and the shop has a Santa hat and Christmas titles. The Twelve Days of Christmas page has one hard Algebra 2 problem a day from December 25 to January 5 (nothing opens before December 25; until then the page shows which tools each day needs), and like the song, day 1 needs one tool and day 12 needs twelve. Each day is one Wordle-style board: read the story, work it out, and type the answer's digits into the tiles with six tries (green means the right digit in the right spot, yellow means that digit is in the answer somewhere else, gray means it is not in the answer). Six misses open the problem step by step instead, and that still counts. Each solved day pays 100 Bridgeys and gives a gift for your house, like the Partridge in a Pear Tree, and solving all twelve earns the Twelfth Day Drummer title. Every day stays open until January 6.",
   "December 15, 2026: Interest stories got more honest. A problem tagged with your interest is now really about it (no more camping trips tagged Cars & racing), picking new interests rewrites the problem you are looking at, and stories keep the dollar signs.",
   "December 15, 2026: The home page for visitors now starts with a game. Pick what you are into, like basketball or Minecraft, and play a five-problem round set in it, with the combo meter and Bridgeys, no account needed.",
@@ -64,6 +63,7 @@ export const WHATS_NEW: readonly string[] = [
   "December 13, 2026: CEO for a Day, a 3D arcade game where you run Algebridge for one school day as its founder, and every choice costs time.",
   "December 13, 2026: New looks for Bridge City, Bump Arena and Roof Dash, plus painted art in six arcade games.",
   "December 11, 2026: Algebridge speaks 11 languages: English, Spanish, Chinese, Vietnamese, Arabic, Haitian Creole, Portuguese, French, Hindi, Ukrainian and Russian. Pick one in the Display menu. Problems are translated with every number kept the same.",
+  "December 10, 2026: Play online. Every arcade game has a public room anyone can join with no code, and the games page shows who is online.",
 ];
 
 /**
@@ -111,7 +111,6 @@ export function algebridgeFacts(): string {
 - Games (the arcade at /games, free for every signed-in student, every game has math built in, and they can play with friends or join an online room): ${gamesLine()}.
 - Real tutors: students on the Algebridge team tutor for free. A student can ask you to book a session. Calls have a shared whiteboard, are never recorded, and a short text recap is saved.
 - Teachers can make classes, assign and lock units, see each student's progress, and turn on class rewards that students buy with Bridgeys. Students get 100 Bridgeys for inviting a friend who finishes a first skill.
-- Recognition: Algebridge won the 2026 Congressional App Challenge for Delaware (official title: Winner, 2026 Congressional App Challenge, Delaware). The Congressional App Challenge is a coding competition for students hosted by members of the U.S. House of Representatives in their districts. Algebridge has been in the news: The 74 wrote about it (republished on Yahoo News and NewsBreak), and so did Town Square Delaware LIVE, MyChesCo, the Educational Freedom Institute, Wisevoter, VoxStar Labs, 3andB and Rubic. The founder was a guest on the podcast There's Power in Teaching from Educators Rising. algebridge.org links to every story.
 - The Algebridge Directory explains 173 math topics from Pre-Algebra through Algebra 2, each twice: once plainly and once in depth.
 - Languages: English, Spanish, Chinese, Vietnamese, Arabic, Haitian Creole, Portuguese, French, Hindi, Ukrainian and Russian.
 - Safety: tutors and teachers need an access code from Algebridge, and a student can only message a tutor, a teacher, or an admin, never another student.
@@ -135,7 +134,6 @@ const ABOUT_ALGEBRIDGE: readonly RegExp[] = [
   /\b(?:tell me about yourself|about you|your name|are you (?:an? )?(?:ai|robot|bot|real|human))\b/,
   /\b(?:who made archie|what are you|what do you know about me|do you remember(?: me)?|what can archie do|how do you work)\b/,
   /\b(?:ceo for a day|class rewards?|rewards|invite (?:link|friends)|sign up|signup)\b/,
-  /\b(?:congressional app challenge|app challenge|awards?|in the news|news stor(?:y|ies)|podcast)\b/,
   /\b(?:twelve days|12 days|christmas|xmas|santa(?: hat)?|holiday|partridge|drummer|advent|gifts? for (?:my|the|your) house)\b/,
 ];
 
@@ -154,8 +152,6 @@ export function aboutAlgebridgeReply(text: string): string | null {
   if (game) return `${game.name} is one of the arcade games: ${game.blurb} The math: ${game.math.replace(/\.$/, "")}. Open Games in the menu to play.`;
   if (/\b(?:twelve days|12 days)\b/.test(t))
     return `${twelveDaysToday()} It is one hard Algebra 2 problem a day from December 25 to January 5, and each solved day pays Bridgeys and puts a gift in your house. Open the Twelve Days of Christmas card on the home page.`;
-  if (/\b(?:congressional app challenge|app challenge|awards?)\b/.test(t))
-    return "Algebridge won the 2026 Congressional App Challenge for Delaware! That's a coding competition for students hosted by members of the U.S. House of Representatives. The official title is Winner, 2026 Congressional App Challenge, Delaware.";
   if (/\b(?:who\s+(?:made|built|created|founded|started|owns|runs)|founder|ceo|creator|owner)\b/.test(t))
     return "Algebridge was founded in 2026 by Ivan Dubovyi, a high school student who is its founder and CEO. It's run by a team of students, and I'm the AI study buddy they built into it.";
   if (/\b(?:who are you|what are you|tell me about yourself|what can you do|do you remember(?: me)?|what do you know about me|are you (?:an? )?(?:ai|robot|bot|real|human))\b/.test(t))
