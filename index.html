@@ -650,17 +650,35 @@ img{display:block;max-width:100%;}
 .featured-track{display:flex;width:max-content;animation:featured-run 50s linear infinite;}
 .featured-marquee:hover .featured-track,.featured-marquee:focus-within .featured-track{animation-play-state:paused;}
 @keyframes featured-run{from{transform:translateX(0);}to{transform:translateX(-50%);}}
-.featured-list{list-style:none;display:flex;align-items:center;gap:3.5rem;padding:.25rem 1.75rem;}
+.featured-list{list-style:none;display:flex;align-items:center;gap:3.5rem;padding:.5rem 1.75rem 2.25rem;}
 .featured-list li{display:flex;}
-.fl{display:inline-flex;align-items:center;gap:.625rem;height:56px;color:var(--black);white-space:nowrap;
-  opacity:.82;transition:opacity .2s ease,transform .2s ease;}
-.fl:hover,.fl:focus-visible{opacity:1;transform:translateY(-2px);}
+.fl{position:relative;display:inline-flex;align-items:center;gap:.625rem;height:56px;color:var(--black);white-space:nowrap;
+  opacity:.86;-webkit-user-drag:none;user-select:none;
+  transition:opacity .35s ease,filter .35s ease,transform .45s cubic-bezier(.3,1.6,.5,1);}
+.fl img{-webkit-user-drag:none;pointer-events:none;}
+/* what each logo is, under it while it is pointed at */
+.fl::after{content:attr(data-note) " \2197";position:absolute;left:50%;top:100%;
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6875rem;letter-spacing:-0.01em;text-transform:uppercase;color:var(--accent);
+  white-space:nowrap;opacity:0;transform:translate(-50%,2px);pointer-events:none;
+  transition:opacity .25s ease,transform .35s cubic-bezier(.3,1.6,.5,1);}
+.fl:hover::after,.fl:focus-visible::after{opacity:1;transform:translate(-50%,10px);}
+.fl:hover,.fl:focus-visible{opacity:1;transform:translateY(-4px) scale(1.08);}
+/* the one under the pointer stays in full colour, the rest step back */
+@media (hover:hover){
+  .featured-list:hover .fl:not(:hover){opacity:.32;filter:grayscale(1);}
+}
+.featured-marquee{cursor:grab;touch-action:pan-y;}
+.featured-marquee.dragging{cursor:grabbing;}
+.featured-marquee.dragging .fl{transform:none;}
+/* with the script on, hovering eases the strip to a stop instead of freezing it */
+.featured-marquee.js-eased:hover .featured-track,.featured-marquee.js-eased:focus-within .featured-track{animation-play-state:running;}
 .fl img{display:block;width:auto;}
 .fl-word{font-size:.9375rem;font-weight:500;letter-spacing:-0.01em;}
 .fl-the74{height:30px;}
 .fl-dome{height:30px;}
 .fl-yahoo{height:19px;}
 .fl-pod{height:40px;border-radius:8px;}
+.fl-er{height:34px;}
 .fl-dl{height:26px;}
 .fl-csd{height:32px;}
 .fl-mychesco{height:30px;}
@@ -675,7 +693,7 @@ img{display:block;max-width:100%;}
 .fl-rubic{height:24px;}
 @media (max-width:640px){
   .featured{padding:1.75rem 0 2rem;}
-  .featured-list{gap:2.5rem;}
+  .featured-list{gap:2.5rem;padding-bottom:1.75rem;}
   .fl{height:48px;}
   .hero-award{font-size:.8125rem;margin-bottom:1.375rem;}
 }
@@ -772,36 +790,38 @@ img{display:block;max-width:100%;}
   <div class="featured-marquee">
     <div class="featured-track">
     <ul class="featured-list">
-      <li><a class="fl" href="https://www.the74million.org/article/15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers/" target="_blank" rel="noopener" aria-label="The 74, the article about Algebridge"><img class="fl-the74" src="images/featured/the74.svg" width="175" height="66" alt="The 74"></a></li>
-      <li><a class="fl" href="https://www.congressionalappchallenge.us/" target="_blank" rel="noopener" aria-label="Congressional App Challenge website"><img class="fl-dome" src="images/featured/cac-dome.webp" width="115" height="96" alt=""><span class="fl-word">Congressional App Challenge</span></a></li>
-      <li><a class="fl" href="https://www.yahoo.com/news/us/articles/15-old-ukrainian-refugee-creates-193000911.html" target="_blank" rel="noopener" aria-label="Yahoo News, the story about Algebridge"><img class="fl-yahoo" src="images/featured/yahoo-news.svg" width="952" height="155" alt="Yahoo News"></a></li>
-      <li><a class="fl" href="https://podcasts.apple.com/us/podcast/50-the-courage-to-create-the-kindness-to-teach/id1781091494?i=1000806825394" target="_blank" rel="noopener" aria-label="There’s Power in Teaching podcast, the episode with Algebridge"><img class="fl-pod" src="images/featured/power-in-teaching.webp" width="160" height="160" alt=""><span class="fl-word">There’s Power in Teaching</span></a></li>
-      <li><a class="fl" href="https://townsquaredelaware.com/solving-for-success-student-builds-a-bridge-between-teens-and-algebra/" target="_blank" rel="noopener" aria-label="Town Square Delaware LIVE, the article about Algebridge"><img class="fl-dl" src="images/featured/delaware-live.webp" width="550" height="120" alt="Town Square Delaware LIVE"></a></li>
-      <li><a class="fl" href="https://www.christinak12.org/" target="_blank" rel="noopener" aria-label="Christina School District website"><img class="fl-csd" src="images/featured/christina-sd.webp" width="711" height="225" alt="Christina School District"></a></li>
-      <li><a class="fl" href="https://www.mychesco.com/a/news/regional/delaware-student-expands-free-tutoring-teen-startup-network/" target="_blank" rel="noopener" aria-label="MyChesCo, the article about Algebridge"><img class="fl-mychesco" src="images/featured/mychesco.png" width="250" height="80" alt="MyChesCo"></a></li>
-      <li><a class="fl" href="https://christiana.christinak12.org/" target="_blank" rel="noopener" aria-label="Christiana High School website"><img class="fl-chs" src="images/featured/christiana.webp" width="243" height="200" alt=""><span class="fl-word">Christiana High School</span></a></li>
-      <li><a class="fl" href="https://www.newsbreak.com/the-74-564123/5061066122181-15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers" target="_blank" rel="noopener" aria-label="NewsBreak, the story about Algebridge"><img class="fl-newsbreak" src="images/featured/newsbreak.png" width="330" height="50" alt="NewsBreak"></a></li>
-      <li><a class="fl" href="https://www.efinstitute.org/2026/12/ukrainian-teen-refugee-launches-popular-online-algebra-course/" target="_blank" rel="noopener" aria-label="Educational Freedom Institute, the article about Algebridge"><img class="fl-efi" src="images/featured/efi.png" width="240" height="114" alt="Educational Freedom Institute"></a></li>
-      <li><a class="fl" href="https://wisevoter.com/world/us/de/newark/2026/10/13/student-expands-digital-tutoring-network" target="_blank" rel="noopener" aria-label="Wisevoter, the story about Algebridge"><img class="fl-wisevoter" src="images/featured/wisevoter.png" width="288" height="98" alt="Wisevoter"></a></li>
-      <li><a class="fl" href="https://voxstarlabs.com/pulse/episodes/2026-12-11/" target="_blank" rel="noopener" aria-label="VoxStar Labs Pulse, the episode with Algebridge"><img class="fl-vox" src="images/featured/voxstar.webp" width="96" height="96" alt=""><span class="fl-word fl-vox-word">VoxStar <span>Labs</span></span></a></li>
-      <li><a class="fl" href="https://3andb.com/ed/positive/five-ways-care-became-something-students-could-use-2026-12-11" target="_blank" rel="noopener" aria-label="3andB, the post about Algebridge"><img class="fl-3andb" src="images/featured/3andb.png" width="120" height="120" alt="3andB"></a></li>
-      <li><a class="fl" href="https://rubic.us/15-letnij-ukrainets-perezhivshij-rossijskuyu-okkupatsiyu-sozdal-v-ssha-besplatnuyu-platformu-dlya-shkolnikov/" target="_blank" rel="noopener" aria-label="Rubic, the article about Algebridge"><img class="fl-rubic" src="images/featured/rubic.webp" width="630" height="168" alt="Rubic"></a></li>
+      <li><a class="fl" data-note="Article" href="https://www.the74million.org/article/15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers/" target="_blank" rel="noopener" aria-label="The 74, the article about Algebridge"><img class="fl-the74" src="images/featured/the74.svg" width="175" height="66" alt="The 74"></a></li>
+      <li><a class="fl" data-note="Winner, Delaware 2026" href="https://www.congressionalappchallenge.us/" target="_blank" rel="noopener" aria-label="Congressional App Challenge website"><img class="fl-dome" src="images/featured/cac-dome.webp" width="115" height="96" alt=""><span class="fl-word">Congressional App Challenge</span></a></li>
+      <li><a class="fl" data-note="Republished story" href="https://www.yahoo.com/news/us/articles/15-old-ukrainian-refugee-creates-193000911.html" target="_blank" rel="noopener" aria-label="Yahoo News, the story about Algebridge"><img class="fl-yahoo" src="images/featured/yahoo-news.svg" width="952" height="155" alt="Yahoo News"></a></li>
+      <li><a class="fl" data-note="Podcast episode" href="https://podcasts.apple.com/us/podcast/50-the-courage-to-create-the-kindness-to-teach/id1781091494?i=1000806825394" target="_blank" rel="noopener" aria-label="There’s Power in Teaching podcast, the episode with Algebridge"><img class="fl-pod" src="images/featured/power-in-teaching.webp" width="160" height="160" alt=""><span class="fl-word">There’s Power in Teaching</span></a></li>
+      <li><a class="fl" data-note="Episode feature" href="https://educatorsrising.org/the-courage-to-create-the-kindness-to-teach/" target="_blank" rel="noopener" aria-label="Educators Rising, the post about the episode with Algebridge"><img class="fl-er" src="images/featured/educators-rising.webp" width="389" height="96" alt="Educators Rising"></a></li>
+      <li><a class="fl" data-note="Article" href="https://townsquaredelaware.com/solving-for-success-student-builds-a-bridge-between-teens-and-algebra/" target="_blank" rel="noopener" aria-label="Town Square Delaware LIVE, the article about Algebridge"><img class="fl-dl" src="images/featured/delaware-live.webp" width="550" height="120" alt="Town Square Delaware LIVE"></a></li>
+      <li><a class="fl" data-note="Our district" href="https://www.christinak12.org/" target="_blank" rel="noopener" aria-label="Christina School District website"><img class="fl-csd" src="images/featured/christina-sd.webp" width="711" height="225" alt="Christina School District"></a></li>
+      <li><a class="fl" data-note="Article" href="https://www.mychesco.com/a/news/regional/delaware-student-expands-free-tutoring-teen-startup-network/" target="_blank" rel="noopener" aria-label="MyChesCo, the article about Algebridge"><img class="fl-mychesco" src="images/featured/mychesco.png" width="250" height="80" alt="MyChesCo"></a></li>
+      <li><a class="fl" data-note="Our school" href="https://christiana.christinak12.org/" target="_blank" rel="noopener" aria-label="Christiana High School website"><img class="fl-chs" src="images/featured/christiana.webp" width="243" height="200" alt=""><span class="fl-word">Christiana High School</span></a></li>
+      <li><a class="fl" data-note="Republished story" href="https://www.newsbreak.com/the-74-564123/5061066122181-15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers" target="_blank" rel="noopener" aria-label="NewsBreak, the story about Algebridge"><img class="fl-newsbreak" src="images/featured/newsbreak.png" width="330" height="50" alt="NewsBreak"></a></li>
+      <li><a class="fl" data-note="News brief" href="https://www.efinstitute.org/2026/12/ukrainian-teen-refugee-launches-popular-online-algebra-course/" target="_blank" rel="noopener" aria-label="Educational Freedom Institute, the article about Algebridge"><img class="fl-efi" src="images/featured/efi.png" width="240" height="114" alt="Educational Freedom Institute"></a></li>
+      <li><a class="fl" data-note="Article" href="https://wisevoter.com/world/us/de/newark/2026/10/13/student-expands-digital-tutoring-network" target="_blank" rel="noopener" aria-label="Wisevoter, the story about Algebridge"><img class="fl-wisevoter" src="images/featured/wisevoter.png" width="288" height="98" alt="Wisevoter"></a></li>
+      <li><a class="fl" data-note="Podcast episode" href="https://voxstarlabs.com/pulse/episodes/2026-12-11/" target="_blank" rel="noopener" aria-label="VoxStar Labs Pulse, the episode with Algebridge"><img class="fl-vox" src="images/featured/voxstar.webp" width="96" height="96" alt=""><span class="fl-word fl-vox-word">VoxStar <span>Labs</span></span></a></li>
+      <li><a class="fl" data-note="Blog post" href="https://3andb.com/ed/positive/five-ways-care-became-something-students-could-use-2026-12-11" target="_blank" rel="noopener" aria-label="3andB, the post about Algebridge"><img class="fl-3andb" src="images/featured/3andb.png" width="120" height="120" alt="3andB"></a></li>
+      <li><a class="fl" data-note="Article in Russian" href="https://rubic.us/15-letnij-ukrainets-perezhivshij-rossijskuyu-okkupatsiyu-sozdal-v-ssha-besplatnuyu-platformu-dlya-shkolnikov/" target="_blank" rel="noopener" aria-label="Rubic, the article about Algebridge"><img class="fl-rubic" src="images/featured/rubic.webp" width="630" height="168" alt="Rubic"></a></li>
     </ul>
     <ul class="featured-list featured-dup" aria-hidden="true">
-      <li><a class="fl" href="https://www.the74million.org/article/15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers/" target="_blank" rel="noopener" aria-label="The 74, the article about Algebridge" tabindex="-1"><img class="fl-the74" src="images/featured/the74.svg" width="175" height="66" alt="The 74"></a></li>
-      <li><a class="fl" href="https://www.congressionalappchallenge.us/" target="_blank" rel="noopener" aria-label="Congressional App Challenge website" tabindex="-1"><img class="fl-dome" src="images/featured/cac-dome.webp" width="115" height="96" alt=""><span class="fl-word">Congressional App Challenge</span></a></li>
-      <li><a class="fl" href="https://www.yahoo.com/news/us/articles/15-old-ukrainian-refugee-creates-193000911.html" target="_blank" rel="noopener" aria-label="Yahoo News, the story about Algebridge" tabindex="-1"><img class="fl-yahoo" src="images/featured/yahoo-news.svg" width="952" height="155" alt="Yahoo News"></a></li>
-      <li><a class="fl" href="https://podcasts.apple.com/us/podcast/50-the-courage-to-create-the-kindness-to-teach/id1781091494?i=1000806825394" target="_blank" rel="noopener" aria-label="There’s Power in Teaching podcast, the episode with Algebridge" tabindex="-1"><img class="fl-pod" src="images/featured/power-in-teaching.webp" width="160" height="160" alt=""><span class="fl-word">There’s Power in Teaching</span></a></li>
-      <li><a class="fl" href="https://townsquaredelaware.com/solving-for-success-student-builds-a-bridge-between-teens-and-algebra/" target="_blank" rel="noopener" aria-label="Town Square Delaware LIVE, the article about Algebridge" tabindex="-1"><img class="fl-dl" src="images/featured/delaware-live.webp" width="550" height="120" alt="Town Square Delaware LIVE"></a></li>
-      <li><a class="fl" href="https://www.christinak12.org/" target="_blank" rel="noopener" aria-label="Christina School District website" tabindex="-1"><img class="fl-csd" src="images/featured/christina-sd.webp" width="711" height="225" alt="Christina School District"></a></li>
-      <li><a class="fl" href="https://www.mychesco.com/a/news/regional/delaware-student-expands-free-tutoring-teen-startup-network/" target="_blank" rel="noopener" aria-label="MyChesCo, the article about Algebridge" tabindex="-1"><img class="fl-mychesco" src="images/featured/mychesco.png" width="250" height="80" alt="MyChesCo"></a></li>
-      <li><a class="fl" href="https://christiana.christinak12.org/" target="_blank" rel="noopener" aria-label="Christiana High School website" tabindex="-1"><img class="fl-chs" src="images/featured/christiana.webp" width="243" height="200" alt=""><span class="fl-word">Christiana High School</span></a></li>
-      <li><a class="fl" href="https://www.newsbreak.com/the-74-564123/5061066122181-15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers" target="_blank" rel="noopener" aria-label="NewsBreak, the story about Algebridge" tabindex="-1"><img class="fl-newsbreak" src="images/featured/newsbreak.png" width="330" height="50" alt="NewsBreak"></a></li>
-      <li><a class="fl" href="https://www.efinstitute.org/2026/12/ukrainian-teen-refugee-launches-popular-online-algebra-course/" target="_blank" rel="noopener" aria-label="Educational Freedom Institute, the article about Algebridge" tabindex="-1"><img class="fl-efi" src="images/featured/efi.png" width="240" height="114" alt="Educational Freedom Institute"></a></li>
-      <li><a class="fl" href="https://wisevoter.com/world/us/de/newark/2026/10/13/student-expands-digital-tutoring-network" target="_blank" rel="noopener" aria-label="Wisevoter, the story about Algebridge" tabindex="-1"><img class="fl-wisevoter" src="images/featured/wisevoter.png" width="288" height="98" alt="Wisevoter"></a></li>
-      <li><a class="fl" href="https://voxstarlabs.com/pulse/episodes/2026-12-11/" target="_blank" rel="noopener" aria-label="VoxStar Labs Pulse, the episode with Algebridge" tabindex="-1"><img class="fl-vox" src="images/featured/voxstar.webp" width="96" height="96" alt=""><span class="fl-word fl-vox-word">VoxStar <span>Labs</span></span></a></li>
-      <li><a class="fl" href="https://3andb.com/ed/positive/five-ways-care-became-something-students-could-use-2026-12-11" target="_blank" rel="noopener" aria-label="3andB, the post about Algebridge" tabindex="-1"><img class="fl-3andb" src="images/featured/3andb.png" width="120" height="120" alt="3andB"></a></li>
-      <li><a class="fl" href="https://rubic.us/15-letnij-ukrainets-perezhivshij-rossijskuyu-okkupatsiyu-sozdal-v-ssha-besplatnuyu-platformu-dlya-shkolnikov/" target="_blank" rel="noopener" aria-label="Rubic, the article about Algebridge" tabindex="-1"><img class="fl-rubic" src="images/featured/rubic.webp" width="630" height="168" alt="Rubic"></a></li>
+      <li><a class="fl" data-note="Article" href="https://www.the74million.org/article/15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers/" target="_blank" rel="noopener" aria-label="The 74, the article about Algebridge" tabindex="-1"><img class="fl-the74" src="images/featured/the74.svg" width="175" height="66" alt="The 74"></a></li>
+      <li><a class="fl" data-note="Winner, Delaware 2026" href="https://www.congressionalappchallenge.us/" target="_blank" rel="noopener" aria-label="Congressional App Challenge website" tabindex="-1"><img class="fl-dome" src="images/featured/cac-dome.webp" width="115" height="96" alt=""><span class="fl-word">Congressional App Challenge</span></a></li>
+      <li><a class="fl" data-note="Republished story" href="https://www.yahoo.com/news/us/articles/15-old-ukrainian-refugee-creates-193000911.html" target="_blank" rel="noopener" aria-label="Yahoo News, the story about Algebridge" tabindex="-1"><img class="fl-yahoo" src="images/featured/yahoo-news.svg" width="952" height="155" alt="Yahoo News"></a></li>
+      <li><a class="fl" data-note="Podcast episode" href="https://podcasts.apple.com/us/podcast/50-the-courage-to-create-the-kindness-to-teach/id1781091494?i=1000806825394" target="_blank" rel="noopener" aria-label="There’s Power in Teaching podcast, the episode with Algebridge" tabindex="-1"><img class="fl-pod" src="images/featured/power-in-teaching.webp" width="160" height="160" alt=""><span class="fl-word">There’s Power in Teaching</span></a></li>
+      <li><a class="fl" data-note="Episode feature" href="https://educatorsrising.org/the-courage-to-create-the-kindness-to-teach/" target="_blank" rel="noopener" aria-label="Educators Rising, the post about the episode with Algebridge" tabindex="-1"><img class="fl-er" src="images/featured/educators-rising.webp" width="389" height="96" alt="Educators Rising"></a></li>
+      <li><a class="fl" data-note="Article" href="https://townsquaredelaware.com/solving-for-success-student-builds-a-bridge-between-teens-and-algebra/" target="_blank" rel="noopener" aria-label="Town Square Delaware LIVE, the article about Algebridge" tabindex="-1"><img class="fl-dl" src="images/featured/delaware-live.webp" width="550" height="120" alt="Town Square Delaware LIVE"></a></li>
+      <li><a class="fl" data-note="Our district" href="https://www.christinak12.org/" target="_blank" rel="noopener" aria-label="Christina School District website" tabindex="-1"><img class="fl-csd" src="images/featured/christina-sd.webp" width="711" height="225" alt="Christina School District"></a></li>
+      <li><a class="fl" data-note="Article" href="https://www.mychesco.com/a/news/regional/delaware-student-expands-free-tutoring-teen-startup-network/" target="_blank" rel="noopener" aria-label="MyChesCo, the article about Algebridge" tabindex="-1"><img class="fl-mychesco" src="images/featured/mychesco.png" width="250" height="80" alt="MyChesCo"></a></li>
+      <li><a class="fl" data-note="Our school" href="https://christiana.christinak12.org/" target="_blank" rel="noopener" aria-label="Christiana High School website" tabindex="-1"><img class="fl-chs" src="images/featured/christiana.webp" width="243" height="200" alt=""><span class="fl-word">Christiana High School</span></a></li>
+      <li><a class="fl" data-note="Republished story" href="https://www.newsbreak.com/the-74-564123/5061066122181-15-year-old-ukrainian-refugee-creates-online-algebra-i-course-gains-followers" target="_blank" rel="noopener" aria-label="NewsBreak, the story about Algebridge" tabindex="-1"><img class="fl-newsbreak" src="images/featured/newsbreak.png" width="330" height="50" alt="NewsBreak"></a></li>
+      <li><a class="fl" data-note="News brief" href="https://www.efinstitute.org/2026/12/ukrainian-teen-refugee-launches-popular-online-algebra-course/" target="_blank" rel="noopener" aria-label="Educational Freedom Institute, the article about Algebridge" tabindex="-1"><img class="fl-efi" src="images/featured/efi.png" width="240" height="114" alt="Educational Freedom Institute"></a></li>
+      <li><a class="fl" data-note="Article" href="https://wisevoter.com/world/us/de/newark/2026/10/13/student-expands-digital-tutoring-network" target="_blank" rel="noopener" aria-label="Wisevoter, the story about Algebridge" tabindex="-1"><img class="fl-wisevoter" src="images/featured/wisevoter.png" width="288" height="98" alt="Wisevoter"></a></li>
+      <li><a class="fl" data-note="Podcast episode" href="https://voxstarlabs.com/pulse/episodes/2026-12-11/" target="_blank" rel="noopener" aria-label="VoxStar Labs Pulse, the episode with Algebridge" tabindex="-1"><img class="fl-vox" src="images/featured/voxstar.webp" width="96" height="96" alt=""><span class="fl-word fl-vox-word">VoxStar <span>Labs</span></span></a></li>
+      <li><a class="fl" data-note="Blog post" href="https://3andb.com/ed/positive/five-ways-care-became-something-students-could-use-2026-12-11" target="_blank" rel="noopener" aria-label="3andB, the post about Algebridge" tabindex="-1"><img class="fl-3andb" src="images/featured/3andb.png" width="120" height="120" alt="3andB"></a></li>
+      <li><a class="fl" data-note="Article in Russian" href="https://rubic.us/15-letnij-ukrainets-perezhivshij-rossijskuyu-okkupatsiyu-sozdal-v-ssha-besplatnuyu-platformu-dlya-shkolnikov/" target="_blank" rel="noopener" aria-label="Rubic, the article about Algebridge" tabindex="-1"><img class="fl-rubic" src="images/featured/rubic.webp" width="630" height="168" alt="Rubic"></a></li>
     </ul>
     </div>
   </div>
@@ -1715,6 +1735,53 @@ img{display:block;max-width:100%;}
     paintSticky();
   }
 
+})();
+</script>
+
+<script>
+/* Trusted by strip: hover eases it to a stop and back, and it can be dragged
+   with a mouse or a finger. Without the script the CSS hover pause still works. */
+(function () {
+  var m = document.querySelector('.featured-marquee');
+  var track = m && m.querySelector('.featured-track');
+  var anim = track && track.getAnimations && track.getAnimations()[0];
+  if (!anim) return;
+  m.classList.add('js-eased');
+  var rate = 1, target = 1, raf = 0, dragging = false, moved = false, startX = 0, startT = 0;
+  function step() {
+    rate += (target - rate) * 0.07;
+    if (Math.abs(target - rate) < 0.003) rate = target;
+    anim.playbackRate = rate;
+    raf = rate === target ? 0 : requestAnimationFrame(step);
+  }
+  function ease(t) { target = t; if (!raf) raf = requestAnimationFrame(step); }
+  m.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') ease(0); });
+  m.addEventListener('pointerleave', function (e) { if (!dragging && e.pointerType === 'mouse') ease(1); });
+  m.addEventListener('focusin', function () { ease(0); });
+  m.addEventListener('focusout', function () { ease(1); });
+  m.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  m.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    dragging = true; moved = false; startX = e.clientX;
+    target = 0; rate = 0; anim.playbackRate = 0; startT = anim.currentTime || 0;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 5) { moved = true; m.classList.add('dragging'); }
+    if (!moved) return;
+    var dur = anim.effect.getComputedTiming().duration;
+    var half = track.scrollWidth / 2;
+    var t = startT - dx / half * dur;
+    anim.currentTime = ((t % dur) + dur) % dur;
+  });
+  window.addEventListener('pointerup', function (e) {
+    if (!dragging) return;
+    dragging = false; m.classList.remove('dragging');
+    if (e.pointerType !== 'mouse' || !m.matches(':hover')) ease(1);
+  });
+  window.addEventListener('pointercancel', function () { if (dragging) { dragging = false; m.classList.remove('dragging'); ease(1); } });
+  m.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 })();
 </script>
 </body>
