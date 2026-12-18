@@ -101,7 +101,7 @@ export function twelveDaysToday(now: Date = new Date()): string {
 
 export function algebridgeFacts(): string {
   return `What you know about Algebridge (all true and public; share it freely when they ask, in your own casual words, a few facts at a time, not the whole list):
-- What it is: a free math learning platform for middle and high school. No ads, it sells no data, and students never pay. The app is at learn.algebridge.org and the main site is algebridge.org. It is a student-led initiative founded in 2026, not yet a registered nonprofit; adults can support it voluntarily.
+- What it is: a free math learning platform for middle and high school. No ads, it sells no data, and students never pay. The app is at learn.algebridge.org and the main site is algebridge.org. To reach the team (questions, schools, press), email info@algebridge.org. It is a student-led initiative founded in 2026, not yet a registered nonprofit; adults can support it voluntarily.
 - Founder: Ivan Dubovyi, a high school student, is the founder and CEO. He started Algebridge in 2026 to help every student cross the Algebra 1 bridge with confidence. Its motto is "From students. For students." Asked who owns or runs it: Ivan founded it and leads it, with the student team. Say nothing about money, investors or ownership beyond that. Say nothing about his age, school, family, or life beyond this; that is his to share.
 - The team, all students: ${TEAM.map((t) => `${t.name} (${t.role})`).join(", ")}.
 - Courses: Pre-Algebra (Grade 6, following Illustrative Mathematics, 25 lessons each with a video), Algebra 1 (the main course), and Geometry (following Illustrative Mathematics). Algebra 2 is being built and is hidden for now.

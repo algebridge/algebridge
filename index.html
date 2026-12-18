@@ -241,6 +241,9 @@ img{display:block;max-width:100%;}
 .hero-cta .btn-support .heart{color:#c2410c;flex-shrink:0;}
 @media (prefers-reduced-motion:reduce){.hero-cta .btn-support:hover{transform:none;}}
 .hero-note{margin:1.125rem auto 0;font-size:.875rem;color:var(--label);animation:rise-in .8s cubic-bezier(.2,.8,.2,1) .6s both;}
+.hero-contact{margin:.5rem auto 0;font-size:.9375rem;color:var(--ink-2);animation:rise-in .8s cubic-bezier(.2,.8,.2,1) .65s both;}
+.hero-contact a{font-weight:500;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;}
+.hero-contact a:hover{text-decoration-thickness:2px;}
 @keyframes rise-in{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
 .hero-window{position:relative;z-index:2;max-width:1028px;margin-top:clamp(6rem,13vh,9.5rem);}
 .hero-window .frame{--fr:16px;box-shadow:0 1px 2px rgba(27,42,82,.08),0 40px 80px -36px rgba(27,42,82,.35);
@@ -839,6 +842,7 @@ img{display:block;max-width:100%;}
       <a class="btn btn-support btn-lg" href="/support" data-cta="hero-support"><svg class="heart" width="16" height="15" viewBox="0 0 16 15" fill="none" aria-hidden="true"><path d="M8 13.6S1.2 9.6 1.2 5A3.5 3.5 0 0 1 8 3.4 3.5 3.5 0 0 1 14.8 5C14.8 9.6 8 13.6 8 13.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Support Algebridge</a>
     </div>
     <p class="hero-note">Free and ad-free. The first skill is open right here, live from the platform.</p>
+    <p class="hero-contact">Questions, schools or press: <a href="mailto:info@algebridge.org" data-cta="hero-email">info@algebridge.org</a></p>
   </div>
   <div class="wrap hero-window" aria-label="The first skill, live from the platform">
     <div class="frame" id="heroDemo">

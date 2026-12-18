@@ -214,6 +214,12 @@ export function VisitorLanding({ units }: { units: Unit[] }) {
             sign in
           </Link>
         </p>
+        <p className="landing-in mt-2 text-sm text-slate-600" style={{ "--d": "480ms" } as CSSProperties}>
+          Questions, schools or press:{" "}
+          <a href="mailto:info@algebridge.org" className="font-semibold text-bridge-700 underline underline-offset-2">
+            info@algebridge.org
+          </a>
+        </p>
       </section>
 
       {/* The round: play first, read later. */}
