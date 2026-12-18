@@ -657,7 +657,7 @@ img{display:block;max-width:100%;}
 .award-dome img{width:auto;height:26px;}
 .hero-award:hover .award-dome{transform:rotate(-8deg) scale(1.12);}
 .award-text{display:flex;flex-direction:column;}
-.award-kicker{font-family:'Inter',-apple-system,Arial,sans-serif;font-weight:500;letter-spacing:.09em;font-size:.6875rem;text-transform:uppercase;color:#b42318;}
+.award-kicker{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6875rem;text-transform:uppercase;letter-spacing:.02em;color:#b42318;}
 .award-cta{display:inline-flex;align-items:center;gap:.5rem;margin-left:.25rem;padding:.625rem 1rem;border-radius:999px;
   background:var(--black);color:#fff;font-size:.875rem;white-space:nowrap;transition:background .25s ease;}
 .award-cta .award-arr{transition:transform .3s cubic-bezier(.3,1.6,.5,1);}
@@ -677,8 +677,8 @@ img{display:block;max-width:100%;}
   background:#fff;border:1px solid var(--line);transition:transform .3s cubic-bezier(.3,1.6,.5,1),border-color .2s ease;}
 .award-x:hover{transform:rotate(90deg);border-color:var(--black);}
 .award-head img{height:44px;width:auto;margin-bottom:1rem;}
-.award-head .label{color:#b42318;font-family:'Inter',-apple-system,Arial,sans-serif;font-weight:500;letter-spacing:.09em;font-size:.75rem;line-height:1.5;}
-.award-head h2{font-size:clamp(1.6rem,3.6vw,2.25rem);font-weight:500;line-height:1.1;letter-spacing:-0.03em;margin:.5rem 0 .875rem;max-width:20ch;}
+.award-head .label{color:#b42318;}
+.award-head h2{font-size:clamp(1.6rem,3.6vw,2.25rem);font-weight:400;line-height:1.12;letter-spacing:-0.02em;margin:.5rem 0 .875rem;max-width:20ch;}
 .award-lede{color:var(--ink-2);line-height:1.6;max-width:56ch;}
 .award-steps{list-style:none;margin:2rem 0 0;padding:0 0 0 1.75rem;position:relative;}
 .award-steps::before{content:"";position:absolute;left:6px;top:6px;bottom:10px;width:2px;border-radius:2px;
@@ -691,7 +691,7 @@ img{display:block;max-width:100%;}
 .award-steps li:nth-child(4)::before{background:#ffd166;border-color:#e0a10c;}
 .award-story[open] .award-steps li{animation:award-step .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.2s + var(--i) * .12s);}
 @keyframes award-step{from{opacity:0;transform:translateX(14px);}}
-.award-when{font-family:'Inter',-apple-system,Arial,sans-serif;font-weight:500;letter-spacing:.09em;font-size:.6875rem;text-transform:uppercase;color:var(--muted);}
+.award-when{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6875rem;text-transform:uppercase;color:var(--muted);}
 .award-steps h3{font-size:1.1875rem;font-weight:500;letter-spacing:-0.01em;margin:.25rem 0 .375rem;}
 .award-steps p{color:var(--ink-2);line-height:1.6;}
 .award-foot{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;margin-top:.5rem;padding-top:1.5rem;border-top:1px solid var(--line-soft);}
@@ -706,7 +706,7 @@ img{display:block;max-width:100%;}
 
 /* ── Featured strip: every logo links to the story, or to the school, district or challenge ── */
 .featured{position:relative;z-index:2;background:var(--paper);padding:2.25rem 0 2.5rem;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);}
-.featured-label{text-align:center;margin-bottom:1.25rem;font-family:'Inter',-apple-system,Arial,sans-serif;font-weight:500;letter-spacing:.09em;font-size:.75rem;}
+.featured-label{text-align:center;margin-bottom:1.25rem;}
 .featured-marquee{overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
           mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);}
@@ -721,7 +721,7 @@ img{display:block;max-width:100%;}
 .fl img{-webkit-user-drag:none;pointer-events:none;}
 /* what each logo is, under it while it is pointed at */
 .fl::after{content:attr(data-note) " \2197";position:absolute;left:50%;top:100%;
-  font-family:'Inter',-apple-system,Arial,sans-serif;font-weight:500;letter-spacing:.09em;font-size:.6875rem;text-transform:uppercase;color:var(--accent);
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6875rem;letter-spacing:-0.01em;text-transform:uppercase;color:var(--accent);
   white-space:nowrap;opacity:0;transform:translate(-50%,2px);pointer-events:none;
   transition:opacity .25s ease,transform .35s cubic-bezier(.3,1.6,.5,1);}
 .fl:hover::after,.fl:focus-visible::after{opacity:1;transform:translate(-50%,10px);}
