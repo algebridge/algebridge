@@ -82,8 +82,22 @@ export function applyDisplay(s: DisplaySettings): void {
   else d.setAttribute("data-text", s.text);
   if (s.motion === "reduce") d.setAttribute("data-motion", "reduce");
   else d.removeAttribute("data-motion");
-  if (isDark(s.theme)) d.setAttribute("data-theme", "dark");
+  if (isDark(s.theme) && !framedDemo()) d.setAttribute("data-theme", "dark");
   else d.removeAttribute("data-theme");
+}
+
+/**
+ * A bare route (/try, /demo/*) inside a frame: algebridge.org shows it on its
+ * own light page, so it stays light whatever this device chose for the app.
+ * The two sites share storage, so a student who set dark on the app would
+ * otherwise get a dark card on the white marketing page.
+ */
+function framedDemo(): boolean {
+  try {
+    return document.documentElement.hasAttribute("data-bare") && window.self !== window.top;
+  } catch {
+    return true; // reading window.top threw: framed cross-origin
+  }
 }
 
 /** Keeps "device" in step when the operating system switches. Call once. */
@@ -131,5 +145,5 @@ export function prefersReducedMotion(): boolean {
 export function displayBootScript(): string {
   return `(function(){try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(
     DISPLAY_KEY
-  )})||"{}"),d=document.documentElement;if(s.text==="large"||s.text==="largest")d.setAttribute("data-text",s.text);if(s.motion==="reduce")d.setAttribute("data-motion","reduce");if(s.theme==="dark"||(s.theme==="device"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))d.setAttribute("data-theme","dark")}catch(e){}})();`;
+  )})||"{}"),d=document.documentElement;if(s.text==="large"||s.text==="largest")d.setAttribute("data-text",s.text);if(s.motion==="reduce")d.setAttribute("data-motion","reduce");var f=false;try{f=d.hasAttribute("data-bare")&&window.self!==window.top}catch(e){f=true}if(!f&&(s.theme==="dark"||(s.theme==="device"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)))d.setAttribute("data-theme","dark")}catch(e){}})();`;
 }
