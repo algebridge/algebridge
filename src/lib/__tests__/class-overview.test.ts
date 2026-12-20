@@ -49,6 +49,7 @@ check("assigned: two of four finished", o.assigned.done === 2 && o.assigned.tota
 check("map follows the course order", o.mapSkills.join(",") === "one-step-equations,two-step-equations", o.mapSkills.join(","));
 check("map states", o.map[0].cells[0].state === "done" && o.map[2].cells[0].state === "mastered" && o.map[1].cells[1].state === "struggling" && o.map[3].cells[0].state === "none", JSON.stringify(o.map.map((r) => r.cells.map((c) => c.state))));
 check("stuck student is flagged first", o.needs[0]?.kind === "stuck" && o.needs[0]?.studentId === "b", JSON.stringify(o.needs.map((n) => n.kind)));
+check("the stuck student is the one having a hard time", o.hardTime.join(",") === "b", o.hardTime.join(","));
 check("overdue assignment is flagged", o.needs.some((n) => n.kind === "overdue" && n.assignmentId === "x"));
 check("quiet and never-started are told apart", o.needs.some((n) => n.kind === "quiet" && n.studentId === "c") && o.needs.some((n) => n.kind === "never" && n.studentId === "d"));
 check("feed is newest first", o.feed[0]?.studentId === "a" && o.feed.length === 8, `${o.feed[0]?.studentId} ${o.feed.length}`);

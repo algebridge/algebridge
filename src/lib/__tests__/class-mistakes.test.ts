@@ -58,6 +58,17 @@ const lone = M.classMistakes(
 );
 check("one student's miss is not listed", lone.skills.length === 0);
 
+// One slip among right answers is practice, not trouble.
+const steady = M.classMistakes(
+  [
+    ...klass,
+    { id: "e", name: "Eli", log: [tryAt("one-step", "Solve: 3x = -12", "-4", "4"), tryAt("one-step", SOLVE, "5", "5"), tryAt("one-step", SOLVE, "5", "5"), tryAt("one-step", SOLVE, "5", "5")] },
+  ],
+  { now }
+);
+check("a student who mostly gets it right is not counted", steady.skills[0]?.tried === 5 && steady.skills[0]?.missed === 3, `${steady.skills[0]?.tried} ${steady.skills[0]?.missed}`);
+check("and their slip is left out of the patterns", steady.skills[0]?.patterns[0]?.students.includes("Eli") === false);
+
 // A class of one still gets an answer.
 const solo = M.classMistakes([{ id: "a", name: "Ana", log: [tryAt("slope", "Find the slope", "2", "-2")] }], { now });
 check("a class of one lists its skill", solo.skills.length === 1);

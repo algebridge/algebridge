@@ -60,6 +60,8 @@ export interface ClassOverview {
   /** Practiced in the last 7 days. */
   activeWeek: string[];
   quietWeek: string[];
+  /** Having a hard time this week: stuck on a skill, or under half of five or more first tries right. */
+  hardTime: string[];
   /** First tries this week and the week before. */
   week: { tries: number; right: number; solved: number; minutes: number };
   lastWeek: { tries: number; right: number; solved: number };
@@ -127,6 +129,7 @@ export function classOverview(roster: RosterStudent[], assignments: ClassAssignm
   const nowIds: string[] = [];
   const activeWeek: string[] = [];
   const quietWeek: string[] = [];
+  const hardTime = new Set<string>();
   const feed: FeedItem[] = [];
   const needs: Need[] = [];
   const skillHeat = new Map<string, number>();
@@ -136,6 +139,8 @@ export function classOverview(roster: RosterStudent[], assignments: ClassAssignm
     let latest = s.lastActiveAt ? new Date(s.lastActiveAt).getTime() : 0;
     if (!Number.isFinite(latest)) latest = 0;
     const wrongBySkill = new Map<string, { wrong: number; total: number }>();
+    let myTries = 0;
+    let myRight = 0;
 
     for (const e of log) {
       const t = new Date(e.at).getTime();
@@ -151,7 +156,11 @@ export function classOverview(roster: RosterStudent[], assignments: ClassAssignm
       if (t >= weekStart) {
         if (e.attempt === 1) {
           week.tries += 1;
-          if (e.correct) week.right += 1;
+          myTries += 1;
+          if (e.correct) {
+            week.right += 1;
+            myRight += 1;
+          }
         }
         if (e.correct) week.solved += 1;
         weekSeconds += Math.min(e.seconds || 0, 600);
@@ -172,17 +181,19 @@ export function classOverview(roster: RosterStudent[], assignments: ClassAssignm
     if (latest >= now - 15 * 60_000) nowIds.push(s.id);
     if (latest >= weekStart) activeWeek.push(s.id);
     else quietWeek.push(s.id);
+    if (myTries >= 5 && myRight * 2 < myTries) hardTime.add(s.id);
 
     // Stuck: a skill with four or more wrong answers this week, most of the
     // tries wrong, and still unfinished.
     for (const [skillId, w] of wrongBySkill) {
       const level = s.progress?.skills?.[skillId]?.level;
       if (w.wrong >= 4 && w.wrong / w.total > 0.5 && level !== "proficient" && level !== "mastered") {
+        hardTime.add(s.id);
         needs.push({
           key: `stuck:${s.id}:${skillId}`,
           kind: "stuck",
           title: `${nameOf(s)} is stuck on ${title(skillId)}`,
-          detail: `${w.wrong} of ${w.total} answers wrong this week`,
+          detail: "Getting most answers wrong this week",
           studentId: s.id,
           skillId,
         });
@@ -250,7 +261,7 @@ export function classOverview(roster: RosterStudent[], assignments: ClassAssignm
   const order: Record<NeedKind, number> = { stuck: 0, overdue: 1, quiet: 2, never: 3 };
   needs.sort((a, b) => order[a.kind] - order[b.kind] || a.title.localeCompare(b.title));
 
-  return { students: roster.length, now: nowIds, activeWeek, quietWeek, week, lastWeek, days, assigned, mapSkills, map, needs, feed: feed.slice(0, 40) };
+  return { students: roster.length, now: nowIds, activeWeek, quietWeek, hardTime: [...hardTime], week, lastWeek, days, assigned, mapSkills, map, needs, feed: feed.slice(0, 40) };
 }
 
 export function percent(right: number, tries: number): number | null {

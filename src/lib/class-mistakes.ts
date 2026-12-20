@@ -41,9 +41,9 @@ export interface StuckSkill {
   skillId: string;
   /** Students who tried the skill in the window. */
   tried: number;
-  /** Of those, students who missed at least one first try. */
+  /** Of those, students having trouble: at least half of their first tries wrong. */
   missed: number;
-  /** Names of the students who missed, most wrong answers first. */
+  /** Names of the students having trouble, most wrong answers first. */
   missedNames: string[];
   /** First tries in the window, and how many were right. */
   firstTries: number;
@@ -118,92 +118,95 @@ export interface ClassMistakesOptions {
 }
 
 /**
- * The skills a class is missing, each with what the wrong answers show.
+ * The skills a class is having trouble with, each with what the wrong answers
+ * show.
  *
- * A skill is listed when at least two students missed a first try on it (one
- * is enough in a class of one or two), so a single bad afternoon by one
- * student does not send the teacher off to reteach.
+ * A student counts as having trouble with a skill when at least half of their
+ * first tries on it were wrong: one slip in an afternoon of right answers is
+ * practice, not trouble. A skill is listed when at least two students had
+ * trouble with it (one is enough in a class of one or two), and the slips
+ * named are theirs.
  */
 export function classMistakes(students: StudentLog[], opts: ClassMistakesOptions = {}): ClassMistakes {
   const days = opts.days ?? 14;
   const limit = opts.limit ?? 3;
   const since = (opts.now ?? new Date()).getTime() - days * 86400000;
 
-  interface Acc {
-    tried: Set<string>;
-    misses: Map<string, number>;
-    wrong: Map<string, number>;
-    firstTries: number;
-    firstRight: number;
-    patterns: Map<string, MistakePattern & { who: Set<string> }>;
-    unexplained: number;
-  }
-  const bySkill = new Map<string, Acc>();
+  // Each skill's tries in the window, by student.
+  const bySkill = new Map<string, Map<string, ProblemLogEntry[]>>();
   const names = new Map<string, string>();
   const active = new Set<string>();
-
   for (const s of students) {
     names.set(s.id, s.name);
     for (const e of s.log ?? []) {
       const at = new Date(e.at).getTime();
       if (!Number.isFinite(at) || at < since) continue;
       active.add(s.id);
-      let acc = bySkill.get(e.skillId);
-      if (!acc) {
-        acc = { tried: new Set(), misses: new Map(), wrong: new Map(), firstTries: 0, firstRight: 0, patterns: new Map(), unexplained: 0 };
-        bySkill.set(e.skillId, acc);
-      }
-      acc.tried.add(s.id);
-      if (e.attempt === 1) {
-        acc.firstTries += 1;
-        if (e.correct) acc.firstRight += 1;
-        else acc.misses.set(s.id, (acc.misses.get(s.id) ?? 0) + 1);
-      }
-      if (e.correct) continue;
-      acc.wrong.set(s.id, (acc.wrong.get(s.id) ?? 0) + 1);
-      const problem = problemOf(e);
-      const d = problem ? diagnoseMistake(problem, { given: e.given }) : null;
-      if (!d || d.kind === "none") {
-        acc.unexplained += 1;
-        continue;
-      }
-      const key = d.kind === "trap" ? `trap:${d.note}` : d.kind;
-      let p = acc.patterns.get(key);
-      if (!p) {
-        p = {
-          key,
-          kind: d.kind,
-          label: d.kind === "trap" ? trapLabel(d.note) : LABELS[d.kind],
-          students: [],
-          tries: 0,
-          example: { prompt: e.prompt, given: e.given, answer: e.answer },
-          who: new Set(),
-        };
-        acc.patterns.set(key, p);
-      }
-      p.tries += 1;
-      p.who.add(s.id);
+      let skill = bySkill.get(e.skillId);
+      if (!skill) bySkill.set(e.skillId, (skill = new Map()));
+      const mine = skill.get(s.id);
+      if (mine) mine.push(e);
+      else skill.set(s.id, [e]);
     }
   }
 
   const floor = active.size <= 2 ? 1 : 2;
   const skills: StuckSkill[] = [];
-  for (const [skillId, acc] of bySkill) {
-    if (acc.misses.size < floor) continue;
-    const wrongOf = (id: string) => acc.wrong.get(id) ?? 0;
-    const missedIds = [...acc.misses.keys()].sort((a, b) => wrongOf(b) - wrongOf(a));
-    const patterns = [...acc.patterns.values()]
-      .map(({ who, ...p }) => ({ ...p, students: [...who].map((id) => names.get(id) ?? "A student") }))
-      .sort((a, b) => b.students.length - a.students.length || b.tries - a.tries);
+  for (const [skillId, tries] of bySkill) {
+    let firstTries = 0;
+    let firstRight = 0;
+    const trouble: { id: string; wrong: number }[] = [];
+    for (const [id, log] of tries) {
+      const first = log.filter((e) => e.attempt === 1);
+      const missed = first.filter((e) => !e.correct).length;
+      firstTries += first.length;
+      firstRight += first.length - missed;
+      if (missed > 0 && missed * 2 >= first.length) trouble.push({ id, wrong: log.filter((e) => !e.correct).length });
+    }
+    if (trouble.length < floor) continue;
+    trouble.sort((a, b) => b.wrong - a.wrong);
+
+    const patterns = new Map<string, MistakePattern & { who: Set<string> }>();
+    let unexplained = 0;
+    for (const { id } of trouble) {
+      for (const e of tries.get(id) ?? []) {
+        if (e.correct) continue;
+        const problem = problemOf(e);
+        const d = problem ? diagnoseMistake(problem, { given: e.given }) : null;
+        if (!d || d.kind === "none") {
+          unexplained += 1;
+          continue;
+        }
+        const key = d.kind === "trap" ? `trap:${d.note}` : d.kind;
+        let p = patterns.get(key);
+        if (!p) {
+          p = {
+            key,
+            kind: d.kind,
+            label: d.kind === "trap" ? trapLabel(d.note) : LABELS[d.kind],
+            students: [],
+            tries: 0,
+            example: { prompt: e.prompt, given: e.given, answer: e.answer },
+            who: new Set(),
+          };
+          patterns.set(key, p);
+        }
+        p.tries += 1;
+        p.who.add(id);
+      }
+    }
+
     skills.push({
       skillId,
-      tried: acc.tried.size,
-      missed: acc.misses.size,
-      missedNames: missedIds.map((id) => names.get(id) ?? "A student"),
-      firstTries: acc.firstTries,
-      firstRight: acc.firstRight,
-      patterns,
-      unexplained: acc.unexplained,
+      tried: tries.size,
+      missed: trouble.length,
+      missedNames: trouble.map((t) => names.get(t.id) ?? "A student"),
+      firstTries,
+      firstRight,
+      patterns: [...patterns.values()]
+        .map(({ who, ...p }) => ({ ...p, students: [...who].map((id) => names.get(id) ?? "A student") }))
+        .sort((a, b) => b.students.length - a.students.length || b.tries - a.tries),
+      unexplained,
     });
   }
 
