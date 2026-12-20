@@ -35,7 +35,8 @@ import { prefersReducedMotion } from "@/lib/display";
 import { ClassControlsTab } from "@/components/teacher/ClassControlsTab";
 import { ClassRewardsTab } from "@/components/teacher/ClassRewardsTab";
 import { MakeAccounts } from "@/components/teacher/MakeAccounts";
-import { ClassMistakes } from "@/components/teacher/ClassMistakes";
+import { ClassCommand } from "@/components/teacher/ClassCommand";
+import { decideClassReward, getClassRewardRequests, type RewardRequest } from "@/lib/class-rewards";
 import { signInName, StudentDetail } from "@/components/teacher/StudentDetail";
 import { classGrade, overallAccuracy } from "@/lib/student-report";
 import { StandardsChip } from "@/components/StandardsChip";
@@ -58,7 +59,7 @@ function colorDot(color: ClassColor): string {
   return COLOR_OPTIONS.find((c) => c.value === color)?.dot ?? "bg-bridge-500";
 }
 
-type Tab = "roster" | "assignments" | "rewards" | "controls" | "settings";
+type Tab = "overview" | "roster" | "assignments" | "rewards" | "controls" | "settings";
 
 export default function TeacherDashboardPage() {
   const { user, profile, configured, loading } = useAuth();
@@ -66,7 +67,8 @@ export default function TeacherDashboardPage() {
   const [classesLoading, setClassesLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const [tab, setTab] = useState<Tab>("roster");
+  const [tab, setTab] = useState<Tab>("overview");
+  const [manage, setManage] = useState(false);
   const [error, setError] = useState("");
 
   const isTeacher = profile?.role === "teacher";
@@ -197,8 +199,30 @@ export default function TeacherDashboardPage() {
       {error && <p role="alert" className="notice-error">{error}</p>}
 
       {/* minmax(0,1fr) on the single phone column too: an auto column grows to the roster table's width and scrolls the whole page sideways. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="space-y-4">
+      {/* The classes across the top, so the class itself gets the full width. */}
+      <div className="flex flex-wrap items-center gap-2">
+        {visibleClasses.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => selectClass(c.id)}
+            aria-pressed={selectedId === c.id}
+            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
+              selectedId === c.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-surface text-slate-700 hover:border-slate-400"
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${colorDot(c.color)}`} />
+            {c.name}
+            <span className={`text-xs font-normal tabular-nums ${selectedId === c.id ? "text-white/70" : "text-slate-400"}`}>{c.studentCount}</span>
+          </button>
+        ))}
+        <button type="button" onClick={() => setManage((v) => !v)} aria-expanded={manage || classes.length === 0} className="btn-ghost btn-sm">
+          <Icon name={manage ? "chevron-up" : "plus"} size={14} /> {manage ? "Done" : "New class or reorder"}
+        </button>
+      </div>
+
+      <div className={`grid grid-cols-[minmax(0,1fr)] gap-6 ${manage || classes.length === 0 ? "lg:grid-cols-[320px_minmax(0,1fr)]" : ""}`}>
+        <div className="space-y-4" hidden={!(manage || classes.length === 0)}>
           <NewClassForm onCreated={(id) => refreshClasses(id)} />
 
           <div className="panel">
@@ -521,7 +545,7 @@ function ClassDetail({
   // own: a check every 15 seconds while the tab is visible, and one more the
   // moment it comes back into view.
   useEffect(() => {
-    if (tab !== "roster") return;
+    if (tab !== "roster" && tab !== "overview") return;
     const tick = () => {
       if (document.visibilityState === "visible") void loadRoster(true);
     };
@@ -535,6 +559,30 @@ function ClassDetail({
 
   // Requests waiting on the Rewards tab, shown as its count.
   const [rewardsWaiting, setRewardsWaiting] = useState(0);
+
+  // The same requests on the overview, answered in place. Deciding one
+  // remounts the Rewards tab so both read the same list.
+  const [requests, setRequests] = useState<RewardRequest[]>([]);
+  const [deciding, setDeciding] = useState(false);
+  const [rewardsKey, setRewardsKey] = useState(0);
+  const loadRequests = useCallback(async () => {
+    setRequests(await getClassRewardRequests(classInfo.id));
+  }, [classInfo.id]);
+  useEffect(() => {
+    void loadRequests();
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadRequests();
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, [loadRequests]);
+  async function decide(requestId: string, status: "given" | "declined") {
+    setDeciding(true);
+    const err = await decideClassReward(requestId, status);
+    setDeciding(false);
+    if (err) showToast({ icon: "x-circle", tone: "info", title: "That did not go through", description: err });
+    await loadRequests();
+    setRewardsKey((k) => k + 1);
+  }
 
   async function copyCode() {
     try {
@@ -553,7 +601,8 @@ function ClassDetail({
   }
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
-    { id: "roster", label: "Roster", count: roster.length },
+    { id: "overview", label: "Overview" },
+    { id: "roster", label: "Students", count: roster.length },
     { id: "assignments", label: "Assignments", count: assignments.length },
     { id: "rewards", label: "Rewards", count: rewardsWaiting || undefined },
     { id: "controls", label: "Controls" },
@@ -607,14 +656,14 @@ function ClassDetail({
           </div>
         </div>
 
-        <div className="flex gap-1 border-t border-slate-200 px-3">
+        <div className="flex gap-1 overflow-x-auto border-t border-slate-200 px-3">
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => onTabChange(t.id)}
               aria-pressed={tab === t.id}
-              className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition ${
+              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition ${
                 tab === t.id
                   ? "border-bridge-600 text-bridge-700"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -633,6 +682,19 @@ function ClassDetail({
           so what a teacher has in hand survives a look at another tab: the
           passwords of accounts just made, an email result, a sort, a half
           written assignment. */}
+      <div hidden={tab !== "overview"}>
+        <ClassCommand
+          classInfo={classInfo}
+          roster={roster}
+          assignments={assignments}
+          requests={requests}
+          loading={rosterLoading}
+          deciding={deciding}
+          onDecide={decide}
+          onOpenTab={(t) => onTabChange(t === "students" ? "roster" : t)}
+        />
+      </div>
+
       <div hidden={tab !== "roster"}>
         <RosterTab
           classInfo={classInfo}
@@ -659,7 +721,7 @@ function ClassDetail({
       </div>
 
       <div hidden={tab !== "rewards"}>
-        <ClassRewardsTab classInfo={classInfo} onWaitingChange={setRewardsWaiting} onOpenControls={() => onTabChange("controls")} />
+        <ClassRewardsTab key={rewardsKey} classInfo={classInfo} onWaitingChange={setRewardsWaiting} onOpenControls={() => onTabChange("controls")} />
       </div>
 
       <div hidden={tab !== "controls"}>
@@ -857,8 +919,6 @@ function RosterTab({
       </div>
         </div>
       </details>
-
-      <ClassMistakes roster={roster} />
 
       <div className="panel">
         <div className="panel-head">

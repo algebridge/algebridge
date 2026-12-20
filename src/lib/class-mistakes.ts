@@ -211,3 +211,12 @@ export function classMistakes(students: StudentLog[], opts: ClassMistakesOptions
   skills.sort((a, b) => b.missed - a.missed || rate(a) - rate(b) || a.skillId.localeCompare(b.skillId));
   return { days, active: active.size, skills: skills.slice(0, limit) };
 }
+
+/** What one wrong try shows, in a teacher's words. Empty when it fits no pattern. */
+export function slipOf(entry: ProblemLogEntry): string {
+  if (entry.correct) return "";
+  const problem = problemOf(entry);
+  const d = problem ? diagnoseMistake(problem, { given: entry.given }) : null;
+  if (!d || d.kind === "none") return "";
+  return d.kind === "trap" ? trapLabel(d.note) : LABELS[d.kind];
+}
