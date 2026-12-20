@@ -216,9 +216,11 @@ export default function TeacherDashboardPage() {
             <span className={`text-xs font-normal tabular-nums ${selectedId === c.id ? "text-white/70" : "text-slate-400"}`}>{c.studentCount}</span>
           </button>
         ))}
-        <button type="button" onClick={() => setManage((v) => !v)} aria-expanded={manage || classes.length === 0} className="btn-ghost btn-sm">
-          <Icon name={manage ? "chevron-up" : "plus"} size={14} /> {manage ? "Done" : "New class or reorder"}
-        </button>
+        {classes.length > 0 && (
+          <button type="button" onClick={() => setManage((v) => !v)} aria-expanded={manage} className="btn-ghost btn-sm">
+            <Icon name={manage ? "chevron-up" : "plus"} size={14} /> {manage ? "Done" : "New class or reorder"}
+          </button>
+        )}
       </div>
 
       <div className={`grid grid-cols-[minmax(0,1fr)] gap-6 ${manage || classes.length === 0 ? "lg:grid-cols-[320px_minmax(0,1fr)]" : ""}`}>
