@@ -35,6 +35,7 @@ import { prefersReducedMotion } from "@/lib/display";
 import { ClassControlsTab } from "@/components/teacher/ClassControlsTab";
 import { ClassRewardsTab } from "@/components/teacher/ClassRewardsTab";
 import { MakeAccounts } from "@/components/teacher/MakeAccounts";
+import { ClassMistakes } from "@/components/teacher/ClassMistakes";
 import { signInName, StudentDetail } from "@/components/teacher/StudentDetail";
 import { classGrade, overallAccuracy } from "@/lib/student-report";
 import { StandardsChip } from "@/components/StandardsChip";
@@ -856,6 +857,8 @@ function RosterTab({
       </div>
         </div>
       </details>
+
+      <ClassMistakes roster={roster} />
 
       <div className="panel">
         <div className="panel-head">
