@@ -13,6 +13,7 @@ const polled = [
   "/room",
   "/profile",
   "/house",
+  "/shop",
   null,
 ];
 

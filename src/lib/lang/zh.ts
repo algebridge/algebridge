@@ -12,6 +12,7 @@ const zh: Record<string, string> = {
   Review: "复习",
   "Test review": "试卷分析",
   New: "新",
+  Shop: "商店",
   "Bridgey House": "Bridgey 小屋",
   Leaderboard: "排行榜",
   Achievements: "成就",

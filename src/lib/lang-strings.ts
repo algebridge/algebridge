@@ -35,6 +35,7 @@ const STRINGS: Record<string, Row> = {
   Review: { es: "Repaso", uk: "Повторення", ru: "Повторение" },
   "Test review": { es: "Revisar examen", uk: "Розбір контрольної", ru: "Разбор контрольной" },
   New: { es: "Nuevo", uk: "Нове", ru: "Новое" },
+  Shop: { es: "Tienda", uk: "Магазин", ru: "Магазин" },
   "Bridgey House": { es: "Casa Bridgey", uk: "Будинок Bridgey", ru: "Дом Bridgey" },
   Leaderboard: { es: "Clasificación", uk: "Рейтинг", ru: "Рейтинг" },
   Achievements: { es: "Logros", uk: "Досягнення", ru: "Достижения" },

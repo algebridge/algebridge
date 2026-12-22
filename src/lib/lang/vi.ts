@@ -12,6 +12,7 @@ const vi: Record<string, string> = {
   Review: "Ôn tập",
   "Test review": "Xem lại bài kiểm tra",
   New: "Mới",
+  Shop: "Cửa hàng",
   "Bridgey House": "Nhà Bridgey",
   Leaderboard: "Bảng xếp hạng",
   Achievements: "Thành tích",

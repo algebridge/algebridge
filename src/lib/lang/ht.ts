@@ -12,6 +12,7 @@ const ht: Record<string, string> = {
   Review: "Revizyon",
   "Test review": "Revize egzamen",
   New: "Nouvo",
+  Shop: "Boutik",
   "Bridgey House": "Kay Bridgey",
   Leaderboard: "Klasman",
   Achievements: "Reyalizasyon",

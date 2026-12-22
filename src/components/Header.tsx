@@ -152,8 +152,8 @@ export function Header() {
               </span>
             )}
             <Link
-              href="/house"
-              title="Bridgeys"
+              href="/shop"
+              title="Bridgeys: open the shop"
               className="flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors duration-150 ease-out hover:bg-amber-100"
             >
               <BridgeysLogo size={16} />
@@ -330,10 +330,11 @@ export function Header() {
               style={{ width: `${stats.percent}%` }}
             />
           </div>
-          <span className="flex shrink-0 items-center gap-1 font-semibold text-amber-700">
+          <Link href="/shop" title="Bridgeys: open the shop" className="-my-1.5 flex shrink-0 items-center gap-1 py-2.5 font-semibold text-amber-700">
             <BridgeysLogo size={14} />
             {profile?.unlimitedBridgeys || profile?.isAdmin ? "Unlimited" : stats.bridgeys.toLocaleString()}
-          </span>
+            <span className="sr-only"> Bridgeys, open the shop</span>
+          </Link>
           {stats.streak > 0 && (
             <span className="flex shrink-0 items-center gap-0.5 font-semibold text-orange-600">
               <Icon name="flame" size={13} />

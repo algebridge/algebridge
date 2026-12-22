@@ -41,6 +41,7 @@ export type IconName =
   | "kart"
   | "flame"
   | "coin"
+  | "bag"
   | "play"
   | "speaker"
   | "speaker-off"
@@ -299,6 +300,12 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <circle cx="12" cy="12" r="8.5" />
       <circle cx="12" cy="12" r="4.5" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M5.5 8.5h13l.9 10.4a1.2 1.2 0 0 1-1.2 1.3H5.8a1.2 1.2 0 0 1-1.2-1.3Z" />
+      <path d="M8.8 11V7.2a3.2 3.2 0 0 1 6.4 0V11" />
     </>
   ),
   play: <path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" />,

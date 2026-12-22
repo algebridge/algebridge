@@ -61,7 +61,11 @@ export function buildNav({
   // controls turn it off with the team games.
   const play: NavItem[] = [{ href: "/games/carts", label: "Alge Carts", icon: "kart", tag: "New" }];
 
+  // The shop first, on its own page since Dec 2026: before that it was a tab
+  // inside the house, and class rewards were at the bottom of My classes.
+  // A teacher's menu goes without it.
   const rewards: NavItem[] = [
+    ...(isTeacher ? [] : [{ href: "/shop", label: "Shop", icon: "bag", tag: "New" } as NavItem]),
     { href: "/house", label: "Bridgey House", icon: "house" },
     { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard" },
     { href: "/achievements", label: "Achievements", icon: "trophy" },

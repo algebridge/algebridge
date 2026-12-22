@@ -40,6 +40,7 @@ ok("missing fields are null", (() => { const b = parseInsightBeacon({ v, name: "
 ok("skill page is practice", moodContext("/learn/linear-equations/solving-one-step?x=1") === "practice" && moodContext("/unit/exponents") === "practice");
 ok("games", moodContext("/games") === "games" && moodContext("/arena/abc") === "games");
 ok("house", moodContext("/house") === "house");
+ok("the shop counts as the house", moodContext("/shop?tab=titles") === "house");
 ok("messages are social", moodContext("/messages/123") === "social" && moodContext("/tutor-hub") === "social");
 ok("home", moodContext("/") === "home");
 ok("other", moodContext("/profile") === "other");

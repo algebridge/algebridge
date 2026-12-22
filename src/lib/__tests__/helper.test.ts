@@ -1514,12 +1514,15 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
     // The real menu, most used first, and what school mode leaves of it.
     const NV = await import("../nav.ts");
     const visitor = NV.buildNav({ signedIn: false, role: "student", isAdmin: false, reviewCount: 0, unreadCount: 0 });
-    ok("menu: most used first", hrefs(visitor) === "/ /games /arena /review /test-review /games/carts /house /leaderboard /achievements /wrapped /classes /tutors /notebook /feedback /?tour=1", hrefs(visitor));
+    ok("menu: most used first", hrefs(visitor) === "/ /games /arena /review /test-review /games/carts /shop /house /leaderboard /achievements /wrapped /classes /tutors /notebook /feedback /?tour=1", hrefs(visitor));
     const a2 = NV.buildNav({ signedIn: false, role: "student", isAdmin: false, reviewCount: 0, unreadCount: 0, course: "algebra-2" });
     ok("menu: in AlgeBridge 2, Course goes to its home and AlgeBridge 1 is not listed", hrefs(a2).startsWith("/algebra-2 /games") && !hrefs(a2).startsWith("/ "), hrefs(a2));
     ok("menu: grouped Learn, Play, Rewards, Classroom, More", visitor.map((x) => x.title).join() === "Learn,Play,Rewards,Classroom,More");
     ok("menu: Alge Carts has a section of its own and is marked new", visitor.some((x) => x.title === "Play" && x.items.length === 1 && x.items[0].href === "/games/carts" && x.items[0].tag === "New"));
     const student = NV.buildNav({ signedIn: true, role: "student", isAdmin: false, reviewCount: 2, unreadCount: 1 });
+    const teacherNav = NV.buildNav({ signedIn: true, role: "teacher", isAdmin: false, reviewCount: 0, unreadCount: 0 });
+    ok("menu: Shop leads Rewards for a student, and a teacher's menu goes without it", student.find((x) => x.title === "Rewards")?.items[0].href === "/shop" && !hrefs(teacherNav).includes("/shop"), hrefs(teacherNav));
+    ok("menu: the shop stays when the teacher turns the house off, since class rewards are sold there", hrefs(side.withSchoolsLink(student, false, new Set(["house"] as const))).includes("/shop") && !hrefs(side.withSchoolsLink(student, false, new Set(["house"] as const))).includes("/house"));
     ok("menu: a signed-in student has messages and no tour link", hrefs(student).includes("/messages") && !hrefs(student).includes("tour"), hrefs(student));
     ok("menu: For schools joins More, at the end", hrefs(side.withSchoolsLink(visitor, false)).endsWith("/feedback /?tour=1 /schools"), hrefs(side.withSchoolsLink(visitor, false)));
     ok("menu: school mode drops the games and the leaderboard", !/\/games|\/leaderboard|\/tutors/.test(hrefs(side.withSchoolsLink(visitor, true))), hrefs(side.withSchoolsLink(visitor, true)));
@@ -2051,7 +2054,24 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
   ok("school mode: profile hides Messages and Find a tutor", /\{!school && \(\s*<Link href="\/messages"/.test(profilePage) && /\{!school &&\s*\(isTutor/.test(profilePage));
   // The house UI lives in HouseConsole since the /demo/house card shares it.
   const house = repo("src/components/house/HouseConsole.tsx");
-  ok("school mode: the house page has no leaderboard link or rink items", /const leaderboard = [^;\n]*!school/.test(house) && /leaderboard \? \(/.test(house) && /title="Earn more"/.test(house) && /\{!school && \(\s*<section>/.test(house));
+  // The shelves are shared with /shop, in HouseShop.
+  const shelves = repo("src/components/house/HouseShop.tsx");
+  ok("school mode: the house page has no leaderboard link or rink items", /const leaderboard = [^;\n]*!school/.test(house) && /leaderboard \? \(/.test(house) && /title="Earn more"/.test(house) && /\{!school && show\("rink"\) && \(\s*<section>/.test(shelves));
+  {
+    const SH = await import("../shop.ts");
+    const ids = (o: Parameters<typeof SH.shopShelves>[0]) => SH.shopShelves(o).map((x) => x.id).join();
+    ok("shop: a class's rewards come first", ids({ hasClass: true, houseOff: false, school: false }) === "class,furniture,houses,garden,titles,rink");
+    ok("shop: no class, no class shelf", ids({ hasClass: false, houseOff: false, school: false }) === "furniture,houses,garden,titles,rink");
+    ok("shop: games off, nothing for the rink", ids({ hasClass: false, houseOff: false, school: true }) === "furniture,houses,garden,titles");
+    ok("shop: house off, only the class's rewards", ids({ hasClass: true, houseOff: true, school: false }) === "class");
+    const all = SH.shopShelves({ hasClass: true, houseOff: false, school: false });
+    ok("shop: a link opens its shelf, an unknown one the first", SH.openShelf(all, "titles") === "titles" && SH.openShelf(all, "nope") === "class" && SH.openShelf(all, null) === "class");
+    ok("shop: a link to a shelf the teacher turned off opens what is left", SH.openShelf(SH.shopShelves({ hasClass: true, houseOff: true, school: false }), "furniture") === "class");
+    ok("shop: house off and no class rewards, nothing to sell", SH.openShelf(SH.shopShelves({ hasClass: false, houseOff: true, school: false }), null) === null);
+    const CS = await import("../class-shelves.ts");
+    const shelf = (rewards: number, mine: number) => ({ id: `${rewards}${mine}`, name: "", period: null, rewards: Array(rewards).fill({}), mine: Array(mine).fill({}) }) as never;
+    ok("shop: a class with every reward off has no shelf, unless something is still waiting", CS.stockedShelves([shelf(0, 0), shelf(2, 0), shelf(0, 1)]).map((x) => x.id).join() === "20,01");
+  }
 
   // --- 6. small items ---------------------------------------------------------------------
   const card = repo("src/components/helper/CrisisCard.tsx");

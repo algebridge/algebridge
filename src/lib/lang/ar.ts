@@ -12,6 +12,7 @@ const ar: Record<string, string> = {
   Review: "مراجعة",
   "Test review": "مراجعة الاختبار",
   New: "جديد",
+  Shop: "المتجر",
   "Bridgey House": "بيت Bridgey",
   Leaderboard: "لوحة المتصدرين",
   Achievements: "الإنجازات",

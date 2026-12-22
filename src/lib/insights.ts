@@ -177,7 +177,7 @@ export function moodContext(pathname: string): string {
   const p = pathname.split(/[?#]/)[0];
   if (p.startsWith("/learn/") || p.startsWith("/unit/")) return "practice";
   if (p.startsWith("/games") || p.startsWith("/arena")) return "games";
-  if (p.startsWith("/house") || p.startsWith("/room/")) return "house";
+  if (p.startsWith("/house") || p.startsWith("/shop") || p.startsWith("/room/")) return "house";
   if (p.startsWith("/messages") || p.startsWith("/groups") || p.startsWith("/tutor")) return "social";
   if (p.startsWith("/review") || p.startsWith("/notebook") || p.startsWith("/achievements") || p.startsWith("/leaderboard")) return "progress";
   if (p === "/" || p.startsWith("/algebra-2") || p.startsWith("/pre-algebra") || p.startsWith("/geometry")) return "home";

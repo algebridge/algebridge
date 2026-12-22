@@ -21,31 +21,49 @@ import { RewardArt } from "@/components/RewardArt";
 import { prefersReducedMotion } from "@/lib/display";
 import { fireConfetti, showToast } from "@/lib/notify";
 
-/**
- * A class's rewards on the student's Classes page: class goals everyone
- * chips in to, the rewards one student can get, in their groups, and what
- * this student asked for. Shows nothing when the teacher turned them all off.
- */
 const CHIPS = [10, 25, 50, 100];
-export function ClassRewardsShop({ classId }: { classId: string }) {
-  const [rewards, setRewards] = useState<ClassReward[]>([]);
-  const [mine, setMine] = useState<RewardRequest[]>([]);
+
+/** Bridgeys owed for declined or cancelled rewards, back in the student's save, with a word about it. */
+export async function collectClassRefunds(): Promise<void> {
+  const back = await claimClassRewardRefunds();
+  if (back > 0) {
+    showToast({
+      tone: "reward",
+      icon: "spark",
+      title: `+${back} Bridgeys back`,
+      description:
+        "From a class reward or class goal that was declined or cancelled.",
+    });
+  }
+}
+
+/**
+ * A class's rewards: class goals everyone chips in to, the rewards one
+ * student can get, in their groups, and what this student asked for. Shows
+ * nothing when the teacher turned them all off.
+ *
+ * On My classes it loads its own list and stays folded. In the shop (/shop)
+ * it is given the list the page already read (`stock`): what one student can
+ * buy comes first and open, and what happened is said in a toast, since the
+ * button may be a screen away from the foot of the list.
+ */
+export function ClassRewardsShop({
+  classId,
+  stock,
+}: {
+  classId: string;
+  stock?: { rewards: ClassReward[]; mine: RewardRequest[] };
+}) {
+  const inShop = stock !== undefined;
+  const [rewards, setRewards] = useState<ClassReward[]>(stock?.rewards ?? []);
+  const [mine, setMine] = useState<RewardRequest[]>(stock?.mine ?? []);
   const [balance, setBalance] = useState(0);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const headingId = useId();
 
   const load = useCallback(async () => {
-    const back = await claimClassRewardRefunds();
-    if (back > 0) {
-      showToast({
-        tone: "reward",
-        icon: "spark",
-        title: `+${back} Bridgeys back`,
-        description:
-          "From a class reward or class goal that was declined or cancelled.",
-      });
-    }
+    await collectClassRefunds();
     const [r, m] = await Promise.all([
       getClassRewards(classId),
       getMyRewardRequests(classId),
@@ -55,8 +73,8 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
   }, [classId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!inShop) void load();
+  }, [load, inShop]);
 
   useEffect(() => {
     const read = () => setBalance(spendable(getProgress()));
@@ -76,12 +94,18 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
   const atLimit = waiting.length >= MAX_WAITING;
   const unlimited = !Number.isFinite(balance);
 
+  function say(ok: boolean, text: string) {
+    if (inShop)
+      showToast({ icon: ok ? "coin" : "x-circle", tone: ok ? "reward" : "info", title: text });
+    else setNote({ ok, text });
+  }
+
   async function ask(r: ClassReward) {
     setBusy(true);
     setNote(null);
     const res = await askForReward(r);
     setBusy(false);
-    setNote({ ok: res.ok, text: res.message });
+    say(res.ok, res.message);
     if (res.ok && !prefersReducedMotion()) fireConfetti("small");
     await load();
   }
@@ -91,7 +115,7 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
     setNote(null);
     const res = await chipIn(g, amount);
     setBusy(false);
-    setNote({ ok: res.ok, text: res.message });
+    say(res.ok, res.message);
     if (res.ok && !prefersReducedMotion())
       fireConfetti(res.reached ? "big" : "small");
     await load();
@@ -101,38 +125,15 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
     setBusy(true);
     const err = await cancelRewardRequest(q.id);
     setBusy(false);
-    setNote(
-      err
-        ? { ok: false, text: err }
-        : {
-            ok: true,
-            text: `Cancelled. ${q.cost} Bridgeys are on their way back.`,
-          },
+    say(
+      !err,
+      err ?? `Cancelled. ${q.cost} Bridgeys are on their way back.`,
     );
     await load();
   }
 
-  return (
-    <section
-      className="border-t border-slate-100 px-5 py-4"
-      aria-labelledby={headingId}
-      aria-busy={busy}
-    >
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={headingId} className="text-base font-semibold text-slate-900">
-          Class rewards
-        </h3>
-        <p className="text-sm text-slate-600">
-          You have{" "}
-          <span className="font-semibold text-slate-900">
-            {unlimited ? "unlimited" : balance}
-          </span>{" "}
-          Bridgeys
-        </p>
-      </div>
-
-      {goals.length > 0 && (
-        <details open className="rounded-xl border border-slate-200">
+  const goalsPart = goals.length > 0 && (
+        <details open className="mt-3 rounded-xl border border-slate-200">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-900">
             <span className="flex-1">Class goals</span>
             <span className="text-xs font-normal text-slate-500">{goals.length}</span>
@@ -222,13 +223,13 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
             })}
           </ul>
         </details>
-      )}
+      );
 
-      {groups.map(({ g, list }, i) => (
+  const perksPart = groups.map(({ g, list }, i) => (
         <details
           key={g}
           className="mt-3 rounded-xl border border-slate-200"
-          open={i === 0 && goals.length === 0}
+          open={inShop || (i === 0 && goals.length === 0)}
         >
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-900">
             <span className="flex-1">{g}</span>
@@ -236,7 +237,7 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
               {list.length}
             </span>
           </summary>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 border-t border-slate-100 p-3">
+          <ul className="grid grid-cols-2 gap-2 border-t border-slate-100 p-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-3 sm:p-3">
             {list.map((r) => {
               const short = !unlimited && balance < r.cost;
               const pct = unlimited
@@ -288,33 +289,25 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
             })}
           </ul>
         </details>
-      ))}
+      ));
 
-      <p className="mt-3 min-h-5 text-sm" role="status">
-        {note ? (
-          <span className={note.ok ? "text-emerald-700" : "text-red-700"}>
-            {note.text}
-          </span>
-        ) : atLimit ? (
-          <span className="text-slate-600">
-            {MAX_WAITING} are waiting for your teacher. Ask for more once they
-            hand one over.
-          </span>
-        ) : null}
-      </p>
-
-      {mine.length > 0 && (
+  const yoursPart = mine.length > 0 && (
         <>
           <h4 className="mt-2 text-sm font-semibold text-slate-900">Yours</h4>
           <ul className="mt-2 space-y-2">
             {mine.slice(0, 6).map((q) => (
               <li key={q.id} className="flex items-center gap-3">
                 <RewardArt art={rewardArt(q.title)} size={36} />
-                <span className="min-w-0 flex-1 truncate text-sm text-slate-800">
-                  {q.title}
-                </span>
-                <span className={STATUS_CLASS[q.status]}>
-                  {STATUS_TEXT[q.status]}
+                {/* The status goes under the name on a phone, so the name is never cut short. */}
+                <span className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+                  <span className="block text-sm text-slate-800 sm:flex-1">
+                    {q.title}
+                  </span>
+                  <span
+                    className={`mt-1 inline-block sm:mt-0 ${STATUS_CLASS[q.status]}`}
+                  >
+                    {STATUS_TEXT[q.status]}
+                  </span>
                 </span>
                 {q.status === "pending" && (
                   <button
@@ -330,6 +323,62 @@ export function ClassRewardsShop({ classId }: { classId: string }) {
               </li>
             ))}
           </ul>
+        </>
+      );
+
+  const limitNote = (
+    <span className="text-slate-600">
+      {MAX_WAITING} are waiting for your teacher. Ask for more once they hand
+      one over.
+    </span>
+  );
+
+  return (
+    <section
+      className={inShop ? "px-4 pb-4 pt-1 sm:px-5" : "border-t border-slate-100 px-5 py-4"}
+      aria-labelledby={inShop ? undefined : headingId}
+      aria-label={inShop ? "Class rewards" : undefined}
+      aria-busy={busy}
+    >
+      {!inShop && (
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 id={headingId} className="text-base font-semibold text-slate-900">
+            Class rewards
+          </h3>
+          <p className="text-sm text-slate-600">
+            You have{" "}
+            <span className="font-semibold text-slate-900">
+              {unlimited ? "unlimited" : balance}
+            </span>{" "}
+            Bridgeys
+          </p>
+        </div>
+      )}
+
+      {inShop ? (
+        <>
+          {yoursPart}
+          {/* Above the list, where the buttons it explains are. */}
+          <p className="mt-3 text-sm empty:hidden" role="status">
+            {atLimit ? limitNote : null}
+          </p>
+          {perksPart}
+          {goalsPart}
+        </>
+      ) : (
+        <>
+          {goalsPart}
+          {perksPart}
+          <p className="mt-3 min-h-5 text-sm" role="status">
+            {note ? (
+              <span className={note.ok ? "text-emerald-700" : "text-red-700"}>
+                {note.text}
+              </span>
+            ) : atLimit ? (
+              limitNote
+            ) : null}
+          </p>
+          {yoursPart}
         </>
       )}
     </section>

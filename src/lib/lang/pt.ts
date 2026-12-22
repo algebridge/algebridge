@@ -12,6 +12,7 @@ const pt: Record<string, string> = {
   Review: "Revisão",
   "Test review": "Revisar prova",
   New: "Novo",
+  Shop: "Loja",
   "Bridgey House": "Casa Bridgey",
   Leaderboard: "Classificação",
   Achievements: "Conquistas",

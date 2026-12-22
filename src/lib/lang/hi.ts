@@ -12,6 +12,7 @@ const hi: Record<string, string> = {
   Review: "दोहराओ",
   "Test review": "टेस्ट की जाँच",
   New: "नया",
+  Shop: "दुकान",
   "Bridgey House": "Bridgey घर",
   Leaderboard: "लीडरबोर्ड",
   Achievements: "उपलब्धियाँ",
