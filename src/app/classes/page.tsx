@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useProgress } from "@/hooks/useProgress";
 import { getProgress } from "@/lib/progress";
+import { cleanClassCode } from "@/lib/guest-round";
 import { forgetMyClassContext } from "@/lib/my-class-context";
 import { getMyClassesAsStudent, joinClassByCode, leaveClass, type StudentClass } from "@/lib/teacher";
 import {
@@ -28,6 +29,12 @@ export default function StudentClassesPage() {
   const [code, setCode] = useState("");
   const [joining, setJoining] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // A teacher's join link (/classes?code=ABC123) fills the code in; the student still presses Join.
+  useEffect(() => {
+    const linked = cleanClassCode(new URLSearchParams(window.location.search).get("code"));
+    if (linked) setCode(linked);
+  }, []);
 
   const load = useCallback(async () => {
     setListLoading(true);
@@ -52,7 +59,12 @@ export default function StudentClassesPage() {
     setJoining(true);
     setStatus(null);
     // Codes are 0 to 9 and A to F, so an O read off the board is a 0, and an I or L a 1.
-    const clean = code.trim().toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1");
+    const clean = cleanClassCode(code);
+    if (!clean) {
+      setJoining(false);
+      setStatus({ ok: false, text: "A class code is six characters, 0 to 9 and A to F. Check it and try again." });
+      return;
+    }
     const { className, error } = await joinClassByCode(clean);
     setJoining(false);
     if (error) {
@@ -77,6 +89,8 @@ export default function StudentClassesPage() {
   if (loading) return <p className="py-12 text-center text-sm text-slate-500">Loading…</p>;
 
   if (!configured || !user) {
+    const linked = cleanClassCode(code);
+    const back = encodeURIComponent(linked ? `/classes?code=${linked}` : "/classes");
     return (
       <div className="mx-auto max-w-lg py-10 text-center">
         <h1 className="page-title">Join your class</h1>
@@ -85,10 +99,10 @@ export default function StudentClassesPage() {
           your teacher gave you. Your practice will show up on their roster.
         </p>
         <div className="mt-6 flex justify-center gap-2">
-          <Link href="/login" className="btn-primary">
+          <Link href={`/login?next=${back}`} className="btn-primary">
             Create free account
           </Link>
-          <Link href="/login?mode=signin" className="btn-secondary">
+          <Link href={`/login?mode=signin&next=${back}`} className="btn-secondary">
             Sign in
           </Link>
         </div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PracticeProblem, Skill, Unit } from "@/types";
-import { units } from "@/data/curriculum";
+import { allUnits, units } from "@/data/curriculum";
 import { getFreshProblemsForSkill } from "@/data/problem-banks";
 import { answerIsRight } from "@/lib/grading";
 import { getInterests } from "@/lib/progress";
@@ -21,6 +21,9 @@ import { announcePractice } from "@/lib/sidebar";
 import { AnswerFeedback } from "@/components/AnswerFeedback";
 import { MistakeNote } from "@/components/MistakeNote";
 import { WorkedSteps } from "@/components/WorkedSteps";
+import { FigureView } from "@/components/SkillIdea";
+import { figureFor } from "@/lib/geo-figures";
+import type { GuestTry } from "@/lib/guest-round";
 import { PromptText } from "@/components/PromptText";
 import { Icon } from "@/components/Icon";
 import { Archie } from "@/components/archie/Archie";
@@ -34,9 +37,9 @@ const SAMPLE_SIZE = 3;
 /** The first skill of the course: what a visitor meets first on the platform too. */
 const FIRST_SKILL_ID = units[0].skills[0].id;
 
-/** A skill and its unit by id; the first skill of the course for an id it does not have. */
+/** A skill and its unit by id, from any course; the first skill of the course for an id it does not have. */
 function findSkill(skillId: string): { unit: Unit; skill: Skill } {
-  for (const unit of units) {
+  for (const unit of allUnits()) {
     const skill = unit.skills.find((s) => s.id === skillId);
     if (skill) return { unit, skill };
   }
@@ -96,6 +99,10 @@ interface TryProblemProps {
   topics?: InterestTopic[];
   /** A round: a combo meter and the Bridgeys it would pay, and a finish card with the round's score. Nothing is saved. */
   play?: boolean;
+  /** Every checked answer, right or wrong, for a round that is kept until there is an account (GuestRound). */
+  onTry?: (entry: GuestTry) => void;
+  /** The last problem's button. */
+  finishLabel?: string;
   /** Called when a right answer lands, with the run it makes (for the page around the card). */
   onRight?: (run: number) => void;
 }
@@ -121,6 +128,8 @@ export function TryProblem({
   topics: topicsProp,
   play = false,
   onRight,
+  onTry,
+  finishLabel = "See what is next",
 }: TryProblemProps) {
   const { unit, skill } = useMemo(() => findSkill(skillId), [skillId]);
   const [problems, setProblems] = useState<PracticeProblem[]>([]);
@@ -208,6 +217,13 @@ export function TryProblem({
     if (!shownStory.current.has(problem.id)) shownStory.current.set(problem.id, stories.get(problem.id) ?? null);
     story = shownStory.current.get(problem.id) ?? null;
   }
+  // A geometry problem's figure is part of the question.
+  const figure = useMemo(() => (problem ? figureFor(skill.id, problem.prompt) : null), [skill.id, problem]);
+  /** When this problem could first be read, for the seconds a try took. */
+  const shownAt = useRef(0);
+  useEffect(() => {
+    if (!loading) shownAt.current = Date.now();
+  }, [loading, problem]);
   const done = problems.length > 0 && index >= problems.length;
   const seed = useMemo(() => index * 7 + tries, [index, tries]);
 
@@ -245,6 +261,16 @@ export function TryProblem({
       setGiven(trimmed);
       const right = answerIsRight(problem, trimmed);
       if (helper) announcePractice(right ? "correct" : "wrong");
+      onTry?.({
+        skillId: skill.id,
+        prompt: (shownStory.current.get(problem.id) ?? problem.prompt).slice(0, 400),
+        type: problem.type,
+        given: trimmed.slice(0, 120),
+        answer: problem.answer !== undefined ? String(problem.answer) : undefined,
+        correct: right,
+        attempt: tries + 1,
+        seconds: Math.round((Date.now() - shownAt.current) / 1000),
+      });
       if (right) {
         setState("right");
         setDiagnosis(null);
@@ -269,7 +295,7 @@ export function TryProblem({
       setDiagnosis(diagnoseMistake(problem, { given: trimmed }));
       setState("wrong");
     },
-    [problem, state, tries, helper, play, combo, onRight]
+    [problem, state, tries, helper, play, combo, onRight, onTry, skill.id]
   );
 
   function advance() {
@@ -385,6 +411,13 @@ export function TryProblem({
             </>
           )}
 
+          {figure && (
+            <figure className="mt-3 rounded-xl border border-slate-200 bg-surface p-3">
+              <FigureView p={figure} />
+              <figcaption className="mt-1 text-center text-xs text-slate-500">Drawn to scale.</figcaption>
+            </figure>
+          )}
+
           {choices ? (
             <div className="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label="Answer choices">
               {choices.map((c) => {
@@ -436,7 +469,7 @@ export function TryProblem({
               <AnswerFeedback state="correct" seed={seed} />
               <div className="flex justify-end">
                 <button type="button" onClick={advance} className="btn-primary">
-                  {index + 1 < problems.length ? "Next problem" : "See what is next"}
+                  {index + 1 < problems.length ? "Next problem" : finishLabel}
                   <Icon name="arrow-right" size={16} />
                 </button>
               </div>
@@ -482,7 +515,7 @@ export function TryProblem({
               </div>
               <div className="flex justify-end">
                 <button type="button" onClick={advance} className="btn-primary">
-                  {index + 1 < problems.length ? "Next problem" : "See what is next"}
+                  {index + 1 < problems.length ? "Next problem" : finishLabel}
                   <Icon name="arrow-right" size={16} />
                 </button>
               </div>

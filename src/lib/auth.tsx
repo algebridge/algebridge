@@ -12,6 +12,7 @@ import {
   importProgressFromSync,
   newerCopy,
   normalizeProgress,
+  workDone,
   takeOtherDevicesCopy,
 } from "@/lib/progress";
 import { getLeaderboardSnapshot, setUnlimitedBridgeys } from "@/lib/bridgeys";
@@ -343,7 +344,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const cloudAt = data?.updated_at ? String(data.updated_at) : null;
       cloudSeenRef.current = cloudAt;
       cloudCheckedRef.current = Date.now();
-      if (data?.progress_json && newerCopy(local, cloudAt) === "cloud") {
+      // A browser that was used signed out holds a fresh, nearly empty copy
+      // that is newer than the account's. Newer never beats more work.
+      const cloudHasMore =
+        !!data?.progress_json && workDone(normalizeProgress(data.progress_json as never)) > workDone(local);
+      if (data?.progress_json && (cloudHasMore || newerCopy(local, cloudAt) === "cloud")) {
         importProgressFromSync(JSON.stringify(data.progress_json), cloudAt ?? undefined);
       } else if (local.updatedAt) {
         // This browser is ahead of the cloud (an earlier upload failed, or

@@ -12,6 +12,9 @@ import { rulesForSkill } from "@/data/skill-rules";
 import { FAST_RUN, FAST_SECONDS, PracticePanel } from "@/components/PracticePanel";
 import { useSkillTime } from "@/lib/insights-client";
 import { CourseGate } from "@/components/CourseGate";
+import { GuestRound } from "@/components/GuestRound";
+import { ClassLinkOffer } from "@/components/ClassLinkOffer";
+import { cleanClassCode } from "@/lib/guest-round";
 import { Icon } from "@/components/Icon";
 import { LockedSkill } from "@/components/LockedSkill";
 import { ProgressStatus } from "@/components/ProgressStatus";
@@ -137,6 +140,19 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
   const teacher = auth.profile?.role === "teacher";
   // Whoever CourseGate keeps out sees the title, but no progress beside it.
   const gated = auth.configured && (!auth.user || auth.needsRealName);
+  // Signed out, a lesson link opens on five problems instead of a sign-up wall
+  // (GuestRound). A teacher's link also carries the class (?class=ABC123).
+  // On a development server the lesson is open signed out, so ?guest=1 shows
+  // the round there.
+  const [link, setLink] = useState<{ classCode: string | null; preview: boolean }>({ classCode: null, preview: false });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setLink({
+      classCode: cleanClassCode(params.get("class")),
+      preview: process.env.NODE_ENV === "development" && params.get("guest") === "1",
+    });
+  }, [skill.id]);
+  const guest = (auth.configured && !auth.loading && !auth.user && process.env.NODE_ENV !== "development") || link.preview;
   // School mode turns tutors off, so the help card points to the teacher.
   const school = useSchoolMode();
   const [mastery, setMastery] = useState<MasteryLevel>("locked");
@@ -219,9 +235,11 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
   }, [skill.id]);
 
   useEffect(() => {
-    if (isOpen) unlockSkill(skill.id);
+    // Nothing is written for a signed-out visitor: a fresh local save would look
+    // newer than the account they are about to sign in to.
+    if (isOpen && !gated && !guest) unlockSkill(skill.id);
     refreshSkillState();
-  }, [skill.id, isOpen]);
+  }, [skill.id, isOpen, gated, guest]);
 
   useEffect(() => {
     if (mounted) refreshSkillState();
@@ -339,6 +357,11 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
         </div>
       </header>
 
+      {auth.user && !gated && !access.staff && link.classCode && <ClassLinkOffer code={link.classCode} />}
+
+      {guest ? (
+        <GuestRound key={skill.id} skill={skill} path={`/learn/${unitId}/${skillId}`} classCode={link.classCode} />
+      ) : (
       <CourseGate>
         {!state ? (
           <div className="space-y-6" aria-busy="true">
@@ -600,6 +623,7 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
         </div>
         )}
       </CourseGate>
+      )}
     </div>
   );
 }

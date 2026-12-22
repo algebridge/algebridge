@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { showToast } from "@/lib/notify";
 import { assignmentCompletedAt, assignmentProgress, assignmentSubtitle, assignmentTitle, assignmentWork, dueLabel } from "@/lib/assignments";
 import { createAssignment, updateAssignment } from "@/lib/teacher";
+import { classLessonPath } from "@/lib/guest-round";
 import { finishedText } from "@/components/teacher/StudentDetail";
 import type { ClassAssignment, ClassInfo, RosterStudent } from "@/types";
 
@@ -123,6 +124,19 @@ export function AssignmentCard({
     if (target.id === classInfo.id) onChanged();
   }
 
+  /** The lesson with the class on it. A student without an account starts solving, then signs up and is in the class. */
+  async function copyLink() {
+    const skill = a.skillId ?? getUnit(a.unitId)?.skills[0]?.id;
+    if (!skill) return;
+    const url = `${window.location.origin}${classLessonPath(a.unitId, skill, classInfo.joinCode)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast({ icon: "copy", tone: "success", title: "Class link copied", description: "Students can start before they have an account." });
+    } catch {
+      window.prompt("Copy this link:", url);
+    }
+  }
+
   return (
     <li className="px-4 py-3.5">
       <div className="flex items-start gap-3">
@@ -161,6 +175,7 @@ export function AssignmentCard({
             </button>
             {!editing && (
               <span className="flex flex-wrap gap-1">
+                <QuickButton onClick={() => void copyLink()}>Copy class link</QuickButton>
                 <QuickButton disabled={busy} onClick={() => save({ dueDate: shiftDay(a.dueDate, 1) }, "Due date moved")}>
                   +1 day
                 </QuickButton>

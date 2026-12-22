@@ -40,6 +40,8 @@ export function WelcomeModal() {
   const pathname = usePathname();
   useEffect(() => {
     if (loading || (configured && !user) || isBareRoute(pathname) || isFocusRoute(pathname) || pathname.startsWith("/games/play")) return; // a game is no place for the intro
+    // The signed-out lesson round, looked at on localhost (?guest=1): a visitor has no intro there.
+    if (process.env.NODE_ENV === "development" && new URLSearchParams(window.location.search).get("guest") === "1") return;
     if (!getProgress().onboarded) setVisible(true);
   }, [user, configured, loading, pathname]);
 

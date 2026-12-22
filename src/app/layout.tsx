@@ -26,6 +26,7 @@ import { StudyHelper } from "@/components/StudyHelper";
 import { ClassControlsLoader } from "@/components/ClassControlsLoader";
 import { WelcomeTour } from "@/components/WelcomeTour";
 import { GrowthKeeper } from "@/components/GrowthKeeper";
+import { GuestRoundKeeper } from "@/components/GuestRoundKeeper";
 import { CornerTuck } from "@/components/CornerTuck";
 import { LanguagePrompt } from "@/components/LanguagePrompt";
 import { sidebarBootScript } from "@/lib/sidebar";
@@ -104,6 +105,8 @@ export default function RootLayout({
             <LandingFlag />
             <Analytics />
             <GrowthKeeper />
+            {/* Five problems solved before there was an account, saved once there is one. */}
+            <GuestRoundKeeper />
             <CornerTuck />
             <ActiveTimeTracker />
             <IncomingCall />

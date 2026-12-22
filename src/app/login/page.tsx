@@ -11,6 +11,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { CONFIRM_EMAIL_SENT, CONFIRM_PENDING_KEY, OAUTH_PENDING_KEY, useAuth } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/safe-next";
+import { restoreGuestRound, takeGuestRound } from "@/lib/guest-round";
 import { exportProgressForSync, importProgressFromSync } from "@/lib/progress";
 import { checkFullName, checkNameParts, formatName, isRealName } from "@/lib/name";
 import { Icon } from "@/components/Icon";
@@ -88,7 +89,7 @@ function LoginPageInner() {
   const confirmSettled = useRef(false);
   useEffect(() => {
     if (confirmSettled.current || loading) return;
-    let pending: { role?: string; kind?: string; code?: boolean; next?: string | null } | null = null;
+    let pending: { role?: string; kind?: string; code?: boolean; next?: string | null; email?: string; guest?: unknown } | null = null;
     try {
       pending = JSON.parse(window.localStorage.getItem(CONFIRM_PENDING_KEY) ?? "null");
     } catch {}
@@ -105,6 +106,8 @@ function LoginPageInner() {
     try {
       window.localStorage.removeItem(CONFIRM_PENDING_KEY);
     } catch {}
+    // Problems solved before signing up go only to the address that signed up.
+    if (pending?.guest && pending.email && pending.email === user.email?.toLowerCase()) restoreGuestRound(pending.guest);
     void (async () => {
       await syncProgress();
       // No code was typed: the welcome page has the next step for a teacher or a parent.
@@ -212,7 +215,9 @@ function LoginPageInner() {
       setSubmitting(false);
       if (err === CONFIRM_EMAIL_SENT) {
         try {
-          window.localStorage.setItem(CONFIRM_PENDING_KEY, JSON.stringify({ role, kind, code: Boolean(code), next }));
+          window.localStorage.setItem(CONFIRM_PENDING_KEY, JSON.stringify({
+            role, kind, code: Boolean(code), next, email: email.trim().toLowerCase(), guest: takeGuestRound() ?? undefined,
+          }));
         } catch {}
         setConfirmSentTo(email.trim());
         setPassword("");

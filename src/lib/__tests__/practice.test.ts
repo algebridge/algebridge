@@ -2238,7 +2238,7 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   walk(src);
   const marked = new Set(files.flatMap((f) => [...readFileSync(f, "utf8").matchAll(/data-tour="([a-z-]+)"/g)].map((m) => m[1])));
   for (const s of steps.filter((s) => s.target)) ok(`tour: "${s.target}" is marked in the app`, marked.has(s.target!), [...marked].join(" "));
-  ok("tour: never starts by itself on sign-in, For schools or the fine print", !T.tourMayStartOn("/login") && !T.tourMayStartOn("/schools") && !T.tourMayStartOn("/privacy") && !T.tourMayStartOn("/certificate/course") && T.tourMayStartOn("/") && T.tourMayStartOn("/games") && T.tourMayStartOn("/learn/a/b"));
+  ok("tour: never starts by itself on sign-in, a lesson link, For schools or the fine print", !T.tourMayStartOn("/login") && !T.tourMayStartOn("/schools") && !T.tourMayStartOn("/privacy") && !T.tourMayStartOn("/certificate/course") && T.tourMayStartOn("/") && T.tourMayStartOn("/games") && !T.tourMayStartOn("/learn/a/b"));
   // Where the card goes.
   const low = { top: 700, left: 1100, width: 72, height: 72 };
   ok("tour card: a phone puts it at the bottom", T.placeCard({ top: 100, left: 10, width: 300, height: 200 }, 375, 812, 240).bottom === 12);
