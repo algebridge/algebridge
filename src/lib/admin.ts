@@ -595,6 +595,49 @@ export type AdminInsightsResult =
   | { status: "missing" }
   | { status: "error"; message: string };
 
+/** Classes with enough students solving, week by week: the number the project is run on. */
+export interface ClassWeeks {
+  /** Students who must have solved a problem for the class to count. */
+  min: number;
+  /** Oldest first; the last one is this week so far. `any` counts classes with at least one student solving. */
+  weeks: { start: string; classes: number; any: number }[];
+  /** Classes with someone solving this week or last, most students first. */
+  classes: { name: string; teacher: string; members: number; thisWeek: number; lastWeek: number }[];
+}
+
+export type ClassWeeksResult =
+  | { status: "ok"; data: ClassWeeks }
+  /** admin_class_weeks() is not in the database: supabase/schema-2026-12-21-class-weeks.sql has not run. */
+  | { status: "missing" }
+  | { status: "error"; message: string };
+
+export async function fetchClassWeeks(): Promise<ClassWeeksResult> {
+  const supabase = createClient();
+  if (!supabase) return { status: "error", message: "Cloud accounts are not configured on this deployment." };
+  const { data, error } = await supabase.rpc("admin_class_weeks", {});
+  if (error) {
+    if (MISSING_FUNCTION.test(`${error.code ?? ""} ${error.message ?? ""}`)) return { status: "missing" };
+    return { status: "error", message: error.message || "The class count could not be read." };
+  }
+  return { status: "ok", data: parseClassWeeks(data) };
+}
+
+export function parseClassWeeks(data: unknown): ClassWeeks {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
+  return {
+    min: num(d.min) || 10,
+    weeks: list(d.weeks).map((w) => ({ start: String(w.start ?? ""), classes: num(w.classes), any: num(w.any) })),
+    classes: list(d.classes).map((c) => ({
+      name: String(c.name ?? "Class"),
+      teacher: String(c.teacher ?? ""),
+      members: num(c.members),
+      thisWeek: num(c.this_week),
+      lastWeek: num(c.last_week),
+    })),
+  };
+}
+
 function maybe(v: unknown): number | null {
   return v == null ? null : num(v);
 }

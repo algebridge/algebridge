@@ -12,6 +12,7 @@ import {
   fetchAdminInterests,
   fetchAdminInsights,
   fetchAdminOverview,
+  fetchClassWeeks,
   fetchAdminReports,
   fetchAdminReviews,
   fetchAdminTraffic,
@@ -24,6 +25,7 @@ import {
   type AdminInterestsResult,
   type AdminInsightsResult,
   type AdminOverview,
+  type ClassWeeksResult,
   type AdminReport,
   type AdminReportsResult,
   type AdminReviews,
@@ -34,6 +36,7 @@ import { StarsDisplay } from "@/components/StarRating";
 import { FeedbackItem, FeedbackPanel } from "./FeedbackPanel";
 import { TrafficPanel, lastDays } from "./TrafficPanel";
 import { InsightsPanel } from "./InsightsPanel";
+import { ClassWeeksPanel } from "./ClassWeeksPanel";
 import { adminDeleteUser, adminSetRole } from "@/lib/social";
 import type { UserRole } from "@/types";
 import { describeSource } from "@/lib/source";
@@ -89,6 +92,7 @@ export default function AdminPage() {
 
   const [tab, setTab] = useState<Tab>("overview");
   const [overview, setOverview] = useState<AdminOverview | null>(null);
+  const [classWeeks, setClassWeeks] = useState<ClassWeeksResult | null>(null);
   const [reviews, setReviews] = useState<AdminReviews | null>(null);
   const [reports, setReports] = useState<AdminReportsResult | null>(null);
   const [traffic, setTraffic] = useState<AdminTrafficResult | null>(null);
@@ -111,7 +115,7 @@ export default function AdminPage() {
 
   const refresh = useCallback(async () => {
     setLoadingData(true);
-    const [o, r, rv, rp, tr, fb, it, ins] = await Promise.all([
+    const [o, r, rv, rp, tr, fb, it, ins, cw] = await Promise.all([
       fetchAdminOverview(),
       fetchAdminUserRows(),
       fetchAdminReviews(),
@@ -120,6 +124,7 @@ export default function AdminPage() {
       fetchAdminFeedback(300),
       fetchAdminInterests(500),
       fetchAdminInsights(30),
+      fetchClassWeeks(),
     ]);
     setOverview(o);
     setRows(r);
@@ -129,6 +134,7 @@ export default function AdminPage() {
     setFeedback(fb);
     setInterests(it);
     setInsights(ins);
+    setClassWeeks(cw);
     setSelected(new Set());
     setLoadingData(false);
   }, []);
@@ -344,6 +350,7 @@ export default function AdminPage() {
 
       {tab === "overview" && (
         <>
+          <ClassWeeksPanel data={classWeeks} loading={loadingData} />
           {!overview && !loadingData && (
             <div className="sbc-notice is-info">
               These numbers come from <code>admin_overview()</code>. If this stays empty, run{" "}
