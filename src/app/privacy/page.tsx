@@ -91,8 +91,8 @@ export default function PrivacyPage() {
             <li>AlgeBridge admins can read every profile.</li>
           </ul>
           <p className="mt-2">
-            Teacher and tutor accounts need an access code from AlgeBridge. It is one shared code
-            per role, not a personal invite.
+            An AlgeBridge admin approves each teacher account by hand before it can make a class. Tutor
+            accounts need an access code from AlgeBridge, one shared code for all tutors.
           </p>
         </section>
 

@@ -24,7 +24,7 @@ export default function TermsPage() {
             <li>Lessons and practice need a free account, under your real first and last name.</li>
             <li>If you are under 13, create an account only with a parent&apos;s, guardian&apos;s or teacher&apos;s permission.</li>
             <li>You are responsible for your account and for keeping your password secure.</li>
-            <li><strong>Teacher and tutor accounts require an access code.</strong> Do not request or use one unless you are genuinely a teacher or tutor, and do not share it.</li>
+            <li><strong>Teacher accounts are approved by AlgeBridge, and tutor accounts require an access code.</strong> Do not ask for either unless you are genuinely a teacher or tutor, and do not share the code.</li>
             <li><strong>Leaderboard.</strong> By creating an account you agree that your first name, last initial, Bridgeys, skills finished and best house piece are shown on the leaderboard to signed-in AlgeBridge users, unless you turn it off on the leaderboard page. School accounts are not shown.</li>
             <li>We may remove accounts that abuse the platform or other users.</li>
           </ul>

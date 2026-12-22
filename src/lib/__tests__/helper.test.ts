@@ -2027,7 +2027,26 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
   ok("school mode: the account menu has no Messages link", /\{!school && <MenuLink href="\/messages"/.test(repo("src/components/Header.tsx")));
   const login = repo("src/app/login/page.tsx");
   ok("school mode: login hides Messages, Group chats, tutors and Switch to tutor", /\{!school && <Link href="\/messages"/.test(login) && /\{!school && <Link href="\/groups"/.test(login) && /!isTutor && !school/.test(login) && /school && value === "tutor"/.test(login));
-  ok("login: staff accounts need a shared access code from AlgeBridge", /need a shared access code from AlgeBridge/.test(login) && !/verified with an access code|verified with a\s+code/.test(login));
+  ok("login: a person approves each teacher, and only a tutor types a code", /approves each teacher account/.test(login) && /Tutor accounts need a shared access code/.test(login) && !/Teacher access code|teacher access code|verified with an access code|verified with a\s+code/.test(login));
+  ok("login: an old invitation link (?role=teacher&code=...) still picks Teacher and drops the code", /params\.get\("role"\) === "tutor" \? params\.get\("code"\)/.test(login) && /r === "teacher" \|\| r === "tutor" \|\| r === "parent"/.test(login));
+  ok("login: a signed-in account asks instead of claiming teacher", /!isAdmin && target === "teacher"[\s\S]{0,260}askForTeacher/.test(login));
+  for (const page of ["src/app/privacy/page.tsx", "src/app/safety/page.tsx", "src/app/terms/page.tsx", "src/app/schools/page.tsx", "src/app/teacher/page.tsx", "src/components/WelcomeSteps.tsx", "src/lib/archie-knowledge.ts", "index.html"])
+    ok(`teacher approval: ${page} never says a teacher needs a code`, !/(?:teachers?(?: accounts?)?(?: and tutors?(?: accounts?)?)?|tutors? and teachers?(?: accounts?)?) (?:need|require|are opened with)s? (?:an?|the|one)(?: shared)? (?:access )?code/i.test(repo(page)));
+  {
+    // The counts typed by hand on the marketing site and the README, against the course itself.
+    const { units } = await import("../../data/curriculum.ts");
+    const { citedStandards, SKILL_STANDARDS } = await import("../../data/standards.ts");
+    const ids = units.flatMap((u) => u.skills.map((k) => k.id));
+    const words = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+    const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    const spelled = `${tens[Math.floor(ids.length / 10)]}${ids.length % 10 ? `-${words[ids.length % 10]}` : ""}`;
+    const site = `${repo("index.html")}\n${repo("README.md")}`;
+    const said = [...site.matchAll(/\b(\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-\w+)?) skills\b/gi)].map((m) => m[1].toLowerCase());
+    ok(`counts: algebridge.org and the README say ${ids.length} skills everywhere (${said.join(", ")})`, said.length >= 8 && said.every((n) => n === String(ids.length) || n === spelled));
+    const codes = [...site.matchAll(/(\d+) Common Core codes/g)].map((m) => Number(m[1]));
+    ok(`counts: the Common Core number matches the map (${codes.join(", ")})`, codes.length >= 3 && codes.every((n) => n === citedStandards(ids).length));
+    ok("counts: all of them are mapped, as the site says", ids.every((id) => (SKILL_STANDARDS[id] ?? []).length > 0));
+  }
   const profilePage = repo("src/app/profile/page.tsx");
   ok("school mode: profile hides Messages and Find a tutor", /\{!school && \(\s*<Link href="\/messages"/.test(profilePage) && /\{!school &&\s*\(isTutor/.test(profilePage));
   // The house UI lives in HouseConsole since the /demo/house card shares it.

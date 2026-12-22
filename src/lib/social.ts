@@ -712,7 +712,7 @@ export async function markCallBridgeysAwarded(callSessionId: string): Promise<bo
 // Roles + admin
 // ---------------------------------------------------------------------------
 
-/** Claim a role. Teacher/tutor require a valid access code (checked server-side). */
+/** Claim a role. Tutor needs a valid access code; teacher is given by an admin (both checked server-side). */
 export async function claimRole(role: UserRole, code?: string): Promise<string | null> {
   const supabase = createClient();
   if (!supabase) return "Cloud accounts are not configured.";
@@ -769,6 +769,16 @@ export async function adminSetRole(userId: string, role: UserRole): Promise<stri
   const supabase = createClient();
   if (!supabase) return "Cloud accounts are not configured.";
   const { error } = await supabase.rpc("set_user_role", { target: userId, new_role: role });
+  return error?.message ?? null;
+}
+
+/** Admin-only: take an account off the teacher waiting list without approving it. */
+export async function adminDeclineTeacher(userId: string): Promise<string | null> {
+  const supabase = createClient();
+  if (!supabase) return "Cloud accounts are not configured.";
+  const { error } = await supabase.rpc("decline_teacher", { target: userId });
+  if (error && /find the function|does not exist/i.test(error.message))
+    return "This needs one database update: run supabase/schema-2026-12-21-teacher-approval.sql in the Supabase SQL editor.";
   return error?.message ?? null;
 }
 

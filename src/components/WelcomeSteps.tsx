@@ -158,6 +158,18 @@ export function TeacherStep({ approved, user }: { approved: boolean; user: User 
             placeholder="Lincoln Middle School, Newark DE"
           />
           <p className="field-hint">This is what we check. It stays with the Algebridge team.</p>
+          <p className="field-hint">
+            To speed it up, email us from your school address:{" "}
+            <a
+              href={`mailto:info@algebridge.org?subject=${encodeURIComponent("Teacher account check")}&body=${encodeURIComponent(
+                `Hi, please check my teacher account.\n\nAccount email: ${user.email ?? ""}\nSchool: ${saved || school.trim()}\n`
+              )}`}
+              className="font-medium text-bridge-700 underline underline-offset-2"
+            >
+              info@algebridge.org
+            </a>
+            .
+          </p>
           <button type="submit" className="btn-primary" disabled={saving || !school.trim() || school.trim() === saved}>
             {saving ? "Saving…" : saved ? "Update" : "Save"}
           </button>
@@ -177,8 +189,8 @@ export function TeacherStep({ approved, user }: { approved: boolean; user: User 
           <Link href="/" className="btn-secondary justify-start">
             See what students see
           </Link>
-          <Link href="/login" className="btn-secondary justify-start">
-            I have an access code
+          <Link href="/schools" className="btn-secondary justify-start">
+            See what teachers get
           </Link>
         </div>
       </div>

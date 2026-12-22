@@ -37,6 +37,7 @@ import { FeedbackItem, FeedbackPanel } from "./FeedbackPanel";
 import { TrafficPanel, lastDays } from "./TrafficPanel";
 import { InsightsPanel } from "./InsightsPanel";
 import { ClassWeeksPanel } from "./ClassWeeksPanel";
+import { WaitingTeachers, waitingForTeacher } from "./WaitingTeachers";
 import { adminDeleteUser, adminSetRole } from "@/lib/social";
 import type { UserRole } from "@/types";
 import { describeSource } from "@/lib/source";
@@ -68,11 +69,6 @@ function exportCsv(rows: AdminUserRow[]) {
   a.download = `algebridge-accounts-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
-}
-
-/** Said "Teacher" at sign-up and is still waiting for an admin to switch them. */
-function waitingForTeacher(u: AdminUserRow): boolean {
-  return u.signedUpAs === "teacher" && u.role !== "teacher";
 }
 
 const ROLE_CLASS: Record<string, string> = {
@@ -350,6 +346,7 @@ export default function AdminPage() {
 
       {tab === "overview" && (
         <>
+          <WaitingTeachers rows={rows} onChanged={refresh} />
           <ClassWeeksPanel data={classWeeks} loading={loadingData} />
           {!overview && !loadingData && (
             <div className="sbc-notice is-info">
@@ -627,7 +624,7 @@ export default function AdminPage() {
                               style={{ marginLeft: 4 }}
                               title={
                                 waitingForTeacher(u)
-                                  ? "Said Teacher at sign-up. Set the role to teacher once you've checked them."
+                                  ? "Asked for a teacher account. Approve them at the top of Overview."
                                   : "What they picked at sign-up"
                               }
                             >

@@ -635,9 +635,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await syncLeaderboardStats(data.user.id, nameCheck.formatted, snapshot);
 
     if (role !== "student" && code) {
-      // Teacher/tutor roles are gated by an access code (checked server-side
-      // in the claim_role RPC). If the code is wrong the account is still
-      // created as a student and we surface the error.
+      // The tutor role is gated by an access code (checked server-side in the
+      // claim_role RPC). If the code is wrong the account is still created as
+      // a student and we surface the error. A teacher never gets here: an
+      // admin approves each one (src/app/admin/WaitingTeachers.tsx).
       const err = await claimRole(role, code);
       await refreshProfile(data.user.id);
       if (err) return err;
@@ -788,8 +789,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function switchRole(role: UserRole, code?: string): Promise<string | null> {
     if (!user) return "You must be signed in.";
-    // Admins can switch freely; everyone else must pass the access code for
-    // teacher/tutor (enforced server-side). Downgrades to student are free.
+    // Admins can switch freely. Everyone else needs the access code for tutor
+    // and an admin's approval for teacher (enforced server-side). Downgrades
+    // to student are free.
     const err = profile?.isAdmin
       ? await setMyRole(user.id, role)
       : await claimRole(role, code);

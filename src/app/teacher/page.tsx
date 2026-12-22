@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { courseOfUnit, getCourse, getUnit } from "@/data/curriculum";
+import { signupAsOf } from "@/lib/signup-as";
 import { UnitOptions } from "@/components/teacher/UnitOptions";
 import {
   addStudentsByEmail,
@@ -162,13 +163,18 @@ export default function TeacherDashboardPage() {
   }
 
   if (!isTeacher) {
+    const waiting = signupAsOf(user) === "teacher";
     return (
       <EmptyState
-        title="This account isn't a teacher account"
-        body="Teacher accounts need an access code from AlgeBridge. Enter your code on the account page to switch, or ask for one at info@algebridge.org."
+        title={waiting ? "Your teacher account is being checked" : "This account isn't a teacher account"}
+        body={
+          waiting
+            ? "A person at Algebridge is checking it. Once it's approved, your classes open here."
+            : "A person at Algebridge approves each teacher account. Ask for yours on the account page, under Account type."
+        }
         action={
-          <Link href="/login" className="btn-primary">
-            Go to account settings
+          <Link href={waiting ? "/welcome" : "/login"} className="btn-primary">
+            {waiting ? "See your check" : "Go to account settings"}
           </Link>
         }
       />

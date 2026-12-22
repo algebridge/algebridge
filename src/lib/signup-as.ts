@@ -3,7 +3,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 /**
  * Who a person said they are when they made their account. Self-reported, so
  * it never grants anything: a "teacher" here is a student account until an
- * access code or an admin makes it a teacher. It answers one question, who is
+ * admin approves it (the waiting list at the top of /admin). It answers one question, who is
  * actually signing up, and it tells the welcome page which next step to show.
  *
  * Kept in the auth user's metadata (signed_up_as, plus school_name for a
@@ -47,6 +47,15 @@ export async function recordSignupAs(
 ): Promise<void> {
   if (signupAsOf(user)) return;
   await supabase.auth.updateUser({ data: { signed_up_as: kind } });
+}
+
+/**
+ * An account that is already in asks to be a teacher. It joins the same
+ * waiting list a teacher's sign-up does, and an admin decides.
+ */
+export async function askForTeacher(supabase: SupabaseClient): Promise<string | null> {
+  const { error } = await supabase.auth.updateUser({ data: { signed_up_as: "teacher" satisfies SignupAs } });
+  return error ? "That could not be sent. Check your connection and try again." : null;
 }
 
 /** Where to go right after sign-up, or null to stay on the login page as before. */

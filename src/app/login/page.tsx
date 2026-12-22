@@ -20,6 +20,7 @@ import { useSchoolMode } from "@/components/SchoolModePanel";
 import type { UserRole } from "@/types";
 import {
   SIGNUP_AS_PENDING_KEY,
+  askForTeacher,
   isNewAccount,
   isSignupAs,
   recordSignupAs,
@@ -62,16 +63,16 @@ function LoginPageInner() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  // A teacher's invitation link carries the role and the code
-  // (/login?role=teacher&code=...), so neither has to be typed or looked for.
-  // "I am a..." Parent is its own answer but makes the same student account;
-  // a teacher without a code also starts as a student until an admin checks.
+  // "I am a..." Teacher and Parent make the same student account at first: an
+  // Algebridge admin approves each teacher by hand (/welcome says so). Only a
+  // tutor types a code. Invitation links sent before that carry
+  // ?role=teacher&code=...: they still pick Teacher, and the code is ignored.
   const [kind, setKind] = useState<SignupAs>(() => {
     const r = params.get("role");
     return r === "teacher" || r === "tutor" || r === "parent" ? r : "student";
   });
-  const role: UserRole = kind === "teacher" || kind === "tutor" ? kind : "student";
-  const [roleCode, setRoleCode] = useState(() => params.get("code") ?? "");
+  const role: UserRole = kind === "tutor" ? "tutor" : "student";
+  const [roleCode, setRoleCode] = useState(() => (params.get("role") === "tutor" ? params.get("code") ?? "" : ""));
   const [switchCode, setSwitchCode] = useState("");
   const [switchFeedback, setSwitchFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [switching, setSwitching] = useState(false);
@@ -110,13 +111,13 @@ function LoginPageInner() {
     if (pending?.guest && pending.email && pending.email === user.email?.toLowerCase()) restoreGuestRound(pending.guest);
     void (async () => {
       await syncProgress();
-      // No code was typed: the welcome page has the next step for a teacher or a parent.
-      if (!pending?.code && !pending?.next && (pending?.kind === "teacher" || pending?.kind === "parent")) {
+      // The welcome page has the next step for a teacher or a parent.
+      if (!pending?.next && (pending?.kind === "teacher" || pending?.kind === "parent")) {
         router.push("/welcome");
         return;
       }
-      if (pending?.role === "teacher" || pending?.role === "tutor") {
-        setSwitchFeedback({ ok: false, text: `Your email is confirmed. Enter the ${pending.role} access code below to finish setting up your ${pending.role} account.` });
+      if (pending?.role === "tutor") {
+        setSwitchFeedback({ ok: false, text: "Your email is confirmed. Enter the tutor access code below to finish setting up your tutor account." });
         return;
       }
       const dest = safeNext(pending?.next ?? null);
@@ -210,7 +211,7 @@ function LoginPageInner() {
       setFirstName(formatName(firstName));
       setLastName(formatName(lastName));
       setSubmitting(true);
-      const code = roleCode.trim();
+      const code = role === "tutor" ? roleCode.trim() : "";
       const err = await signUp(email, password, check.formatted, role, code || undefined, kind);
       setSubmitting(false);
       if (err === CONFIRM_EMAIL_SENT) {
@@ -239,7 +240,6 @@ function LoginPageInner() {
       }
       await syncProgress();
       if (next) router.push(next);
-      else if (role === "teacher" && code) router.push("/teacher");
       else if (kind === "teacher" || kind === "parent") router.push("/welcome");
       else setMessage("You're all set, your progress now saves to your account.");
       return;
@@ -290,12 +290,27 @@ function LoginPageInner() {
     setSwitchFeedback(null);
     const isAdmin = profile?.isAdmin ?? false;
     const code = switchCode.trim();
-    // Teacher/tutor need an access code (admins are exempt). Catch the empty
-    // case up front so the user gets a clear prompt instead of "nothing happens".
-    if (!isAdmin && target !== "student" && !code) {
-      setSwitchFeedback({ ok: false, text: `Enter the ${target} access code above first.` });
+    // An admin approves each teacher, so this asks and opens the page that says what comes next.
+    if (!isAdmin && target === "teacher") {
+      setSwitching(true);
+      const supabase = createClient();
+      const err = supabase ? await askForTeacher(supabase) : "Cloud accounts are not configured.";
+      setSwitching(false);
+      if (err) setSwitchFeedback({ ok: false, text: err });
+      else router.push("/welcome");
       return;
     }
+    // A tutor needs the access code (admins are exempt). Catch the empty case
+    // up front so the user gets a clear prompt instead of "nothing happens".
+    if (!isAdmin && target === "tutor" && !code) {
+      setSwitchFeedback({ ok: false, text: "Enter the tutor access code above first." });
+      return;
+    }
+    if (
+      !isAdmin && profile?.role === "teacher" &&
+      !window.confirm(`Switch this account to a ${target} account? To be a teacher again, a person at Algebridge has to approve you again.`)
+    )
+      return;
     setSwitching(true);
     const err = await switchRole(target, code || undefined);
     setSwitching(false);
@@ -431,24 +446,26 @@ function LoginPageInner() {
           </div>
           <div className="panel-body space-y-3">
             <p className="text-sm text-slate-600">
-              {school
-                ? "Teacher accounts need a shared access code from AlgeBridge."
-                : "Teacher and tutor accounts need a shared access code from AlgeBridge."}{" "}
-              Ask for one at{" "}
-              <a href="mailto:info@algebridge.org" className="font-medium text-bridge-700 underline underline-offset-2">
-                info@algebridge.org
-              </a>
-              .
+              {isTeacher ? "This is a teacher account." : "A person at Algebridge approves each teacher account."}
+              {!school && !isTutor && (
+                <>
+                  {" "}Tutor accounts need the tutor access code. Ask for it at{" "}
+                  <a href="mailto:info@algebridge.org" className="font-medium text-bridge-700 underline underline-offset-2">
+                    info@algebridge.org
+                  </a>
+                  .
+                </>
+              )}
             </p>
-            {!isAdmin && (
+            {!isAdmin && !isTutor && !school && (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void handleSwitch(isTeacher ? "tutor" : "teacher");
+                  void handleSwitch("tutor");
                 }}
               >
                 <label htmlFor="switch-code" className="label">
-                  Access code
+                  Tutor access code
                 </label>
                 <input
                   id="switch-code"
@@ -468,7 +485,7 @@ function LoginPageInner() {
               )}
               {!isTeacher && (
                 <button type="button" disabled={switching} onClick={() => handleSwitch("teacher")} className="btn-secondary btn-sm">
-                  Switch to teacher
+                  {isAdmin ? "Switch to teacher" : "Ask for a teacher account"}
                 </button>
               )}
               {!isTutor && !school && (
@@ -610,23 +627,10 @@ function LoginPageInner() {
                     ))}
                   </div>
                   {kind === "teacher" && (
-                    <div className="mt-3">
-                      <label htmlFor="role-code" className="label">
-                        Teacher access code <span className="font-normal text-slate-500">(if you have one)</span>
-                      </label>
-                      <input
-                        id="role-code"
-                        value={roleCode}
-                        onChange={(e) => setRoleCode(e.target.value)}
-                        autoComplete="off"
-                        className="field mt-1"
-                        placeholder="Optional"
-                      />
-                      <p className="field-hint">
-                        Without a code, sign up anyway: a person at Algebridge checks every teacher account before
-                        it makes classes, which keeps classes safe for kids. A school email makes the check quick.
-                      </p>
-                    </div>
+                    <p className="field-hint mt-3">
+                      A person at Algebridge approves each teacher account before it can make a class, which keeps
+                      classes safe for kids. Use your school email if you can: it makes the check quick.
+                    </p>
                   )}
                   {kind === "tutor" && (
                     <div className="mt-3">

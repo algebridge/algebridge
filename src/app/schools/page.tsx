@@ -24,7 +24,7 @@ import { GA_ID } from "@/lib/analytics";
 
 /*
  * A page for a school or district audience. Every sentence here was checked
- * against the code (Oct 2026): src/app/teacher, src/lib/teacher.ts,
+ * against the code (Oct 2026, teacher tools and accounts again Dec 21 2026): src/app/teacher, src/lib/teacher.ts,
  * src/lib/assignments.ts, src/lib/path.ts, src/lib/spaced-repetition.ts,
  * src/lib/diagnose.ts, src/app/api/* (helper, interests, personalize,
  * summary), src/lib/helper.ts (the crisis reply), src/lib/social.ts, the room
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 /** The version printed at the foot of the handout. Change it when the page changes. */
-const VERSION = "October 2026";
+const VERSION = "December 2026";
 const CONTACT = "info@algebridge.org";
 const PHONE = "302-401-6107";
 const PHONE_HREF = "tel:+13024016107";
@@ -181,9 +181,24 @@ const STUDENT_EXTRAS: Item[] = [
 
 const TEACHER_ITEMS: Item[] = [
   {
+    mark: { icon: "course" },
+    title: "The class at a glance",
+    body: "A class opens on three counts: working right now, practiced this week, having a hard time. A Needs you list names the students who are stuck or have gone quiet, and every count and name opens what is behind it.",
+  },
+  {
     mark: { icon: "classes" },
-    title: "Classes",
-    body: "Create a class with a name, period and grade level. Archive it at the end of the term without losing anything, or delete it.",
+    title: "A class map",
+    body: "Every student against every skill on one screen: not started, working on it, having trouble, finished. A list of the most-missed skills shows what the wrong answers have in common, and one student's page shows each problem they worked and what they answered.",
+  },
+  {
+    mark: { icon: "check" },
+    title: "Assignments",
+    body: "Assign one skill or a whole unit from Algebra 1, Pre-Algebra or Geometry, with an optional due date and a note. Each assignment shows how far every student is. Units and single skills can be locked until the class gets there.",
+  },
+  {
+    mark: { icon: "external" },
+    title: "A link that opens with no account",
+    body: "Post an assignment's class link and a student solves five problems before anyone asks them to sign up. The account they make then keeps that work and offers to join the class.",
   },
   {
     mark: { icon: "students" },
@@ -191,14 +206,14 @@ const TEACHER_ITEMS: Item[] = [
     body: "Students join with the class's 6-character code, which the teacher can put on the screen in big type. For students with no account, the teacher makes the accounts and prints login cards. Or paste a column of school emails from a gradebook: each of those students gets an invite to accept.",
   },
   {
-    mark: { icon: "course" },
-    title: "Progress",
-    body: `For each student: skills finished out of ${TOTAL_SKILLS}, level, streak, problems solved, and when they were last active. Sort the roster by name, progress or last activity.`,
+    mark: { icon: "printer" },
+    title: "Review sheets",
+    body: "Photograph a test, paste its questions or pick skills, and print a sheet of new problems on the same skills with an answer key on its own page. AI only reads the test. The problems and answers come from the course's own problem makers.",
   },
   {
-    mark: { icon: "check" },
-    title: "Assignments",
-    body: "Assign one skill or a whole unit, with an optional due date and a note. Students see the list in your order on their dashboard, and you see how many have finished each one.",
+    mark: { icon: "settings" },
+    title: "Rewards and controls",
+    body: "Students spend the coins they earn on rewards the teacher picks, such as a homework pass, and the teacher hands them over. Games, rewards and the leaderboard can be switched off for the class.",
   },
 ];
 
@@ -211,7 +226,7 @@ const PRIVACY_ITEMS: Item[] = [
   {
     mark: { icon: "lock" },
     title: "Who can see what",
-    body: "The database uses row-level security. A student reads their own records, tutor profiles without their email, the leaderboard and the group chats they are in. Only a teacher account makes a class, and a student joins only with the class code or by accepting the teacher's invite; the teacher then sees the names, emails and progress of the students in it. Tutors never see student email addresses, and see student names and photos only for the students they may reach. A student in a class becomes a school account: only their teacher and AlgeBridge admins can message or call them. Staff accounts need one shared access code per role.",
+    body: "The database uses row-level security. A student reads their own records, tutor profiles without their email, the leaderboard and the group chats they are in. Only a teacher account makes a class, and a student joins only with the class code or by accepting the teacher's invite; the teacher then sees the names, emails and progress of the students in it. Tutors never see student email addresses, and see student names and photos only for the students they may reach. A student in a class becomes a school account: only their teacher and AlgeBridge admins can message or call them. An AlgeBridge admin approves each teacher account by hand; tutor accounts need one shared access code.",
   },
   {
     mark: { icon: "messages" },
@@ -453,12 +468,11 @@ export default function SchoolsPage() {
           id="teachers"
           n={2}
           title="What teachers get"
-          intro="A teacher dashboard for running AlgeBridge with real classes. Teacher accounts need an access code from AlgeBridge. It is one code shared by all teachers, so anyone who has it can make a teacher account."
+          intro="A teacher dashboard for running AlgeBridge with real classes. A person at AlgeBridge approves each teacher account before it can make a class. A teacher signs up with a school email, says where they teach, and we check it."
         >
           <ItemGrid items={TEACHER_ITEMS} />
           <p className="schools-fineprint mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
-            <span className="font-semibold text-slate-800">Not built yet:</span> a skill-by-skill grid for each
-            student, CSV export, co-teachers, and rostering or sign-in through Clever, ClassLink or Google Classroom.
+            <span className="font-semibold text-slate-800">Not built yet:</span> CSV export, co-teachers, and rostering or sign-in through Clever, ClassLink or Google Classroom.
             Students create their own accounts, or the teacher makes them.{" "}
             <span className="font-semibold text-slate-800">For IT:</span> Google
             sign-in is a third-party app to Google Workspace, so a district that limits those apps for students under
