@@ -60,13 +60,12 @@ const CHANNELS = Object.entries(
 )
   .sort((a, b) => b[1] - a[1])
   .map(([channel]) => channel);
-/** Standards left off because no item draws or reads a graph, each with the skills it would belong to. */
+/** Graphing standards no Algebra 1 skill teaches in full, each with the skills it would belong to. */
 const GRAPH_LEFT_OFF = GRAPHING_STANDARDS.map((code) => ({
   code,
-  skills: NOT_CLAIMED.filter((n) => n.code === code).map((n) => SKILL_TITLES[n.skillId]),
-}));
-const OTHER_LEFT_OFF = NOT_CLAIMED.filter((n) => !GRAPHING_STANDARDS.includes(n.code));
-const UNMAPPED = TOTAL_SKILLS - MAPPED;
+  skills: NOT_CLAIMED.filter((n) => n.code === code && SKILL_TITLES[n.skillId]).map((n) => SKILL_TITLES[n.skillId]),
+})).filter((g) => g.skills.length > 0);
+const OTHER_LEFT_OFF = NOT_CLAIMED.filter((n) => !GRAPHING_STANDARDS.includes(n.code) && SKILL_TITLES[n.skillId]);
 
 
 type Glyph = { icon: IconName } | { glyph: SchoolIconName };
@@ -477,8 +476,9 @@ export default function SchoolsPage() {
               Delaware adopted the Common Core State Standards for Mathematics (CCSS-M) in 2010. We matched each of
               the {TOTAL_SKILLS} skills to the standards it teaches and checked every code against the official text.
               A code means the skill teaches all or part of that standard. Where a skill reviews middle school
-              content, we list the grade 6 to 8 standard rather than stretch a high school one. No practice item draws
-              or reads a graph yet, so no graphing standard is claimed, and {UNMAPPED} graphing skills cite none.
+              content, we list the grade 6 to 8 standard rather than stretch a high school one. Students draw and read
+              graphs of points, lines, inequalities and parabolas. Other graphs are not in practice yet, so those
+              standards are not claimed.
             </>
           }
         >
@@ -527,7 +527,7 @@ export default function SchoolsPage() {
                           {(SKILL_STANDARDS[skill.id] ?? []).length > 0 ? (
                             <StandardsChip skillId={skill.id} label={false} />
                           ) : (
-                            <span className="text-xs italic text-slate-500">None claimed: no graphing yet</span>
+                            <span className="text-xs italic text-slate-500">None claimed</span>
                           )}
                         </td>
                       </tr>
@@ -548,7 +548,7 @@ export default function SchoolsPage() {
               <div className="flex gap-3">
                 <dt className="w-[6.75rem] shrink-0 text-[12px] font-semibold leading-5 text-slate-500">Graphing</dt>
                 <dd className="leading-5 text-slate-600">
-                  No item draws a graph or asks a student to read one, so these are not claimed:{" "}
+                  Not taught, or taught only in part, so these are not claimed:{" "}
                   {GRAPH_LEFT_OFF.map((g, i) => (
                     <span key={g.code}>
                       <span className="font-mono text-[12px] text-slate-700">{g.code}</span> ({g.skills.join(", ")})

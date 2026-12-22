@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MathText, PromptText } from "@/components/PromptText";
+import { GraphFigure } from "@/components/GraphPaper";
 import { workedExamplesFor } from "@/data/worked-examples";
 
 /**
@@ -41,6 +42,7 @@ export function WorkedExamples({ skillId }: { skillId: string }) {
           {examples.length === 1 ? `: ${ex.kind}` : ""}
         </p>
         <PromptText text={ex.card.prompt} />
+        {ex.card.graph && <GraphFigure graph={ex.card.graph} className="mt-3" />}
         {ex.card.type === "multiple-choice" && ex.card.choices && (
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {ex.card.choices.map((c) => (
@@ -76,6 +78,7 @@ export function WorkedExamples({ skillId }: { skillId: string }) {
         <p className="mt-4 rounded-xl bg-emerald-50 px-3.5 py-2 text-sm text-emerald-900">
           Answer: <strong className="font-semibold"><MathText text={ex.answer} /></strong>
         </p>
+        {ex.solved && <GraphFigure graph={ex.solved} className="mt-3" />}
         {ex.check && (
           <p className="mt-2 flex gap-2 text-[15px] leading-relaxed text-slate-700">
             <span className="shrink-0 font-semibold text-emerald-700">Check:</span>

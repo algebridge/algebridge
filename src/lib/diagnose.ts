@@ -17,6 +17,7 @@
 
 import type { PracticeProblem, Trap } from "@/types";
 import { keyPoint, numericAnswerMatches, parseNumericAnswer, parsePoint } from "@/lib/grading";
+import { drawingSlip, formOfDrawing, isGraphForm, pointSlip } from "@/lib/graph-answer";
 import { fractionText } from "@/lib/problem-utils";
 import { stripVariantTag } from "@/lib/personalize";
 
@@ -181,15 +182,27 @@ function diagnosePoint(problem: PracticeProblem, key: [number, number], given: s
     return { kind: "trap", note: "Those are the right two numbers in the wrong order.", fix: "A point is written (x, y): x goes first." };
   }
   if (near(gx, x)) {
-    return { kind: "trap", note: "x is right. y is off.", fix: "Put your x back into one of the equations and solve for y again." };
+    return { kind: "trap", note: "x is right. y is off.", fix: problem.graph ? "Read its height again, against the numbers on the y-axis." : "Put your x back into one of the equations and solve for y again." };
   }
   if (near(gy, y)) {
-    return { kind: "trap", note: "y is right. x is off.", fix: "Put your y back into one of the equations and solve for x again." };
+    return { kind: "trap", note: "y is right. x is off.", fix: problem.graph ? "Read how far left or right it is again, against the numbers on the x-axis." : "Put your y back into one of the equations and solve for x again." };
   }
   return matchTrap(problem.traps, given, null) ?? NONE;
 }
 
+/** A drawing, or a point placed on the grid. A saved try keeps only its words, so those are enough to tell. */
+function diagnoseGraph(problem: PracticeProblem, given: string): Diagnosis | null {
+  const point = keyPoint(problem.answer);
+  if (point && problem.answerForm !== "graph-point") return null;
+  const form = isGraphForm(problem.answerForm) ? problem.answerForm : formOfDrawing(given);
+  if (!form) return null;
+  const slip = point ? pointSlip(point, given) : drawingSlip(form, String(problem.answer ?? ""), given);
+  return slip ? { kind: "trap", ...slip } : NONE;
+}
+
 function diagnoseNumeric(problem: PracticeProblem, given: string): Diagnosis {
+  const drawn = diagnoseGraph(problem, given);
+  if (drawn) return drawn;
   const point = keyPoint(problem.answer);
   if (point) return diagnosePoint(problem, point, given);
   const value = parseNumericAnswer(given);

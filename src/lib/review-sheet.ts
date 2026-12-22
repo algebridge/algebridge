@@ -1,6 +1,7 @@
 import type { PracticeProblem } from "@/types";
 import { allUnits, courseOfSkill } from "@/data/curriculum";
 import { generateProblemBank } from "@/data/skill-problem-generators";
+import { isGraphCard } from "@/lib/graph-answer";
 import { canonicalPrompt, createSeededRng, displayAnswer, hashString, shuffleArray } from "@/lib/problem-utils";
 
 /**
@@ -59,6 +60,8 @@ export const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** Whether a generated problem can go on paper, with an answer the key can state. */
 export function printable(p: PracticeProblem): p is PracticeProblem & { type: "numeric" | "multiple-choice" } {
+  // A graph to read or draw stays on the practice card: the sheet prints words.
+  if (isGraphCard(p)) return false;
   if (p.type === "numeric") {
     if (p.answerForm) return true;
     const n = Number(p.answer);

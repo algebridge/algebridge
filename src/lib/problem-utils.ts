@@ -1,4 +1,5 @@
-import type { PracticeProblem, Trap } from "@/types";
+import type { PracticeProblem, ProblemGraph, Trap } from "@/types";
+import { cardText } from "@/lib/graph-answer";
 
 export const PROBLEMS_PER_SKILL = 50;
 
@@ -72,10 +73,15 @@ export function canonicalPrompt(prompt: string): string {
   );
 }
 
+/** What makes two cards the same card: the words, and the graph when there is one. */
+export function cardKey(p: { prompt: string; graph?: ProblemGraph }): string {
+  return canonicalPrompt(cardText(p));
+}
+
 export function uniqueByPrompt(problems: PracticeProblem[]): PracticeProblem[] {
   const seen = new Set<string>();
   return problems.filter((problem) => {
-    const key = canonicalPrompt(problem.prompt);
+    const key = cardKey(problem);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -164,7 +170,7 @@ export function fillToCount(
   factory: (index: number) => PracticeProblem
 ): PracticeProblem[] {
   const bank = uniqueByPrompt(problems);
-  const seen = new Set(bank.map((p) => canonicalPrompt(p.prompt)));
+  const seen = new Set(bank.map((p) => cardKey(p)));
   // The factory is called with 0, 1, 2, ... in turn. It used to be called with
   // bank.length + attempt, which jumped by two for every problem kept, so a
   // generator choosing its template by i % 2 or i % 4 only ever saw half of
@@ -172,7 +178,7 @@ export function fillToCount(
   const maxAttempts = count * 40;
   for (let attempt = 0; bank.length < count && attempt < maxAttempts; attempt += 1) {
     const made = factory(attempt);
-    const key = canonicalPrompt(made.prompt);
+    const key = cardKey(made);
     if (seen.has(key)) continue;
     seen.add(key);
     bank.push({ ...made, id: makeId(skillId, bank.length) });

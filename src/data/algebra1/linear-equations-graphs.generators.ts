@@ -49,6 +49,7 @@ import {
   NAMES,
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
+import { drawIntercepts, drawLine, matchLine, plotPoint, readIntercept, readPoint, readRate, readSlope, withGraphs } from "@/data/algebra1/graph-cards";
 
 import { promptTable } from "@/lib/prompt-table";
 
@@ -149,7 +150,7 @@ const rateSteps = (sc: RateScene, x1: number, y1: number, x2: number, y2: number
 export const generators: Record<string, SkillGenerator> = {
 
   "coordinate-plane": (seeds) =>
-    fillToCount("coordinate-plane", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("coordinate-plane", seeds, PROBLEMS_PER_SKILL, withGraphs([1, 4, 7, 9], (n) => (n % 2 === 0 ? plotPoint(n / 2) : readPoint((n - 1) / 2)), (i) => {
       // Points that get used: how far apart, the middle, a reflection, a
       // slide, a rectangle's missing corner and area. A quadrant card warms up.
       const kind = [0, 1, 2, 3, 4, 5, 6, 1, 2, 4, 5, 6][i % 12];
@@ -330,10 +331,10 @@ export const generators: Record<string, SkillGenerator> = {
           `(${x > 0 ? "+" : "−"}, ${y > 0 ? "+" : "−"}) is ${quadrant}`,
         ].join(" → "),
       };
-    }),
+    })),
 
   slope: (seeds) =>
-    fillToCount("slope", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("slope", seeds, PROBLEMS_PER_SKILL, withGraphs([2, 6], (n) => (n % 2 === 0 ? readSlope() : readRate("rate")), (i) => {
       // 7 in 10 cards are set in a real situation (stories, tables, a ramp).
       const kind = [0, 3, 2, 3, 1, 7, 3, 2, i % 20 < 10 ? 4 : 5, 3][i % 10];
       /** A subtraction worked out: (5, -2) → "5 − (-2) = 7", (5, 0) → "5". */
@@ -507,10 +508,10 @@ export const generators: Record<string, SkillGenerator> = {
           `m = ${q[1] - p[1]}/${q[0] - p[0]}${`${q[1] - p[1]}/${q[0] - p[0]}` === frac(rise, run) ? "" : ` = ${frac(rise, run)}`}`,
         ].join(" → "),
       };
-    }),
+    })),
 
   "graphing-lines": (seeds) =>
-    fillToCount("graphing-lines", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("graphing-lines", seeds, PROBLEMS_PER_SKILL, withGraphs([0, 3, 5, 8], (n) => (n % 2 === 0 ? drawLine() : n % 4 === 1 ? matchLine() : readRate("start")), (i) => {
       // 7 in 10 cards are a real line: a fee plus a price, or something draining. The plain cards fill the rest.
       const slot = ["P", "A", "B", "E", "P", "C", "D", "A", "P", "B"][i % 10];
       const kind = (Math.floor(i / 10) * 3 + (i % 10 === 0 ? 0 : i % 10 === 4 ? 1 : 2)) % 6;
@@ -740,10 +741,10 @@ export const generators: Record<string, SkillGenerator> = {
           ].filter(Boolean).join(" → ");
         })(),
       };
-    }),
+    })),
 
   intercepts: (seeds) =>
-    fillToCount("intercepts", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("intercepts", seeds, PROBLEMS_PER_SKILL, withGraphs([1, 4, 7], (n) => (n % 2 === 0 ? drawIntercepts() : readIntercept()), (i) => {
       // 7 in 10 cards are a real situation: a budget (the intercepts are "all of one thing") or something that runs down.
       const slot = ["R1x", "P", "R1y", "R2", "P", "R1x", "R2", "P", "R1y", "R2"][i % 10];
       const kind = (Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) % 4;
@@ -887,5 +888,5 @@ export const generators: Record<string, SkillGenerator> = {
           `y = ${c} ÷ ${par(b)} = ${k}, so the y-intercept is (0, ${k})`,
         ].join(" → "),
       };
-    }),
+    })),
 };

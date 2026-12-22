@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { units } from "@/data/curriculum";
 import { generateProblemBank } from "@/data/skill-problem-generators";
 import { ProblemPicture } from "@/components/ProblemPicture";
+import { isGraphCard } from "@/lib/graph-answer";
 import { pictureFor, type Picture } from "@/lib/pictures";
 
 interface Sample {
@@ -21,7 +22,7 @@ export function PictureGallery() {
       for (const s of u.skills) {
         const seen = new Set<string>();
         for (const p of generateProblemBank(s.id, s.problems)) {
-          if (p.type !== "numeric" && p.type !== "multiple-choice") continue;
+          if ((p.type !== "numeric" && p.type !== "multiple-choice") || isGraphCard(p)) continue;
           const picture = pictureFor(s.id, p.prompt);
           if (!picture || seen.has(picture.kind)) continue;
           seen.add(picture.kind);

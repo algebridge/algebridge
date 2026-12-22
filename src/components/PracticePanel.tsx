@@ -44,6 +44,8 @@ import { SlipSteps } from "@/components/SlipSteps";
 import { ProblemPicture } from "@/components/ProblemPicture";
 import { pictureFor } from "@/lib/pictures";
 import { figureFor } from "@/lib/geo-figures";
+import { cardText, drawingNeeds, isGraphCard, isGraphForm, saidAs } from "@/lib/graph-answer";
+import { GraphFigure, GraphGrid } from "@/components/GraphPaper";
 import { FigureView } from "@/components/SkillIdea";
 import { HUES, hueVars, topicHue } from "@/lib/hues";
 import { SkillDone, type SkillDoneFacts } from "@/components/SkillDone";
@@ -411,10 +413,11 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     setSessionRight(0);
     setSeed(next);
     // Questions this browser already showed for the skill go to the back.
-    const bank = getFreshProblemsForSkill(skill.id, seedProblemsRef.current, next, { seen: loadSeen(skill.id) });
-    // A student with interests only gets problems that can be written into them.
+    const bank = getFreshProblemsForSkill(skill.id, seedProblemsRef.current, next, { seen: loadSeen(skill.id), graphs: true });
+    // A student with interests only gets problems that can be written into them,
+    // and the graphs: a graph is never rewritten, it is set in their world by its scene.
     const hasTopics = (getInterests()?.topics ?? []).length > 0;
-    const storyable = hasTopics ? bank.filter((p) => canPersonalize(p as PersonalizableProblem)) : bank;
+    const storyable = hasTopics ? bank.filter((p) => canPersonalize(p as PersonalizableProblem) || isGraphCard(p)) : bank;
     setSessionProblems(storyable.length >= 3 ? storyable : bank);
     setProblemIndex(0);
   }, [skill.id, resetStories]);
@@ -595,7 +598,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
       const current = list[i];
       const from = current && shownRef.current.has(current.id) ? i + 1 : i;
       // Moving stories forward can bring two of a kind together; spread them again.
-      const moved = storiesFirst(list, from, (p) => !!scenes[p.id]);
+      // A graph card is never waiting for a story, so it keeps its place among the ready ones.
+      const moved = storiesFirst(list, from, (p) => !!scenes[p.id] || isGraphCard(p));
       return moved === list ? list : spreadShapes(moved, from, (p) => shapeKey(p.prompt));
     });
   }, [scenes]);
@@ -687,7 +691,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     answerRead && sport && (sportOfTopic(scene?.topic) || jerseyFor(answerRead.number, displayPrompt, sport)?.name) ? displayAnswer(problem!) : null;
 
   // Once a question is on screen it counts as asked: the next session deals it last.
-  const shownPrompt = problem && !pending ? problem.prompt : null;
+  const shownPrompt = problem && !pending ? cardText(problem) : null;
   useEffect(() => {
     if (shownPrompt) rememberSeen(skill.id, shownPrompt);
   }, [shownPrompt, skill.id]);
@@ -699,7 +703,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
       skillTitle: skill.title,
       skillId: skill.id,
       keyIdea: skill.keyIdea,
-      problemPrompt: displayPrompt,
+      problemPrompt: `${cardText({ prompt: displayPrompt, graph: problem.graph })}${isGraphForm(problem.answerForm) ? " (The student answers by drawing on a grid from -6 to 6.)" : ""}`,
       hint: problem.hint,
       explanation: problem.explanation,
       answer: problem.answer !== undefined ? String(problem.answer) : undefined,
@@ -759,7 +763,11 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
             ? true
             : userAnswer.trim() !== "";
     if (!hasAnswer) {
-      setNudge(problem.type === "numeric" ? "Type your answer first, or press Hint." : "Pick an answer first.");
+      setNudge(
+        isGraphForm(problem.answerForm)
+          ? drawingNeeds(problem.answerForm, "")
+          : problem.type === "numeric" ? "Type your answer first, or press Hint." : "Pick an answer first."
+      );
       return;
     }
 
@@ -780,7 +788,9 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
       const verdict = gradeAnswer({ ...problem, prompt: workPrompt }, userAnswer, { expressions: calculatorAllowed });
       if (verdict === "simplify" || verdict === "unreadable") {
         setNudge(
-          problem.answerForm
+          isGraphForm(problem.answerForm)
+            ? drawingNeeds(problem.answerForm, userAnswer) ?? "Move one of your points, then check again."
+            : problem.answerForm
             ? "Give both x and y, each as a number."
             : verdict === "simplify"
               ? "Finish the arithmetic, then type one number, like 12, -3 or 2/3."
@@ -800,7 +810,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     const firstTry = attempts === 0;
     // The try as the teacher will see it in the student's report.
     const log = {
-      prompt: displayPrompt.slice(0, 400),
+      prompt: cardText({ prompt: displayPrompt, graph: problem.graph }).slice(0, 400),
       type: problem.type,
       given:
         problem.type === "multiple-choice"
@@ -1155,6 +1165,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
         setSelectedChoice(pick ?? text);
       } else if (problem.type === "step-order") {
         return replyToSubmit(id, { result: "unreadable", note: "Put the steps in order on the card, then press Check." });
+      } else if (isGraphForm(problem.answerForm)) {
+        return replyToSubmit(id, { result: "unreadable", note: "Draw it on the grid on the card, then press Check." });
       } else {
         setUserAnswer(text);
       }
@@ -1210,7 +1222,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
 
   const over = feedback === "correct" || revealed;
   const picture = useMemo(
-    () => (pending || !problem ? null : pictureFor(skill.id, workPrompt) ?? pictureFor(skill.id, problem.prompt)),
+    // A card with its own graph needs no second one, and "Visualize it" would draw the answer to a graph to draw.
+    () => (pending || !problem || isGraphCard(problem) ? null : pictureFor(skill.id, workPrompt) ?? pictureFor(skill.id, problem.prompt)),
     [pending, problem, skill.id, workPrompt]
   );
 
@@ -1475,6 +1488,32 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
           </figure>
         )}
 
+        {/* A graph to read is the question itself. */}
+        {!pending && problem?.graph && !isGraphForm(problem.answerForm) && <GraphFigure graph={problem.graph} className="mt-4" />}
+
+        {/* A graph to draw: the card's answer is what is on the grid. */}
+        {!pending && problem && isGraphForm(problem.answerForm) && (
+          <GraphGrid
+            key={`${problemIndex}:${problem.id}`}
+            form={problem.answerForm}
+            value={userAnswer}
+            onChange={(text) => {
+              setUserAnswer(text);
+              setNudge(null);
+            }}
+            onEnter={() => {
+              if (feedback !== "correct") handleSubmit();
+            }}
+            given={problem.graph}
+            answer={revealed ? String(problem.answer) : undefined}
+            tone={feedback === "correct" ? "right" : feedback === "wrong" ? "wrong" : "idle"}
+            locked={over}
+            note={nudge}
+            describedBy={promptId}
+            className="mt-4"
+          />
+        )}
+
         {/* Visualize it: the problem drawn, like graph paper under the question. A drawing that
             would give the answer away (the graph of the line asked about) waits for the first try. */}
         {picture && picture.reveals && attempts === 0 && !over && (
@@ -1515,7 +1554,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
 
         {/* The answer, written as math: a square root with its bar, a fraction stacked. */}
         {/* A system's answer: both values, as a point or one variable at a time. */}
-        {!pending && problem.type === "numeric" && problem.answerForm && (
+        {!pending && problem.type === "numeric" && problem.answerForm && !isGraphForm(problem.answerForm) && (
           <PointAnswer
             key={`${problemIndex}:${problem.id}`}
             steps={problem.answerForm === "point-steps"}
@@ -1829,7 +1868,7 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
               <p className="mt-1.5 leading-relaxed">
                 {typed && (
                   <>
-                    {t("You put")} <strong className="font-semibold"><MathText text={typed} /></strong>.{" "}
+                    {t("You put")} <strong className="font-semibold"><MathText text={saidAs(typed)} /></strong>.{" "}
                   </>
                 )}
                 {mistake.note}

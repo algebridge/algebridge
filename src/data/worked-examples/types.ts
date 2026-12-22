@@ -1,3 +1,5 @@
+import type { AnswerForm, ProblemGraph } from "@/types";
+
 /**
  * A problem solved in front of the student before they practice: the
  * "See it done" step of every lesson. One per kind of problem the skill's
@@ -27,10 +29,15 @@ export interface WorkedExample {
     answer: string | number;
     choices?: string[];
     decimalPlaces?: number;
+    answerForm?: AnswerForm;
+    /** The graph the question is about. */
+    graph?: ProblemGraph;
   };
   steps: WorkedStep[];
   /** The answer as the student would write it. */
   answer: string;
+  /** The finished graph, for a problem answered by drawing. Its last line, or its point, is the answer. */
+  solved?: ProblemGraph;
 }
 
 export type WorkedExamples = Record<string, WorkedExample[]>;

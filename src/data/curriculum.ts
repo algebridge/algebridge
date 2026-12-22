@@ -187,8 +187,8 @@ export const units: Unit[] = placeMath8([
       {
         id: "coordinate-plane",
         title: "The Coordinate Plane",
-        description: "Name the quadrant a point is in and read its coordinates.",
-        learningGoal: "Identify the quadrant and the coordinates of an ordered pair.",
+        description: "Plot points, read their coordinates and name their quadrant.",
+        learningGoal: "Plot an ordered pair, and identify its quadrant and coordinates.",
         keyIdea: "An ordered pair (x, y) tells you how far right and up to go.",
         video: SKILL_VIDEOS["coordinate-plane"],
         problems: [
@@ -200,7 +200,7 @@ export const units: Unit[] = placeMath8([
         id: "slope",
         title: "Slope",
         description: "Calculate and interpret slope as rate of change.",
-        learningGoal: "Find the slope of a line from two points, including horizontal and vertical lines.",
+        learningGoal: "Find the slope of a line from two points or its graph, including horizontal and vertical lines.",
         keyIdea: "Slope = rise over run = (y₂ − y₁) / (x₂ − x₁)",
         video: SKILL_VIDEOS["slope"],
         generatorKey: "slope",
@@ -213,8 +213,8 @@ export const units: Unit[] = placeMath8([
       {
         id: "graphing-lines",
         title: "Graphing Linear Equations",
-        description: "Read the y-intercept of y = mx + b and find points on the line.",
-        learningGoal: "Use y = mx + b to find the y-intercept and the y-value at a given x.",
+        description: "Draw y = mx + b from its y-intercept and slope, and find points on the line.",
+        learningGoal: "Graph a line from y = mx + b, and match a graph to its equation.",
         keyIdea: "y = mx + b: start at b on the y-axis, use slope m to find next point.",
         video: SKILL_VIDEOS["graphing-lines"],
         problems: [
@@ -226,7 +226,7 @@ export const units: Unit[] = placeMath8([
         id: "intercepts",
         title: "X and Y Intercepts",
         description: "Find where a line crosses the axes.",
-        learningGoal: "Find x- and y-intercepts of a linear equation.",
+        learningGoal: "Find x- and y-intercepts of a linear equation, and draw the line through them.",
         keyIdea: "y-intercept: set x = 0. x-intercept: set y = 0.",
         video: SKILL_VIDEOS["intercepts"],
         problems: [
@@ -301,8 +301,8 @@ export const units: Unit[] = placeMath8([
       {
         id: "graphing-systems",
         title: "Graphing Systems",
-        description: "Find the point where two lines cross.",
-        learningGoal: "Find the intersection of two lines written in slope-intercept form.",
+        description: "Find the point where two lines cross, on a graph and from the equations.",
+        learningGoal: "Graph two lines and find the point that solves both equations.",
         keyIdea: "The solution is the intersection point of the two lines.",
         video: SKILL_VIDEOS["graphing-systems"],
         problems: [
@@ -357,8 +357,8 @@ export const units: Unit[] = placeMath8([
       {
         id: "graphing-inequalities",
         title: "Graphing Inequalities",
-        description: "Choose the boundary line and the side to shade for a two-variable inequality.",
-        learningGoal: "Decide whether the boundary is solid or dashed, and which side holds the solutions.",
+        description: "Draw the boundary line and shade the solutions of a two-variable inequality.",
+        learningGoal: "Graph an inequality: a solid or dashed boundary, and the side that holds the solutions.",
         keyIdea: "Dashed line for < or >; solid for ≤ or ≥. Shade the side that satisfies the inequality.",
         video: SKILL_VIDEOS["graphing-inequalities"],
         problems: [
@@ -380,7 +380,7 @@ export const units: Unit[] = placeMath8([
         id: "systems-inequalities",
         title: "Systems of Inequalities",
         description: "Find the points that satisfy two inequalities at once.",
-        learningGoal: "Test points against every inequality in a system.",
+        learningGoal: "Graph a system of inequalities and find the points in its overlap.",
         keyIdea: "The solution is the overlapping shaded region.",
         video: SKILL_VIDEOS["systems-inequalities"],
         problems: [
@@ -637,8 +637,8 @@ export const units: Unit[] = placeMath8([
       {
         id: "graphing-parabolas",
         title: "Graphing Parabolas",
-        description: "Read a parabola's direction, vertex and axis of symmetry from its equation.",
-        learningGoal: "Identify the direction, vertex and axis of symmetry of a parabola from its equation.",
+        description: "Draw a parabola from its vertex, and read its direction and axis of symmetry.",
+        learningGoal: "Graph a parabola from its equation, and find its direction, vertex and axis of symmetry.",
         keyIdea: "Parabolas are U-shaped. Vertex is the turning point.",
         video: SKILL_VIDEOS["graphing-parabolas"],
         problems: [

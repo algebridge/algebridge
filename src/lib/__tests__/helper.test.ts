@@ -736,11 +736,12 @@ ok("a reply with the answer is still thrown away", r.source === "local" && r.fil
 // the status probe runs at most once per 10 minutes
 {
   const S2 = await import("../../app/api/helper/status/route.ts");
+  const ask = () => new Request("http://x/api/helper/status");
   calls = 0;
-  const first = (await (await S2.GET()).json()) as Record<string, unknown>;
-  const second = (await (await S2.GET()).json()) as Record<string, unknown>;
+  const first = (await (await S2.GET(ask())).json()) as Record<string, unknown>;
+  const second = (await (await S2.GET(ask())).json()) as Record<string, unknown>;
   ok("status probes once", calls === 1 && first.answering === true && second.checkedAt === first.checkedAt, `${calls} ${JSON.stringify(second)}`);
-  const res = await S2.GET();
+  const res = await S2.GET(ask());
   ok("status may be cached at the edge", /s-maxage=600/.test(res.headers.get("cache-control") ?? ""), res.headers.get("cache-control") ?? "");
 }
 

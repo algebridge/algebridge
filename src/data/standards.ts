@@ -140,12 +140,14 @@ const STANDARD_LIST: Standard[] = [
   std("HSA-REI.B.3", "Solve linear equations and inequalities in one variable."),
   std("HSA-REI.B.4.a", "Use completing the square to rewrite a quadratic equation in the form (x − p)² = q."),
   std("HSA-REI.B.4.b", "Solve quadratic equations by inspection, square roots, completing the square, the quadratic formula or factoring."),
+  std("HSA-REI.D.12", "Graph the solutions of a linear inequality in two variables as a half-plane, and of a system of them as the overlap of the half-planes."),
   std("HSA-REI.C.6", "Solve systems of two linear equations exactly and approximately, for example with graphs."),
 
   // ---- High school: Functions ----
   std("HSF-IF.A.1", "A function assigns each input in its domain exactly one output in its range; f(x) names that output."),
   std("HSF-IF.A.2", "Use function notation and evaluate functions for inputs in their domains."),
   std("HSF-IF.B.6", "Calculate and interpret the average rate of change of a function over an interval."),
+  std("HSF-IF.C.7.a", "Graph linear and quadratic functions, and show intercepts, maxima and minima."),
   std("HSF-IF.C.8.b", "Use the properties of exponents to read exponential functions, such as their percent rate of change, and classify them as growth or decay."),
   std("HSF-BF.A.2", "Write arithmetic and geometric sequences with a recursive and an explicit formula, and move between the two."),
   std("HSF-LE.A.1.a", "Show that linear functions grow by equal differences over equal intervals, and exponential functions by equal factors."),
@@ -170,6 +172,7 @@ const STANDARD_LIST: Standard[] = [
   std("6.RP.A.3.b", "Solve unit rate problems, including unit pricing and constant speed."),
   std("6.RP.A.3.d", "Use ratio reasoning to convert measurement units."),
   std("6.NS.C.6.b", "Read the signs in an ordered pair as the quadrant of the coordinate plane the point lies in."),
+  std("6.NS.C.6.c", "Find and place pairs of numbers as points on a coordinate plane."),
   std("6.NS.C.7.c", "Understand the absolute value of a number as its distance from 0 on the number line."),
   std("6.EE.B.7", "Solve equations of the form x + p = q and px = q."),
   std("6.SP.B.5.c", "Give measures of center (median, mean) and variability (interquartile range) for a data set, and note values that stand apart from its pattern."),
@@ -241,19 +244,17 @@ export const SKILL_STANDARDS: Record<string, string[]> = {
   "linear-inequalities": ["HSA-REI.B.3"],
 
   // ---- Unit 3: Linear Equations & Graphs ----
-  // Quadrants and reading coordinates. No high school standard covers this;
-  // it is grade 6 content that Algebra 1 reviews. Nothing is plotted, so
-  // 6.NS.C.6.c is in NOT_CLAIMED.
-  "coordinate-plane": ["6.NS.C.6.b"],
+  // Quadrants, reading coordinates off a graph, and plotting points. No high
+  // school standard covers this; it is grade 6 content that Algebra 1 reviews.
+  "coordinate-plane": ["6.NS.C.6.b", "6.NS.C.6.c"],
   // Slope from two points, horizontal and vertical lines. The cleanest match
   // is 8.F.B.4 (rate of change from two points).
   slope: ["8.F.B.4"],
-  // y-intercept of y = mx + b and points on the line, read from the equation.
-  // No item draws or reads a graph, so the graphing standards are in NOT_CLAIMED.
-  "graphing-lines": ["8.F.A.3"],
-  // x- and y-intercepts of Ax + By = C, computed. No standard is claimed: the
-  // one that names intercepts (HSF-IF.C.7.a) is about graphing.
-  intercepts: [],
+  // Draw y = mx + b on a grid, match a graph to its equation, read the start.
+  "graphing-lines": ["HSF-IF.C.7.a", "8.F.A.3"],
+  // Find both intercepts of Ax + By = C and draw the line through them, or
+  // read them off a graph.
+  intercepts: ["HSF-IF.C.7.a"],
 
   // ---- Unit 4: Forms of Linear Equations ----
   // Write y = mx + b from a slope and intercept; read m and b off an equation.
@@ -266,8 +267,8 @@ export const SKILL_STANDARDS: Record<string, string[]> = {
   "parallel-perpendicular": ["HSG-GPE.B.5"],
 
   // ---- Unit 5: Systems of Equations ----
-  // Where two lines cross, found from the equations. HSA-REI.D.11 (reading
-  // the crossing off graphs or tables) is in NOT_CLAIMED.
+  // Where two lines cross, on a graph and from the equations. HSA-REI.D.11
+  // (why the crossing solves f(x) = g(x)) is in NOT_CLAIMED.
   "graphing-systems": ["HSA-REI.C.6", "8.EE.C.8.a"],
   substitution: ["HSA-REI.C.6", "8.EE.C.8.b"],
   elimination: ["HSA-REI.C.6", "8.EE.C.8.b"],
@@ -275,14 +276,13 @@ export const SKILL_STANDARDS: Record<string, string[]> = {
   "systems-word-problems": ["HSA-CED.A.3", "HSA-REI.C.6", "8.EE.C.8.c"],
 
   // ---- Unit 6: Inequalities (Systems & Graphs) ----
-  // Solid or dashed boundary, which side to shade, asked as multiple choice.
-  // No graph is drawn or read, so HSA-REI.D.12 is in NOT_CLAIMED.
-  "graphing-inequalities": [],
+  // Draw the boundary, choose solid or dashed, shade the half-plane.
+  "graphing-inequalities": ["HSA-REI.D.12"],
   // The CCSS-M does not name compound inequalities; each part is a linear
   // inequality in one variable.
   "compound-inequalities": ["HSA-REI.B.3"],
-  // Which point satisfies both inequalities, tested by substitution.
-  "systems-inequalities": [],
+  // Draw the second half-plane over the first, and find points in the overlap.
+  "systems-inequalities": ["HSA-REI.D.12"],
 
   // ---- Unit 7: Functions ----
   "function-notation": ["HSF-IF.A.2"],
@@ -328,8 +328,9 @@ export const SKILL_STANDARDS: Record<string, string[]> = {
   "factoring-special": ["HSA-SSE.A.2"],
 
   // ---- Unit 12: Quadratic Functions & Equations ----
-  // Opens up or down, vertex, axis of symmetry, all read from the equation.
-  "graphing-parabolas": [],
+  // Draw a parabola from its vertex and one more point; read the vertex and
+  // axis of symmetry off a graph or the equation.
+  "graphing-parabolas": ["HSF-IF.C.7.a"],
   // Zero product property on factored quadratics.
   "solving-by-factoring": ["HSA-REI.B.4.b", "HSA-SSE.B.3.a"],
   // Practice drills the step both standards rest on, finding the (b/2)²
@@ -431,8 +432,9 @@ export interface NotClaimed {
 }
 
 /**
- * The standards whose point is drawing or reading a graph. None can be
- * claimed until practice has items that show a graph or ask for one.
+ * The standards whose point is drawing or reading a graph. A skill can claim
+ * one only when its practice has graph cards (src/data/algebra1/graph-cards.ts);
+ * a test holds that.
  */
 export const GRAPHING_STANDARDS = ["6.NS.C.6.c", "HSA-REI.D.10", "HSA-REI.D.11", "HSA-REI.D.12", "HSF-IF.C.7.a", "HSF-IF.C.7.b", "HSF-IF.C.7.c", "HSS-ID.A.1", "HSF-BF.B.3"];
 
@@ -446,47 +448,17 @@ export const NOT_CLAIMED: NotClaimed[] = [
     code: "HSF-IF.C.7.c",
     reason: "That standard asks students to graph polynomial functions, identifying zeros and showing end behavior. Practice reads the degree and leading coefficient and states the end behavior in words; no graph is drawn or read.",
   },
-  // No practice item in the course shows a graph or asks for one (Oct 2026), so
-  // every standard whose point is making or reading a graph is listed here.
-  {
-    skillId: "coordinate-plane",
-    code: "6.NS.C.6.c",
-    reason: "That standard asks students to plot points on a coordinate plane. Practice names quadrants and reads coordinates, and no point is plotted.",
-  },
-  {
-    skillId: "graphing-lines",
-    code: "HSF-IF.C.7.a",
-    reason: "That standard asks students to graph linear and quadratic functions. Practice reads the y-intercept and points from y = mx + b but never asks for a graph.",
-  },
+  // Graphs came to practice in Dec 2026 for lines, inequalities and parabolas.
+  // What still has no graph, or is only partly taught, is listed here.
   {
     skillId: "graphing-lines",
     code: "HSA-REI.D.10",
-    reason: "That standard is about a graph as the set of all solutions of an equation. Practice finds points from the equation and shows no graph.",
-  },
-  {
-    skillId: "intercepts",
-    code: "HSF-IF.C.7.a",
-    reason: "Intercepts are part of graphing a line, but practice only computes them from Ax + By = C and never asks for a graph.",
+    reason: "That standard is about understanding a graph as the set of all solutions of an equation. Practice draws lines from points that fit the equation and never asks what the whole graph means.",
   },
   {
     skillId: "graphing-systems",
     code: "HSA-REI.D.11",
-    reason: "That standard finds where two graphs cross, approximately, from graphs or tables. Practice finds the crossing point from the equations, with no graph.",
-  },
-  {
-    skillId: "graphing-inequalities",
-    code: "HSA-REI.D.12",
-    reason: "That standard asks students to graph an inequality as a half-plane. Practice asks the two choices the graph depends on, solid or dashed and which side to shade, but no graph is drawn or read.",
-  },
-  {
-    skillId: "systems-inequalities",
-    code: "HSA-REI.D.12",
-    reason: "That standard asks students to graph a system of inequalities as overlapping half-planes. Practice tests which point satisfies both inequalities, with no graph.",
-  },
-  {
-    skillId: "graphing-parabolas",
-    code: "HSF-IF.C.7.a",
-    reason: "That standard asks students to graph quadratic functions. Practice reads the direction, vertex and axis of symmetry from the equation but never asks for a graph.",
+    reason: "That standard asks students to explain why the x-value where two graphs cross solves f(x) = g(x). Practice reads and plots the crossing point of two lines and does not ask for that explanation.",
   },
   {
     skillId: "piecewise-functions",
@@ -553,13 +525,13 @@ export function citedStandards(skillIds?: string[]): Standard[] {
  */
 export const NOT_COVERED: { what: string; codes?: string }[] = [
   { what: "Statistics: judging a line of fit by its residuals, and fitting a line to a scatter plot", codes: "HSS-ID.B.6.b, B.6.c" },
-  { what: "Reading key features from graphs and tables, and comparing functions shown in different ways", codes: "HSF-IF.B.4, B.5, C.9" },
+  { what: "Key features of graphs other than lines and parabolas, and comparing functions shown in different ways", codes: "HSF-IF.B.4, B.5, C.9" },
   { what: "Interpreting the parameters of a linear or exponential model in context", codes: "HSF-LE.B.5" },
   { what: "Writing equations and inequalities from a situation", codes: "HSA-CED.A.1, A.2" },
   { what: "Interpreting the parts of an expression in context", codes: "HSA-SSE.A.1" },
   { what: "Using a polynomial's zeros to sketch its graph", codes: "HSA-APR.B.3" },
   { what: "Sums and products of rational and irrational numbers", codes: "HSN-RN.B.3" },
-  { what: "Any graphing: no practice item draws a graph or asks a student to read one" },
+  { what: "Graphing exponential functions", codes: "HSF-IF.C.7.e" },
 ];
 
 /** "HSF-IF.B.4, B.5, C.9" written out: HSF-IF.B.4, HSF-IF.B.5, HSF-IF.C.9. */

@@ -1607,10 +1607,11 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   ok("a copy tag is the same card", U.canonicalPrompt("Simplify √27 (Set 5)") === U.canonicalPrompt("Simplify √27"));
   ok("fractions read as fractions", U.fractionText(0.125) === "1/8" && U.fractionText(-2 / 3) === "-2/3" && U.fractionText(4) === null && U.fractionText(Math.PI) === null);
   // Every kind of question on a many-kind skill, about equally: the old builder only ever saw one parity.
-  const bank = generateProblemBank("coordinate-plane", [], 99);
+  // Its graph cards are a kind of their own, mixed in on fixed slots.
+  const bank = generateProblemBank("coordinate-plane", [], 99).filter((p) => !p.graph && !p.answerForm?.startsWith("graph"));
   const quadrant = bank.filter((p) => /quadrant/.test(p.prompt)).length;
   const kinds = ["quadrant", "How far apart", "midpoint", "Reflect", "Start at", "area", "fourth corner"].map((k) => bank.filter((p) => p.prompt.includes(k)).length);
-  ok(`a seven-kind skill serves every kind about evenly (${kinds.join(", ")} of ${bank.length})`, kinds.every((n) => n >= 4 && n <= 11) && quadrant <= 11, kinds.join());
+  ok(`a seven-kind skill serves every kind about evenly (${kinds.join(", ")} of ${bank.length})`, kinds.every((n) => n >= 3 && n <= 11) && Math.max(...kinds) - Math.min(...kinds) <= 2 && quadrant <= 11, kinds.join());
   const decay = generateProblemBank("exponential-decay", [], 5).find((p) => /\$25,000 loses 15%.*2 years/.test(p.prompt));
   ok("the half-dollar car rounds up", !decay || decay.answer === 18063, String(decay?.answer));
 }
@@ -1945,15 +1946,19 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
   );
   ok("every skill cites a defined standard, or NOT_CLAIMED says why it cites none", unmapped.length === 0, unmapped.join(", "));
   ok("most skills cite a standard", skillIds.filter((id) => S.SKILL_STANDARDS[id]?.length).length >= skillIds.length - 4);
-  // Every item type the practice has today, none of which draws or reads a
-  // graph. A graph item type would make the graphing standards claimable.
+  // Every item type the practice has today. Graphs are a form of these, not a type of their own.
   const itemTypes = new Set(units.flatMap((u) => u.skills.flatMap((s) => [1, 2].flatMap((seed) => generateProblemBank(s.id, s.problems, seed).map((p) => p.type)))));
   ok("practice items are numeric, multiple choice, error analysis or step order only", [...itemTypes].every((t) => ["numeric", "multiple-choice", "error-analysis", "step-order"].includes(t)), [...itemTypes].join(", "));
-  ok("no standard that needs a graph is claimed while no item shows one", S.GRAPHING_STANDARDS.every((c) => !cited.includes(c)));
-  ok("every graphing standard left off says so, skill by skill", S.GRAPHING_STANDARDS.every((c) => S.NOT_CLAIMED.some((n) => n.code === c)) && S.NOT_CLAIMED.filter((n) => S.GRAPHING_STANDARDS.includes(n.code)).every((n) => /graph|plot/i.test(n.reason)));
+  // A graphing standard is earned: the skill's own practice has to have graphs to draw or read.
+  const { isGraphCard } = await import("../graph-answer.ts");
+  const graphed = new Set(units.flatMap((u) => u.skills).filter((s) => generateProblemBank(s.id, s.problems, 1).some(isGraphCard)).map((s) => s.id));
+  ok("eight skills have graphs in practice", graphed.size === 8, [...graphed].join(", "));
+  const unearned = Object.entries(S.SKILL_STANDARDS).filter(([id, codes]) => codes.some((c) => S.GRAPHING_STANDARDS.includes(c)) && !graphed.has(id)).map(([id]) => id);
+  ok("a standard that needs a graph is claimed only where practice has one", unearned.length === 0, unearned.join(", "));
+  ok("every graphing standard is claimed, or left off with a reason", S.GRAPHING_STANDARDS.every((c) => cited.includes(c) || S.NOT_CLAIMED.some((n) => n.code === c)) && S.NOT_CLAIMED.filter((n) => S.GRAPHING_STANDARDS.includes(n.code)).every((n) => /graph|plot/i.test(n.reason)));
   ok("a skill that cites nothing is left off for graphing", skillIds.filter((id) => !S.SKILL_STANDARDS[id]?.length).every((id) => S.NOT_CLAIMED.some((n) => n.skillId === id && S.GRAPHING_STANDARDS.includes(n.code))));
-  const graphWords = units.flatMap((u) => [u.description, ...u.skills.flatMap((s) => [s.description, s.learningGoal])]).filter((t) => /\b(graph|graphs|graphing|plot|plotting)\b/i.test(t));
-  ok("no description or learning goal promises graphing", graphWords.length === 0, graphWords.join(" | "));
+  const graphWords = units.flatMap((u) => u.skills.filter((s) => !graphed.has(s.id)).flatMap((s) => [s.description, s.learningGoal])).filter((t) => /\b(graph|graphs|graphing|plot|plotting)\b/i.test(t));
+  ok("no description or learning goal promises graphing where practice has none", graphWords.length === 0, graphWords.join(" | "));
   const strays = Object.keys(S.SKILL_STANDARDS).filter((id) => !known.has(id));
   ok("no standards for a skill id the course does not have", strays.length === 0, strays.join(", "));
   const badShape = cited.filter((c) => !S.STANDARD_CODE_PATTERN.test(c));
@@ -2663,6 +2668,12 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
         if (p.type !== "numeric" && p.type !== "multiple-choice") continue;
         n++;
         total++;
+        // A card with its own graph, to read or to draw on, has its picture already.
+        if (p.graph || p.answerForm?.startsWith("graph")) {
+          d++;
+          drawn++;
+          continue;
+        }
         const pic = Pic.pictureFor(sk.id, p.prompt);
         if (!pic) {
           missing.push(`${sk.id}: ${p.prompt}`);

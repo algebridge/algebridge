@@ -13,6 +13,7 @@ import { getFreshProblemsForSkill } from "@/data/problem-banks";
 import { generateProblemBank } from "@/data/skill-problem-generators";
 import { SCENE_W } from "@/lib/dollhouse";
 import { bridgeysForSkill } from "@/lib/gamification";
+import { isGraphCard } from "@/lib/graph-answer";
 import { stripVariantTag } from "@/lib/personalize";
 import type { PracticeProblem, UserProgress } from "@/types";
 
@@ -128,6 +129,7 @@ export const HEAD_MAX_ANSWER = 100;
 export const HEAD_MAX_FACTOR = 12;
 
 export function isHeadMath(p: PracticeProblem): boolean {
+  if (isGraphCard(p)) return false;
   if (p.type !== "numeric" && p.type !== "multiple-choice") return false;
   if (p.answer === undefined || p.answer === null) return false;
   const prompt = stripVariantTag(p.prompt);

@@ -56,7 +56,9 @@ const { checks: c11 } = await import("./algebra1-checks/quadratic-functions.ts")
 const { checks: c12 } = await import("./algebra1-checks/absolute-value-piecewise.ts");
 const { checks: c13 } = await import("./algebra1-checks/data-statistics.ts");
 const { checks: c14 } = await import("./algebra1-checks/modeling-functions.ts");
-const checks: Record<string, Check> = {
+const { graphCheck, drawnCount } = await import("./algebra1-checks/graph-cards.ts");
+const { isGraphCard, isGraphForm, describeGraph } = await import("../graph-answer.ts");
+const wordChecks: Record<string, Check> = {
   ...algebra2Checks({ expectAnswer, onlyRight, close, evaluate, answerIsRight }),
   ...courseChecks({ expectAnswer, onlyRight, close, evaluate, answerIsRight }),
   ...c0,
@@ -75,6 +77,8 @@ const checks: Record<string, Check> = {
   ...c13,
   ...c14,
 };
+// A card with a graph is solved from its graph, whichever skill deals it.
+const checks: Record<string, Check> = Object.fromEntries(Object.entries(wordChecks).map(([id, check]) => [id, (p: any) => (isGraphCard(p) ? graphCheck(p) : check(p))]));
 
 /* ── The checker checks itself: planted mistakes must be caught ─────────── */
 
@@ -120,7 +124,7 @@ const checks: Record<string, Check> = {
 /* ── How every served problem reads: formatting and structure ──────────── */
 
 {
-  const { canonicalPrompt } = await import("../problem-utils.ts");
+  const { cardKey } = await import("../problem-utils.ts");
   const RULES: [string, RegExp][] = [
     ["a coefficient of 1 written out (1x)", /(?<![\d.,/^a-zA-Z])-?1(x|y)(?![a-z0-9^²])/],
     ["adding a negative (+ -3)", /\+\s*[−-]\s*\d/],
@@ -146,7 +150,7 @@ const checks: Record<string, Check> = {
         const keys = new Set<string>();
         for (const p of bank as any[]) {
           served++;
-          const key = canonicalPrompt(p.prompt);
+          const key = cardKey(p);
           if (keys.has(key)) report(skill.id, "the same card twice in one bank", p.prompt);
           keys.add(key);
           // What a student reads. A numeric key is a stored number (shown as a fraction when it is one).
@@ -155,8 +159,10 @@ const checks: Record<string, Check> = {
           if (!p.hint?.trim() || !p.explanation?.trim()) report(skill.id, "no hint or explanation", p.prompt);
           // A system's card may be keyed with both values, as a point "(x, y)".
           const pointKey = !!p.answerForm && /^\(-?\d+, -?\d+\)$/.test(String(p.answer));
-          if (p.answerForm && !pointKey) report(skill.id, "a point answer that is not written (x, y)", `${p.prompt} -> ${p.answer}`);
-          if (p.type === "numeric" && !pointKey && !Number.isFinite(Number(p.answer))) report(skill.id, "a numeric answer that is not a number", `${p.prompt} -> ${p.answer}`);
+          // A line, curve or region is keyed with its equation; graphCheck reads those.
+          const drawnKey = isGraphForm(p.answerForm) && p.answerForm !== "graph-point";
+          if (p.answerForm && !pointKey && !drawnKey) report(skill.id, "a point answer that is not written (x, y)", `${p.prompt} -> ${p.answer}`);
+          if (p.type === "numeric" && !pointKey && !drawnKey && !Number.isFinite(Number(p.answer))) report(skill.id, "a numeric answer that is not a number", `${p.prompt} -> ${p.answer}`);
           if (p.type === "multiple-choice") {
             const norm = (c: string) => c.replace(/\s+/g, "").replace(/[−–]/g, "-").toLowerCase();
             if ((p.choices?.length ?? 0) < 3) report(skill.id, "fewer than 3 choices", JSON.stringify(p.choices));
@@ -240,6 +246,7 @@ for (const unit of units) {
     }
   }
 }
+if (drawnCount()) console.log(`\n${drawnCount()} drawings graded, each verdict matched by hand-checking its points`);
 console.log(`\n${checked} generated problems worked out independently: ${failures} wrong, ${unread} unread`);
 console.log(`${inScene} of ${checked} are shown set in an interest with the solved prompt word for word: ${sceneBroke} generic or changed`);
 if (sceneBroke) process.exitCode = 1;
@@ -301,6 +308,16 @@ if (sceneBroke) process.exitCode = 1;
         if (result !== null) {
           wrong++;
           console.log(`  FAIL [${skill.id}] worked example "${ex.kind}": ${result === "unread" ? "the solver cannot read its prompt" : result}`);
+        }
+        // A drawn example shows its finished graph, and that graph has to be a right answer.
+        if (isGraphForm(ex.card.answerForm)) {
+          const last = ex.solved?.lines?.at(-1);
+          const spot = ex.solved?.points?.[0];
+          const drawn = ex.card.answerForm === "graph-point" ? spot && `(${spot.x}, ${spot.y})` : last?.marks && describeGraph({ lines: [last] }).slice(2);
+          if (!drawn || !answerIsRight(card, drawn)) {
+            wrong++;
+            console.log(`  FAIL [${skill.id}] worked example "${ex.kind}": its finished graph (${drawn ?? "missing"}) is not a right answer`);
+          }
         }
         if (ex.steps.length < 2 || ex.steps.some((s) => !s.work.trim() || !s.why.trim())) {
           wrong++;

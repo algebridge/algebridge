@@ -23,6 +23,7 @@
  */
 
 import { contrivedWording, repeatsTheFact, STILTED } from "@/lib/story-templates";
+import { isGraphCard } from "@/lib/graph-answer";
 import { numericAnswerMatches } from "@/lib/grading";
 import { isSchoolSafe } from "@/lib/interests";
 
@@ -59,6 +60,9 @@ export interface PersonalizableProblem {
   decimalPlaces?: number;
   /** Step problems (put in order, find the wrong one) show these separately, unchanged. */
   steps?: string[];
+  /** A card with a graph to read or draw is never rewritten. */
+  answerForm?: string;
+  graph?: unknown;
 }
 
 /** Problems whose steps are shown under the story and never rewritten. */
@@ -81,6 +85,8 @@ export function stripVariantTag(prompt: string): string {
  * where only the framing is rewritten and the steps are shown as they are.
  */
 export function canPersonalize(p: PersonalizableProblem): boolean {
+  // The graph is the problem: a story would have to match a picture it cannot see. These get a scene.
+  if (isGraphCard(p)) return false;
   const prompt = stripVariantTag(p.prompt ?? "");
   if (!prompt || prompt.length > 220) return false;
   if (isStepProblem(p)) return Array.isArray(p.steps) && p.steps.length >= 2;

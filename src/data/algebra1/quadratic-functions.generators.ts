@@ -49,6 +49,7 @@ import {
   NAMES,
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
+import { drawParabola, readParabola, withGraphs } from "@/data/algebra1/graph-cards";
 
 /** Made-up everyday scenes for parabolas. The vertex is the lowest point of the first two and the highest of the last two. */
 type VertexScene = { lead: (eq: string) => string; low: boolean; xq: string; yq: string };
@@ -70,7 +71,7 @@ const vertexDef = (sc: VertexScene) => `The vertex is the ${sc.low ? "lowest" : 
 export const generators: Record<string, SkillGenerator> = {
 
   "graphing-parabolas": (seeds) =>
-    fillToCount("graphing-parabolas", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("graphing-parabolas", seeds, PROBLEMS_PER_SKILL, withGraphs([1, 3, 6, 8], (n) => (n % 2 === 0 ? drawParabola(n / 2) : readParabola((n - 1) / 2)), (i) => {
       const kind = i % 7;
       if (kind === 0) {
         const a = randInt(1, 4) * (randInt(0, 1) === 0 ? -1 : 1);
@@ -214,7 +215,7 @@ export const generators: Record<string, SkillGenerator> = {
         ]),
         explanation: `t = −${v} / (2 × -16) = ${t} → h = -16(${t})² + ${v}(${t})${plusTerm(h0)} = ${-16 * t * t} + ${v * t}${plusTerm(h0)} = ${top} feet`,
       };
-    }),
+    })),
 
   "solving-by-factoring": (seeds) =>
     fillToCount("solving-by-factoring", seeds, PROBLEMS_PER_SKILL, (i) => {

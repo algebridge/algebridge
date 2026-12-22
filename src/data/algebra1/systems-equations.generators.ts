@@ -49,12 +49,13 @@ import {
   NAMES,
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
+import { systemGraph, withGraphs } from "@/data/algebra1/graph-cards";
 
 /** Algebra 1, unit systems-equations: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
 
   "graphing-systems": (seeds) =>
-    fillToCount("graphing-systems", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("graphing-systems", seeds, PROBLEMS_PER_SKILL, withGraphs([1, 4, 7], (n) => systemGraph(n), (i) => {
       // 7 in 10 cards are a real comparison (two plans, two candles); the plain symbol cards fill the rest.
       const slot = ["G1", "P", "C", "G2", "P", "G1", "C", "G2", "G1", "P"][i % 10];
       const kind = slot === "C" ? 2 : slot === "P" ? [0, 3, 1][(Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) % 3] : -1;
@@ -201,7 +202,7 @@ export const generators: Record<string, SkillGenerator> = {
           `they cross at ${answer}`,
         ].join(" → "),
       };
-    }),
+    })),
 
   substitution: (seeds) =>
     fillToCount("substitution", seeds, PROBLEMS_PER_SKILL, (i) => {

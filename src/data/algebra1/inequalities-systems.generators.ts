@@ -49,12 +49,13 @@ import {
   NAMES,
 } from "@/data/algebra1/gen-helpers";
 import type { SkillGenerator } from "@/data/algebra1/gen-helpers";
+import { drawInequality, matchInequality, regionGraph, withGraphs } from "@/data/algebra1/graph-cards";
 
 /** Algebra 1, unit inequalities-systems: practice generators keyed by skill id. */
 export const generators: Record<string, SkillGenerator> = {
 
   "graphing-inequalities": (seeds) =>
-    fillToCount("graphing-inequalities", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("graphing-inequalities", seeds, PROBLEMS_PER_SKILL, withGraphs([0, 3, 5, 8], (n) => (n % 2 === 0 ? drawInequality() : matchInequality()), (i) => {
       const kind = i % 6;
       const m = nonZero(-4, 4);
       const b = randInt(-6, 6);
@@ -206,7 +207,7 @@ export const generators: Record<string, SkillGenerator> = {
         ),
         explanation: `${sym} ${strict ? "leaves out" : "includes"} the line, so it is ${strict ? "dashed" : "solid"} → with y alone, ${sym} means y-values ${above ? "above" : "below"} the line, so shade ${above ? "above" : "below"}`,
       };
-    }),
+    })),
 
   "compound-inequalities": (seeds) =>
     fillToCount("compound-inequalities", seeds, PROBLEMS_PER_SKILL, (i) => {
@@ -344,7 +345,7 @@ export const generators: Record<string, SkillGenerator> = {
     }),
 
   "systems-inequalities": (seeds) =>
-    fillToCount("systems-inequalities", seeds, PROBLEMS_PER_SKILL, (i) => {
+    fillToCount("systems-inequalities", seeds, PROBLEMS_PER_SKILL, withGraphs([2, 5, 8], (n) => regionGraph(n), (i) => {
       const kind = i % 4;
       if (kind === 3) {
         // A fruit buy with a budget and a minimum count.
@@ -467,5 +468,5 @@ export const generators: Record<string, SkillGenerator> = {
         ]),
         explanation: `test y ≤ ${lin(m, b)}: at x = ${px} the line is ${evalLin(m, b, px)}, and ${vy} ≤ ${line} ✓ → test y > ${floor}: ${vy} > ${floor} ✓ → both are true, so ${valid} works`,
       };
-    }),
+    })),
 };

@@ -1,5 +1,6 @@
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/PromptText";
+import { saidAs } from "@/lib/graph-answer";
 import type { Diagnosis } from "@/lib/diagnose";
 
 /**
@@ -32,7 +33,7 @@ export function MistakeNote({
         <span>
           {given ? (
             <>
-              You put <strong className="font-semibold"><MathText text={given} /></strong>. {diagnosis.note}
+              You put <strong className="font-semibold"><MathText text={saidAs(given)} /></strong>. {diagnosis.note}
             </>
           ) : (
             diagnosis.note

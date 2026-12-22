@@ -1,5 +1,6 @@
 import type { PracticeProblem } from "@/types";
-import { canonicalPrompt, shuffleArray, withUniqueChoices } from "@/lib/problem-utils";
+import { cardKey, shuffleArray, withUniqueChoices } from "@/lib/problem-utils";
+import { isGraphCard } from "@/lib/graph-answer";
 import { interleaveByShape, shapeKey } from "@/lib/problem-order";
 import { generateProblemBank } from "@/data/skill-problem-generators";
 import { problemAllowsCalculator } from "@/lib/calculator-access";
@@ -54,10 +55,15 @@ export function getFreshProblemsForSkill(
   skillId: string,
   seedProblems: PracticeProblem[] = [],
   seed = Math.floor(Math.random() * 0xffffffff),
-  options: { seen?: Set<string> } = {}
+  options: {
+    seen?: Set<string>;
+    /** Include cards with a graph to read or draw. Only a screen that can show the grid asks for them. */
+    graphs?: boolean;
+  } = {}
 ): PracticeProblem[] {
   const generated = generateProblemBank(skillId, seedProblems, seed);
-  const bank = generated.length ? generated : getProblemBank(skillId, seedProblems);
+  const whole = generated.length ? generated : getProblemBank(skillId, seedProblems);
+  const bank = options.graphs ? whole : whole.filter((p) => !isGraphCard(p));
   // Random, then varied: questions this browser already showed go last, and
   // within each part one of every kind comes before any kind repeats (see
   // src/lib/problem-order.ts). Every card that reaches a student has its
@@ -66,8 +72,8 @@ export function getFreshProblemsForSkill(
   const shuffled = shuffleArray(bank);
   const ordered = seen?.size
     ? [
-        ...interleaveByShape(shuffled.filter((p) => !seen.has(canonicalPrompt(p.prompt))), (p) => shapeKey(p.prompt)),
-        ...interleaveByShape(shuffled.filter((p) => seen.has(canonicalPrompt(p.prompt))), (p) => shapeKey(p.prompt)),
+        ...interleaveByShape(shuffled.filter((p) => !seen.has(cardKey(p))), (p) => shapeKey(p.prompt)),
+        ...interleaveByShape(shuffled.filter((p) => seen.has(cardKey(p))), (p) => shapeKey(p.prompt)),
       ]
     : interleaveByShape(shuffled, (p) => shapeKey(p.prompt));
   return ordered.map(withUniqueChoices);

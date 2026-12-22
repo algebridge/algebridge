@@ -23,6 +23,8 @@ import { MistakeNote } from "@/components/MistakeNote";
 import { WorkedSteps } from "@/components/WorkedSteps";
 import { FigureView } from "@/components/SkillIdea";
 import { figureFor } from "@/lib/geo-figures";
+import { cardText, drawingNeeds, isGraphForm } from "@/lib/graph-answer";
+import { GraphFigure, GraphGrid } from "@/components/GraphPaper";
 import type { GuestTry } from "@/lib/guest-round";
 import { PromptText } from "@/components/PromptText";
 import { Icon } from "@/components/Icon";
@@ -62,9 +64,9 @@ function typeable(value: string | number | undefined): boolean {
  * only. With `leadWithTrap` the first problem is one with a classic wrong
  * answer on file, so a card can open on the note that answer earns.
  */
-function sampleFor(skill: Skill, count: number, leadWithTrap = false, seed?: number): PracticeProblem[] {
-  const batch = getFreshProblemsForSkill(skill.id, skill.problems, seed).filter(
-    (p) => (p.type === "numeric" || p.type === "multiple-choice") && !p.answerForm
+function sampleFor(skill: Skill, count: number, leadWithTrap = false, seed?: number, graphs = false): PracticeProblem[] {
+  const batch = getFreshProblemsForSkill(skill.id, skill.problems, seed, { graphs }).filter(
+    (p) => (p.type === "numeric" || p.type === "multiple-choice") && (!p.answerForm || isGraphForm(p.answerForm))
   );
   // With a seed the batch is the same every time, but the bank is still
   // shuffled on the way out, so the order is fixed here too.
@@ -139,6 +141,8 @@ export function TryProblem({
   const [state, setState] = useState<"open" | "wrong" | "right" | "shown">("open");
   const [diagnosis, setDiagnosis] = useState<Diagnosis | null>(null);
   const [given, setGiven] = useState("");
+  /** What a drawing still needs before it can be checked. */
+  const [graphNote, setGraphNote] = useState<string | null>(null);
   // The round's game: first-try right answers in a row, what they paid, and the longest run.
   const [combo, setCombo] = useState(0);
   const [bank, setBank] = useState(0);
@@ -164,7 +168,7 @@ export function TryProblem({
   const seedFor = () => (fixed ? FIXED_SEED + round.current * 7919 : undefined);
 
   useEffect(() => {
-    const list = sampleFor(skill, count, startWrong, seedFor());
+    const list = sampleFor(skill, count, startWrong, seedFor(), !!onTry);
     setProblems(list);
     const trap = startWrong ? list[0]?.traps?.[0] : undefined;
     if (list[0] && trap && typeable(trap.value)) {
@@ -255,7 +259,14 @@ export function TryProblem({
       touched.current = true;
       const trimmed = value.trim();
       if (!trimmed) {
-        inputRef.current?.focus({ preventScroll: true });
+        if (isGraphForm(problem.answerForm)) setGraphNote(drawingNeeds(problem.answerForm, ""));
+        else inputRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      // An unfinished drawing is not a try.
+      const missing = isGraphForm(problem.answerForm) ? drawingNeeds(problem.answerForm, trimmed) : null;
+      if (missing) {
+        setGraphNote(missing);
         return;
       }
       setGiven(trimmed);
@@ -263,7 +274,7 @@ export function TryProblem({
       if (helper) announcePractice(right ? "correct" : "wrong");
       onTry?.({
         skillId: skill.id,
-        prompt: (shownStory.current.get(problem.id) ?? problem.prompt).slice(0, 400),
+        prompt: cardText({ prompt: shownStory.current.get(problem.id) ?? problem.prompt, graph: problem.graph }).slice(0, 400),
         type: problem.type,
         given: trimmed.slice(0, 120),
         answer: problem.answer !== undefined ? String(problem.answer) : undefined,
@@ -323,7 +334,7 @@ export function TryProblem({
     setPay(null);
     setBroke(null);
     round.current += 1;
-    setTimeout(() => setProblems(sampleFor(skill, count, false, seedFor())), 0);
+    setTimeout(() => setProblems(sampleFor(skill, count, false, seedFor(), !!onTry)), 0);
   }
 
   // The answer box takes focus when a problem opens. Not for the first one
@@ -418,7 +429,30 @@ export function TryProblem({
             </figure>
           )}
 
-          {choices ? (
+          {problem.graph && !isGraphForm(problem.answerForm) && <GraphFigure graph={problem.graph} className="mt-4" />}
+
+          {isGraphForm(problem.answerForm) ? (
+            <div className="mt-4">
+              <GraphGrid
+                key={problem.id}
+                form={problem.answerForm}
+                value={answer}
+                onChange={(text) => {
+                  setAnswer(text);
+                  setGraphNote(null);
+                }}
+                onEnter={() => check(answer)}
+                given={problem.graph}
+                answer={state === "shown" ? String(problem.answer) : undefined}
+                tone={state === "right" ? "right" : state === "wrong" ? "wrong" : "idle"}
+                locked={settled}
+                note={graphNote}
+              />
+              <button type="button" disabled={settled} onClick={() => check(answer)} className="btn-primary mt-3">
+                Check
+              </button>
+            </div>
+          ) : choices ? (
             <div className="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label="Answer choices">
               {choices.map((c) => {
                 const picked = given === c && state !== "open";
@@ -492,7 +526,7 @@ export function TryProblem({
                       Show me how
                     </button>
                   )}
-                  {!choices && (
+                  {!choices && !isGraphForm(problem.answerForm) && (
                     <button type="button" onClick={() => { touched.current = true; setState("open"); setAnswer(""); inputRef.current?.focus({ preventScroll: true }); }} className="btn-primary btn-sm">
                       Try again
                     </button>

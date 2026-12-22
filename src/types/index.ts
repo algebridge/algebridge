@@ -22,6 +22,24 @@ export interface Video {
   end?: number;
 }
 
+/** How a numeric problem's answer is given, when it is not one typed number. */
+export type AnswerForm = "point" | "point-steps" | "graph-point" | "graph-line" | "graph-parabola" | "graph-inequality";
+
+/** A graph printed on a card. Plain data, so a bank rebuilt from its seed carries the same one. */
+export interface ProblemGraph {
+  /** The window. Six squares each way from 0 when left out. */
+  x?: [number, number];
+  y?: [number, number];
+  /** What one square is worth, for a graph of a real situation. */
+  xStep?: number;
+  yStep?: number;
+  /** What the axes measure, when they are not plain x and y. */
+  axes?: [string, string];
+  /** Lines, curves and inequalities, each as its equation; < and > draw dashed, and an inequality is shaded. */
+  lines?: { rel: string; marks?: [number, number][] }[];
+  points?: { x: number; y: number; label?: string }[];
+}
+
 export interface PracticeProblem {
   id: string;
   type: ProblemType;
@@ -47,8 +65,12 @@ export interface PracticeProblem {
    * For a system of two equations, where the answer is both values, written
    * as "(x, y)": "point" asks for the pair in one go, "point-steps" walks it
    * (pick the variable to solve first, give it, then the other one).
+   * The "graph-" forms are drawn on a grid (see lib/graph-answer.ts): the key
+   * is the point, or the equation of the line, curve or shaded region.
    */
-  answerForm?: "point" | "point-steps";
+  answerForm?: AnswerForm;
+  /** A graph on the card to read, or the one already on the grid the student draws on. */
+  graph?: ProblemGraph;
   explanation: string;
   /**
    * Wrong answers this problem invites, each with why it comes up. A student
@@ -516,6 +538,8 @@ export interface GeneratedProblem {
   /** See PracticeProblem.decimalPlaces, rounding place for numeric answers. */
   decimalPlaces?: number;
   /** See PracticeProblem.answerForm. */
-  answerForm?: "point" | "point-steps";
+  answerForm?: AnswerForm;
+  /** See PracticeProblem.graph. */
+  graph?: ProblemGraph;
   explanation: string;
 }

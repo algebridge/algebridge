@@ -12,6 +12,7 @@
  * problems, so a rewrite is judged by exactly the rule a student is.
  */
 
+import { gradeDrawing, isGraphForm } from "@/lib/graph-answer";
 import { constValue, normalizeMath } from "@/lib/mathexpr";
 
 /** The fractions a phone keyboard, the math keys or a paste can produce. */
@@ -279,7 +280,7 @@ function normalizeAnswer(val: string | number): string {
  * choice? Step problems are graded where their steps are arranged.
  */
 export function answerIsRight(
-  problem: { type: string; answer?: string | number; decimalPlaces?: number; prompt?: string },
+  problem: { type: string; answer?: string | number; decimalPlaces?: number; prompt?: string; answerForm?: string },
   userAnswer: string,
   opts: { expressions?: boolean } = {}
 ): boolean {
@@ -292,7 +293,7 @@ export function answerIsRight(
  * to fix for those instead of spending the student's first try.
  */
 export function gradeAnswer(
-  problem: { type: string; answer?: string | number; decimalPlaces?: number; prompt?: string },
+  problem: { type: string; answer?: string | number; decimalPlaces?: number; prompt?: string; answerForm?: string },
   userAnswer: string,
   opts: { expressions?: boolean } = {}
 ): TypedVerdict {
@@ -303,6 +304,8 @@ export function gradeAnswer(
     // A system's answer is a point: each value is read the way a number is.
     const point = keyPoint(problem.answer);
     if (point) return gradePoint(point, userAnswer);
+    // A line, curve or region drawn on the grid: its points have to fit the key's equation.
+    if (isGraphForm(problem.answerForm)) return gradeDrawing(problem.answerForm, String(problem.answer ?? ""), userAnswer);
     // Fractions, correctly rounded decimals, units and thousands commas all
     // count. See numericAnswerMatches for why each one used to fail.
     const expected = Number(problem.answer);
