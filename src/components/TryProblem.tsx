@@ -23,6 +23,7 @@ import { MistakeNote } from "@/components/MistakeNote";
 import { WorkedSteps } from "@/components/WorkedSteps";
 import { FigureView } from "@/components/SkillIdea";
 import { figureFor } from "@/lib/geo-figures";
+import { rampUp } from "@/lib/problem-order";
 import { cardText, drawingNeeds, isGraphForm } from "@/lib/graph-answer";
 import { GraphFigure, GraphGrid } from "@/components/GraphPaper";
 import type { GuestTry } from "@/lib/guest-round";
@@ -75,7 +76,8 @@ function sampleFor(skill: Skill, count: number, leadWithTrap = false, seed?: num
     const i = batch.findIndex((p) => typeable(p.traps?.[0]?.value));
     if (i > 0) batch.unshift(...batch.splice(i, 1));
   }
-  return batch.slice(0, count);
+  // A first visit starts easy on a skill that ramps.
+  return rampUp(batch, leadWithTrap ? 1 : 0, (p) => p.level, 0).slice(0, count);
 }
 
 interface TryProblemProps {

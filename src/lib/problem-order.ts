@@ -63,6 +63,29 @@ export function interleaveByShape<T>(list: T[], key: (item: T) => string): T[] {
   );
 }
 
+/** The level each of the five first-try rights that finish a skill is worked at. */
+export const RAMP: readonly number[] = [1, 1, 2, 2, 3];
+
+/**
+ * Easy to hard, at the student's pace. `rights` is how many first-try rights
+ * they have on the skill: the next problem is the level that count calls for,
+ * and the ones after it climb as if each goes right. Run it again when the
+ * count changes. A student who is stuck therefore stays on the easy kind
+ * until two go right. After the ramp, and on a skill without levels, the
+ * order is left alone. Nothing before `from` moves.
+ */
+export function rampUp<T>(list: T[], from: number, level: (item: T) => number | undefined, rights: number): T[] {
+  const out = [...list];
+  for (let i = from; i < out.length && rights + (i - from) < RAMP.length; i += 1) {
+    const want = RAMP[rights + (i - from)];
+    const j = out.findIndex((p, k) => k >= i && level(p) === want);
+    if (j <= i) continue;
+    const [moved] = out.splice(j, 1);
+    out.splice(i, 0, moved);
+  }
+  return out.every((p, i) => p === list[i]) ? list : out;
+}
+
 /** Problems already shown in this browser go after the rest, each part keeping its order. */
 export function freshFirst<T>(list: T[], seen: (item: T) => boolean): T[] {
   return [...list.filter((p) => !seen(p)), ...list.filter(seen)];

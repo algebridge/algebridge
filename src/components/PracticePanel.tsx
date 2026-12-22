@@ -14,7 +14,7 @@ import {
   PROGRESS_UPDATED_EVENT,
 } from "@/lib/progress";
 import { getFreshProblemsForSkill, skillOffersCalculator } from "@/data/problem-banks";
-import { loadSeen, rememberSeen, shapeKey, spreadShapes } from "@/lib/problem-order";
+import { loadSeen, rampUp, rememberSeen, shapeKey, spreadShapes } from "@/lib/problem-order";
 import type { MasteryLevel } from "@/types";
 import { getSkillProgress, getSkillPracticeStats } from "@/lib/progress";
 import { BRIDGEY_REWARDS, bridgeysForSkill, DAILY_GOAL, REQUIRED_CORRECT } from "@/lib/gamification";
@@ -160,6 +160,8 @@ export const FAST_SECONDS = 45;
  */
 const FIRST_WAIT_MS = 8_000;
 const LATER_WAIT_MS = 4_000;
+
+const levelOf = (p: ActiveProblem) => ("level" in p ? p.level : undefined);
 
 /** Moves problems with a story ahead of the rest, from `from` on, keeping order within each group. */
 function storiesFirst<T extends { id: string }>(list: T[], from: number, hasStory: (p: T) => boolean): T[] {
@@ -418,7 +420,8 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
     // and the graphs: a graph is never rewritten, it is set in their world by its scene.
     const hasTopics = (getInterests()?.topics ?? []).length > 0;
     const storyable = hasTopics ? bank.filter((p) => canPersonalize(p as PersonalizableProblem) || isGraphCard(p)) : bank;
-    setSessionProblems(storyable.length >= 3 ? storyable : bank);
+    // A skill with a ramp opens on the easy kind, or where the student left off.
+    setSessionProblems(rampUp(storyable.length >= 3 ? storyable : bank, 0, levelOf, getSkillPracticeStats(skill.id).solved));
     setProblemIndex(0);
   }, [skill.id, resetStories]);
 
@@ -600,9 +603,11 @@ export function PracticePanel({ skill, onMasteryChange, practiceOnly = false, on
       // Moving stories forward can bring two of a kind together; spread them again.
       // A graph card is never waiting for a story, so it keeps its place among the ready ones.
       const moved = storiesFirst(list, from, (p) => !!scenes[p.id] || isGraphCard(p));
-      return moved === list ? list : spreadShapes(moved, from, (p) => shapeKey(p.prompt));
+      const spread = moved === list ? list : spreadShapes(moved, from, (p) => shapeKey(p.prompt));
+      return rampUp(spread, from, levelOf, getSkillPracticeStats(skill.id).solved);
     });
-  }, [scenes]);
+    // `feedback` is here for the ramp: a right answer changes which level comes next.
+  }, [scenes, feedback, skill.id]);
 
   // The problem on screen waits for its story, briefly: longer for the first
   // one of a visit, while its batch is still being written.

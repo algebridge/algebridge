@@ -359,9 +359,13 @@ export const generators: Record<string, SkillGenerator> = {
   elimination: (seeds) =>
     fillToCount("elimination", seeds, PROBLEMS_PER_SKILL, (i) => {
       // 7 in 10 cards are a real story (two receipts, two orders); the plain "Solve" and step cards fill the rest.
-      const slot = ["E", "P", "K4", "E", "P", "E", "K4", "E", "P", "E"][i % 10];
-      const kind = slot === "K4" ? 4 : slot === "P" ? [1, 0, 2, 3][(Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) % 4] : -1;
-      if (slot === "E") {
+      // Levels ramp a session (rampUp in lib/problem-order.ts). 1: a variable cancels as it stands, over half the
+      // cards. 2: multiply one equation first. 3: multiply both, about 2 in 10. Until Dec 2026 more than half
+      // were level 3, in any order, and students skipped one for every two they solved.
+      const slot = ["E1", "P", "E2", "K4", "P", "E1", "E3", "E2", "P", "E1"][i % 10];
+      const plain = Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2);
+      const kind = slot === "K4" ? 4 : slot === "P" ? [1, 2, 0, 3][plain % 4] : -1;
+      if (slot[0] === "E") {
         const [xn, yn, xs, ys] = pick<[string, string, number[], number[]]>([
           ["sandwiches", "juices", [5, 6, 7, 8], [2, 3, 4]],
           ["slices of pizza", "sodas", [3, 4, 5], [2, 3]],
@@ -370,43 +374,104 @@ export const generators: Record<string, SkillGenerator> = {
         ]);
         const px = pick(xs);
         const py = pick(ys);
-        let a1 = randInt(2, 5);
-        let b1 = randInt(2, 5);
-        let a2 = randInt(2, 5);
-        let b2 = randInt(2, 5);
-        while (a1 * b2 === a2 * b1) {
-          a2 = randInt(2, 5);
-          b2 = randInt(2, 5);
+        const one = (s: string) => (s === "slices of pizza" ? "slice of pizza" : s === "sandwiches" ? "sandwich" : s.replace(/s$/, ""));
+        const orders = (a1: number, b1: number, a2: number, b2: number, askX: boolean) => {
+          const [t1, t2] = [a1 * px + b1 * py, a2 * px + b2 * py];
+          return {
+            t1,
+            t2,
+            prompt: `${a1} ${xn} (x) and ${b1} ${yn} (y) cost $${t1}, so ${a1}x + ${b1}y = ${t1}. ${a2} ${xn} and ${b2} ${yn} cost $${t2}, so ${a2}x + ${b2}y = ${t2}. How many dollars does one ${one(askX ? xn : yn)} cost?`,
+          };
+        };
+        // The slips every two-order card invites. `found` is the step where the price that comes out first is known.
+        const slips = (o: { t1: number; t2: number }, items: number, askX: boolean, firstIsX: boolean, found: number) =>
+          trapsFor(askX ? px : py, [
+            trap(askX ? py : px, `That is the price of one ${one(askX ? yn : xn)}. The question asks about the other item.`, askX === firstIsX ? found : found + 1),
+            trap(Math.round((o.t1 / items) * 100) / 100, "The items have different prices, so the total cannot be shared evenly. Cancel one item first.", 0),
+            trap(Math.abs(o.t1 - o.t2), slot === "E1" ? "That is the difference between the two totals, the price of more than one. Divide it by how many extra there are." : "That is the difference between the two totals, not a price. Cancel one item and divide.", 1),
+          ]);
+        if (slot === "E1") {
+          // The same number of one item in both orders: subtract, and that item is gone.
+          const sameY = randInt(0, 1) === 0;
+          const same = randInt(2, 4);
+          const extra = randInt(2, 3);
+          const less = pick([2, 3, 4, 5].filter((n) => n !== same));
+          const more = less + extra;
+          const askX = randInt(0, 2) > 0 ? sameY : !sameY;
+          const o = sameY ? orders(more, same, less, same, askX) : orders(same, more, same, less, askX);
+          const [left, price, v] = sameY ? [xn, px, "x"] : [yn, py, "y"];
+          const [gone, goneV, other] = sameY ? [yn, "y", py] : [xn, "x", px];
+          return {
+            id: "",
+            type: "numeric",
+            level: 1,
+            prompt: o.prompt,
+            hint: `Both orders have ${same} ${gone}. Subtract the second equation from the first: the ${goneV} terms cancel, and only ${left} are left.`,
+            answer: askX ? px : py,
+            traps: slips(o, more + same, askX, sameY, 1),
+            explanation: [
+              `subtract the second equation from the first, so ${same}${goneV} cancels: ${extra}${v} = ${o.t1} − ${o.t2} = ${extra * price}`,
+              `${v} = ${extra * price} ÷ ${extra} = ${price}`,
+              askX === sameY ? null : sameY ? `put x = ${px} into the first equation: ${more}(${px}) + ${same}y = ${o.t1}, so ${same}y = ${same * other} and y = ${other}` : `put y = ${py} into the first equation: ${same}x + ${more}(${py}) = ${o.t1}, so ${same}x = ${same * other} and x = ${other}`,
+            ].filter(Boolean).join(" → "),
+          };
         }
-        const t1 = a1 * px + b1 * py;
-        const t2 = a2 * px + b2 * py;
-        const askX = i % 2 === 0;
-        const one = (s: string) => (s === "slices of pizza" ? "slice of pizza" : s.replace(/ies$/, "y").replace(/s$/, ""));
+        if (slot === "E2") {
+          // One count is double or triple the other: multiply that one equation, then subtract.
+          const [a1, k] = pick([[2, 2], [2, 3], [3, 2]]);
+          const b1 = randInt(2, 4);
+          // Not the same count of the second item, which would cancel with no multiplying at all.
+          const b2 = pick([2, 3, 4, 5].filter((n) => n !== b1 && n < k * b1));
+          const askX = randInt(0, 2) === 0;
+          const o = orders(a1, b1, k * a1, b2, askX);
+          const d = k * b1 - b2;
+          return {
+            id: "",
+            type: "numeric",
+            level: 2,
+            prompt: o.prompt,
+            hint: `Multiply the first equation by ${k}, so both equations have ${k * a1}x. Then subtract: the x terms cancel.`,
+            answer: askX ? px : py,
+            traps: slips(o, a1 + b1, askX, false, 2),
+            explanation: [
+              `multiply every term of the first equation by ${k}: ${k * a1}x + ${k * b1}y = ${k * o.t1}`,
+              `subtract the second equation, so ${k * a1}x cancels: ${coef(d, "y")} = ${k * o.t1} − ${o.t2} = ${d * py}`,
+              d === 1 ? `that is one ${one(yn)}: y = ${py}` : `y = ${d * py} ÷ ${d} = ${py}`,
+              askX ? `put y = ${py} into the first equation: ${a1}x + ${b1}(${py}) = ${o.t1}, so ${a1}x = ${a1 * px} and x = ${px}` : null,
+            ].filter(Boolean).join(" → "),
+          };
+        }
+        // Neither count divides the other: multiply both equations to make the x terms match.
+        // No count divides its partner, or one multiplier would do. Every choice here leaves a positive number of the second item after subtracting.
+        const [a1, a2, b1, b2] = pick(
+          [[2, 3], [3, 2], [2, 5]].flatMap(([m, n]) =>
+            [2, 3, 4, 5].flatMap((p) => [2, 3, 4, 5].filter((q) => p * n > q * m && p % q !== 0 && q % p !== 0).map((q) => [m, n, p, q]))
+          )
+        );
+        const askX = randInt(0, 2) === 0;
+        const o = orders(a1, b1, a2, b2, askX);
         const d = b1 * a2 - b2 * a1;
         return {
           id: "",
           type: "numeric",
-          prompt: `${a1} ${xn} (x) and ${b1} ${yn} (y) cost $${t1}, so ${a1}x + ${b1}y = ${t1}. ${a2} ${xn} and ${b2} ${yn} cost $${t2}, so ${a2}x + ${b2}y = ${t2}. How many dollars does one ${one(askX ? xn : yn)} cost?`,
-          hint: "Make the x terms the same size in both equations, then subtract to cancel x.",
+          level: 3,
+          prompt: o.prompt,
+          hint: `Make both x terms ${a1 * a2}x: multiply the first equation by ${a2} and the second by ${a1}. Then subtract: the x terms cancel.`,
           answer: askX ? px : py,
-          traps: trapsFor(askX ? px : py, [
-            trap(askX ? py : px, `That is the price of one ${one(askX ? yn : xn)}. The question asks about the other item.`, 3),
-            trap(Math.round((t1 / (a1 + b1)) * 100) / 100, "The items have different prices, so the total cannot be shared evenly. Cancel one item first.", 0),
-            trap(Math.abs(t1 - t2), "That is the difference between the two totals, not a price. Cancel one item and divide.", 1),
-          ]),
+          traps: slips(o, a1 + b1, askX, false, 2),
           explanation: [
-            `multiply the first equation by ${a2} and the second by ${a1}: ${a1 * a2}x + ${b1 * a2}y = ${t1 * a2} and ${a1 * a2}x + ${b2 * a1}y = ${t2 * a1}`,
-            `subtract the second from the first: ${coef(d, "y")} = ${d * py}`,
-            `y = ${d * py} ÷ ${par(d)} = ${py}`,
-            `put y into the first equation: ${a1}x + ${b1}(${py}) = ${t1}, so x = ${px}`,
-          ].join(" → "),
+            `multiply the first equation by ${a2} and the second by ${a1}: ${a1 * a2}x + ${b1 * a2}y = ${o.t1 * a2} and ${a1 * a2}x + ${b2 * a1}y = ${o.t2 * a1}`,
+            `subtract the second from the first, so ${a1 * a2}x cancels: ${coef(d, "y")} = ${d * py}`,
+            d === 1 ? `that is one ${one(yn)}: y = ${py}` : `y = ${d * py} ÷ ${d} = ${py}`,
+            askX ? `put y = ${py} into the first equation: ${a1}x + ${b1}(${py}) = ${o.t1}, so ${a1}x = ${a1 * px} and x = ${px}` : null,
+          ].filter(Boolean).join(" → "),
         };
       }
       const x = nonZero(-5, 9);
       const y = nonZero(-6, 8);
       // The plain systems are answered with both values, the way a solution is
       // written: half as a point in one go, half one variable at a time.
-      const form: "point" | "point-steps" = Math.floor((Math.floor(i / 10) * 3 + (i % 10 === 1 ? 0 : i % 10 === 4 ? 1 : 2)) / 4) % 2 === 0 ? "point-steps" : "point";
+      const form: "point" | "point-steps" = Math.floor(plain / 4) % 2 === 0 ? "point-steps" : "point";
       const ask = form === "point" ? "Write the solution as a point (x, y)." : "Find x and y, one at a time.";
       const pointTraps = (px: number, py: number, lastStep: number) =>
         trapsFor(`(${px}, ${py})`, [
@@ -420,6 +485,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "step-order",
+          level: 1,
           prompt: `Order the steps to solve: x + y = ${sum} and x − y = ${diff}`,
           hint: "Adding the equations cancels y.",
           correctOrder: [0, 1, 2, 3],
@@ -439,6 +505,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           answerForm: form,
+          level: 2,
           prompt: `Solve: ${twoVar(a, b)} = ${c} and ${twoVar(d, -k * b)} = ${f}. ${ask}`,
           hint: `Multiply the first equation by ${k}, so its y term is ${coef(k * b, "y")}. Then add the equations: the y terms cancel.`,
           answer: `(${x}, ${y})`,
@@ -455,10 +522,13 @@ export const generators: Record<string, SkillGenerator> = {
       }
       if (kind === 3) {
         // Multiply both equations to line up the x terms.
-        const [a1, a2] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [3, 2], [4, 3], [5, 2]]);
-        const b1 = nonZero(-4, 5);
-        let b2 = nonZero(-4, 5);
-        while (a1 * b2 - a2 * b1 === 0 || b1 === b2) b2 = nonZero(-4, 5);
+        const [a1, a2] = pick([[2, 3], [3, 2], [2, 5], [5, 2], [3, 4], [4, 3]]);
+        // The y terms take two multipliers as well, so there is no shorter way round.
+        const [b1, b2] = pick(
+          [[2, 3], [3, 2], [3, 4], [4, 3], [2, 5], [5, 2], [3, 5], [5, 3]]
+            .flatMap(([m, n]) => [[m, n], [m, -n], [-m, n], [-m, -n]])
+            .filter(([m, n]) => a1 * n !== a2 * m)
+        );
         const c1 = a1 * x + b1 * y;
         const c2 = a2 * x + b2 * y;
         const L = lcm(a1, a2);
@@ -466,6 +536,7 @@ export const generators: Record<string, SkillGenerator> = {
           id: "",
           type: "numeric",
           answerForm: form,
+          level: 3,
           prompt: `Solve: ${twoVar(a1, b1)} = ${c1} and ${twoVar(a2, b2)} = ${c2}. ${ask}`,
           hint: `Make the x terms match: multiply the first equation by ${L / a1} and the second by ${L / a2}, then subtract.`,
           answer: `(${x}, ${y})`,
@@ -493,6 +564,7 @@ export const generators: Record<string, SkillGenerator> = {
         return {
           id: "",
           type: "numeric",
+          level: 1,
           prompt: `${p1} pens and ${n} notebooks cost $${t1}. ${p2} ${p2 === 1 ? "pen" : "pens"} and ${n} notebooks cost $${t2}. How many dollars does one ${askBook ? "notebook" : "pen"} cost?`,
           hint: `Write ${p1}p + ${n}n = ${t1} and ${p2 === 1 ? "" : p2}p + ${n}n = ${t2}. Subtract them: the notebooks cancel.`,
           answer: askBook ? book : pen,
@@ -520,6 +592,7 @@ export const generators: Record<string, SkillGenerator> = {
         id: "",
         type: "numeric",
         answerForm: form,
+        level: 1,
         prompt: `Solve: ${coef(a)} + y = ${s1} and ${coef(c)} − y = ${s2}. ${ask}`,
         hint: "Add the two equations: the y terms cancel.",
         answer: `(${xx}, ${yy})`,

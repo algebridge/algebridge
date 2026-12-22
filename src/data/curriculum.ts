@@ -326,7 +326,7 @@ export const units: Unit[] = placeMath8([
         id: "elimination",
         title: "Elimination Method",
         description: "Add or subtract equations to eliminate a variable.",
-        learningGoal: "Solve systems using the elimination method.",
+        learningGoal: "Solve a system by making one variable cancel, multiplying an equation first when it has to.",
         keyIdea: "Add or subtract equations so one variable cancels out.",
         video: SKILL_VIDEOS["elimination"],
         problems: [

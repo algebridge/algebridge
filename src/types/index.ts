@@ -71,6 +71,12 @@ export interface PracticeProblem {
   answerForm?: AnswerForm;
   /** A graph on the card to read, or the one already on the grid the student draws on. */
   graph?: ProblemGraph;
+  /**
+   * How much setting up the problem takes, on a skill that ramps: 1 is the
+   * idea on its own, 3 is all of it. A session starts at 1 and moves up with
+   * the student (rampUp in lib/problem-order.ts). Left out, a skill has no ramp.
+   */
+  level?: 1 | 2 | 3;
   explanation: string;
   /**
    * Wrong answers this problem invites, each with why it comes up. A student

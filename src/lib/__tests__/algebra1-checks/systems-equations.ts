@@ -90,7 +90,11 @@ export const checks: Record<string, Check> = {
       const y = (a1 * t2 - a2 * t1) / det;
       if (!Number.isInteger(x) || !Number.isInteger(y) || x <= 0 || y <= 0) return "the prices do not come out whole";
       const word = e[13];
-      const singular = (s: string) => (s === "slices of pizza" ? "slice of pizza" : s.replace(/ies$/, "y").replace(/s$/, ""));
+      const singular = (s: string) => ({ "slices of pizza": "slice of pizza", sandwiches: "sandwich", juices: "juice", sodas: "soda", "movie tickets": "movie ticket", popcorns: "popcorn", notebooks: "notebook", pens: "pen" })[s];
+      // The level a card claims, from its counts alone: 1 when an item already matches, 2 when one count divides its partner.
+      const divides = (a: number, b: number) => a % b === 0 || b % a === 0;
+      const level = a1 === a2 || b1 === b2 ? 1 : divides(a1, a2) || divides(b1, b2) ? 2 : 3;
+      if (p.level !== undefined && p.level !== level) return `it says level ${p.level}, and the counts make it level ${level}`;
       return expectAnswer(p, word === singular(e[2]) ? x : word === singular(e[4]) ? y : NaN);
     }
     if (p.type === "step-order") {

@@ -1976,6 +1976,20 @@ ok("a decimal inside an equation still holds together", JSON.stringify(P.mathSpa
 // --- Variety: a kind of question comes back only after the others had a turn (feedback, Oct 5 2026) ---
 {
   const O = await import("../problem-order.ts");
+  // A skill with levels starts easy and climbs with the student's first-try rights.
+  {
+    const lv = (list: { level?: number }[]) => list.map((p) => p.level ?? 0).join("");
+    const mk = (s: string) => [...s].map((c, i) => ({ id: `${i}`, level: Number(c) || undefined }));
+    ok("ramp: two easy, two middle, one hard, then as dealt", lv(O.rampUp(mk("33221133"), 0, (p) => p.level, 0)) === "11223333");
+    ok("ramp: a student with two rights starts on the middle kind", lv(O.rampUp(mk("113322"), 0, (p) => p.level, 2)).startsWith("223"));
+    ok("ramp: nothing before the problem on screen moves, and a miss keeps the next one easy", lv(O.rampUp(mk("3321132"), 1, (p) => p.level, 0)) .startsWith("311"));
+    const flat = mk("0000");
+    ok("ramp: a skill without levels, or a finished one, keeps its order", O.rampUp(flat, 0, (p) => p.level, 0) === flat && lv(O.rampUp(mk("321"), 0, (p) => p.level, 5)) === "321");
+    ok("ramp: a level that has run out is passed over", lv(O.rampUp(mk("333"), 0, (p) => p.level, 0)) === "333");
+    const bank = generateProblemBank("elimination", [], 3);
+    const n = (l: number) => bank.filter((p) => p.level === l).length;
+    ok(`elimination: most cards cancel as they stand, few need two multipliers (${n(1)}, ${n(2)}, ${n(3)} of ${bank.length})`, n(1) + n(2) + n(3) === bank.length && n(1) >= bank.length * 0.45 && n(3) <= bank.length * 0.25 && n(3) >= 4);
+  }
   const { getFreshProblemsForSkill: fresh } = await import("../../data/problem-banks.ts");
   const { canonicalPrompt } = await import("../problem-utils.ts");
   const key = (s: string) => s[0];
