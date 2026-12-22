@@ -468,7 +468,7 @@ export default function SchoolsPage() {
           id="teachers"
           n={2}
           title="What teachers get"
-          intro="A teacher dashboard for running AlgeBridge with real classes. A person at AlgeBridge approves each teacher account before it can make a class. A teacher signs up with a school email, says where they teach, and we check it."
+          intro="A teacher dashboard for running AlgeBridge with real classes. A person at AlgeBridge approves each teacher account before it can make a class. A teacher signs up, says where they teach, and we check it."
         >
           <ItemGrid items={TEACHER_ITEMS} />
           <p className="schools-fineprint mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
