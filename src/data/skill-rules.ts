@@ -51,6 +51,11 @@ export const SKILL_RULES: Record<string, SkillRule[]> = {
     { rule: "Solve it like an equation.", example: "2x + 1 < 9 → 2x < 8 → x < 4" },
     { rule: "Multiplying or dividing by a negative flips the sign.", example: "−3x > 12 → x < −4" },
   ],
+  "multi-step-inequalities": [
+    { rule: "Clean up each side first: distribute, then combine like terms.", example: "2(x + 3) + x < 15 → 3x + 6 < 15" },
+    { rule: "Gather x on one side by adding or subtracting. The sign stays.", example: "5x + 2 > 2x + 14 → 3x > 12 → x > 4" },
+    { rule: "Flip the sign only when you multiply or divide by a negative.", example: "2x + 5 > 6x − 7 → −4x > −12 → x < 3" },
+  ],
 
   "coordinate-plane": [
     { rule: "(x, y): x goes right or left first, then y goes up or down.", example: "(3, −2): right 3, down 2" },

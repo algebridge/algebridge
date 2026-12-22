@@ -1432,6 +1432,7 @@ function buildBase(skillId: string, prompt: string): Picture | null {
     case "multi-step-equations":
       return tapeFor(prompt) ?? rectFor(prompt) ?? storyLinesFor(prompt);
     case "linear-inequalities":
+    case "multi-step-inequalities":
     case "compound-inequalities":
     case "absolute-value-inequalities":
       return numberLineOf(prompt, "The numbers that make it true, on a number line.");

@@ -800,54 +800,6 @@ export const generators: Record<string, SkillGenerator> = {
       }
       const FLIP = { ">": "<", "<": ">", "≥": "≤", "≤": "≥" } as const;
       const kind = i % 7;
-      if (kind === 0) {
-        // x on both sides, the x terms ending up negative.
-        const x0 = nonZero(-8, 8);
-        const a = randInt(1, 5);
-        const c = a + randInt(2, 5);
-        const b = nonZero(-12, 12);
-        const d = (a - c) * x0 + b;
-        const sym = pick([">", "<", "≥", "≤"] as const);
-        const answer = `x ${FLIP[sym]} ${x0}`;
-        return {
-          id: "",
-          type: "multiple-choice",
-          prompt: `Solve: ${lin(a, b)} ${sym} ${lin(c, d)}`,
-          hint: `Subtract ${coef(c)} from both sides. You will divide by a negative number at the end.`,
-          answer,
-          choices: mcChoices(answer, [`x ${sym} ${x0}`, `x ${FLIP[sym]} ${-x0}`, `x ${sym} ${-x0}`]),
-          traps: trapsFor(answer, [
-            trap(`x ${sym} ${x0}`, `Collecting the x terms leaves ${coef(a - c)}, and dividing by ${a - c}, a negative, flips the sign.`, 2),
-            trap(`x ${FLIP[sym]} ${-x0}`, "The flip is right. Check the boundary's sign: track each term's sign as it moves.", 1),
-            trap(`x ${sym} ${-x0}`, `Dividing by ${a - c} does two things: it flips the inequality sign and changes the number's sign.`, 2),
-          ]),
-          explanation: `subtract ${coef(c)} from both sides: ${lin(a - c, b)} ${sym} ${d} → ${coef(a - c)} ${sym} ${less(d, b)} = ${d - b} → divide by ${a - c} and flip the sign: x ${FLIP[sym]} ${d - b} ÷ (${a - c}) = ${x0}`,
-        };
-      }
-      if (kind === 1) {
-        // A negative in front of a bracket.
-        const a = randInt(2, 5);
-        const b = nonZero(-6, 6);
-        const x0 = nonZero(-6, 6);
-        const c = randInt(1, 4);
-        const d = -a * (x0 - b) - c * x0;
-        const sym = pick([">", "<", "≥", "≤"] as const);
-        const answer = `x ${FLIP[sym]} ${x0}`;
-        return {
-          id: "",
-          type: "multiple-choice",
-          prompt: `Solve: -${a}(${shift("x", b)}) ${sym} ${lin(c, d)}`,
-          hint: `Distribute -${a} first. Then collect the x terms; dividing by a negative flips the sign.`,
-          answer,
-          choices: mcChoices(answer, [`x ${sym} ${x0}`, `x ${FLIP[sym]} ${-x0}`, `x ${sym} ${-x0}`]),
-          traps: trapsFor(answer, [
-            trap(`x ${sym} ${x0}`, `The x terms collect to ${coef(-a - c)}, a negative, so dividing by it flips the sign.`, 3),
-            trap(`x ${FLIP[sym]} ${-x0}`, `-${a} multiplies both terms in the bracket, the number too: check that sign.`, 0),
-            trap(`x ${sym} ${-x0}`, `Dividing by ${-a - c} flips the inequality sign and changes the number's sign.`, 3),
-          ]),
-          explanation: `distribute -${a}: ${lin(-a, a * b)} ${sym} ${lin(c, d)} → subtract ${coef(c)}: ${lin(-a - c, a * b)} ${sym} ${d} → ${coef(-a - c)} ${sym} ${less(d, a * b)} = ${d - a * b} → divide by ${-a - c} and flip: x ${FLIP[sym]} ${d - a * b} ÷ (${-a - c}) = ${x0}`,
-        };
-      }
       if (kind === 2 || kind === 3) {
         // A budget: the greatest whole number that fits.
         const who = pick(NAMES);
@@ -874,7 +826,7 @@ export const generators: Record<string, SkillGenerator> = {
           explanation: `${each}n + ${fixed} ≤ ${budget} → ${each}n ≤ ${budget} − ${fixed} = ${budget - fixed} → n ≤ ${budget - fixed} ÷ ${each} ≈ ${fmtNum(Math.round(((budget - fixed) / each) * 100) / 100)} → only whole ones count, so round down: the most is ${most}`,
         };
       }
-      if (kind === 4) {
+      if (kind === 0 || kind === 4) {
         // The key idea, practiced: a negative coefficient, so the sign flips.
         const a = randInt(2, 6);
         const x0 = nonZero(-8, 8);
@@ -956,6 +908,206 @@ export const generators: Record<string, SkillGenerator> = {
           trap(a * x, `That is ${a}x after the ${b} is moved. Divide both sides by ${a}.`, 1),
         ]),
         explanation: `${a}x < ${boundary} + ${b} = ${a * x} → x < ${a * x} ÷ ${a} = ${x}`,
+      };
+    }),
+
+  // Three or more steps: combine, distribute, or gather x from both sides. Levels climb (see rampUp).
+  "multi-step-inequalities": (seeds) =>
+    fillToCount("multi-step-inequalities", seeds, PROBLEMS_PER_SKILL, (i) => {
+      const FLIP = { ">": "<", "<": ">", "≥": "≤", "≤": "≥" } as const;
+      const SIGNS = [">", "<", "≥", "≤"] as const;
+      const kind = i % 8;
+      if (kind === 0 || kind === 2) {
+        // Tidy the left side first, then two steps. The boundary number is typed.
+        const sym = pick([">", "<"] as const);
+        const word = sym === ">" ? "greater" : "less";
+        const x0 = randInt(2, 9);
+        if (kind === 0) {
+          const a = randInt(2, 5);
+          const c = randInt(2, 4);
+          const b = nonZero(-9, 9);
+          const total = (a + c) * x0 + b;
+          return {
+            id: "",
+            type: "numeric",
+            level: 1,
+            prompt: `Solve for x: ${lin(a, b)} + ${coef(c)} ${sym} ${total}. What number does x have to be ${word} than? Type just the number.`,
+            hint: `Combine ${coef(a)} and ${coef(c)} first. Then solve the two steps that are left.`,
+            answer: x0,
+            traps: trapsFor(x0, [
+              trap((a + c) * x0, `That is what ${coef(a + c)} is compared with. Divide both sides by ${a + c} to get x alone.`, 2),
+              trap((total + b) / (a + c), `Undo the ${b > 0 ? `+ ${b} by subtracting ${b}` : `− ${-b} by adding ${-b}`} on both sides.`, 1),
+            ]),
+            explanation: `combine the x terms: ${lin(a + c, b)} ${sym} ${total} → ${coef(a + c)} ${sym} ${less(total, b)} = ${total - b} → x ${sym} ${total - b} ÷ ${a + c} = ${x0}`,
+          };
+        }
+        const a = randInt(2, 5);
+        const b = nonZero(-6, 6);
+        const k = nonZero(-9, 9);
+        const total = a * (x0 + b) + k;
+        return {
+          id: "",
+          type: "numeric",
+          level: 1,
+          prompt: `Solve for x: ${a}(${shift("x", -b)})${plusTerm(k)} ${sym} ${total}. What number does x have to be ${word} than? Type just the number.`,
+          hint: `Distribute the ${a} to both terms in the bracket, then combine the plain numbers.`,
+          answer: x0,
+          traps: trapsFor(x0, [
+            trap((total - k - b) / a, `The ${a} multiplies both terms in the bracket: the x and the ${Math.abs(b)}.`, 0),
+            trap(a * x0, `That is what ${coef(a)} is compared with. Divide both sides by ${a} to get x alone.`, 3),
+          ]),
+          explanation: `distribute the ${a}: ${lin(a, a * b)}${plusTerm(k)} ${sym} ${total} → combine the numbers: ${lin(a, a * b + k)} ${sym} ${total} → ${coef(a)} ${sym} ${less(total, a * b + k)} = ${total - a * b - k} → x ${sym} ${total - a * b - k} ÷ ${a} = ${x0}`,
+        };
+      }
+      if (kind === 1 || kind === 3) {
+        // x on both sides. Kind 1 leaves a positive x term (the sign stays), kind 3 a negative one (it flips).
+        const flips = kind === 3;
+        const x0 = nonZero(-8, 8);
+        const small = randInt(1, 5);
+        const big = small + randInt(2, 5);
+        const [a, c] = flips ? [small, big] : [big, small];
+        const b = nonZero(-12, 12);
+        const d = (a - c) * x0 + b;
+        const sym = pick(SIGNS);
+        const end = flips ? FLIP[sym] : sym;
+        const other = flips ? sym : FLIP[sym];
+        const answer = `x ${end} ${x0}`;
+        const signWhy = flips ? `Collecting the x terms leaves ${coef(a - c)}, and dividing by ${a - c}, a negative, flips the sign.` : `Collecting the x terms leaves ${coef(a - c)}. Dividing by ${a - c}, a positive, keeps the sign as it is.`;
+        return {
+          id: "",
+          type: "multiple-choice",
+          level: 2,
+          prompt: `Solve: ${lin(a, b)} ${sym} ${lin(c, d)}`,
+          hint: `Subtract ${coef(c)} from both sides. Then look at the number in front of x: is it positive or negative?`,
+          answer,
+          choices: mcChoices(answer, [`x ${other} ${x0}`, `x ${end} ${-x0}`, `x ${other} ${-x0}`]),
+          traps: trapsFor(answer, [
+            trap(`x ${other} ${x0}`, signWhy, 2),
+            trap(`x ${end} ${-x0}`, "The direction is right. Check the number's sign: track each term's sign as it moves.", 1),
+            trap(`x ${other} ${-x0}`, `Two things to check: the direction of the sign, and the sign of the number. ${signWhy}`, 2),
+          ]),
+          explanation: `subtract ${coef(c)} from both sides: ${lin(a - c, b)} ${sym} ${d} → ${coef(a - c)} ${sym} ${less(d, b)} = ${d - b} → divide by ${a - c} and ${flips ? "flip" : "keep"} the sign: x ${end} ${d - b} ÷ ${par(a - c)} = ${x0}`,
+        };
+      }
+      if (kind === 4) {
+        // A negative in front of a bracket.
+        const a = randInt(2, 5);
+        const b = nonZero(-6, 6);
+        const x0 = nonZero(-6, 6);
+        const c = randInt(1, 4);
+        const d = -a * (x0 - b) - c * x0;
+        const sym = pick(SIGNS);
+        const answer = `x ${FLIP[sym]} ${x0}`;
+        return {
+          id: "",
+          type: "multiple-choice",
+          level: 3,
+          prompt: `Solve: -${a}(${shift("x", b)}) ${sym} ${lin(c, d)}`,
+          hint: `Distribute -${a} first. Then collect the x terms; dividing by a negative flips the sign.`,
+          answer,
+          choices: mcChoices(answer, [`x ${sym} ${x0}`, `x ${FLIP[sym]} ${-x0}`, `x ${sym} ${-x0}`]),
+          traps: trapsFor(answer, [
+            trap(`x ${sym} ${x0}`, `The x terms collect to ${coef(-a - c)}, a negative, so dividing by it flips the sign.`, 3),
+            trap(`x ${FLIP[sym]} ${-x0}`, `-${a} multiplies both terms in the bracket, the number too: check that sign.`, 0),
+            trap(`x ${sym} ${-x0}`, `Dividing by ${-a - c} flips the inequality sign and changes the number's sign.`, 3),
+          ]),
+          explanation: `distribute -${a}: ${lin(-a, a * b)} ${sym} ${lin(c, d)} → subtract ${coef(c)}: ${lin(-a - c, a * b)} ${sym} ${d} → ${coef(-a - c)} ${sym} ${less(d, a * b)} = ${d - a * b} → divide by ${-a - c} and flip: x ${FLIP[sym]} ${d - a * b} ÷ (${-a - c}) = ${x0}`,
+        };
+      }
+      if (kind === 5) {
+        // Two prices: when does the one with the bigger fee cost less?
+        const scene = pick([
+          { a: "Gym A", b: "Gym B", fee: "to join", each: "a visit", many: "visits" },
+          { a: "Print Shop A", b: "Print Shop B", fee: "to set up", each: "a shirt", many: "shirts" },
+          { a: "Arcade A", b: "Arcade B", fee: "to get in", each: "a game", many: "games" },
+        ]);
+        const r1 = randInt(2, 6);
+        const gap = randInt(2, 5);
+        const r2 = r1 + gap;
+        const f2 = randInt(3, 10);
+        const f1 = f2 + randInt(gap * 2, gap * 9);
+        const edge = (f1 - f2) / gap;
+        const answer = Math.floor(edge) + 1;
+        const even = Number.isInteger(edge);
+        const shown = fmtNum(Math.round(edge * 100) / 100);
+        return {
+          id: "",
+          type: "numeric",
+          level: 2,
+          prompt: `${scene.a} costs $${f1} ${scene.fee} plus $${r1} ${scene.each}. ${scene.b} costs $${f2} ${scene.fee} plus $${r2} ${scene.each}. What is the smallest number of ${scene.many} that makes ${scene.a} cost less than ${scene.b}?`,
+          hint: `Write ${f1} + ${r1}n < ${f2} + ${r2}n and solve it. Then pick the smallest whole number that works.`,
+          answer,
+          traps: trapsFor(answer, [
+            trap(answer - 1, even ? `At ${answer - 1} ${scene.many} the two cost the same. "Less than" needs one more.` : `At ${answer - 1} ${scene.many}, ${scene.a} still costs more. Round up to the next whole number.`, 3),
+            trap(f1 - f2, `That is the difference in the fees. Divide it by the $${gap} saved on each one.`, 2),
+          ]),
+          explanation: `${f1} + ${r1}n < ${f2} + ${r2}n → subtract ${r1}n and ${f2} from both sides: ${f1} − ${f2} = ${f1 - f2} < ${gap}n → n > ${f1 - f2} ÷ ${gap} ${even ? "=" : "≈"} ${shown} → the smallest whole number above that is ${answer}`,
+        };
+      }
+      if (kind === 6) {
+        // Brackets on both sides. x + b = ck and x + d = ak at the boundary, so everything comes out whole.
+        let [a, c, x0, b, d] = [2, 5, 3, 2, -1];
+        for (let tries = 0; tries < 40; tries += 1) {
+          const [p, q] = pickTwo([2, 3, 4, 5] as const);
+          const k = pick([-2, -1, 1, 2] as const);
+          const v = nonZero(-7, 7);
+          if (q * k - v !== 0 && p * k - v !== 0 && Math.abs(q * k - v) <= 9 && Math.abs(p * k - v) <= 9) {
+            [a, c, x0, b, d] = [p, q, v, q * k - v, p * k - v];
+            break;
+          }
+        }
+        const net = a - c;
+        const flips = net < 0;
+        const sym = pick(SIGNS);
+        const end = flips ? FLIP[sym] : sym;
+        const other = flips ? sym : FLIP[sym];
+        const answer = `x ${end} ${x0}`;
+        const right = c * d - a * b;
+        const signWhy = flips ? `The x terms collect to ${coef(net)}, a negative, so getting x alone flips the sign.` : `The x terms collect to ${coef(net)}, a positive, so the sign stays as it is.`;
+        return {
+          id: "",
+          type: "multiple-choice",
+          level: 3,
+          prompt: `Solve: ${a}(${shift("x", -b)}) ${sym} ${c}(${shift("x", -d)})`,
+          hint: "Distribute on both sides first. Then gather the x terms on the left and the numbers on the right.",
+          answer,
+          choices: mcChoices(answer, [`x ${other} ${x0}`, `x ${end} ${-x0}`, `x ${other} ${-x0}`]),
+          traps: trapsFor(answer, [
+            trap(`x ${other} ${x0}`, signWhy, 3),
+            trap(`x ${end} ${-x0}`, "The direction is right. Check the number's sign: distribute to both terms, then track each sign as it moves.", 2),
+            trap(`x ${other} ${-x0}`, `Two things to check: the direction of the sign, and the sign of the number. ${signWhy}`, 3),
+          ]),
+          explanation: `distribute on both sides: ${lin(a, a * b)} ${sym} ${lin(c, c * d)} → subtract ${coef(c)}: ${lin(net, a * b)} ${sym} ${c * d} → ${coef(net)} ${sym} ${less(c * d, a * b)} = ${right} → ${net === 1 ? "one x is left, so the sign stays" : `divide by ${net} and ${flips ? "flip" : "keep"} the sign`}: x ${end} ${net === 1 ? x0 : `${right} ÷ ${par(net)} = ${x0}`}`,
+        };
+      }
+      // Selling something: money in, a cost for each one, and one cost paid once.
+      const who = pick(NAMES);
+      const scene = pick([
+        { sells: "bracelets", part: "The beads for each one cost", spot: "a table at the fair costs" },
+        { sells: "candles", part: "The wax for each one costs", spot: "a booth at the market costs" },
+        { sells: "T-shirts", part: "Each blank shirt costs", spot: "renting the printer costs" },
+      ]);
+      const cost = randInt(2, 5);
+      const gain = randInt(3, 8);
+      const price = cost + gain;
+      const once = 5 * randInt(3, 8);
+      const goal = 10 * randInt(4, 12);
+      const need = goal + once;
+      const answer = Math.ceil(need / gain);
+      const exact = need % gain === 0;
+      return {
+        id: "",
+        type: "numeric",
+        level: 2,
+        prompt: `${who} sells ${scene.sells} for $${price} each. ${scene.part} $${cost}, and ${scene.spot} $${once}. What is the smallest number of ${scene.sells} ${who} can sell to have at least $${goal} left after paying those costs?`,
+        hint: `Write ${price}n − ${cost}n − ${once} ≥ ${goal}. Combine the n terms first.`,
+        answer,
+        traps: trapsFor(answer, [
+          !exact && trap(answer - 1, `${answer - 1} would leave ${gain * (answer - 1) - once} dollars, which is under $${goal}. Round up.`, 3),
+          trap(Math.ceil(goal / gain), `The $${once} has to be paid too. Add it to the goal before dividing.`, 1),
+          trap(Math.ceil(need / price), `Each one brings in $${price} and costs $${cost} to make, so it adds ${price} − ${cost} dollars.`, 0),
+        ]),
+        explanation: `${price}n − ${cost}n − ${once} ≥ ${goal}, so combine: ${gain}n − ${once} ≥ ${goal} → add ${once} to both sides: ${gain}n ≥ ${goal} + ${once} = ${need} → n ≥ ${need} ÷ ${gain} ${exact ? "=" : "≈"} ${fmtNum(Math.round((need / gain) * 100) / 100)} → only whole ones count, so the smallest is ${answer}`,
       };
     }),
 };

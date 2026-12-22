@@ -71,6 +71,13 @@ export const SKILL_VIDEOS: Record<string, Video> = {
     duration: "14:10",
     youtubeId: "RyesLifeUBw",
   },
+  "multi-step-inequalities": {
+    id: "sv-multi-inequalities",
+    title: "Multi-step inequalities",
+    channel: "Khan Academy",
+    duration: "8:01",
+    youtubeId: "xOxvyeSl0uA",
+  },
 
   // Unit 3, Linear Equations & Graphs
   "coordinate-plane": {

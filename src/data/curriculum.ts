@@ -166,13 +166,24 @@ export const units: Unit[] = placeMath8([
       {
         id: "linear-inequalities",
         title: "Linear Inequalities",
-        description: "Solve one-variable inequalities.",
+        description: "Solve one-variable inequalities in one or two steps.",
         learningGoal: "Solve linear inequalities and know when to flip the inequality sign.",
         keyIdea: "Treat like equations, but flip the sign when multiplying/dividing by a negative.",
         video: SKILL_VIDEOS["linear-inequalities"],
         problems: [
           { id: "e5-p1", type: "numeric", prompt: "Solve for x: 2x − 3 > 7. What number does x have to be greater than? Type just the number.", hint: "Add 3, divide by 2. x > ?", answer: 5, explanation: "2x > 7 + 3 = 10 → x > 10 ÷ 2 = 5" },
           { id: "e5-p2", type: "multiple-choice", prompt: "When do you flip the inequality sign?", hint: "Think about multiplying by negative numbers.", answer: "When multiplying or dividing by a negative", choices: ["When adding a negative", "When multiplying or dividing by a negative", "When subtracting", "Never"], explanation: "adding or subtracting moves both sides the same way, so the sign stays → multiplying by a negative reverses the order: 2 < 5 but −2 > −5 → so flip the sign when multiplying or dividing by a negative" },
+        ],
+      },
+      {
+        id: "multi-step-inequalities",
+        title: "Multi-Step Inequalities",
+        description: "Solve inequalities with brackets, like terms, and x on both sides.",
+        learningGoal: "Solve inequalities that take three or more steps, and decide whether the sign flips.",
+        keyIdea: "Distribute, combine, and gather x on one side, just like an equation. Flip the sign only when you multiply or divide by a negative.",
+        video: SKILL_VIDEOS["multi-step-inequalities"],
+        problems: [
+          { id: "e6-p1", type: "multiple-choice", level: 1, prompt: "Solve: 5x + 2 > 2x + 14", hint: "Subtract 2x from both sides first.", answer: "x > 4", choices: ["x > 4", "x < 4", "x > -4", "x < -4"], explanation: "subtract 2x from both sides: 3x + 2 > 14 → 3x > 14 − 2 = 12 → divide by 3 and keep the sign: x > 12 ÷ 3 = 4" },
         ],
       },
     ],

@@ -1350,6 +1350,7 @@ export function morePictures(skillId: string, prompt: string): Picture | null {
     case "trend-lines":
       return scattersFor(prompt);
     case "linear-inequalities":
+    case "multi-step-inequalities":
     case "compound-inequalities":
     case "absolute-value-inequalities":
       return numberLineStoryFor(prompt) ?? tapeStoryFor(prompt) ?? givensFor(prompt);

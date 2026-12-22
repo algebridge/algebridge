@@ -103,6 +103,7 @@ export const CALCULATOR_WITHHELD: ReadonlySet<string> = new Set([
   "multi-step-equations",
   "equations-with-fractions",
   "linear-inequalities",
+  "multi-step-inequalities",
   "slope",
   "exponent-rules",
   "negative-fractional-exponents",

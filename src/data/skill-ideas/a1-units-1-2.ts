@@ -98,4 +98,14 @@ export const IDEAS: SkillIdeas = {
       "Multiplying by a negative mirrors numbers across zero: 2 < 5 becomes -2 > -5, so the sign has to flip to stay true.",
     ],
   },
+  "multi-step-inequalities": {
+    idea: "A longer inequality is solved with the moves you use on a longer equation: distribute, combine like terms, gather x on one side, then divide. Those moves leave the sign alone, with one exception: multiplying or dividing by a negative flips it.",
+    everyday: "Gym A costs $20 to join plus $5 a visit. Gym B costs $8 plus $8 a visit. 20 + 5n < 8 + 8n gives 12 < 3n, so n > 4: Gym A costs less from the 5th visit on.",
+    picture: { kind: "numberLine", min: 0, max: 10, marks: [{ at: 4, label: "n > 4" }], ray: { from: 4, dir: "right", closed: false } },
+    caption: "The open dot at 4 means 4 visits cost the same at both gyms. The ray to the right shows every number of visits where Gym A costs less.",
+    why: [
+      "Distributing and combining only rewrite one side, so the comparison stays exactly the same.",
+      "Adding or subtracting the same x term moves both sides together, so the bigger side stays bigger.",
+    ],
+  },
 };

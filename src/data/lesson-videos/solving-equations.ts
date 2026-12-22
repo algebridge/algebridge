@@ -20,8 +20,10 @@ export const LESSON_VIDEOS: Record<string, Video[]> = {
     { id: "equations-with-fractions-v1", title: "How To Solve Linear Equations With Fractions", channel: "The Organic Chemistry Tutor", duration: "5:36", youtubeId: "GYNK6NDNEFk", covers: "Solving linear equations that have fractions, including clearing denominators with the common denominator." },
   ],
   "linear-inequalities": [
-    { id: "linear-inequalities-v1", title: "Multi-step inequalities", channel: "Khan Academy", duration: "8:01", youtubeId: "xOxvyeSl0uA", covers: "Solving a multi-step inequality with parentheses, simplifying both sides and flipping the sign when dividing by a negative.", start: 245, end: 430 },
+    { id: "linear-inequalities-v1", title: "Multiplying and dividing with inequalities example", channel: "Khan Academy", duration: "2:53", youtubeId: "D1cKk48kz-E", covers: "Why the inequality sign flips when you multiply or divide by a negative number.", start: 0, end: 120 },
     { id: "linear-inequalities-v2", title: "Constructing and solving a multi-step inequality example", channel: "Khan Academy", duration: "6:40", youtubeId: "cCMpin3Te4s", covers: "Writing an inequality from a texting plan story, a total that has to stay at or under 500 messages.", start: 0, end: 125 },
-    { id: "linear-inequalities-v3", title: "Multiplying and dividing with inequalities example", channel: "Khan Academy", duration: "2:53", youtubeId: "D1cKk48kz-E", covers: "Why the inequality sign flips when you multiply or divide by a negative number.", start: 0, end: 120 },
+  ],
+  "multi-step-inequalities": [
+    { id: "multi-step-inequalities-v1", title: "Multi-step inequalities", channel: "Khan Academy", duration: "8:01", youtubeId: "xOxvyeSl0uA", covers: "Solving a multi-step inequality with parentheses, simplifying both sides and flipping the sign when dividing by a negative.", start: 245, end: 430 },
   ],
 };

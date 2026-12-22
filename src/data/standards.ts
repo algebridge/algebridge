@@ -242,6 +242,7 @@ export const SKILL_STANDARDS: Record<string, string[]> = {
   // this skill does not reach.
   "equations-with-fractions": ["HSA-REI.B.3", "8.EE.C.7.b"],
   "linear-inequalities": ["HSA-REI.B.3"],
+  "multi-step-inequalities": ["HSA-REI.B.3"],
 
   // ---- Unit 3: Linear Equations & Graphs ----
   // Quadrants, reading coordinates off a graph, and plotting points. No high
