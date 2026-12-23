@@ -39,4 +39,4 @@ Without `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` the platf
 
 ## License
 
-Free for educational use.
+Free for educational use on given site
