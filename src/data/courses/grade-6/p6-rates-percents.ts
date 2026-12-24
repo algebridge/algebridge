@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/grade-6/p6-rates-percents.extras";
+import { VIDEOS } from "@/data/courses/grade-6/p6-rates-percents.videos";
 
 /** IM Grade 6 Unit 3, Unit Rates and Percentages. */
 export const unit: Unit = {

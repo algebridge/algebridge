@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-data.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-data.videos";
 
 /** IM Grade 8 Unit 6, Associations in Data. All data in this unit is made up for practice. */
 export const unit: Unit = {

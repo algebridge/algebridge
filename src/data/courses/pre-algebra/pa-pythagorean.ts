@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-pythagorean.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-pythagorean.videos";
 
 /** IM Grade 8 Unit 8: Pythagorean Theorem and Irrational Numbers (scope and order only; every problem is our own). */
 export const unit: Unit = {

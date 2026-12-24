@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-linear-systems.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-linear-systems.videos";
 
 /** IM Grade 8 Unit 4: linear equations and linear systems. Problems and wording are our own. */
 export const unit: Unit = {

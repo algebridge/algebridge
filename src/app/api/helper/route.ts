@@ -35,7 +35,9 @@ import {
   type HelperMessage,
   type HelperMode,
 } from "@/lib/helper";
-import { buildLocalChatReply, stripMarkdownEmphasis } from "@/lib/tutor";
+import { buildLocalChatReply } from "@/lib/tutor";
+import { falseLine } from "@/lib/false-math";
+import { airOut, plainMath, plainRich, tidyRich, trimRich } from "@/lib/rich-text";
 import { clientKey, helperGroqModels, makeRateLimiter, sessionKey } from "@/lib/ai-provider";
 import { archiePersonaPrompt, claimsAHumanLife, cleanFirstName, honestAboutHimself } from "@/lib/archie-persona";
 import { sanitizeTopics, type InterestTopic } from "@/lib/interests";
@@ -97,6 +99,8 @@ interface HelperRequest {
   lang?: unknown;
   /** A progress snapshot (lib/archie-knowledge.ts): counts and skill titles only. Cleaned, or dropped. */
   snapshot?: unknown;
+  /** The caller draws the markup of lib/rich-text.ts. Without it a reply is sent as plain words. */
+  rich?: unknown;
 }
 
 /** What the prompt may know about the student: a first name, up to six interests, and a progress snapshot. */
@@ -200,8 +204,30 @@ function cleanStudent(body: HelperRequest): StudentForPrompt {
   return { firstName, interests: sanitizeTopics(topics).slice(0, 6), season, lang, snapshot: cleanSnapshot(body.snapshot) };
 }
 
-/** The house format, after the persona: what the panel can show. */
-const FORMAT = `Format: plain text only. No markdown, no asterisks, no headers, no bullet characters, no emoji.
+/**
+ * The house format, after the persona: what the panel can show
+ * (lib/rich-text.ts). A student skims, so the layout has to carry the point.
+ */
+const FORMAT = `How a reply looks on the screen, so the important part jumps out:
+- When you explain math, the first line says the main point. Then short paragraphs of 1 or 2 sentences, one idea each, with a blank line between them.
+- Put **two stars** around the few words that matter most: the move to make, the rule, the key term. One to three spots in a reply, 1 to 6 words each. Never bold a whole reply, and never the same words twice.
+- Put an equation you are working on alone on its own line, with a blank line before and after, one equation per line, no words on that line.
+- That equation is never a step the student has yet to reach. On the problem on their screen, name the move in words and stop: never write the line it turns into, not even worked halfway. Show a move carried out only on a small example with different numbers.
+- When an explanation has two or three parts, start each part with a short bold label alone on its line, like **The rule**, **On smaller numbers** or **Your turn**. Skip labels in a short reply.
+- Steps in order go one per line, numbered "1. ". Other lists start each line with "- ".
+- Say "YES" or "nice" only when they just got something right, never to open an explanation.
+- Small talk, jokes and one-line replies stay plain: no bold, no labels, no lists.
+- The look to copy, on another topic (never reuse its words):
+Like terms have **the same letter with the same power**.
+
+**On a small one**
+Both of these are x terms, so they add:
+
+3x + 5x = 8x
+
+**Watch out**
+3x and 5x^2 do not mix, because the powers are different.
+- Nothing else: no # headings, no tables, no code, no LaTeX, no emoji. Layout is not an excuse for more words: stay under 100.
 Never use an em dash. Use a comma, a period, or a hyphen.
 Write powers with a caret, like x^2.`;
 
@@ -301,6 +327,9 @@ async function callGroq(
           // the reasoning from eating the whole budget and leaving no reply.
           ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         }),
+        // A reply normally takes about a second. One that hangs moves on to
+        // the next model instead of leaving the student watching dots.
+        signal: AbortSignal.timeout(6000),
       });
       if (!res.ok) {
         errors.push(`${model}: ${res.status}`);
@@ -412,7 +441,7 @@ function localFallback(ctx: HelperContext, msgs: HelperMessage[], action?: Helpe
   // answer: it is written for this problem. It still has to pass the filter.
   const hintIsClean = !!ctx.hint && !replyLeaks(ctx.hint, ctx);
   if (action === "hint" && ctx.problemPrompt && hintIsClean) {
-    return `Here is a hint: ${ctx.hint}\n\nTry just that one step, then tell me what you get.`;
+    return `**Here is a hint**\n${ctx.hint}\n\nTry **just that one step**, then tell me what you get.`;
   }
   // The local engine steers by the student's words, so a button press is
   // handed to it as the words that mean the same thing.
@@ -458,8 +487,9 @@ export async function POST(request: Request) {
   const last = userTurns[userTurns.length - 1]?.content ?? "";
   const previousUserTurn = userTurns.length > 1 ? userTurns[userTurns.length - 2].content : null;
 
+  const shown = (message: string) => (body.rich === true ? tidyRich(message) : plainRich(tidyRich(message)));
   const reply = (message: string, source: Source, extra: Record<string, unknown> = {}) =>
-    NextResponse.json({ message: stripEmoji(stripEmDashes(stripMarkdownEmphasis(message))).trim(), source, ...extra });
+    NextResponse.json({ message: stripEmoji(stripEmDashes(shown(message))).trim(), source, ...extra });
 
   // --- 0. A student in danger ----------------------------------------------
   //
@@ -539,10 +569,10 @@ export async function POST(request: Request) {
 
   const forbidden = forbiddenValues(ctx);
   const leaks = (text: string) => {
-    // List markers are counted out ("1. 2. 3."), not values, so a worked
-    // example's step numbers do not trip the filter on a small answer.
-    const checked = action === "example" ? withoutListMarkers(text) : text;
-    return replyLeaks(checked, ctx, forbidden);
+    // Read without its markup: "x = **7**" is the answer as much as "x = 7".
+    // List markers are counted out ("1. 2. 3."), not values, so the numbers
+    // on a list of steps do not trip the filter on a small answer.
+    return replyLeaks(withoutListMarkers(plainRich(tidyRich(text))), ctx, forbidden);
   };
 
   // A crisis turn earlier in the thread is not passed on to the model.
@@ -559,10 +589,13 @@ export async function POST(request: Request) {
   // invent a life for him. Either gets one more try, told what went wrong,
   // and the second reply passes the same checks as the first.
   if (answered && mode === "tutor" && !modelSignalsCrisis(answered.text)) {
-    const leaked = leaks(answered.text);
-    if (leaked || claimsAHumanLife(answered.text)) {
+    const leaked = leaks(plainMath(answered.text));
+    const wrong = falseLine(plainMath(answered.text));
+    if (leaked || wrong || claimsAHumanLife(plainRich(answered.text))) {
       const offLimits = forbidden.length ? ` Keep these numbers out of it entirely: ${forbidden.join(", ")}.` : "";
-      const retry = !leaked
+      const retry = !leaked && wrong
+        ? `Your last reply had "${wrong}" in it, which is false. Say it again with an example that is true, and work out each number.`
+        : !leaked
         ? "Your last reply said you do something a person does. You are an AI: you do not play, watch, listen to music, eat, or go to school, and you have no past. Say it again honestly, curious about their world instead."
         : action === "example"
           ? "Your last example used a number from the student's own solution. Pick completely different numbers."
@@ -571,7 +604,8 @@ export async function POST(request: Request) {
       if (again) answered = again;
     }
   }
-  const raw = answered?.text ?? null;
+  // Math in TeX is turned plain first, so the filter below reads what the student would.
+  const raw = answered ? plainMath(answered.text) : null;
   const limited = withinBudget ? {} : { limited: true };
 
   // The model-side crisis net (CRISIS_MODEL_RULE in the persona's hard
@@ -594,14 +628,16 @@ export async function POST(request: Request) {
   // --- 3. Filter what came back ------------------------------------------
 
   if (raw) {
-    if (!leaks(raw)) {
+    if (!leaks(raw) && !falseLine(raw)) {
       // A made-up life that survived the retry is taken out sentence by
       // sentence, and a runaway reply is cut to a sidebar's worth. A worked
       // example keeps its steps.
-      const said = honestAboutHimself(firstTurnOnly(raw));
-      return reply(action === "example" ? said : trimLongReply(said), "ai", { intent, action, provider: answered!.provider });
+      const own = firstTurnOnly(raw);
+      const said = claimsAHumanLife(plainRich(own)) ? honestAboutHimself(plainRich(own)) : airOut(tidyRich(own));
+      return reply(action === "example" ? said : trimRich(said, trimLongReply), "ai", { intent, action, provider: answered!.provider });
     }
-    // The model gave away a value the student was meant to reach. Discard it
+    // The model gave away a value the student was meant to reach, or got its
+    // arithmetic wrong twice. Discard it
     // entirely rather than trying to patch it, and answer deterministically.
     return reply(localFallback(ctx, forModel, action), "local", {
       intent,

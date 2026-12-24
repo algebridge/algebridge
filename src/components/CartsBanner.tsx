@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BridgeysLogo } from "@/components/house/BridgeysLogo";
-import { RINK_DAILY_CAP } from "@/lib/rink";
+import { RINK_DAILY_CAP } from "@/lib/rink-board";
 import { HideInSchoolMode } from "@/components/SchoolModePanel";
 
 /**

@@ -8,7 +8,7 @@ import { EXAMPLES as s4 } from "./a2-units-5-8";
 import { EXAMPLES as s6 } from "./a2-square-roots";
 import { GRAPH_EXAMPLES } from "./a1-graphs";
 import { sourceId } from "@/data/skill-source";
-import { COURSE_EXAMPLES } from "@/data/courses";
+import { COURSE_EXAMPLES } from "@/data/courses/extras";
 
 export type { WorkedExample, WorkedStep } from "./types";
 

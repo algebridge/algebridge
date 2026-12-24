@@ -271,7 +271,7 @@ export function EndlessPractice() {
                 </div>
 
                 <div id="ep-problem" className="px-5 pb-7 pt-6 sm:px-8 sm:pb-9 sm:pt-8">
-                  <p className="mb-5 text-center text-[17px] leading-relaxed text-slate-700">
+                  <p className="ep-ask mb-5 text-center text-lg leading-relaxed text-slate-700">
                     <Prose text={problem.ask} />
                   </p>
                   {problem.fig && <Figure fig={problem.fig} />}
@@ -339,22 +339,22 @@ export function EndlessPractice() {
 
                 {stepsOpen && (
                   <div className="border-t border-slate-200 px-3 pb-6 pt-5 sm:px-6">
-                    <h3 ref={work} tabIndex={-1} className="px-2 font-display text-base font-semibold text-slate-900 focus:outline-none">
+                    <h3 ref={work} tabIndex={-1} className="px-2 font-display text-xl font-semibold leading-snug text-slate-900 focus:outline-none">
                       {phase === "right" ? "How it works" : missed === null ? "Here is how it goes" : "Not this time. Here is how it goes"}
                     </h3>
-                    <p className="mt-1 px-2 text-sm leading-relaxed text-slate-600">
-                      {missed !== null && (
-                        <>
-                          You answered <MathText text={missed} flavor="scientific" className="text-[1.1em] text-slate-900" />.{" "}
-                        </>
-                      )}
-                      {topic.idea}
+                    {missed !== null && (
+                      <p className="mt-1.5 px-2 text-[15px] text-slate-600">
+                        You answered <MathText text={missed} flavor="scientific" className="text-[1.1em] text-slate-900" />.
+                      </p>
+                    )}
+                    <p className="ep-idea mt-3 px-2">
+                      <Prose text={topic.idea} />
                     </p>
-                    <div className="mt-3">
+                    <div className="mt-4">
                       <Working steps={problem.steps} picked={step} onPick={noArchie ? undefined : (i) => setStep((s) => (s === i ? null : i))} onAsk={noArchie ? undefined : toChat} />
                     </div>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 px-2 pt-5">
-                      <p className="flex min-w-0 items-center gap-3 text-sm text-slate-600">
+                      <p className="flex min-w-0 items-center gap-3 text-[17px] font-bold text-slate-900">
                         Answer
                         <span className="ep-boxed">
                           <MathLine math={problem.answer.kind === "choice" ? `"${problem.answer.text}"` : problem.answer.text} />

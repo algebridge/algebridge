@@ -25,6 +25,44 @@ const ok = (name: string, cond: boolean, extra = "") => {
   if (cond) { pass++; } else { fail++; console.log("  FAIL:", name, extra); }
 };
 
+// --- the layout of a reply (lib/rich-text.ts) ------------------------------
+{
+  const T = await import("../rich-text.ts");
+  const kinds = (t: string) => T.parseRich(T.tidyRich(t)).map((b) => b.kind).join(" ");
+  ok("layout: label, words, equation, words", kinds("**The rule**\nDo it to **both sides**.\n\n3x = 12\n\nThen divide.") === "label para math para", kinds("**The rule**\nDo it to **both sides**.\n\n3x = 12\n\nThen divide."));
+  ok("layout: a markdown heading is a label", kinds("### Main idea\nSlope is steepness.") === "label para");
+  ok("layout: bullets and steps are lists", kinds("* one\n* two") === "list" && kinds("**1.** one\n\n2) two") === "list");
+  ok("layout: a bold sentence is not a heading", kinds("**Do the same thing to both sides.**\nThat keeps it fair.") === "para");
+  ok("layout: a closing label is just bold words", kinds("Good.\n\n**You got it**") === "para para");
+  for (const eq of ["3x + 6 = 27", "y = mx + b", "x^2 + 5x + 6 = 0", "x < -4", "x = 3 or x = -3", "$\\frac{2}{3}x = 8$", "b^2 - 4ac > 0"]) ok(`layout: an equation: ${eq}`, T.isMathLine(eq));
+  for (const no of ["Slope = rise over run", "So x = 5?", "12", "Try it", "It costs $3 = cheap"]) ok(`layout: not an equation: ${no}`, !T.isMathLine(no));
+  ok("layout: a programmer's power is a caret", T.tidyRich("Look at x**2 + y**2 = 9") === "Look at x^2 + y^2 = 9", T.tidyRich("Look at x**2 + y**2 = 9"));
+  ok("layout: bold against a letter stays bold", T.tidyRich("the **3**x term") === "the **3**x term");
+  ok("layout: stars never reach the screen", ["a ** b", "**a", "a** b **c", "****"].every((t) => T.inlines(t).every((s) => !s.text.includes("**")) && !T.plainRich(t).includes("**")));
+  {
+    const block = "When you have a quadratic you move the plain number to the other side first. Then you add the square of half the middle number, so the left side **becomes a perfect square**. That lets you take a root of both sides. Then there is only a small equation left to solve.";
+    const aired = T.airOut(block);
+    ok("layout: a block of text is cut into short paragraphs, every word kept", aired.split("\n\n").length >= 3 && aired.replace(/\s+/g, " ") === block, aired);
+    ok("layout: a short paragraph stays whole", T.airOut("Do this first. Then do that.") === "Do this first. Then do that.");
+  }
+  ok("layout: a fixed reply is never re-spaced", T.tidyRich(CRISIS_REPLY) === CRISIS_REPLY);
+  const F = await import("../false-math.ts");
+  for (const bad of ["Take 3 away:\n8 - 3 = 12 - 3", "6 x 7 = 48", "**2 + 2 = 5**", "3x = 12\n4 + 4 = 9"]) ok(`false line: ${JSON.stringify(bad)}`, F.falseLine(bad) !== null);
+  for (const good of ["6 x 7 = 42", "3x = 12", "8 / 3 = 2.67", "10 - 4 = 6 = 2 x 3", "0 = 5", "3 + 2 = 4 + 2\nThat is never true, so there is no solution.", "12 / (5 - 2) = 4", "5^2 = 25", "Slope is 2 + 2 = 5 words"]) ok(`true line: ${JSON.stringify(good)}`, F.falseLine(good) === null, String(F.falseLine(good)));
+  ok("layout: times signs are left alone", T.tidyRich("2 * 3 * 4 = 24") === "2 * 3 * 4 = 24");
+  for (const [tex, plain] of [
+    ["the line \\(y = mx + b\\), with \\(m\\)", "the line y = mx + b, with m"], ["It is \\frac{2}{3} of \\(x^{2}\\)", "It is 2/3 of x^2"],
+    ["So:\\[3x = 12\\]then", "So:\n\n3x = 12\n\nthen"], ["$\\frac{y_2 - y_1}{x_2 - x_1}$", "(y₂ - y₁)/(x₂ - x₁)"], ["through (x_1, y_1)", "through (x₁, y₁)"], ["Tickets cost $7 and $9.", "Tickets cost $7 and $9."],
+    ["6 \\times 7", "6 × 7"], ["(\\Delta y)/(\\Delta x)", "(Δ y)/(Δ x)"],
+  ]) ok(`layout: TeX for a plain panel: ${tex}`, T.plainMath(tex) === plain, JSON.stringify(T.plainMath(tex)));
+  const long = Array.from({ length: 12 }, (_, i) => `**Part ${i}**\nThis part has about fifteen words in it so that the whole reply runs well past.`).join("\n\n") + "\n\nWant to try it?";
+  const cut = T.trimRich(long, trimLongReply);
+  ok("layout: a long reply keeps whole parts and its question", cut.split(/\s+/).length <= 140 && cut.endsWith("Want to try it?") && cut.split("**").length % 2 === 1 && cut.startsWith("**Part 0**\n"), cut);
+  ok("layout: a reply that fits is untouched", T.trimRich("**A**\nb", trimLongReply) === "**A**\nb");
+  const promise = T.trimRich(`${"word ".repeat(60).trim()}.\n\nNow it is:\n\n${"more ".repeat(80).trim()}.`, trimLongReply);
+  ok("layout: never ends on a promise", !/:$/.test(promise), promise);
+}
+
 // --- the student must never be handed the answer -------------------------
 for (const q of [
   "what's the answer", "just tell me the answer", "give me the answer",
@@ -1225,6 +1263,34 @@ ok("practice event name is stable", S.PRACTICE_EVENT === "algebridge:practice");
       n = 0;
       const formulasLost = await post({ mode: "reminder", context: {}, messages: [{ role: "user", content: "i dont get it" }], ...student });
       ok("route: Formulas still offers a person", n === 0 && formulasLost.offerTutor === true, JSON.stringify(formulasLost));
+
+      // bold words, labels and lists: drawn for the panel, plain for anyone else, and never a way past a rule
+      {
+        const ask = { mode: "tutor", context: ctx, messages: [{ role: "user", content: "how do i start" }], ...student };
+        nextReply = "Undo the **last thing done to x** first.\n\n## The rule\n* Whatever you do to one side, **do to both**.\n\n1. Look for the number with no x.\n2. Do the opposite.";
+        const drawn = await post({ ...ask, rich: true });
+        ok("rich: the panel gets the markup, tidied", drawn.source === "ai" && String(drawn.message).includes("**last thing done to x**") && String(drawn.message).includes("**The rule**\n- Whatever") && !String(drawn.message).includes("#"), JSON.stringify(drawn));
+        const plain = await post(ask);
+        ok("rich: any other caller gets plain words", !/[*#]/.test(String(plain.message)) && String(plain.message).includes("last thing done to x"), JSON.stringify(plain));
+        for (const leak of ["So x = **7**.", "The answer is **7**.", "**x = 7**", "You get **3x = 21** next.", "x =\n\n**7**", "Then:\n\n3x = 21\n\nNow divide.", "1. Subtract\n2. x is __7__", "So \\(x = \\mathbf{7}\\)."]) {
+          nextReply = leak;
+          const r = await post({ ...ask, rich: true });
+          ok(`rich: markup does not hide the answer: ${JSON.stringify(leak)}`, r.filtered === true && r.source === "local", JSON.stringify(r));
+        }
+        nextReply = "**CRISIS**";
+        ok("rich: a bold crisis signal is still one", (await post({ ...ask, rich: true })).crisis === true);
+        nextReply = "Same! I play **basketball** too. What do you play?";
+        ok("rich: a bold made-up life is still taken out", String((await post({ ...ask, rich: true })).message) === "Same! What do you play?");
+        const two = { ...ask, context: { ...ctx, problemPrompt: "Solve 5x + 6 = 16", explanation: "5x = 10, so x = 2.", answer: "2" } };
+        nextReply = "1. Find the number with no x.\n2. Do the opposite to both sides.";
+        ok("rich: a step number is not the answer", (await post({ ...two, rich: true })).source === "ai");
+      }
+
+      // arithmetic that is false gets one more try, then the local engine
+      n = 0;
+      nextReply = "Try it small:\n\n8 - 3 = 12 - 3";
+      const untrue = await post({ mode: "tutor", context: ctx, messages: [{ role: "user", content: "why both sides" }], ...student });
+      ok("route: false arithmetic is retried, then dropped", n === 2 && untrue.source === "local" && /which is false/.test(sys), JSON.stringify(untrue));
 
       // the leak filter still runs on a friendly reply
       nextReply = "Great question, Maya! Since 3x = 21, x = 7. Want another?";

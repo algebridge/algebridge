@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Data Sets and Distributions (IM Grade 6 Unit 8). Every data set in these
    examples is made up for practice. */
@@ -562,5 +562,3 @@ export const extras: CourseExtras = {
 
   calculator: { offered: ["p6-mean-mad"], withheld: ["p6-statistical-questions", "p6-median-iqr"] },
 };
-
-export const VIDEOS: CourseVideos = {};

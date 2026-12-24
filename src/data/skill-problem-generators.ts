@@ -19,7 +19,7 @@ import {
   withUniqueChoices,
 } from "@/lib/problem-utils";
 import { ALGEBRA2_GENERATORS } from "@/data/algebra2-generators";
-import { COURSE_GENERATORS } from "@/data/courses";
+import { COURSE_GENERATORS } from "@/data/courses/generators";
 import { sourceId } from "@/data/skill-source";
 import { ALGEBRA1_GENERATORS } from "@/data/algebra1";
 import { pick, type SkillGenerator } from "@/data/algebra1/gen-helpers";

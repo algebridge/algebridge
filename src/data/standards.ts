@@ -1,5 +1,5 @@
 import { sourceId } from "@/data/skill-source";
-import { COURSE_STANDARD_DEFS, COURSE_STANDARDS } from "@/data/courses";
+import { COURSE_STANDARD_DEFS, COURSE_STANDARDS } from "@/data/courses/extras";
 
 /**
  * Which Common Core State Standards for Mathematics (CCSS-M) each AlgeBridge

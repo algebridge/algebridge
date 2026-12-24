@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-circles.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-circles.videos";
 
 /** IM Geometry Unit 7: Circles. Scope and order follow IM; every problem and explanation is our own. */
 export const unit: Unit = {

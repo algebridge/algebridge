@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-transformations.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-transformations.videos";
 
 /** IM Geometry Unit 1: constructions and rigid transformations, practiced in words and coordinates. */
 export const unit: Unit = {

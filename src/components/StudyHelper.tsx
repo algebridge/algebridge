@@ -95,6 +95,7 @@ import { AssistantBubble, UserBubble } from "@/components/helper/MessageBubble";
 import { prefersReducedMotion } from "@/lib/display";
 import { useSeason } from "@/lib/use-season";
 import { trackInsight } from "@/lib/insights-client";
+import { plainRich } from "@/lib/rich-text";
 import { TypingDots } from "@/components/helper/TypingDots";
 import { SlipSteps } from "@/components/SlipSteps";
 import { answerInMessage, submitAnswerToCard } from "@/lib/answer-bridge";
@@ -197,7 +198,7 @@ const NUDGE_MS = 45000;
 
 /** A beat of "typing" before a line he writes himself, longer for a longer line. */
 function thinkMs(text: string): number {
-  return Math.round(Math.min(1100, Math.max(450, 380 + text.length * 4)));
+  return Math.round(Math.min(420, Math.max(220, 200 + text.length)));
 }
 
 const FOLLOW_UP_LABELS: Record<FollowUpId, { label: string; icon: ChipSpec["icon"] }> = {
@@ -855,7 +856,7 @@ function StudyHelperPanel() {
     if (!newest || newest.id <= announced.current) return;
     announced.current = newest.id;
     if (!newest.sentAt || Date.now() - newest.sentAt > 4000) return;
-    setAnnouncement(newest.card ? `${newest.card.name}. ${newest.card.formula}. ${newest.card.mnemonic}` : newest.content);
+    setAnnouncement(newest.card ? `${newest.card.name}. ${newest.card.formula}. ${newest.card.mnemonic}` : plainRich(newest.content));
   }, [thread.messages]);
 
   // --- Archie's own replies, with no model ---------------------------------
@@ -1075,6 +1076,8 @@ function StudyHelperPanel() {
           action,
           context: getHelperContext() ?? {},
           messages: toWire(history),
+          // This panel draws bold words, labels and lists (lib/rich-text.ts).
+          rich: true,
           ...studentForPrompt(firstName),
           season: seasonRef.current,
           lang: readLang(),

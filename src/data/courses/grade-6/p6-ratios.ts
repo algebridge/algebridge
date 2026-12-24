@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/grade-6/p6-ratios.extras";
+import { VIDEOS } from "@/data/courses/grade-6/p6-ratios.videos";
 
 /** IM Grade 6 Unit 2, Introducing Ratios. */
 export const unit: Unit = {

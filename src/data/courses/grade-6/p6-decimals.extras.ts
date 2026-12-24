@@ -1,8 +1,6 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Arithmetic in Base Ten (IM Grade 6 Unit 5). */
-
-export const VIDEOS: CourseVideos = {};
 
 export const extras: CourseExtras = {
   examples: {

@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Dividing Fractions (IM Grade 6 Unit 4). Every example is a situation with
    units, or a plain computation where the computation is the skill. */
@@ -493,5 +493,3 @@ export const extras: CourseExtras = {
   // Fraction division by hand is the skill: no calculator for any of the three.
   calculator: { withheld: ["p6-division-meanings", "p6-dividing-fractions", "p6-fraction-measurement"] },
 };
-
-export const VIDEOS: CourseVideos = {};

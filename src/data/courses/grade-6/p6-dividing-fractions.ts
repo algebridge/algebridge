@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/grade-6/p6-dividing-fractions.extras";
+import { VIDEOS } from "@/data/courses/grade-6/p6-dividing-fractions.videos";
 
 /** IM Grade 6 Unit 4, Dividing Fractions. Every number here belongs to a situation with units. */
 export const unit: Unit = {

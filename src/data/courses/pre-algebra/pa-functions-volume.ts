@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-functions-volume.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-functions-volume.videos";
 
 /** Scope and order of Illustrative Mathematics Grade 8, Unit 5 (Functions and Volume), in our own words. */
 export const unit: Unit = {

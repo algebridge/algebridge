@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Introducing Ratios (IM Grade 6 Unit 2). Every amount sits in a made-up
    everyday situation. */
@@ -360,6 +360,3 @@ export const extras: CourseExtras = {
 
   calculator: { withheld: ["p6-ratio-language", "p6-equivalent-ratios", "p6-ratio-tables"] },
 };
-
-/** No verified videos yet: the lesson page shows the key idea until a later pass adds them. */
-export const VIDEOS: CourseVideos = {};

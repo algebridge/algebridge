@@ -91,15 +91,29 @@ html[data-theme="dark"] .ep {
 }
 
 /* ---- The working --------------------------------------------------- */
+/* The one idea behind the type, the first thing to read under the problem. */
+.ep-idea {
+  max-width: 56ch;
+  font-size: 1.0625rem;
+  line-height: 1.7rem;
+  color: rgb(var(--sl-700));
+}
+/* Bold words are darker than the words around them as well as heavier. */
+.ep-ask strong,
+.ep-idea strong,
+.ep-why strong {
+  font-weight: 700;
+  color: rgb(var(--sl-950));
+}
 .ep-work {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.6rem;
 }
 .ep-step {
   position: relative;
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
-  padding: 0.85rem 0.9rem 0.9rem 0.6rem;
+  padding: 0.95rem 0.9rem 1.05rem 0.6rem;
   border-radius: 0.75rem;
   animation: ep-write 0.34s cubic-bezier(0.22, 0.8, 0.36, 1) both;
   animation-delay: calc(var(--i) * 85ms);
@@ -112,21 +126,22 @@ html[data-theme="dark"] .ep {
 }
 .ep-step-n {
   font-family: var(--font-future), system-ui, sans-serif;
-  font-size: 0.9375rem;
-  line-height: 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.6rem;
+  font-weight: 700;
   color: rgb(var(--sl-500));
 }
 .ep-do {
-  font-size: 0.9375rem;
-  line-height: 1.5rem;
-  font-weight: 600;
-  color: rgb(var(--sl-900));
+  font-size: 1.0625rem;
+  line-height: 1.6rem;
+  font-weight: 700;
+  color: rgb(var(--sl-950));
 }
 .ep-lines {
   display: grid;
   align-items: baseline;
   row-gap: 0.45em;
-  padding: 0.6em 0 0.55em;
+  padding: 0.75em 0 0.8em;
   color: rgb(var(--sl-900));
   white-space: nowrap;
 }
@@ -151,9 +166,9 @@ html[data-theme="dark"] .ep {
   text-align: center;
 }
 .ep-why {
-  max-width: 62ch;
-  font-size: 0.875rem;
-  line-height: 1.45rem;
+  max-width: 58ch;
+  font-size: 0.9375rem;
+  line-height: 1.55rem;
   color: rgb(var(--sl-600));
 }
 .ep-pick {
@@ -174,7 +189,6 @@ html[data-theme="dark"] .ep {
 }
 .ep-step[data-picked] .ep-step-n {
   color: var(--ep-ink);
-  font-weight: 700;
 }
 .ep-work-small .ep-step {
   padding: 0.45rem 0;

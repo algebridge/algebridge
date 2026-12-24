@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-exponents.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-exponents.videos";
 
 /** IM Grade 8 Unit 7: Exponents and Scientific Notation. */
 export const unit: Unit = {

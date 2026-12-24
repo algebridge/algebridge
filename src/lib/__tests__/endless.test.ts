@@ -2,6 +2,9 @@
 // times and its answer, its working and its drawing are checked by code that
 // did not write them (lib/mathexpr and KaTeX). Run: npm run test:endless
 // (all four courses side by side), or COURSE=geometry for one.
+import { localReply } from "@/lib/endless/chat";
+import { falseMath } from "@/lib/false-math";
+import { parseRich, plainRich } from "@/lib/rich-text";
 import { labelHalf } from "@/lib/endless/figures";
 import katex from "katex";
 import { ENDLESS_COURSES, TOPICS, deal, topicsOf } from "@/lib/endless";
@@ -38,7 +41,19 @@ function envsOf(set: AnswerSet): Env[] {
   return [];
 }
 
+/** Archie's own answers, with no model: every one draws cleanly and states nothing false. */
+function checkReplies(p: Dealt) {
+  const where = `${p.topic}/${p.kind}`;
+  for (const [step, q] of [[null, "how do i know where to start"], [null, "huh"], [null, "how do i check it"], [p.steps.length - 1, "why can you do that"]] as const) {
+    const r = localReply(p, step, q);
+    ok(falseMath(r) === null, where, `false math in "${r}"`);
+    ok(r.split("**").every((s) => s.split("$").length % 2 === 1) || /\*\*[^*]*\$[^*]*\*\*/.test(r), where, `broken bold in "${r}"`);
+    ok(parseRich(r).length >= 2, where, `one block: "${r}"`);
+  }
+}
+
 function check(p: Dealt) {
+  if (p.seed % 5 === 0) checkReplies(p);
   const at = `${p.topic}/${p.kind}#${p.seed}`;
   const where = `${p.topic}/${p.kind}`;
   const a = p.answer;
@@ -60,6 +75,10 @@ function check(p: Dealt) {
   for (const t of prose) {
     ok(t.split("$").length % 2 === 1, where, `unpaired $ in "${t}" ${at}`);
     ok(!/undefined|NaN|—|–/.test(t), where, `prose "${t}" ${at}`);
+    // Bold comes in pairs, never opens inside math, and never swallows the whole explanation of a long step.
+    const stars = t.split("**");
+    ok(stars.length % 2 === 1 && stars.every((s) => s.split("$").length % 2 === 1), where, `broken bold in "${t}" ${at}`);
+    ok(!/\*/.test(plainRich(t)), where, `a star would show in "${t}" ${at}`);
   }
   // A phone shows a number pad and the keys under the box: between them every answer can be typed.
   if (a.kind !== "choice") {

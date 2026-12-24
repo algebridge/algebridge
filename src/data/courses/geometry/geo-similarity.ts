@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-similarity.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-similarity.videos";
 
 /** IM Geometry Unit 3: dilations, similar triangles, and how scaling changes area and volume. */
 export const unit: Unit = {

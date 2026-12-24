@@ -7,7 +7,7 @@ import { IDEAS as a2a } from "./a2-units-1-4";
 import { IDEAS as a2b } from "./a2-units-5-8";
 import { IDEAS as a2r } from "./a2-square-roots";
 import { sourceId } from "@/data/skill-source";
-import { COURSE_IDEAS } from "@/data/courses";
+import { COURSE_IDEAS } from "@/data/courses/extras";
 
 export type { SkillIdea, Picture, Curve, Pan, Figure } from "./types";
 

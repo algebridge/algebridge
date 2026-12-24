@@ -912,11 +912,11 @@ export const ESCALATION_OFFER =
   "That sounds like it needs a person, not a hint. I can set you up with one of our tutors. Want me to find you a time?";
 
 export function refuseAnswer(ctx: HelperContext): string {
-  const idea = ctx.keyIdea ? ` The idea it turns on: ${ctx.keyIdea}` : "";
+  const idea = ctx.keyIdea ? `\n\n**The idea it turns on**\n${ctx.keyIdea}` : "";
   return (
-    "I won't give you the answer, that part is yours. What I can do is take it one step at a time." +
+    "I won't give you the answer, that part is yours. What I can do is take it **one step at a time**." +
     idea +
-    "\n\nTell me the first thing you tried and I'll tell you whether the move was sound."
+    "\n\nTell me **the first thing you tried** and I'll tell you whether the move was sound."
   );
 }
 
@@ -1185,8 +1185,8 @@ export function trimLongReply(text: string, max = 120, keep = 90): string {
 
 /** When no clean example can be made, the method is the next best thing. */
 export function exampleFallback(ctx: HelperContext): string {
-  const idea = ctx.keyIdea ? ` The idea to copy: ${ctx.keyIdea}` : "";
-  return `I could not build a clean example this time, so here is the method instead.${idea}\n\nTry the first move on your problem and tell me what you get. I will check the move with you.`;
+  const idea = ctx.keyIdea ? `\n\n**The idea to copy**\n${ctx.keyIdea}` : "";
+  return `I could not build a clean example this time, so here is the method instead.${idea}\n\nTry **the first move** on your problem and tell me what you get. I will check the move with you.`;
 }
 
 /**

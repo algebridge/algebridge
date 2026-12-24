@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-congruence.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-congruence.videos";
 
 /** IM Geometry Unit 2: Congruence. */
 export const unit: Unit = {

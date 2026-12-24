@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Rational Numbers (IM Grade 6 Unit 7). Every situation in these examples is
    made up for practice. */
@@ -617,5 +617,3 @@ export const extras: CourseExtras = {
 
   calculator: { withheld: ["p6-negatives-absolute-value", "p6-inequalities", "p6-coordinate-plane", "p6-factors-multiples"] },
 };
-
-export const VIDEOS: CourseVideos = {};

@@ -2,7 +2,7 @@ import { SkillIdea } from "@/components/SkillIdea";
 import { units as UNITS } from "@/data/curriculum";
 import { algebra2Units as ALGEBRA2_UNITS } from "@/data/algebra2";
 import { ideaFor } from "@/data/skill-ideas";
-import { GEOMETRY_UNITS, PRE_ALGEBRA_UNITS } from "@/data/courses";
+import { GEOMETRY_UNITS, PRE_ALGEBRA_UNITS } from "@/data/courses/units";
 
 export const metadata = { title: "Every lesson's idea", robots: { index: false } };
 

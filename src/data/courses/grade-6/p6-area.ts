@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/grade-6/p6-area.extras";
+import { VIDEOS } from "@/data/courses/grade-6/p6-area.videos";
 
 /** IM Grade 6 Unit 1, Area and Surface Area. */
 export const unit: Unit = {

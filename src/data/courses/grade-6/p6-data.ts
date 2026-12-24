@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/grade-6/p6-data.extras";
+import { VIDEOS } from "@/data/courses/grade-6/p6-data.videos";
 
 /** IM Grade 6 Unit 8, Data Sets and Distributions. All data in this unit is made up for practice. */
 export const unit: Unit = {

@@ -199,7 +199,7 @@ export function buildLocalChatReply(ctx: TutorContext, messages: TutorChatMessag
   }
 
   if (wantsWhy) {
-    return `Good question, that's the important part. The key idea here: ${ctx.keyIdea}\n\nDoes that help it click? If not, tell me which part feels fuzzy and I'll zoom in.`;
+    return `Good question, that's the important part. \n\n**The key idea**\n${ctx.keyIdea}\n\nDoes that help it click? If not, tell me which part feels fuzzy and I'll zoom in.`;
   }
 
   // Past a step, or asking what comes after one Archie already gave: this
@@ -215,13 +215,13 @@ export function buildLocalChatReply(ctx: TutorContext, messages: TutorChatMessag
 
   if (wantsHint || priorTutorTurns === 0) {
     if (priorTutorTurns <= 1) {
-      return `Let's start here: ${ctx.keyIdea}\n\n${firstStep ? firstStep : `Look at "${ctx.problemPrompt}", what's the first operation you'd undo?`}\n\nTry just that first step and tell me what you get.`;
+      return `**Let's start here**\n${ctx.keyIdea}\n\n**First move**\n${firstStep ? firstStep : `Look at "${ctx.problemPrompt}", what's the first operation you'd undo?`}\n\nTry **just that first step** and tell me what you get.`;
     }
-    return `More specific nudge: ${ctx.hint}\n\nApply that one small step and show me the result, we'll take the next one together.`;
+    return `**A closer nudge**\n${ctx.hint}\n\nApply that one small step and show me the result, we'll take the next one together.`;
   }
 
   // Default: treat their message as a work-in-progress and keep them moving.
-  return `Okay, walk me through your thinking on that. ${firstStep && !firstStepSaid ? "Remember: " + firstStep : "Remember the key idea: " + ctx.keyIdea}\n\nWhat do you get after your next step?`;
+  return `Okay, walk me through your thinking on that. ${firstStep && !firstStepSaid ? "\n\n**Remember**\n" + firstStep : "\n\n**The key idea**\n" + ctx.keyIdea}\n\nWhat do you get after your next step?`;
 }
 
 export async function fetchTutorChat(
@@ -238,6 +238,6 @@ export async function fetchTutorChat(
     const data = (await res.json()) as { message: string; source: "ai" | "local" };
     return { ...data, message: stripMarkdownEmphasis(data.message) };
   } catch {
-    return { message: buildLocalChatReply(ctx, messages), source: "local" };
+    return { message: stripMarkdownEmphasis(buildLocalChatReply(ctx, messages)), source: "local" };
   }
 }

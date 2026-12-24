@@ -112,8 +112,8 @@ export function moveConstant(left: string, b: number, right: number, leftAfter: 
     b > 0 ? `Subtract $${n}$ from both sides` : `Add $${n}$ to both sides`,
     [`${left} [[${op} ${n}]] ${rel} ${num(right)} [[${op} ${n}]]`, `${leftAfter} ${rel} ${num(right - b)}`],
     b > 0
-      ? `The $+ ${n}$ is in the way of $x$. Subtracting $${n}$ cancels it, and doing the same to the other side keeps the two sides balanced.`
-      : `The $- ${n}$ is in the way of $x$. Adding $${n}$ cancels it, and doing the same to the other side keeps the two sides balanced.`
+      ? `The $+ ${n}$ is in the way of $x$. Subtracting $${n}$ cancels it, and doing the same to the other side **keeps the two sides balanced**.`
+      : `The $- ${n}$ is in the way of $x$. Adding $${n}$ cancels it, and doing the same to the other side **keeps the two sides balanced**.`
   );
 }
 
@@ -125,15 +125,15 @@ export function divideBy(a: number, right: number, v = "x", rel = "=", relAfter 
       flips ? "Multiply both sides by $-1$ and flip the sign" : "Multiply both sides by $-1$",
       `${v} ${relAfter} ${num(-right)}`,
       flips
-        ? `$-${v}$ is $-1$ times $${v}$. Multiplying an inequality by a negative number reverses which side is bigger, so the sign flips.`
-        : `$-${v}$ is $-1$ times $${v}$, so multiplying by $-1$ leaves $${v}$ alone. The other side changes sign too.`
+        ? `$-${v}$ is $-1$ times $${v}$. Multiplying an inequality by a negative number reverses which side is bigger, so **the sign flips**.`
+        : `$-${v}$ is $-1$ times $${v}$, so multiplying by $-1$ leaves $${v}$ alone. **The other side changes sign too**.`
     );
   return step(
     flips ? `Divide both sides by $${a}$ and flip the sign` : `Divide both sides by $${a}$`,
     [`{${num(a)}${v}}/{[[${num(a)}]]} ${relAfter} {${num(right)}}/{[[${num(a)}]]}`, `${v} ${relAfter} ${frac(right, a)}`],
     flips
-      ? `$${num(a)}${v}$ means $${num(a)}$ times $${v}$, and dividing undoes that. Dividing an inequality by a negative number reverses which side is bigger, so the sign flips.`
-      : `$${num(a)}${v}$ means $${num(a)}$ times $${v}$. Dividing by $${num(a)}$ undoes the multiplying and leaves $${v}$ by itself.`
+      ? `$${num(a)}${v}$ means $${num(a)}$ times $${v}$, and dividing undoes that. Dividing an inequality by a negative number reverses which side is bigger, so **the sign flips**.`
+      : `$${num(a)}${v}$ means $${num(a)}$ times $${v}$. Dividing by $${num(a)}$ **undoes the multiplying** and leaves $${v}$ by itself.`
   );
 }
 

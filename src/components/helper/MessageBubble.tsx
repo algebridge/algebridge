@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/PromptText";
+import { Emphasis, RichText } from "@/components/RichText";
+import { inlines, plainRich } from "@/lib/rich-text";
 import { reactionSnippet, type ReactionId } from "@/lib/archie-reactions";
 import { FormulaText } from "./FormulaText";
 import { HelperAvatar } from "./HelperAvatar";
@@ -111,25 +113,41 @@ function useWordReveal(
 }
 
 /**
- * A line of text as MathText, or, for a reply being revealed, as one span per
- * word with the spaces between kept as they are. The last word of the line is
- * marked so the reveal can take a breath there.
+ * A line cut into words for the reveal, each one the bold and plain pieces it
+ * is made of. A word is kept whole across the edge of its bold: cut there,
+ * "**both sides**," could leave its comma at the start of the next line.
  */
-function Words({ text, words }: { text: string; words: boolean }) {
-  if (!words) return <MathText text={text} />;
-  const parts = revealParts(text);
-  let last = -1;
-  parts.forEach((p, i) => {
-    if (p && !/^\s+$/.test(p)) last = i;
-  });
+function wordsOf(line: string): (string | { text: string; bold: boolean }[])[] {
+  const out: (string | { text: string; bold: boolean }[])[] = [];
+  for (const { text, bold } of inlines(line)) {
+    for (const part of revealParts(text)) {
+      const last = out.at(-1);
+      if (/^\s+$/.test(part)) out.push(part);
+      else if (Array.isArray(last)) last.push({ text: part, bold });
+      else out.push([{ text: part, bold }]);
+    }
+  }
+  return out;
+}
+
+/**
+ * One line of a reply. For a reply being revealed it is one span per word
+ * with the spaces between kept as they are, and the last word of the line is
+ * marked so the reveal can take a breath there. Every piece goes through
+ * MathText so powers are powers.
+ */
+function Line({ text, words }: { text: string; words: boolean }) {
+  if (!words) return <Emphasis text={text} draw={(t) => <MathText text={t} />} />;
+  const parts = wordsOf(text);
+  const last = parts.reduce((at, p, i) => (typeof p === "string" ? at : i), -1);
   return (
     <>
       {parts.map((p, i) =>
-        !p ? null : /^\s+$/.test(p) ? (
+        typeof p === "string" ? (
           p
         ) : (
           <span key={i} className="rv-w" data-eol={i === last ? "" : undefined}>
-            <MathText text={p} />
+            {p.map((piece, k) => (piece.bold ? <strong key={k}><MathText text={piece.text} /></strong> : <MathText key={k} text={piece.text} />))}
           </span>
         )
       )}
@@ -137,59 +155,9 @@ function Words({ text, words }: { text: string; words: boolean }) {
   );
 }
 
-/**
- * A reply as paragraphs, with a worked example's "1. ... 2. ..." lines drawn
- * as numbered steps. Every piece goes through MathText so powers are powers.
- */
-function RichText({ text, words = false }: { text: string; words?: boolean }) {
-  const blocks = text.split(/\n\s*\n/).filter((b) => b.trim());
-  return (
-    <div className="space-y-2">
-      {blocks.map((block, b) => {
-        const lines = block.split("\n").filter((l) => l.trim());
-        const steps = lines.map((l) => /^\s*(\d{1,2})[.)]\s+(.*)$/.exec(l));
-        if (steps.some(Boolean)) {
-          return (
-            <div key={b} className="space-y-1.5">
-              {lines.map((line, i) => {
-                const s = steps[i];
-                return s ? (
-                  <div key={i} className="flex gap-2">
-                    <span
-                      className={`mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-bridge-700 ring-1 ring-bridge-200 ${words ? "rv-b" : ""}`}
-                    >
-                      {s[1]}
-                    </span>
-                    <span className="min-w-0">
-                      <Words text={s[2]} words={words} />
-                    </span>
-                  </div>
-                ) : (
-                  <p key={i}>
-                    <Words text={line} words={words} />
-                  </p>
-                );
-              })}
-            </div>
-          );
-        }
-        return (
-          <p key={b} className="whitespace-pre-wrap">
-            {words ? (
-              lines.map((l, i) => (
-                <span key={i}>
-                  {i > 0 && "\n"}
-                  <Words text={l} words />
-                </span>
-              ))
-            ) : (
-              <MathText text={lines.join("\n")} />
-            )}
-          </p>
-        );
-      })}
-    </div>
-  );
+function Reply({ text, words = false }: { text: string; words?: boolean }) {
+  const line = (t: string) => <Line text={t} words={words} />;
+  return <RichText text={text} line={line} math={line} marker={words ? "rv-b" : ""} />;
 }
 
 /** How long after sending a message still counts as just sent, for the rise out of the box. */
@@ -357,10 +325,10 @@ export function AssistantBubble({
           >
             <BubbleTail />
             <span className="sr-only">
-              {message.card ? `${message.card.name}. ${message.card.formula}. ${message.card.mnemonic}` : message.content}
+              {message.card ? `${message.card.name}. ${message.card.formula}. ${message.card.mnemonic}` : plainRich(message.content)}
             </span>
             <div aria-hidden="true" ref={bodyRef} className={animating ? "rv-live" : undefined}>
-              {message.card ? <FormulaCardBody message={message} /> : <RichText text={message.content} words={words} />}
+              {message.card ? <FormulaCardBody message={message} /> : <Reply text={message.content} words={words} />}
             </div>
             {isError && onRetry && (
               <button
@@ -387,7 +355,7 @@ export function AssistantBubble({
             <ReactionBar
               value={message.reaction}
               inside={inside}
-              snippet={reactionSnippet(message.card ? message.card.name : message.content)}
+              snippet={reactionSnippet(message.card ? message.card.name : plainRich(message.content))}
               tabbable={latest}
               onPick={react}
               onDone={(how) => {

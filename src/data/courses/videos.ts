@@ -1,0 +1,28 @@
+import type { Video } from "@/types";
+import { live } from "@/data/courses/units";
+import { VIDEOS as p6_area_v } from "@/data/courses/grade-6/p6-area.videos";
+import { VIDEOS as p6_ratios_v } from "@/data/courses/grade-6/p6-ratios.videos";
+import { VIDEOS as p6_rates_percents_v } from "@/data/courses/grade-6/p6-rates-percents.videos";
+import { VIDEOS as p6_dividing_fractions_v } from "@/data/courses/grade-6/p6-dividing-fractions.videos";
+import { VIDEOS as p6_decimals_v } from "@/data/courses/grade-6/p6-decimals.videos";
+import { VIDEOS as p6_expressions_v } from "@/data/courses/grade-6/p6-expressions.videos";
+import { VIDEOS as p6_rational_numbers_v } from "@/data/courses/grade-6/p6-rational-numbers.videos";
+import { VIDEOS as p6_data_v } from "@/data/courses/grade-6/p6-data.videos";
+import { VIDEOS as pa_transformations_v } from "@/data/courses/pre-algebra/pa-transformations.videos";
+import { VIDEOS as pa_dilations_slope_v } from "@/data/courses/pre-algebra/pa-dilations-slope.videos";
+import { VIDEOS as pa_linear_relationships_v } from "@/data/courses/pre-algebra/pa-linear-relationships.videos";
+import { VIDEOS as pa_linear_systems_v } from "@/data/courses/pre-algebra/pa-linear-systems.videos";
+import { VIDEOS as pa_functions_volume_v } from "@/data/courses/pre-algebra/pa-functions-volume.videos";
+import { VIDEOS as pa_data_v } from "@/data/courses/pre-algebra/pa-data.videos";
+import { VIDEOS as pa_exponents_v } from "@/data/courses/pre-algebra/pa-exponents.videos";
+import { VIDEOS as pa_pythagorean_v } from "@/data/courses/pre-algebra/pa-pythagorean.videos";
+import { VIDEOS as geo_transformations_v } from "@/data/courses/geometry/geo-transformations.videos";
+import { VIDEOS as geo_congruence_v } from "@/data/courses/geometry/geo-congruence.videos";
+import { VIDEOS as geo_similarity_v } from "@/data/courses/geometry/geo-similarity.videos";
+import { VIDEOS as geo_right_triangle_trig_v } from "@/data/courses/geometry/geo-right-triangle-trig.videos";
+import { VIDEOS as geo_solid_geometry_v } from "@/data/courses/geometry/geo-solid-geometry.videos";
+import { VIDEOS as geo_coordinate_geometry_v } from "@/data/courses/geometry/geo-coordinate-geometry.videos";
+import { VIDEOS as geo_circles_v } from "@/data/courses/geometry/geo-circles.videos";
+import { VIDEOS as geo_probability_v } from "@/data/courses/geometry/geo-probability.videos";
+
+export const COURSE_VIDEOS = live(Object.assign({}, p6_area_v, p6_ratios_v, p6_rates_percents_v, p6_dividing_fractions_v, p6_decimals_v, p6_expressions_v, p6_rational_numbers_v, p6_data_v, pa_transformations_v, pa_dilations_slope_v, pa_linear_relationships_v, pa_linear_systems_v, pa_functions_volume_v, pa_data_v, pa_exponents_v, pa_pythagorean_v, geo_transformations_v, geo_congruence_v, geo_similarity_v, geo_right_triangle_trig_v, geo_solid_geometry_v, geo_coordinate_geometry_v, geo_circles_v, geo_probability_v)) as Record<string, Video>;

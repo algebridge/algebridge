@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /**
  * Pre-Algebra unit 4 (IM Grade 8 Unit 4, our own wording): worked examples,
@@ -405,29 +405,4 @@ export const extras: CourseExtras = {
     ["8.EE.C.8.c", "Solve real-world problems that lead to two linear equations in two variables."],
   ],
   calculator: { withheld: ["pa-variables-both-sides", "pa-solution-count", "pa-systems"] },
-};
-
-/** Sourced November 23, 2026: oEmbed 200 with the channel below, "playableInEmbed":true, length 1:00 to 15:00, id unused elsewhere. */
-export const VIDEOS: CourseVideos = {
-  "pa-variables-both-sides": {
-    id: "pa-variables-both-sides-v",
-    title: "Example 1: Variables on both sides",
-    channel: "Khan Academy",
-    duration: "4:33",
-    youtubeId: "CGS0vihzSlc",
-  },
-  "pa-solution-count": {
-    id: "pa-solution-count-v",
-    title: "Number of solutions to linear equations",
-    channel: "Khan Academy",
-    duration: "5:27",
-    youtubeId: "qsL_5Y8uWPU",
-  },
-  "pa-systems": {
-    id: "pa-systems-v",
-    title: "Example 3: Solving systems by substitution",
-    channel: "Khan Academy",
-    duration: "6:04",
-    youtubeId: "0BgUKHTW37E",
-  },
 };

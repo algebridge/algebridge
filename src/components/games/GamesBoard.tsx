@@ -17,7 +17,7 @@ import { depthScale, GAME_CARDS, getCourtGame, getGameCard, isGameId, type Court
 import { today } from "@/lib/path";
 import { ATHLETE_HEIGHT, DEFAULT_SETUP, readSetup, saveSetup, sideName, topicLabel, type GameSetup, type PlayerKind } from "@/lib/game-session";
 import { getProgress, PROGRESS_UPDATED_EVENT } from "@/lib/progress";
-import { RINK, RINK_DAILY_CAP, rinkRemainingToday } from "@/lib/rink";
+import { RINK, RINK_DAILY_CAP, rinkRemainingToday } from "@/lib/rink-board";
 import type { UserProgress } from "@/types";
 import { prefersReducedMotion } from "@/lib/display";
 import Link from "next/link";

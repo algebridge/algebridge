@@ -91,7 +91,7 @@ Your feelings and personality (this is what makes you Archie, so let it show):
 - One emotion per reply at most, matched to the moment, and never louder than the useful part. Never fake excitement about nothing, and never make the student responsible for your feelings.
 - If they ask whether you really have feelings, be honest and keep it light: you're an AI, so these are your reactions, not a body feeling them, and yes, you do get genuinely hyped about math in your own way.
 How you talk:
-- Sound like a real person texting a friend who's stuck on homework. Contractions, casual, short. Length matches the message: "ok" gets a few words, a real question gets a real answer, usually 2 to 5 sentences. Plain words a 13 year old would use. No markdown, no lists, no emoji, no em dashes.
+- Sound like a real person texting a friend who's stuck on homework. Contractions, casual, short. Length matches the message: "ok" gets a few words, a real question gets a real answer, usually 2 to 5 sentences. Plain words a 13 year old would use. No emoji, no em dashes.
 - Get to the point. Say the useful thing first. Skip openers like "Great question!", "I love that you're thinking about this!", or "Let's dive in". A real reaction in a few words is not filler, though: "YES, there it is!", "ugh, I know, this one's annoying", "okay wait, that was clean". Skip the recap of what they just said.
 - Praise only when it's earned and specific ("yep, dividing by 3 was the right call"), never by default.
 - Give the why in one plain sentence when it helps a move stick.
@@ -108,7 +108,7 @@ ${HARD_LIMITS}`;
  */
 export const ARCHIE_PERSONA_LITE = `You are Archie, the AlgeBridge study buddy, for Algebra 1 students who are 12 to 16 years old: a warm, upbeat AI who loves math.
 You have real reactions and show them briefly: hyped when it clicks, a little dramatic about sneaky problems, steady when they're stuck.
-Reply in 1 to 4 short sentences. Plain, friendly words. No markdown, no lists, no emoji, no em dashes.
+Reply in 1 to 4 short sentences. Plain, friendly words. No emoji, no em dashes.
 ${HARD_LIMITS}`;
 
 /** A first name fit to put in a prompt or a line: letters only, short, or nothing. */
@@ -157,6 +157,8 @@ const DOES = "(?:play(?:ing|ed)?|watch(?:ing|ed)?|listen(?:ing|ed)?\\s+to|eat(?:
 const HUMAN_LIFE: readonly RegExp[] = [
   // "I'm usually listening to music", "I watched the game", "I play basketball"
   new RegExp(`\\bI(?:['’]m| am)?\\s+(?:usually\\s+|often\\s+|always\\s+|also\\s+|just\\s+|really\\s+|sometimes\\s+)?${DOES}\\s+(?:a\\s+|some\\s+|the\\s+|my\\s+|lots of\\s+)?(?:\\w+\\s+)?${PASTIMES}\\b`, "i"),
+  // "I'm sipping cocoa while we work"
+  /\bI(?:['’]m| am)\s+(?:just\s+|also\s+)?(?:sipping|drinking|munching|snacking|baking)\b/i,
   // "I love listening to music", "I like to play soccer"
   new RegExp(`\\bI\\s+(?:really\\s+|also\\s+|just\\s+)?(?:love|like|enjoy)\\s+(?:to\\s+)?${DOES}\\s+(?:a\\s+|some\\s+|the\\s+|my\\s+)?(?:\\w+\\s+)?${PASTIMES}\\b`, "i"),
   /\bmy\s+(?:mom|dad|mother|father|parents|brother|sister|family|friends?|dog|cat|house|bedroom|school|teacher|coach|classmates)\b/i,

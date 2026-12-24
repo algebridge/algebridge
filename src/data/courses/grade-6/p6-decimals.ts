@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/grade-6/p6-decimals.extras";
+import { VIDEOS } from "@/data/courses/grade-6/p6-decimals.videos";
 
 /** IM Grade 6 Unit 5, Arithmetic in Base Ten. */
 export const unit: Unit = {

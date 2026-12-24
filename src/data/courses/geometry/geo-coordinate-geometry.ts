@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-coordinate-geometry.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-coordinate-geometry.videos";
 
 /** IM Geometry Unit 6: coordinate geometry. Problems and words are our own. */
 export const unit: Unit = {

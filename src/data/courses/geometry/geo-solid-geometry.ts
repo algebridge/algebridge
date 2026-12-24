@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-solid-geometry.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-solid-geometry.videos";
 
 /** Geometry Unit 5, following the scope and order of Illustrative Mathematics Geometry Unit 5 (CC BY 4.0), in our own words. */
 export const unit: Unit = {

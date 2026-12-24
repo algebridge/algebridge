@@ -3,7 +3,7 @@ import { SKILL_VIDEOS } from "@/data/videos";
 import { algebra2Units } from "@/data/algebra2";
 import { COPY_PREFIX } from "@/data/skill-source";
 import { unit as a2Radicals } from "@/data/algebra2/radicals-rational-exponents";
-import { GEOMETRY_UNITS, PRE_ALGEBRA_UNITS, fromMath8 } from "@/data/courses";
+import { GEOMETRY_UNITS, PRE_ALGEBRA_UNITS, fromMath8 } from "@/data/courses/units";
 
 /**
  * Whether students and visitors can see Algebra 2. Off for now: its pages

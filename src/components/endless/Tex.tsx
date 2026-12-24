@@ -1,7 +1,8 @@
 "use client";
 
 import katex from "katex";
-import { memo, useMemo } from "react";
+import { Fragment, memo, useMemo } from "react";
+import { inlines } from "@/lib/rich-text";
 import { splitAtRelation, toTex, widthOf } from "@/lib/endless/notation";
 import type { Figure as FigureData, Step } from "@/lib/endless/types";
 
@@ -26,12 +27,15 @@ export function MathLine({ math, className }: { math: string; className?: string
   return <Tex tex={`\\displaystyle ${toTex(math)}`} own className={className} />;
 }
 
-/** Words with $math$ inside them. `tex` when the math is TeX already, as chat replies are. */
+/** Words with $math$ and **bold words** inside them. `tex` when the math is TeX already, as chat replies are. */
 export function Prose({ text, tex = false }: { text: string; tex?: boolean }) {
-  const parts = useMemo(() => text.split(/\$([^$]+)\$/), [text]);
+  const parts = useMemo(() => inlines(text).map((s) => ({ bold: s.bold, bits: s.text.split(/\$([^$]+)\$/) })), [text]);
   return (
     <>
-      {parts.map((part, i) => (i % 2 ? <Tex key={i} tex={tex ? part : toTex(part)} own={!tex} className="ep-inline" /> : <span key={i}>{part}</span>))}
+      {parts.map(({ bold, bits }, k) => {
+        const drawn = bits.map((bit, i) => (i % 2 ? <Tex key={i} tex={tex ? bit : toTex(bit)} own={!tex} className="ep-inline" /> : <span key={i}>{bit}</span>));
+        return bold ? <strong key={k}>{drawn}</strong> : <Fragment key={k}>{drawn}</Fragment>;
+      })}
     </>
   );
 }

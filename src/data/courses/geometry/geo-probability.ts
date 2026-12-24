@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-probability.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-probability.videos";
 
 /** IM Geometry Unit 8, Conditional Probability. Survey numbers in every story are made up for practice. */
 export const unit: Unit = {

@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-dilations-slope.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-dilations-slope.videos";
 
 /** IM Grade 8 Unit 2: dilations, similarity and the first look at slope. */
 export const unit: Unit = {

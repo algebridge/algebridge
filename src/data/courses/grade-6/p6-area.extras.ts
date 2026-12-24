@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Area and Surface Area (IM Grade 6 Unit 1). Videos come in a later pass:
    an empty record means every lesson shows its key idea instead. */
@@ -421,5 +421,3 @@ export const extras: CourseExtras = {
 
   calculator: { offered: ["p6-surface-area"], withheld: ["p6-parallelogram-triangle-area"] },
 };
-
-export const VIDEOS: CourseVideos = {};

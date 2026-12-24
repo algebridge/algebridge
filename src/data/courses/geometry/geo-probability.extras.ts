@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /*
  * Conditional Probability (IM Geometry Unit 8): worked examples, ideas,
@@ -10,30 +10,6 @@ import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
  * channel written here, and the watch page carried "playableInEmbed":true with
  * lengthSeconds between 1:00 and 15:00. No id is used anywhere else in src/data.
  */
-
-export const VIDEOS: CourseVideos = {
-  "geo-probability-basics": {
-    id: "geo-probability-basics-v",
-    title: "Probability of Complementary Events & Sample Space",
-    channel: "The Organic Chemistry Tutor",
-    duration: "5:47",
-    youtubeId: "0T-CaQCiSf4",
-  },
-  "geo-conditional-probability": {
-    id: "geo-conditional-probability-v",
-    title: "Calculating conditional probability",
-    channel: "Khan Academy",
-    duration: "6:42",
-    youtubeId: "6xPkG2pA-TU",
-  },
-  "geo-independence-addition": {
-    id: "geo-independence-addition-v",
-    title: "Multiplication & Addition Rule, Mutually Exclusive & Independent Events",
-    channel: "The Organic Chemistry Tutor",
-    duration: "10:01",
-    youtubeId: "94AmzeR9n2w",
-  },
-};
 
 export const extras: CourseExtras = {
   examples: {

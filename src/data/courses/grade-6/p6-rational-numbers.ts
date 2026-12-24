@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/grade-6/p6-rational-numbers.extras";
+import { VIDEOS } from "@/data/courses/grade-6/p6-rational-numbers.videos";
 
 /** IM Grade 6 Unit 7, Rational Numbers. */
 export const unit: Unit = {

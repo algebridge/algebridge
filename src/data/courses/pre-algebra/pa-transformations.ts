@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-transformations.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-transformations.videos";
 
 /** IM Grade 8 Unit 1: rigid transformations and congruence, in our own words. */
 export const unit: Unit = {

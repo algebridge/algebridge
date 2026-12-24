@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/pre-algebra/pa-linear-relationships.extras";
+import { VIDEOS } from "@/data/courses/pre-algebra/pa-linear-relationships.videos";
 
 /** IM Grade 8 Unit 3: proportional relationships, rate of change and starting value, and lines written as y = mx + b. */
 export const unit: Unit = {

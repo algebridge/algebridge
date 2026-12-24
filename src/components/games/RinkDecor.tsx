@@ -7,7 +7,7 @@ import { getRinkItem } from "@/data/rink-catalog";
 import { clearRinkSlot, placeRinkItem, unplacedRinkItems } from "@/lib/bridgeys";
 import { pctX, pctY } from "@/lib/dollhouse";
 import { showToast } from "@/lib/notify";
-import { RINK_SLOTS } from "@/lib/rink";
+import { RINK_SLOTS } from "@/lib/rink-board";
 import type { UserProgress } from "@/types";
 
 /**

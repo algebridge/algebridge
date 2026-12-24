@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GOAL, NET_Y, WALL, type CourtGameId } from "@/lib/games";
-import { RINK } from "@/lib/rink";
+import { RINK } from "@/lib/rink-board";
 import { ArenaDefs, CourtBoards, CrowdTiles, FarStand, FloorShine, Glare, Jumbotron, LightRig, Mascot, Person, PressRow, RafterBanners, Ribbon, SideStands, TvCamera, Vignette, WoodFloor, toward } from "./Arena";
 import { Bats, Cat, Cobweb, Fog, Ghost, Moon, Pumpkin, SPOOKY, SPOOKY_SHIRTS, StringLights, spookyBoards } from "./Spooky";
 import { useSeason } from "@/lib/use-season";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clientKey, helperGroqModels, makeRateLimiter, sessionKey } from "@/lib/ai-provider";
-import { claimsAHumanLife, honestAboutHimself } from "@/lib/archie-persona";
+import { claimsAHumanLife } from "@/lib/archie-persona";
 import {
   CRISIS_MODEL_RULE,
   CRISIS_REPLY,
@@ -15,7 +15,9 @@ import {
 } from "@/lib/helper";
 import { isLang, langInfo } from "@/lib/lang";
 import { deal } from "@/lib/endless";
-import { falseMath, localReply, oneMathStyle, sheetText } from "@/lib/endless/chat";
+import { airOut, plainRich, tidyRich, trimRich } from "@/lib/rich-text";
+import { localReply, oneMathStyle, sheetText } from "@/lib/endless/chat";
+import { falseMath } from "@/lib/false-math";
 
 /**
  * Archie beside a worked problem on /endless.
@@ -50,20 +52,9 @@ function cleanMessages(raw: unknown): HelperMessage[] {
 
 /** Tidies the words and leaves the math alone: a dash or a star inside $...$ means something. */
 function tidy(text: string): string {
-  return text
-    .split(/(\$[^$]+\$)/)
-    .map((part, i) =>
-      i % 2
-        ? part
-        : part
-            .replace(/\*\*|__|`/g, "")
-            .replace(/^\s*(?:[-*•]|#+)\s+/gm, "")
-            .replace(/\s*[—–]\s*/g, ", ")
-    )
-    .join("")
-    .replace(/,\s*,/g, ",")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  const math: string[] = [];
+  const words = text.replace(/\$[^$]+\$/g, (m) => `\u0001${math.push(m) - 1}\u0001`);
+  return airOut(tidyRich(words.replace(/[ \t]*[—–][ \t]*/g, ", ").replace(/,\s*,/g, ","))).replace(/\u0001(\d+)\u0001/g, (_m, i: string) => math[Number(i)]);
 }
 
 function systemPrompt(sheet: string, step: number | null, lang: string): string {
@@ -76,11 +67,25 @@ ${step !== null ? `The student has tapped step ${step + 1}, so "this" and "that"
 
 How to answer:
 - The whole solution, answer included, is already in front of them, so you may say any of it. The steps above have been checked and are correct. Never contradict them.
-- Answer the exact question asked, first sentence first. 1 to 4 short sentences, plain words a 13 year old would use. Do not repeat a step's own explanation back; say it a different way, or say why the rule is true.
+- Answer the exact question asked, first sentence first. Under 90 words, in plain words a 13 year old would use. Do not repeat a step's own explanation back; say it a different way, or say why the rule is true.
 - When an example would help, use one tiny example with small numbers of your own, and do its arithmetic carefully.
 - If they show you their own work, find the exact line where it went wrong and say what should have happened there.
 - If they say they still do not get it, go smaller and more concrete, not longer.
-- Write every bit of math, even a single number or letter from the problem, in TeX between single dollar signs, like $3x + 5 = 20$ or $\\frac{2}{3}$. No other formatting: no lists, no headers, no bold, no emoji, no em dashes.
+- Write every bit of math, even a single number or letter from the problem, in TeX between single dollar signs, like $3x + 5 = 20$ or $\\frac{2}{3}$.
+- Lay it out so the important part jumps out. Short paragraphs of 1 or 2 sentences with a blank line between them. Put **two stars** around the few words that matter most (the rule, the move, the key term): one to three spots, 1 to 6 words each, never a whole reply, and no math inside the stars.
+- An equation being worked on goes alone on its own line, with a blank line before and after, one equation per line. Small bits of math stay in the sentence.
+- With two or three parts, start each with a short bold label alone on its line, like **The rule**, **On smaller numbers** or **Your line 2**. No labels in a short reply. Steps in order are numbered "1. ", other lists start with "- ".
+- The look to copy, on another topic (never reuse its words):
+Like terms have **the same letter with the same power**.
+
+**On a small one**
+Both of these are $x$ terms, so they add:
+
+$3x + 5x = 8x$
+
+**Watch out**
+$3x$ and $5x^2$ do not mix, because the powers are different.
+- No # headings, no tables, no emoji, no em dashes. A thank you or small talk gets one plain sentence.
 - No filler openers like "Great question". Do not end every reply with a question.
 - Only math and small talk. Never ask for personal information. Keep it school-appropriate.
 - ${CRISIS_MODEL_RULE}${lang}`;
@@ -101,7 +106,7 @@ async function askGroq(system: string, messages: HelperMessage[]): Promise<strin
           temperature: 0.4,
           ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         }),
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(6000),
       });
       if (!res.ok) continue;
       const choice = (await res.json())?.choices?.[0];
@@ -139,8 +144,9 @@ export async function POST(request: Request) {
   }
   if (isOffTopicRequest(last)) return NextResponse.json({ message: OFF_TOPIC, source: "gate" });
 
+  const shown = (text: string) => (body.rich === true ? text : plainRich(text));
   const step = typeof body.step === "number" && Number.isInteger(body.step) && body.step >= 0 && body.step < problem.steps.length ? body.step : null;
-  const local = () => NextResponse.json({ message: localReply(problem, step, last), source: "local" });
+  const local = () => NextResponse.json({ message: shown(localReply(problem, step, last)), source: "local" });
 
   const session = sessionKey(request, body.session);
   if (!modelByIp(ip) || (session && !modelBySession(session))) return local();
@@ -155,11 +161,11 @@ export async function POST(request: Request) {
   for (let go = 0; go < 2; go += 1) {
     const raw = await askGroq(system + fix, history);
     if (!raw) break;
-    if (modelSignalsCrisis(raw)) return NextResponse.json({ message: CRISIS_REPLY, crisis: true, source: "gate" });
+    if (modelSignalsCrisis(plainRich(raw))) return NextResponse.json({ message: CRISIS_REPLY, crisis: true, source: "gate" });
     const text = oneMathStyle(raw);
     const wrong = falseMath(text);
-    if (!wrong && !claimsAHumanLife(text)) {
-      return NextResponse.json({ message: stripEmoji(tidy(trimLongReply(honestAboutHimself(text)))), source: "ai" });
+    if (!wrong && !claimsAHumanLife(plainRich(text))) {
+      return NextResponse.json({ message: shown(stripEmoji(trimRich(tidy(text), trimLongReply))), source: "ai" });
     }
     fix = wrong ? `\n\nYour last reply said $${wrong}$, which is false. Answer again and work out each number.` : "\n\nYour last reply claimed a human life. You are an AI. Answer again without that.";
   }

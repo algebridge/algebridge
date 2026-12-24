@@ -30,7 +30,7 @@ import { LESSON_VIDEOS as v_pa_functions_volume } from "@/data/lesson-videos/pa-
 import { LESSON_VIDEOS as v_pa_data } from "@/data/lesson-videos/pa-data";
 import { LESSON_VIDEOS as v_pa_exponents } from "@/data/lesson-videos/pa-exponents";
 import { LESSON_VIDEOS as v_pa_pythagorean } from "@/data/lesson-videos/pa-pythagorean";
-import { RETIRED_MATH_8 } from "@/data/courses";
+import { RETIRED_MATH_8 } from "@/data/courses/units";
 import { LESSON_VIDEOS as v_geo_transformations } from "@/data/lesson-videos/geo-transformations";
 import { LESSON_VIDEOS as v_geo_congruence } from "@/data/lesson-videos/geo-congruence";
 import { LESSON_VIDEOS as v_geo_similarity } from "@/data/lesson-videos/geo-similarity";

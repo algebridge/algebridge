@@ -1,6 +1,6 @@
 import type { Unit } from "@/types";
 import { videoFor } from "@/data/courses/shared";
-import { VIDEOS } from "@/data/courses/geometry/geo-right-triangle-trig.extras";
+import { VIDEOS } from "@/data/courses/geometry/geo-right-triangle-trig.videos";
 
 /** IM Geometry Unit 4: Right Triangle Trigonometry. */
 export const unit: Unit = {

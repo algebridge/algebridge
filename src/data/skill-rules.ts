@@ -1,5 +1,5 @@
 import { sourceId } from "@/data/skill-source";
-import { COURSE_RULES } from "@/data/courses";
+import { COURSE_RULES } from "@/data/courses/extras";
 
 /**
  * The golden rules and patterns of each skill, shown beside the problem as

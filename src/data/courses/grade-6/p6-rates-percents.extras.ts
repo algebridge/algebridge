@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Unit Rates and Percentages (IM Grade 6 Unit 3). Every example is a small
    real situation, written the way the generators write their cards. */
@@ -489,5 +489,3 @@ export const extras: CourseExtras = {
 
   calculator: { offered: ["p6-unit-rates"], withheld: ["p6-unit-conversion", "p6-percentages"] },
 };
-
-export const VIDEOS: CourseVideos = {};

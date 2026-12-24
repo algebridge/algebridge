@@ -4,7 +4,7 @@ import { isGraphCard } from "@/lib/graph-answer";
 import { interleaveByShape, shapeKey } from "@/lib/problem-order";
 import { generateProblemBank } from "@/data/skill-problem-generators";
 import { problemAllowsCalculator } from "@/lib/calculator-access";
-import { COURSE_CALCULATOR_OFFERED, COURSE_CALCULATOR_WITHHELD } from "@/data/courses";
+import { COURSE_CALCULATOR_OFFERED, COURSE_CALCULATOR_WITHHELD } from "@/data/courses/extras";
 import { sourceId } from "@/data/skill-source";
 
 const problemBanks = new Map<string, PracticeProblem[]>();

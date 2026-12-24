@@ -478,6 +478,70 @@
 .helper-sheet .you-bubble {
   font-size: 15px;
 }
+
+/* ---- The layout of a reply (components/RichText.tsx), here and on /endless.
+   Made to be scanned: the body a shade softer than the bold words, a label a
+   step larger than both, and more air between ideas than between lines.
+   Sizes are in em, so it fits the sidebar, the phone sheet and a page. */
+.rt {
+  color: rgb(var(--sl-700));
+}
+.rt > * + * {
+  margin-top: 0.8em;
+}
+.rt strong {
+  font-weight: 700;
+  color: rgb(var(--sl-950));
+}
+.rt-label {
+  font-size: 1.12em;
+  line-height: 1.35;
+  font-weight: 700;
+  color: rgb(var(--sl-950));
+}
+.rt > * + .rt-label {
+  margin-top: 1.2em;
+}
+.rt > .rt-label + * {
+  margin-top: 0.3em;
+}
+.rt-math {
+  font-size: 1.14em;
+  word-spacing: 0.14em;
+  line-height: 1.4;
+  font-weight: 600;
+  text-align: center;
+  color: rgb(var(--sl-950));
+}
+.rt-math + .rt-math {
+  margin-top: 0.45em;
+}
+.rt-list {
+  display: grid;
+  gap: 0.5em;
+}
+.rt-list > li {
+  display: grid;
+  grid-template-columns: 1.3em minmax(0, 1fr);
+}
+.rt-n {
+  font-weight: 700;
+  color: rgb(var(--sl-950));
+}
+.rt-n::after {
+  content: ".";
+}
+.rt-dot {
+  width: 0.36em;
+  height: 0.36em;
+  margin: 0.6em 0 0 0.25em;
+  border-radius: 50%;
+  background: rgb(var(--sl-500));
+}
+.archie-bubble[data-tone="error"] .rt {
+  color: inherit;
+}
+
 /* On touch, a long press opens the reaction bar instead of the copy menu. */
 @media (hover: none) {
   .archie-bubble {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Archie } from "@/components/archie/Archie";
 import { CrisisCard } from "@/components/helper/CrisisCard";
 import { Icon } from "@/components/Icon";
+import { RichText } from "@/components/RichText";
 import { BigMath, Figure, Prose, Working } from "@/components/endless/Tex";
 import { CRISIS_REPLY, detectCrisisInTurns } from "@/lib/helper";
 import { readLang } from "@/lib/lang";
@@ -28,6 +29,11 @@ const session = () => {
     return undefined;
   }
 };
+
+const line = (t: string) => <Prose text={t} tex />;
+/** An equation on its own line: its TeX at full size, a bare one ("x = 5") as it was typed. */
+const equation = (t: string) => <Prose text={/^\$[^$]+\$$/.test(t) ? t.replace(/^\$/, "$\\displaystyle ") : t.includes("$") ? t : `$${t}$`} tex />;
+const Reply = ({ text }: { text: string }) => <RichText text={text} line={line} math={equation} />;
 
 /**
  * Archie beside the worked steps. Mounted fresh for each problem (keyed by
@@ -78,7 +84,7 @@ export function StepChat({ problem, step, onClearStep, className = "" }: { probl
       const res = await fetch("/api/endless", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: problem.topic, kind: problem.kind, seed: problem.seed, step, messages, session: session(), lang: readLang() }),
+        body: JSON.stringify({ topic: problem.topic, kind: problem.kind, seed: problem.seed, step, messages, session: session(), lang: readLang(), rich: true }),
         signal: AbortSignal.timeout(30000),
       });
       const data = (await res.json()) as { message?: string; crisis?: boolean };
@@ -111,9 +117,9 @@ export function StepChat({ problem, step, onClearStep, className = "" }: { probl
           <div className="-ml-1 shrink-0">
             <Archie pose={waiting ? "thinking" : "idle"} size={46} blink shadow={false} />
           </div>
-          <p className="min-w-0 pt-1.5 text-[15px] leading-relaxed text-slate-800">
-            Tap any step on the sheet and ask me about it. If you worked it out yourself first, type what you did and I&apos;ll find where it went off.
-          </p>
+          <div className="min-w-0 pt-1.5 text-[15px] leading-relaxed">
+            <Reply text={"**Tap any step** on the sheet and ask me about it.\n\nWorked it out yourself first? **Type what you did** and I'll find where it went off."} />
+          </div>
         </div>
         {entries.map((e) =>
           e.from === "student" ? (
@@ -122,9 +128,9 @@ export function StepChat({ problem, step, onClearStep, className = "" }: { probl
               <p className="max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-bridge-600 px-3.5 py-2 text-[15px] leading-relaxed text-white">{e.text}</p>
             </div>
           ) : e.from === "archie" ? (
-            <p key={e.id} className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-800">
-              <Prose text={e.text} tex />
-            </p>
+            <div key={e.id} className="break-words text-[15px] leading-relaxed">
+              <Reply text={e.text} />
+            </div>
           ) : e.from === "twin" ? (
             <div key={e.id} className="border-l-2 border-slate-200 pl-3.5">
               <p className="text-[15px] leading-relaxed text-slate-800">Same type, different numbers:</p>

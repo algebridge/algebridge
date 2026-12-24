@@ -13,7 +13,7 @@ import {
 } from "@/data/house-catalog";
 import { getDisplayTitle } from "@/data/titles-catalog";
 import { getRinkItem } from "@/data/rink-catalog";
-import { getRinkSlot, RINK_DAILY_CAP, rinkPayFor, rinkRemainingToday } from "@/lib/rink";
+import { getRinkSlot, RINK_DAILY_CAP, rinkPayFor, rinkRemainingToday } from "@/lib/rink-board";
 import { getUnitPrize, UNIT_PRIZES } from "@/data/house-catalog";
 import { units } from "@/data/curriculum";
 import { getSwatch, USABLE } from "@/data/furniture-art";

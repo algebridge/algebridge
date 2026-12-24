@@ -1,4 +1,4 @@
-import type { CourseExtras, CourseVideos } from "@/data/courses/shared";
+import type { CourseExtras } from "@/data/courses/shared";
 
 /* Expressions and Equations (IM Grade 6 Unit 6). Every story in these
    examples is made up for practice. */
@@ -629,5 +629,3 @@ export const extras: CourseExtras = {
 
   calculator: { offered: ["p6-one-step-equations"], withheld: ["p6-equivalent-expressions", "p6-exponents-expressions"] },
 };
-
-export const VIDEOS: CourseVideos = {};

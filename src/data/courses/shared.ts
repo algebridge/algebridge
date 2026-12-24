@@ -28,7 +28,7 @@ export interface CourseExtras {
   calculator: { offered?: string[]; withheld?: string[] };
 }
 
-/** One verified lesson video per skill, keyed by skill id (exported as VIDEOS from each extras file). */
+/** One verified lesson video per skill, keyed by skill id (exported as VIDEOS from each unit's .videos.ts, apart from its extras so that a page listing the lessons does not download them). */
 export type CourseVideos = Record<string, Video>;
 
 /**
