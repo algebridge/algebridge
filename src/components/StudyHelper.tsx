@@ -345,7 +345,8 @@ export function StudyHelper() {
   const pathname = usePathname();
   // Archie sits out the sports games (/games): a buddy who can hint is not
   // part of a race. The arena keeps him, like every other page.
-  const sportsPage = pathname === "/games";
+  // Endless practice has its own Archie beside the steps: one is enough.
+  const sportsPage = pathname === "/games" || pathname === "/endless";
   useEffect(() => {
     if (!sportsPage) return;
     document.documentElement.removeAttribute("data-helper-dock");

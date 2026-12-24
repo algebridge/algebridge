@@ -93,6 +93,12 @@ const SYMBOLS: Key[] = [
   { label: math("±"), aria: "Plus or minus", act: ins("±") },
 ];
 
+/** Extra keys a page can ask for, by what they type: letters lean the way math prints them. */
+const EXTRA_NAMES: Record<string, string> = { "<": "Less than", ">": "Greater than", "≤": "Less than or equal to", "≥": "Greater than or equal to", "=": "Equals", "+": "Plus", "×": "Times", "±": "Plus or minus", ",": "Comma", ")": "Close parenthesis" };
+const extraKey = (k: string): Key => ({ label: math(/^[a-z]$/.test(k) ? <i>{k}</i> : k), aria: EXTRA_NAMES[k] ?? k, act: ins(k === "×" ? "*" : k) });
+/** Already in the row under the box. */
+const IN_QUICK = new Set(["-", "/", "(", "π"]);
+
 const digit = (d: string): Key => ({ label: math(d), aria: d, act: ins(d), kind: "num" });
 const DIGITS: Key[] = [
   digit("7"),
@@ -230,6 +236,7 @@ export function AnswerField({
   autoFocus = false,
   handle,
   note,
+  extra,
   className = "",
 }: {
   value: string;
@@ -249,6 +256,8 @@ export function AnswerField({
   handle?: Ref<AnswerFieldHandle>;
   /** A line right under the box, such as a note to finish the arithmetic. */
   note?: ReactNode;
+  /** More keys under the box for this one answer: the letters and signs a phone's number pad lacks. */
+  extra?: string[];
   className?: string;
 }) {
   const field = useRef<MathFieldHandle>(null);
@@ -342,6 +351,9 @@ export function AnswerField({
       {!locked && (
         // Two even rows on a phone, one row where there is room.
         <div className={`mt-2 grid gap-1.5 ${full ? "grid-cols-5 sm:grid-cols-9" : "grid-cols-4 sm:grid-cols-8"}`} role="group" aria-label="Answer keys">
+          {extra?.filter((k) => !IN_QUICK.has(k)).map(extraKey).map((k) => (
+            <KeyButton key={k.aria} k={k} onKey={onKey} />
+          ))}
           {QUICK.map((k) => (
             <KeyButton key={k.aria} k={k} onKey={onKey} />
           ))}

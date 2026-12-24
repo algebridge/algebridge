@@ -52,6 +52,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
+  "December 23, 2026: Endless practice, in the menu under Learn. Pick Pre-Algebra, Algebra 1, Geometry or Algebra 2 and get unlimited problems that are just numbers, no stories, each one labeled with its topic. Miss one, or press I don't know where to start, and every step is written out with the reason for it. Archie sits next to the steps to answer questions about any of them. Then the same type comes back with new numbers until it goes right.",
   "December 22, 2026: Multi-Step Inequalities is its own lesson now, the last one in Unit 2 of Algebra 1. It covers brackets, like terms, x on both sides, and when the sign flips, plus stories like which gym costs less. It starts easy and climbs. Linear Inequalities, right before it, keeps the one and two step ones.",
   "December 21, 2026: The shop has its own page. Shop is in the menu on the left, under Rewards, and tapping your Bridgeys at the top opens it too. Furniture, houses, garden pieces, titles and rink pieces each have a shelf, and a student in a class sees their class's rewards first.",
   "December 21, 2026: Graphing practice. In the graphing skills, some problems are now answered by drawing: put points on a grid, draw a line, shade the right side of an inequality, or place a parabola. A wrong graph gets told what is off, like the slope or the starting point, and the right graph is drawn next to theirs. It works with a mouse, a finger or the keyboard.",
@@ -105,6 +106,7 @@ export function algebridgeFacts(): string {
 - The team, all students: ${TEAM.map((t) => `${t.name} (${t.role})`).join(", ")}.
 - Courses: Pre-Algebra (Grade 6, following Illustrative Mathematics, 25 lessons each with a video), Algebra 1 (the main course), and Geometry (following Illustrative Mathematics). Algebra 2 is being built and is hidden for now.
 - How a skill works: watch the short lesson video, read the key idea, then practice. Getting 5 problems right on the first try finishes a skill. Problems are set in the student's own interests. In the graphing skills some problems are answered by drawing on a grid. "Show me how" walks through a problem, and asking you (Archie) gets a hint, the next step, or a similar example. Review brings back older skills, and skill checks test a whole skill.
+- Endless practice: unlimited numbers-only problems, made on the spot, in Pre-Algebra, Algebra 1, Geometry and Algebra 2. A mix of topics or one topic picked from a list. It shows full worked steps on a miss, and then the same type again with new numbers. It does not change lesson progress or pay Bridgeys.
 - Test review: take a photo of a graded test, Algebridge finds the mistakes and turns them into real practice. It can also print a review sheet on what they missed.
 - Review sheets (for teachers, in the Classroom menu): from a photo of a test, its pasted questions, or picked skills, Algebridge prints a review sheet of new problems with an answer key on its own page. The problems and answers come from the course's own problem makers, not an AI, so the key is right.
 - Bridgeys: the coins students earn by finishing skills and units (later units pay more). They spend them in the shop (Shop in the menu on the left) on a 3D house, furniture, titles for their name, and more. There is a leaderboard (first name and last initial only, and they can hide themselves), achievements, certificates, and Wrapped, a stats page with a share card.
@@ -131,7 +133,7 @@ const ABOUT_ALGEBRIDGE: readonly RegExp[] = [
   /\b(?:games?|arcade|bridgeys?|shop|house|leaderboard|wrapped|night shift|alge carts|hoop duel|bridge city|five a side)\b/,
   /\b(?:what(?:s| is)\s+new|updates?|new features?|changelog|latest|recently added|coming soon)\b/,
   /\b(?:what can (?:you|i) do|how does (?:this|the app|the site|it) work|what is this (?:app|site|place))\b/,
-  /\b(?:what languages|translate the app|test review|the directory|certificates?|achievements?)\b/,
+  /\b(?:what languages|translate the app|test review|endless practice|the directory|certificates?|achievements?)\b/,
   /\b(?:tell me about yourself|about you|your name|are you (?:an? )?(?:ai|robot|bot|real|human))\b/,
   /\b(?:who made archie|what are you|what do you know about me|do you remember(?: me)?|what can archie do|how do you work)\b/,
   /\b(?:ceo for a day|class rewards?|rewards|invite (?:link|friends)|sign up|signup)\b/,

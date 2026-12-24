@@ -52,6 +52,7 @@ export function buildNav({
     { href: getCourse(course).href, label: "Course", icon: "course" },
     { href: "/games", label: "Games", icon: "play" },
     ...(arcadeTester ? [] : [{ href: "/arena", label: "Live Arena", icon: "versus" } as NavItem]),
+    { href: "/endless", label: "Endless practice", icon: "pen", tag: "New" },
     { href: "/review", label: "Review", icon: "review", badge: reviewCount },
     { href: "/test-review", label: "Test review", icon: "check", tag: "New" },
   ];

@@ -38,6 +38,7 @@
     "test:translate": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/translate.test.ts",
     "test:class-mistakes": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/class-mistakes.test.ts",
     "test:guest-round": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/guest-round.test.ts",
+    "test:endless": "node scripts/test-endless.mjs",
     "test:class-overview": "node --no-warnings --experimental-strip-types --import ./src/lib/__tests__/alias.mjs src/lib/__tests__/class-overview.test.ts"
   },
   "dependencies": {

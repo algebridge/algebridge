@@ -1,0 +1,233 @@
+/* Endless practice: a worksheet page. The sheet is plain so the math is what
+   you look at; the one color on it is the blue ink of what each step changed.
+   Colors come from theme.css, so dark mode needs only the ink set again. */
+
+.ep {
+  --ep-ink: #1d4ed8;
+  --ep-tint: rgb(37 99 235 / 0.07);
+}
+html[data-theme="dark"] .ep {
+  --ep-ink: #7ab0ff;
+  --ep-tint: rgb(96 165 250 / 0.12);
+}
+
+.ep .katex {
+  font-size: 1em;
+  line-height: 1.25;
+}
+.ep-ink {
+  color: var(--ep-ink);
+}
+.ep-inline .katex {
+  font-size: 1.08em;
+}
+/* A formula in a sentence breaks after an operator rather than running wide. */
+.ep-inline .katex-html {
+  white-space: normal;
+}
+
+/* ---- The problem -------------------------------------------------- */
+.ep-fit {
+  container-type: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.ep-big {
+  display: grid;
+  gap: 0.35em;
+  justify-content: center;
+  padding: 0.2em 0;
+  color: rgb(var(--sl-900));
+  white-space: nowrap;
+}
+
+.ep-fig {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  color: rgb(var(--sl-800));
+}
+.ep-fig > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ep-fig > svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ep-fig > svg .ep-fig-fill {
+  fill: var(--ep-tint);
+  stroke: none;
+}
+.ep-fig > svg .ep-fig-thin {
+  stroke: var(--ep-ink);
+  stroke-width: 1.4;
+}
+.ep-fig > svg .ep-fig-dash {
+  stroke-width: 1.3;
+  stroke-dasharray: 4 5;
+}
+.ep-fig-dot {
+  fill: currentColor;
+}
+/* A label that has to sit across a line clears a gap in it. */
+.ep-fig-gap {
+  background: rgb(var(--surface));
+  line-height: 1;
+  padding: 0 0.15em;
+}
+.ep-fig-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: rgb(var(--sl-900));
+}
+
+/* ---- The working --------------------------------------------------- */
+.ep-work {
+  display: grid;
+  gap: 0.25rem;
+}
+.ep-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  padding: 0.85rem 0.9rem 0.9rem 0.6rem;
+  border-radius: 0.75rem;
+  animation: ep-write 0.34s cubic-bezier(0.22, 0.8, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 85ms);
+}
+@keyframes ep-write {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.ep-step-n {
+  font-family: var(--font-future), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  color: rgb(var(--sl-500));
+}
+.ep-do {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: rgb(var(--sl-900));
+}
+.ep-lines {
+  display: grid;
+  align-items: baseline;
+  row-gap: 0.45em;
+  padding: 0.6em 0 0.55em;
+  color: rgb(var(--sl-900));
+  white-space: nowrap;
+}
+/* Above the button that covers the step. */
+.ep-ask-here {
+  z-index: 1;
+}
+/* A phone gives the math the full width of the sheet, under the step number too. */
+@media (max-width: 639px) {
+  .ep-step .ep-fit {
+    margin-left: -1.5rem;
+  }
+}
+.ep-l {
+  text-align: right;
+}
+.ep-rel {
+  padding-inline: 0.32em;
+}
+.ep-whole {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+.ep-why {
+  max-width: 62ch;
+  font-size: 0.875rem;
+  line-height: 1.45rem;
+  color: rgb(var(--sl-600));
+}
+.ep-pick {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: background-color 0.15s;
+}
+.ep-pick:hover {
+  background: rgb(var(--sl-900) / 0.03);
+}
+.ep-pick:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+.ep-step[data-picked] {
+  background: var(--ep-tint);
+}
+.ep-step[data-picked] .ep-step-n {
+  color: var(--ep-ink);
+  font-weight: 700;
+}
+.ep-work-small .ep-step {
+  padding: 0.45rem 0;
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+}
+.ep-work-small .ep-do,
+.ep-work-small .ep-step-n {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.ep-work-small .ep-why {
+  display: none;
+}
+
+/* The answer, boxed at the bottom the way a teacher asks for it. */
+.ep-boxed {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1.75px solid var(--ep-ink);
+  border-radius: 0.3rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 1.2rem;
+  color: rgb(var(--sl-900));
+}
+
+/* ---- The chat -------------------------------------------------------- */
+.ep-log {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ep-dot {
+  animation: ep-dot 1s infinite;
+}
+@keyframes ep-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+html[data-motion="reduce"] .ep-step,
+html[data-motion="reduce"] .ep-dot {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ep-step,
+  .ep-dot {
+    animation: none;
+  }
+}
