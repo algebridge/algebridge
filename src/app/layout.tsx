@@ -10,7 +10,7 @@ import "./display.css";
 import "./theme.css";
 import "./theme-accents.css";
 import "./feel.css";
-import Link from "next/link";
+import Link from "@/components/LayoutLink";
 import { Header } from "@/components/Header";
 import { TeacherViewBar } from "@/components/TeacherViewBar";
 import { SideNav } from "@/components/SideNav";

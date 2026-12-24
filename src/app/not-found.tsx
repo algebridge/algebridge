@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LayoutLink";
 
 export const metadata = { title: "Page not found" };
 
