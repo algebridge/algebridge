@@ -37,6 +37,7 @@ import { FeedbackItem, FeedbackPanel } from "./FeedbackPanel";
 import { TrafficPanel, lastDays } from "./TrafficPanel";
 import { InsightsPanel } from "./InsightsPanel";
 import { ClassWeeksPanel } from "./ClassWeeksPanel";
+import { ClassChecksPanel } from "./ClassChecksPanel";
 import { WaitingTeachers, waitingForTeacher } from "./WaitingTeachers";
 import { adminDeleteUser, adminSetRole } from "@/lib/social";
 import type { UserRole } from "@/types";
@@ -348,6 +349,7 @@ export default function AdminPage() {
         <>
           <WaitingTeachers rows={rows} onChanged={refresh} />
           <ClassWeeksPanel data={classWeeks} loading={loadingData} />
+          <ClassChecksPanel />
           {!overview && !loadingData && (
             <div className="sbc-notice is-info">
               These numbers come from <code>admin_overview()</code>. If this stays empty, run{" "}

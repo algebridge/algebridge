@@ -37,6 +37,7 @@ import { ClassControlsTab } from "@/components/teacher/ClassControlsTab";
 import { ClassRewardsTab } from "@/components/teacher/ClassRewardsTab";
 import { MakeAccounts } from "@/components/teacher/MakeAccounts";
 import { ClassCommand } from "@/components/teacher/ClassCommand";
+import { TeacherChecks } from "@/components/teacher/TeacherChecks";
 import { decideClassReward, getClassRewardRequests, type RewardRequest } from "@/lib/class-rewards";
 import { signInName, StudentDetail } from "@/components/teacher/StudentDetail";
 import { classGrade, overallAccuracy } from "@/lib/student-report";
@@ -203,6 +204,8 @@ export default function TeacherDashboardPage() {
       </header>
 
       {error && <p role="alert" className="notice-error">{error}</p>}
+
+      <TeacherChecks />
 
       {/* minmax(0,1fr) on the single phone column too: an auto column grows to the roster table's width and scrolls the whole page sideways. */}
       {/* The classes across the top, so the class itself gets the full width. */}

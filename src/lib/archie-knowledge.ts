@@ -52,6 +52,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
+  "December 25, 2026: Class checks. When a teacher assigns a short check, their students answer it first when they open Algebridge. It is ungraded, each student takes it once, and the teacher sees the class average. Only a class whose teacher was set up with one has it so far.",
   "December 23, 2026: Archie's replies are easier to read. The key words are bold, equations sit on their own line, and longer answers are split into short parts with labels. The steps in Endless practice got the same treatment, with the main idea of each step in bold. Archie also writes his replies out faster, and most pages load faster.",
   "December 23, 2026: Endless practice, in the menu under Learn. Pick Pre-Algebra, Algebra 1, Geometry or Algebra 2 and get unlimited problems that are just numbers, no stories, each one labeled with its topic. Miss one, or press I don't know where to start, and every step is written out with the reason for it. Archie sits next to the steps to answer questions about any of them. Then the same type comes back with new numbers until it goes right.",
   "December 22, 2026: Multi-Step Inequalities is its own lesson now, the last one in Unit 2 of Algebra 1. It covers brackets, like terms, x on both sides, and when the sign flips, plus stories like which gym costs less. It starts easy and climbs. Linear Inequalities, right before it, keeps the one and two step ones.",

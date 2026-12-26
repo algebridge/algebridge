@@ -24,6 +24,7 @@ import { MusicCredits } from "@/components/MusicCredits";
 import { Calculator } from "@/components/Calculator";
 import { StudyHelper } from "@/components/StudyHelper";
 import { ClassControlsLoader } from "@/components/ClassControlsLoader";
+import { ClassCheckGate } from "@/components/ClassCheckGate";
 import { WelcomeTour } from "@/components/WelcomeTour";
 import { GrowthKeeper } from "@/components/GrowthKeeper";
 import { GuestRoundKeeper } from "@/components/GuestRoundKeeper";
@@ -150,6 +151,8 @@ export default function RootLayout({
             <Calculator />
             <StudyHelper />
             <ClassControlsLoader />
+            {/* A check the student's teacher assigned comes before everything else. */}
+            <ClassCheckGate />
             {/* A first visit without an account is walked through the course, the games and the house, up to a free account. */}
             <WelcomeTour />
             {/* First visit: keep English or switch, in the top right. */}
