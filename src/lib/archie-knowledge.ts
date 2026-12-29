@@ -52,6 +52,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 
 /** What shipped lately, newest first. One plain line each. */
 export const WHATS_NEW: readonly string[] = [
+  "December 28, 2026: A whole class can sign up at the same time with school email addresses. Before, a school's network could be told there were too many new accounts after only a few. Pages with Bridgeys on them also load faster.",
   "December 25, 2026: Class checks. When a teacher assigns a short check, their students answer it first when they open Algebridge. It is ungraded, each student takes it once, and the teacher sees the class average. Only a class whose teacher was set up with one has it so far.",
   "December 23, 2026: Archie's replies are easier to read. The key words are bold, equations sit on their own line, and longer answers are split into short parts with labels. The steps in Endless practice got the same treatment, with the main idea of each step in bold. Archie also writes his replies out faster, and most pages load faster.",
   "December 23, 2026: Endless practice, in the menu under Learn. Pick Pre-Algebra, Algebra 1, Geometry or Algebra 2 and get unlimited problems that are just numbers, no stories, each one labeled with its topic. Miss one, or press I don't know where to start, and every step is written out with the reason for it. Archie sits next to the steps to answer questions about any of them. Then the same type comes back with new numbers until it goes right.",

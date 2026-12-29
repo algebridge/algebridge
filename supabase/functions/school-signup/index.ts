@@ -13,14 +13,16 @@
 // the two in step.
 //
 // Anyone may call this (a new student has no session yet), so it is held by
-// two limits: 8 accounts per address per hour on this instance, and a daily
-// ceiling for the whole site kept in the database (take_write_budget).
+// two limits: 150 accounts per address per hour on this instance, and a daily
+// ceiling for the whole site kept in the database (take_write_budget). A
+// school shares one address, so the first limit has to fit several classes
+// signing up in the same hour; it is there to slow a script.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SCHOOL_PATTERNS: RegExp[] = [/@([a-z0-9-]+\.)*k12\.[a-z]{2}\.us$/];
 const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
 const DAILY_CAP = 2000;
-const PER_ADDRESS = 8;
+const PER_ADDRESS = 150;
 const HOUR = 60 * 60 * 1000;
 
 const cors = {
@@ -61,7 +63,10 @@ Deno.serve(async (req) => {
   if (password.length < 6 || password.length > 72) return reply({ error: "Password should be at least 6 characters." }, 400);
   if (name.length < 3 || name.length > 80 || !name.includes(" ")) return reply({ error: "Give a first and last name." }, 400);
 
-  const from = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  // cf-connecting-ip is written by the network in front of this function. The
+  // first entry of x-forwarded-for can be sent by the caller, so it is only
+  // the backup: a made-up one there would step around the limit.
+  const from = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   if (!allow(from)) return reply({ error: "Too many new accounts from here. Try again in an hour." }, 429);
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {

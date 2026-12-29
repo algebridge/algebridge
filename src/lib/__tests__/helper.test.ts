@@ -825,6 +825,14 @@ delete process.env.GROQ_API_KEY;
   for (let i = 0; i < 9; i += 1) await recap({ transcript: "we did slope" }, "10.2.0.2");
   const capped = await recap({ transcript: "we did slope" }, "10.2.0.2");
   ok("10 AI recaps per IP per 10 minutes, then the local recap", recapCalls === 9 && capped.source === "local", `${recapCalls} ${capped.source}`);
+  // With accounts set up, nobody signed out reaches the paid model.
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "http://accounts.test";
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
+  recapCalls = 0;
+  const stranger = await recap({ transcript: "we did slope" }, "10.2.0.3");
+  ok("a signed-out caller gets the local recap, never the paid one", recapCalls === 0 && stranger.source === "local", `${recapCalls} ${stranger.source}`);
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   globalThis.fetch = realFetch;
   delete process.env.ANTHROPIC_API_KEY;
 }

@@ -17,7 +17,8 @@ export function BridgeysLogo({ size = 32, showText = false, className = "" }: Br
         style={{ width: size, height: size }}
       >
         <Image
-          src="/brand/bridgeys-logo.png"
+          // bridgeys-logo.png at 256 px: 25 kB in place of 1.25 MB on every page with a coin.
+          src="/brand/bridgeys-coin-256.webp"
           alt="Bridgeys"
           fill
           unoptimized

@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   // algebridge.org frames /try and the /demo pages; nobody else may frame
   // anything here (a signed-in page inside a stranger's iframe is clickjacking
-  // bait). The localhost origin is the site's own local server. In
+  // bait). No plugins, no <base> that would send our links and scripts
+  // elsewhere, and no form that posts to another site. The localhost origin is the site's own local server. In
   // development any origin may frame the app: a phone on the same network
   // opens the site by the computer's address.
   async headers() {
@@ -22,7 +23,7 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
-          { key: "Content-Security-Policy", value: `frame-ancestors ${ancestors}` },
+          { key: "Content-Security-Policy", value: `frame-ancestors ${ancestors}; object-src 'none'; base-uri 'self'; form-action 'self'` },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Camera and microphone are for tutor calls on this site only; the
@@ -33,6 +34,14 @@ const nextConfig: NextConfig = {
               "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()",
           },
         ],
+      },
+      {
+        // Pictures, music and video rarely change and were asked for again on
+        // every visit. A changed one shows up within a day; give it a new
+        // name to have it show at once. Never scripts: an old one next to a
+        // new one breaks a game.
+        source: "/:dir(audio|brand|landing|house|world|arcade)/:file(.*\\.(?:webp|png|jpg|jpeg|svg|mp3|mp4))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];
   },

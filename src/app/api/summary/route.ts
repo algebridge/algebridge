@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { clientKey, makeRateLimiter } from "@/lib/ai-provider";
 import { stripEmoji } from "@/lib/helper";
+import { callerOf } from "@/lib/server-auth";
 
 /**
  * The recap of a tutoring call, sent to the other person as a message.
@@ -12,8 +13,18 @@ import { stripEmoji } from "@/lib/helper";
  * one recap, so each network gets 10 AI recaps per 10 minutes; past that the
  * local recap answers instead, with no error. Groq is deliberately not used:
  * call transcripts were never sent to it, and that is a decision for a person.
+ *
+ * Only a signed-in account gets an AI recap (a call needs one anyway), so a
+ * stranger cannot spend the key. Anyone else gets the local recap.
  */
 const aiRecapsByIp = makeRateLimiter(10, 10 * 60 * 1000);
+const aiRecapsByAccount = makeRateLimiter(10, 10 * 60 * 1000);
+
+async function mayUseAi(request: Request): Promise<boolean> {
+  const caller = await callerOf(request);
+  if (!caller.ok) return false;
+  return (caller.id === null || aiRecapsByAccount(caller.id)) && aiRecapsByIp(clientKey(request));
+}
 
 const MAX_TRANSCRIPT = 12000;
 const MAX_NOTES = 4000;
@@ -178,7 +189,7 @@ export async function POST(request: Request) {
   const openaiKey = process.env.OPENAI_API_KEY;
 
   // Past the budget the local recap answers, so the call still ends with one.
-  if ((anthropicKey || openaiKey) && aiRecapsByIp(clientKey(request))) {
+  if ((anthropicKey || openaiKey) && (await mayUseAi(request))) {
     try {
       let text: string | null = null;
       if (anthropicKey) text = await callAnthropic(anthropicKey, body);

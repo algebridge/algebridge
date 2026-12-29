@@ -155,9 +155,11 @@ export default function CallRoomPage() {
 
     let summaryText = "";
     try {
+      // The session goes along: only a signed-in account gets an AI recap.
+      const token = (await createClient()?.auth.getSession())?.data.session?.access_token;
       const res = await fetch("/api/summary", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({
           transcript: lines,
           notes,
