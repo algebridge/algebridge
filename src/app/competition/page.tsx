@@ -4,6 +4,7 @@ import { Balance } from "./Balance";
 import { CatchGame } from "./CatchGame";
 import { CleanAddress } from "./CleanAddress";
 import { CutGame } from "./CutGame";
+import { Flow } from "./Flow";
 import { DaysLeft, PiBridge } from "./PiBridge";
 import "./competition.css";
 
@@ -68,13 +69,17 @@ const HOUSES = [
   },
 ];
 
-/** Confirmed in writing, Dec 28 to 30, 2026. Every logo here came from the sponsor, for this page. */
+/**
+ * Confirmed in writing, Dec 28 to 30, 2026. The logos are small finished files
+ * that load with the page (no resizing on the server, no waiting for a scroll),
+ * so they are there when a visitor arrives at the prizes.
+ */
 const SPONSORS = [
   {
     name: "Brilliant",
     href: "https://brilliant.org",
-    mark: { src: "/competition/sponsors/brilliant-koji.png", width: 500, height: 498 },
-    logo: { src: "/competition/sponsors/brilliant.png", width: 320, height: 80 },
+    mark: { src: "/competition/sponsors/brilliant-mark.webp", width: 240, height: 240 },
+    logo: { src: "/competition/sponsors/brilliant-word.webp", width: 320, height: 80 },
     big: "5",
     unit: "year-long memberships",
     winners: "A one-year Premium membership for each of 5 winners",
@@ -95,7 +100,7 @@ const SPONSORS = [
   {
     name: "CleanShot",
     href: "https://cleanshot.com",
-    mark: { src: "/competition/sponsors/cleanshot.webp", width: 320, height: 320 },
+    mark: { src: "/competition/sponsors/cleanshot-mark.webp", width: 240, height: 240 },
     big: "6",
     unit: "CleanShot licenses",
     winners: "6 licenses for the screenshot and screen recording app for Mac",
@@ -103,18 +108,15 @@ const SPONSORS = [
   {
     name: "Pyxel Edit",
     href: "https://pyxeledit.com",
-    logo: { src: "/competition/sponsors/pyxel-edit.png", width: 500, height: 183 },
+    logo: { src: "/competition/sponsors/pyxel.webp", width: 500, height: 183 },
     big: "6",
     unit: "pixel art licenses",
     winners: "6 licenses for the pixel art editor",
   },
   {
-    // CodeCombat reviews a mockup before its logo goes up. Until it says yes, the logo shows
-    // on a local copy only and the public site shows the name. Then delete awaitingOk.
     name: "CodeCombat",
     href: "https://codecombat.com",
-    logo: { src: "/competition/sponsors/codecombat.png", width: 358, height: 84 },
-    awaitingOk: true,
+    logo: { src: "/competition/sponsors/codecombat.webp", width: 358, height: 84 },
     big: "Premium",
     unit: "for the Build winners",
     winners: "Premium licenses provided by CodeCombat. Winners need a free CodeCombat account",
@@ -145,6 +147,7 @@ export default function CompetitionPage() {
   return (
     <article className="pr">
       <CleanAddress />
+      <Flow />
       <header className="pr-hero">
         <nav aria-label="Pi Games" className="pr-nav">
           <a href="https://algebridge.org">Algebridge</a>
@@ -156,9 +159,7 @@ export default function CompetitionPage() {
         </nav>
         <div className="pr-hero-text">
           <h1 className="pr-title">
-            Pi{" "}
-            <br />
-            Games
+            <span>Pi</span> <span>Games</span>
           </h1>
           <div className="pr-intro">
             <p className="pr-sub">Rise to the equation.</p>
@@ -197,14 +198,16 @@ export default function CompetitionPage() {
         <PiBridge />
       </header>
 
-      <Image
-        src="/competition/team-top.webp"
-        alt="Six members of the Algebridge team sitting on a couch"
-        width={2000}
-        height={1120}
-        sizes="100vw"
-        className="pr-wide pr-team-top"
-      />
+      <div className="pr-frame pr-wide">
+        <Image
+          src="/competition/team-top.webp"
+          alt="Six members of the Algebridge team sitting on a couch"
+          width={2000}
+          height={1120}
+          sizes="100vw"
+          className="pr-team-top"
+        />
+      </div>
 
       <section aria-labelledby="houses">
         <h2 id="houses" className="pr-h2 pr-pad pr-houses-head">
@@ -213,7 +216,9 @@ export default function CompetitionPage() {
         <div className="pr-houses">
           {HOUSES.map((t) => (
             <div key={t.name} className={`pr-house pr-house-${t.name.toLowerCase()}`}>
-              <Image src={t.photo} alt={t.alt} width={1500} height={1000} sizes="(min-width: 900px) 50vw, 100vw" className="pr-house-photo" />
+              <div className="pr-frame pr-house-photo">
+                <Image src={t.photo} alt={t.alt} width={1500} height={1000} sizes="(min-width: 900px) 50vw, 100vw" />
+              </div>
               <div className="pr-house-body">
                 <h3 className="pr-house-name">
                   <small>House of</small> {t.name}
@@ -255,9 +260,9 @@ export default function CompetitionPage() {
                 aria-label={s.name}
                 className={s.dark ? "pr-plate pr-plate-dark" : "pr-plate"}
               >
-                {s.mark && <Image {...s.mark} alt="" className="pr-plate-mark" />}
-                {s.logo && !(s.awaitingOk && process.env.NODE_ENV === "production") ? (
-                  <Image {...s.logo} alt="" className={s.mark ? "pr-plate-word" : undefined} />
+                {s.mark && <Image {...s.mark} alt="" unoptimized loading="eager" className="pr-plate-mark" />}
+                {s.logo ? (
+                  <Image {...s.logo} alt="" unoptimized loading="eager" className={s.mark ? "pr-plate-word" : undefined} />
                 ) : (
                   <span>{s.name}</span>
                 )}
@@ -291,14 +296,9 @@ export default function CompetitionPage() {
         </p>
       </section>
 
-      <Image
-        src="/competition/stock-pies.webp"
-        alt="Small lattice pies on a wooden tray"
-        width={2000}
-        height={1120}
-        sizes="100vw"
-        className="pr-wide"
-      />
+      <div className="pr-frame pr-wide">
+        <Image src="/competition/stock-pies.webp" alt="Small lattice pies on a wooden tray" width={2000} height={1120} sizes="100vw" />
+      </div>
 
       <section aria-labelledby="rules" className="pr-rules pr-pad">
         <h2 id="rules" className="pr-h2">
@@ -327,14 +327,16 @@ export default function CompetitionPage() {
       </section>
 
       <section aria-labelledby="who" className="pr-who">
-        <Image
-          src="/competition/team-uno-wide.webp"
-          alt="Seven members of the Algebridge team playing Uno around a table"
-          width={1280}
-          height={800}
-          sizes="(min-width: 900px) 55vw, 100vw"
-        />
-        <div>
+        <div className="pr-frame">
+          <Image
+            src="/competition/team-uno-wide.webp"
+            alt="Seven members of the Algebridge team playing Uno around a table"
+            width={1280}
+            height={800}
+            sizes="(min-width: 900px) 55vw, 100vw"
+          />
+        </div>
+        <div className="pr-who-text">
           <h2 id="who" className="pr-h2">
             Who runs it
           </h2>

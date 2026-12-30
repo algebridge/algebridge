@@ -57,7 +57,7 @@ const nextConfig: NextConfig = {
         // every visit. A changed one shows up within a day; give it a new
         // name to have it show at once. Never scripts: an old one next to a
         // new one breaks a game.
-        source: "/:dir(audio|brand|landing|house|world|arcade)/:file(.*\\.(?:webp|png|jpg|jpeg|svg|mp3|mp4))",
+        source: "/:dir(audio|brand|landing|house|world|arcade|competition)/:file(.*\\.(?:webp|png|jpg|jpeg|svg|mp3|mp4))",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];

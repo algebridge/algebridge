@@ -19,12 +19,12 @@ export function Balance() {
 
   return (
     <div className="pr-toy">
-      <p className="pr-toy-eq">
+      <p key={n} className="pr-toy-eq pr-swap">
         {a}x + {b} = {c}
       </p>
       <svg viewBox="0 -18 320 182" className="w-full" aria-hidden="true">
         <path d="M160 62 L190 160 H130 Z" fill="currentColor" />
-        <g className="pr-beam" style={{ transform: `rotate(${tilt}deg)` }}>
+        <g className={even ? "pr-beam is-even" : "pr-beam"} style={{ transform: `rotate(${tilt}deg)` }}>
           <rect x="24" y="56" width="272" height="10" rx="5" fill="currentColor" />
           <rect x="30" y="10" width="84" height="46" rx="8" fill={even ? "#059669" : "#2563eb"} />
           <rect x="206" y="10" width="84" height="46" rx="8" fill={even ? "#059669" : "#f59e0b"} />
@@ -40,7 +40,7 @@ export function Balance() {
       <div className="pr-toy-foot" aria-live="polite">
         {even ? (
           <>
-            <span className="pr-good">Level. x is {x}.</span>
+            <span className="pr-good pr-pop">Level. x is {x}.</span>
             <button
               type="button"
               className="pr-btn"

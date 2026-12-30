@@ -103,5 +103,5 @@ export function DaysLeft() {
     setDays(Math.round((Date.UTC(2027, 2, 14) - today) / 86_400_000));
   }, []);
   if (days === null || days < 0) return null;
-  return <span className="pr-days">{days === 0 ? "Today" : days === 1 ? "1 day to go" : `${days} days to go`}</span>;
+  return <span className="pr-days pr-pop">{days === 0 ? "Today" : days === 1 ? "1 day to go" : `${days} days to go`}</span>;
 }

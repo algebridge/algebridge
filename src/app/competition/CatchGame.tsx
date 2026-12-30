@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { prefersReducedMotion } from "@/lib/display";
 
 const W = 320;
 const H = 230;
@@ -33,7 +34,9 @@ function newRound(): Round {
 /** A small working example of a Build entry: catch the number that x stands for. */
 export function CatchGame() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  /** Where the player points, and where the tray is on its way there. */
   const paddle = useRef(W / 2);
+  const tray = useRef(W / 2);
   const [playing, setPlaying] = useState(false);
   const [text, setText] = useState("x + 3 = 7");
   const [score, setScore] = useState(0);
@@ -48,7 +51,13 @@ export function CatchGame() {
     el.height = H * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    const paint = (drops: Drop[]) => {
+    const calm = prefersReducedMotion();
+    const glide = (dt: number) => {
+      tray.current += (paddle.current - tray.current) * (calm ? 1 : 1 - Math.exp(-24 * dt));
+    };
+
+    /** `ring` runs from 0 to 1 after a catch: a gold ring opens where it landed. */
+    const paint = (drops: Drop[], ring = 1, ringX = 0) => {
       ctx.fillStyle = "#0f1f4d";
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "rgba(255,255,255,.07)";
@@ -75,38 +84,78 @@ export function CatchGame() {
         ctx.fillText(String(d.v), d.x, d.y + 1);
       }
       ctx.fillStyle = "#60a5fa";
-      ctx.fillRect(paddle.current - HALF, H - 20, HALF * 2, 10);
-      ctx.fillRect(paddle.current - HALF, H - 32, 6, 14);
-      ctx.fillRect(paddle.current + HALF - 6, H - 32, 6, 14);
+      ctx.fillRect(tray.current - HALF, H - 20, HALF * 2, 10);
+      ctx.fillRect(tray.current - HALF, H - 32, 6, 14);
+      ctx.fillRect(tray.current + HALF - 6, H - 32, 6, 14);
+      if (ring < 1) {
+        const open = 1 - (1 - ring) ** 3;
+        ctx.strokeStyle = `rgba(251,191,36,${1 - ring})`;
+        ctx.lineWidth = 5 * (1 - ring) + 1;
+        ctx.beginPath();
+        ctx.arc(ringX, H - 34, 19 + open * 40, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     };
 
     if (!playing) {
-      paint([
-        { v: 9, x: 62, y: 62 },
-        { v: 4, x: 160, y: 118 },
-        { v: 2, x: 258, y: 78 },
-      ]);
-      return;
+      // Between games the numbers float, and only while the game is on screen.
+      const wait = (t: number) =>
+        paint(
+          [
+            { v: 9, x: 62, y: 62 },
+            { v: 4, x: 160, y: 118 },
+            { v: 2, x: 258, y: 78 },
+          ].map((d, i) => ({ ...d, y: d.y + Math.sin(t / 900 + i * 1.9) * 7 })),
+        );
+      if (calm) {
+        glide(1);
+        wait(0);
+        return;
+      }
+      let idle = 0;
+      let before = performance.now();
+      const float = (now: number) => {
+        glide(Math.min(0.04, (now - before) / 1000));
+        before = now;
+        wait(now);
+        idle = requestAnimationFrame(float);
+      };
+      wait(before);
+      const seen = new IntersectionObserver(([e]) => {
+        cancelAnimationFrame(idle);
+        if (e.isIntersecting) idle = requestAnimationFrame(float);
+      });
+      seen.observe(el);
+      return () => {
+        seen.disconnect();
+        cancelAnimationFrame(idle);
+      };
     }
 
     let round = newRound();
     let points = 0;
     let last = performance.now();
     let raf = 0;
+    let ring = 1;
+    let ringX = 0;
     setText(round.text);
 
     const tick = (now: number) => {
       const dt = Math.min(0.04, (now - last) / 1000);
       last = now;
+      glide(dt);
+      ring = calm ? 1 : Math.min(1, ring + dt * 2.2);
       const speed = 62 + Math.min(70, points * 6);
       let over = "";
       for (const d of round.drops) {
         const before = d.y;
         d.y += speed * dt;
-        const caught = before < H - 34 && d.y >= H - 34 && Math.abs(d.x - paddle.current) < HALF + 10;
+        const caught = before < H - 34 && d.y >= H - 34 && Math.abs(d.x - tray.current) < HALF + 10;
         if (caught && d.v === round.answer) {
           points += 1;
           setScore(points);
+          ring = 0;
+          ringX = d.x;
           round = newRound();
           setText(round.text);
           break;
@@ -114,7 +163,7 @@ export function CatchGame() {
         if (caught) over = `That was ${d.v}. x is ${round.answer}.`;
         else if (d.v === round.answer && d.y > H + 24) over = `It got past you. x is ${round.answer}.`;
       }
-      paint(round.drops);
+      paint(round.drops, ring, ringX);
       if (over) {
         setNote(over);
         setPlaying(false);
@@ -146,7 +195,9 @@ export function CatchGame() {
 
   return (
     <div className="pr-toy">
-      <p className="pr-toy-eq">{text}</p>
+      <p key={text} className="pr-toy-eq pr-swap">
+        {text}
+      </p>
       <canvas
         ref={canvas}
         className="pr-canvas"
@@ -160,7 +211,9 @@ export function CatchGame() {
       <div className="pr-toy-foot">
         <span aria-live="polite">{note}</span>
         {playing ? (
-          <strong className="pr-count">{score}</strong>
+          <strong key={score} className="pr-count pr-pop">
+            {score}
+          </strong>
         ) : (
           <button type="button" className="pr-btn" onClick={start}>
             {score > 0 ? `Play again (${score})` : "Play"}

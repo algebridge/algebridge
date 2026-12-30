@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useGlide } from "./Flow";
 
 interface Order {
   eq: string;
@@ -91,6 +92,9 @@ export function CutGame({ children }: { children: ReactNode }) {
   const cut = points.length > guest;
   const total = points.reduce((a, b) => a + b, 0);
   const got = points[guest] ?? 0;
+  // What is drawn follows the real numbers smoothly. Scoring uses the real ones.
+  const drawn = useGlide(done ? 360 : deg, 26);
+  const tally = Math.round(useGlide(total, 11));
 
   const aim = (e: PointerEvent<SVGSVGElement>, first: boolean) => {
     const box = svg.current?.getBoundingClientRect();
@@ -134,9 +138,9 @@ export function CutGame({ children }: { children: ReactNode }) {
     }
   };
 
-  const mid = ((deg / 2 - 90) * Math.PI) / 180;
+  const mid = ((drawn / 2 - 90) * Math.PI) / 180;
   const out = cut && !done ? 24 : 0;
-  const shown = done ? 360 : deg;
+  const shown = Math.min(360, drawn);
 
   return (
     <div className="pr-cut">
@@ -144,9 +148,9 @@ export function CutGame({ children }: { children: ReactNode }) {
         {children}
         <p className="pr-cut-guest">
           {done ? "All five guests are served" : `Guest ${guest + 1} of ${orders.length}`}
-          <span>{total} points</span>
+          <span>{tally} points</span>
         </p>
-        <p className="pr-cut-eq">{done ? title(total) : order.eq}</p>
+        <p key={`${guest}${order.eq}`} className="pr-cut-eq pr-swap">{done ? title(total) : order.eq}</p>
       </div>
 
       <svg
@@ -189,17 +193,17 @@ export function CutGame({ children }: { children: ReactNode }) {
           <g clipPath="url(#pr-cut-slice)">
             <image href="/competition/pie-top.webp" x={-PIE - 6} y={-PIE - 6} width={PIE * 2 + 12} height={PIE * 2 + 12} />
           </g>
-          {!cut && !done && <path d={wedge(0, deg, PIE + 2)} fill="#fff" fillOpacity={0.28} />}
+          {!cut && !done && <path d={wedge(0, shown, PIE + 2)} fill="#fff" fillOpacity={0.28} />}
         </g>
 
         {cut && !done && (
-          <path d={wedge(0, target * 360, PIE + 4)} fill="none" stroke="#1d4ed8" strokeWidth={4} strokeDasharray="9 7" strokeLinejoin="round" />
+          <path className="pr-cut-target" d={wedge(0, target * 360, PIE + 4)} fill="none" stroke="#1d4ed8" strokeWidth={4} strokeDasharray="9 7" strokeLinejoin="round" />
         )}
 
         {!cut && !done && (
           <>
             <path d={`M0 0 L${at(0, PIE + 4)}`} stroke="#0b1437" strokeWidth={4} strokeLinecap="round" />
-            <g transform={`rotate(${deg})`} className="pr-cut-knife">
+            <g transform={`rotate(${shown})`} className="pr-cut-knife">
               <path d="M0 6 L0 -160 L11 -160 L11 -30 Q10 -8 0 6 Z" fill="#eef2f9" stroke="#0b1437" strokeWidth={2.5} strokeLinejoin="round" />
               <rect x={-3} y={-212} width={17} height={54} rx={7} fill="#0b1437" />
               <circle cx={5.5} cy={-198} r={2.4} fill="#fbc53a" />
@@ -219,7 +223,7 @@ export function CutGame({ children }: { children: ReactNode }) {
             </>
           ) : cut ? (
             <>
-              <strong className="pr-cut-points">{got === 100 ? "Perfect. +100" : got === 0 ? "No points this time" : `+${got}`}</strong>
+              <strong key={guest} className="pr-cut-points pr-pop">{got === 100 ? "Perfect. +100" : got === 0 ? "No points this time" : `+${got}`}</strong>
               {order.step ? `${order.step}, so x = ${order.n}/${order.d}. ` : `x = ${order.n}/${order.d}. `}
               That is {percent(target)} of the pie, and you cut {percent(deg / 360)}.
             </>
