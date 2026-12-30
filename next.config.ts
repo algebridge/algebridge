@@ -14,6 +14,23 @@ const nextConfig: NextConfig = {
   // elsewhere, and no form that posts to another site. The localhost origin is the site's own local server. In
   // development any origin may frame the app: a phone on the same network
   // opens the site by the computer's address.
+  // Pi Games, the competition, has its own address. Its front door is the page
+  // at /competition; any other page asked for there opens on the app's own
+  // address, so the app never runs twice under two names. A path with a dot is
+  // a file and stays. /pigames works on the app's address too.
+  async redirects() {
+    const has: { type: "host"; value: string }[] = [{ type: "host", value: "pigames\\.(?:algebridge\\.org|localhost)" }];
+    return [
+      { source: "/", has, destination: "/competition", permanent: false },
+      {
+        source: "/:path((?!_next/|api/|competition$|pigames$)[^.]+)",
+        has,
+        destination: "https://learn.algebridge.org/:path",
+        permanent: false,
+      },
+      { source: "/pigames", destination: "/competition", permanent: false },
+    ];
+  },
   async headers() {
     const ancestors =
       process.env.NODE_ENV === "production"

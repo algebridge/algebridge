@@ -39,7 +39,8 @@ export function LanguagePrompt() {
     setOpen(true);
   }, []);
 
-  if (!open || isBareRoute(pathname)) return null;
+  // The Pi Games page has no "Aa" menu, and the card would sit on its title.
+  if (!open || isBareRoute(pathname) || pathname === "/competition") return null;
 
   const answer = (lang: Lang) => {
     writeLang(lang);

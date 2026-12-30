@@ -131,6 +131,7 @@ export default function RootLayout({
                 {/* py-1 makes each link a 24 px tall target (WCAG 2.5.8) where the links wrap on a phone. */}
                 <nav aria-label="Footer" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs [&>a]:py-1">
                   <Link href="/schools" className="font-medium text-slate-600 hover:text-bridge-600">For schools</Link>
+                  <Link href="/competition" className="hover:text-bridge-600">Pi Games</Link>
                   <Link href="/privacy" className="hover:text-bridge-600">Privacy Policy</Link>
                   <Link href="/terms" className="hover:text-bridge-600">Terms of Service</Link>
                   <Link href="/safety" className="hover:text-bridge-600">Safety &amp; Trust</Link>
