@@ -32,7 +32,7 @@ const BLURB = `Solve algebra in person in Delaware, or build a game that teaches
 export const metadata: Metadata = {
   title: { absolute: "Pi Games, the Algebridge Competition 2027" },
   description: BLURB,
-  alternates: { canonical: `${APP}/competition` },
+  alternates: { canonical: "https://pigames.algebridge.org/competition" },
   openGraph: {
     title: "Pi Games, the Algebridge Competition 2027",
     description: BLURB,
