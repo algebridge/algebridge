@@ -116,7 +116,7 @@ const SPONSORS = [
   {
     name: "CodeCombat",
     href: "https://codecombat.com",
-    logo: { src: "/competition/sponsors/codecombat.webp", width: 358, height: 84 },
+    // Name only until CodeCombat approves how its logo looks here.
     big: "Premium",
     unit: "for the Build winners",
     winners: "Premium licenses provided by CodeCombat. Winners need a free CodeCombat account",
