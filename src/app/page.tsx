@@ -5,6 +5,7 @@ import { AssignedWork } from "@/components/AssignedWork";
 import { CourseGate } from "@/components/CourseGate";
 import { ProgressOverview } from "@/components/ProgressOverview";
 import { UnitCard } from "@/components/UnitCard";
+import { CourseLessons } from "@/components/VisitorLessons";
 import { CartsBanner } from "@/components/CartsBanner";
 import { HideForArcadeTesters } from "@/components/games/HideForArcadeTesters";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
@@ -40,8 +41,9 @@ export default function HomePage() {
       </div>
 
       {/* The outline is open to everyone, the same list the For schools
-          page shows, so a visitor sees what the course is. Each unit's path
-          and its lessons are behind a free account (the unit pages gate). */}
+          page shows, so a visitor sees what the course is. Each lesson opens
+          signed out on five problems; each unit's path and the rest of the
+          lesson are behind a free account (the unit pages gate). */}
       <section id="units">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2 className="section-title">Course outline</h2>
@@ -61,6 +63,7 @@ export default function HomePage() {
             )
           )}
         </div>
+        <CourseLessons units={units} className="mt-3" />
       </section>
 
       {/* The next course, for a student who finished this one or is placed past it. Hidden while SHOW_ALGEBRA_2 is off. */}

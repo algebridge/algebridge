@@ -4,6 +4,7 @@ import { CourseHeader } from "@/components/CourseHeader";
 import { CourseGate } from "@/components/CourseGate";
 import { ProgressOverview } from "@/components/ProgressOverview";
 import { UnitCard } from "@/components/UnitCard";
+import { CourseLessons } from "@/components/VisitorLessons";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 
 /** The next course to point at from the bottom of a course home. */
@@ -40,6 +41,7 @@ export function CourseHome({ course: id }: { course: CourseId }) {
             <UnitCard key={unit.id} unit={unit} />
           ))}
         </div>
+        <CourseLessons units={course.units} className="mt-3" />
       </section>
 
       {next && (

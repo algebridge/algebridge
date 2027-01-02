@@ -27,7 +27,7 @@ export function CourseGate({ children, quiet = false }: { children: React.ReactN
     <AuthGate
       quiet={quiet}
       // The title says what the primary button does.
-      title="Create a free account to open the lessons"
+      title="Create a free account to open the full lessons"
       blurb="Every course here is free. The account is what makes it yours: lessons unlock, your work saves as you go, and your teacher or tutor can see where you are. It takes about 20 seconds."
       bullets={bullets(course.units)}
       badge="Free forever"

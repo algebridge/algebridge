@@ -7,6 +7,7 @@ import { CourseGate } from "@/components/CourseGate";
 import { UnitPath } from "@/components/UnitPath";
 import { UnitArena } from "@/components/UnitArena";
 import { UnitProgressHeader } from "@/components/UnitProgressHeader";
+import { UnitLessons } from "@/components/VisitorLessons";
 import { QuoteCard } from "@/components/QuoteCard";
 import { quoteForUnit } from "@/data/quotes";
 import { hueVars, unitHue } from "@/lib/hues";
@@ -45,8 +46,11 @@ export default async function UnitPage({
       </nav>
 
       {/* The unit's banner stays open so a shared link still says what it
-          leads to. The skills behind it need an account. */}
+          leads to. Signed out, the unit's lessons are listed under it, each
+          open for five problems; the path and the arena need an account. */}
       <UnitProgressHeader unit={unit} />
+
+      <UnitLessons unit={unit} />
 
       <CourseGate>
         <div className="space-y-6">
