@@ -85,7 +85,7 @@ export function GuestRound({ skill, path, classCode }: { skill: Skill; path: str
   }
 
   return (
-    <section aria-label={`Practice ${skill.title}`} className="space-y-3">
+    <section aria-label={`Practice ${skill.title}`} className="guest-room space-y-3">
       <div className="hue-tint flex items-start gap-3 rounded-xl border px-4 py-3">
         <Icon name="pen" size={17} className="hue-ink mt-0.5 shrink-0" />
         <p className="text-sm text-slate-700">
@@ -116,7 +116,7 @@ export function GuestRound({ skill, path, classCode }: { skill: Skill; path: str
         >
           Sign in
         </Link>{" "}
-        for the video, worked examples and your saved work.
+        for the video, every worked example and your saved work.
       </p>
     </section>
   );

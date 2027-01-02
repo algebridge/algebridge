@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MathText, PromptText } from "@/components/PromptText";
 import { GraphFigure } from "@/components/GraphPaper";
-import { workedExamplesFor } from "@/data/worked-examples";
+import { workedExamplesFor, type WorkedExample } from "@/data/worked-examples";
 
 /**
  * "See it done": every kind of problem the skill's practice deals, solved in
@@ -41,52 +41,7 @@ export function WorkedExamples({ skillId }: { skillId: string }) {
           Example {at + 1} of {examples.length}
           {examples.length === 1 ? `: ${ex.kind}` : ""}
         </p>
-        <PromptText text={ex.card.prompt} />
-        {ex.card.graph && <GraphFigure graph={ex.card.graph} className="mt-3" />}
-        {ex.card.type === "multiple-choice" && ex.card.choices && (
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {ex.card.choices.map((c) => (
-              <li key={c} className="rounded-lg border border-slate-200 px-2.5 py-1 text-sm text-slate-700">
-                <MathText text={c} />
-              </li>
-            ))}
-          </ul>
-        )}
-        {ex.plan && (
-          <div className="mt-4 rounded-xl bg-sky-50 px-3.5 py-2.5 ring-1 ring-sky-100">
-            <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">The plan</p>
-            <p className="mt-0.5 text-[15px] leading-relaxed text-slate-800">
-              <MathText text={ex.plan} />
-            </p>
-          </div>
-        )}
-        <ol className="mt-4 space-y-3">
-          {ex.steps.map((s, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="hue-wash mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">{i + 1}</span>
-              <div className="min-w-0">
-                <p className="font-mono text-[14px] font-semibold leading-snug text-slate-900">
-                  <MathText text={s.work} />
-                </p>
-                <p className="mt-0.5 text-[15px] leading-relaxed text-slate-700">
-                  <MathText text={s.why} />
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 rounded-xl bg-emerald-50 px-3.5 py-2 text-sm text-emerald-900">
-          Answer: <strong className="font-semibold"><MathText text={ex.answer} /></strong>
-        </p>
-        {ex.solved && <GraphFigure graph={ex.solved} className="mt-3" />}
-        {ex.check && (
-          <p className="mt-2 flex gap-2 text-[15px] leading-relaxed text-slate-700">
-            <span className="shrink-0 font-semibold text-emerald-700">Check:</span>
-            <span>
-              <MathText text={ex.check} />
-            </span>
-          </p>
-        )}
+        <ExampleBody ex={ex} />
         {examples.length > 1 && (
           <div className="mt-3 flex justify-end">
             <button
@@ -100,5 +55,59 @@ export function WorkedExamples({ skillId }: { skillId: string }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** One example from the question to the check. The signed-out lesson page (LessonNotes) shows the first one with this too. */
+export function ExampleBody({ ex }: { ex: WorkedExample }) {
+  return (
+    <>
+      <PromptText text={ex.card.prompt} />
+      {ex.card.graph && <GraphFigure graph={ex.card.graph} className="mt-3" />}
+      {ex.card.type === "multiple-choice" && ex.card.choices && (
+        <ul className="mt-2 flex flex-wrap gap-1.5">
+          {ex.card.choices.map((c) => (
+            <li key={c} className="rounded-lg border border-slate-200 px-2.5 py-1 text-sm text-slate-700">
+              <MathText text={c} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {ex.plan && (
+        <div className="mt-4 rounded-xl bg-sky-50 px-3.5 py-2.5 ring-1 ring-sky-100">
+          <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">The plan</p>
+          <p className="mt-0.5 text-[15px] leading-relaxed text-slate-800">
+            <MathText text={ex.plan} />
+          </p>
+        </div>
+      )}
+      <ol className="mt-4 space-y-3">
+        {ex.steps.map((s, i) => (
+          <li key={i} className="flex gap-3">
+            <span className="hue-wash mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">{i + 1}</span>
+            <div className="min-w-0">
+              <p className="font-mono text-[14px] font-semibold leading-snug text-slate-900">
+                <MathText text={s.work} />
+              </p>
+              <p className="mt-0.5 text-[15px] leading-relaxed text-slate-700">
+                <MathText text={s.why} />
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 rounded-xl bg-emerald-50 px-3.5 py-2 text-sm text-emerald-900">
+        Answer: <strong className="font-semibold"><MathText text={ex.answer} /></strong>
+      </p>
+      {ex.solved && <GraphFigure graph={ex.solved} className="mt-3" />}
+      {ex.check && (
+        <p className="mt-2 flex gap-2 text-[15px] leading-relaxed text-slate-700">
+          <span className="shrink-0 font-semibold text-emerald-700">Check:</span>
+          <span>
+            <MathText text={ex.check} />
+          </span>
+        </p>
+      )}
+    </>
   );
 }

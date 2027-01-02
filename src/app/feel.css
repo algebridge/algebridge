@@ -641,6 +641,15 @@ html:not([data-landing]) .landing-only,
 html[data-session] .visitor-only {
   display: none;
 }
+/* The five-problem round on a lesson link, at about the height it loads to. */
+html:not([data-session]) .guest-room {
+  min-height: 32.5rem;
+}
+@media (min-width: 640px) {
+  html:not([data-session]) .guest-room {
+    min-height: 21.75rem;
+  }
+}
 .landing-nav {
   display: none;
 }

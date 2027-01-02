@@ -13,6 +13,7 @@ import { FAST_RUN, FAST_SECONDS, PracticePanel } from "@/components/PracticePane
 import { useSkillTime } from "@/lib/insights-client";
 import { CourseGate } from "@/components/CourseGate";
 import { GuestRound } from "@/components/GuestRound";
+import { LessonNotes } from "@/components/LessonNotes";
 import { ClassLinkOffer } from "@/components/ClassLinkOffer";
 import { cleanClassCode } from "@/lib/guest-round";
 import { Icon } from "@/components/Icon";
@@ -153,6 +154,11 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
     });
   }, [skill.id]);
   const guest = (auth.configured && !auth.loading && !auth.user && process.env.NODE_ENV !== "development") || link.preview;
+  // The goal, the key idea and a worked example, under the round. They are also
+  // in the page as the server sends it, before anyone knows who is looking, so
+  // search engines and AI assistants read what a visitor reads. A browser that
+  // holds a session never paints them (.visitor-only in feel.css).
+  const showNotes = guest || (auth.configured && auth.loading);
   // School mode turns tutors off, so the help card points to the teacher.
   const school = useSchoolMode();
   const [mastery, setMastery] = useState<MasteryLevel>("locked");
@@ -312,8 +318,9 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
       </nav>
 
       {/* Title and description stay open so a shared lesson link still
-          says what it leads to. The lesson itself needs an account. The
-          unit's color and mark say where in the course this is. */}
+          says what it leads to. Signed out, the five problems and
+          LessonNotes follow; the full lesson needs an account. The unit's
+          color and mark say where in the course this is. */}
       <header className={`relative flex items-start gap-4 ${spooky ? "season-lesson" : ""}`}>
         {spooky && <span className="season-cobweb" aria-hidden="true" />}
         {/* Walking in: fog rolls across the header once and two bats leave the web (season.css). Keyed by skill, so every lesson gets its entrance. */}
@@ -359,6 +366,9 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
 
       {auth.user && !gated && !access.staff && link.classCode && <ClassLinkOffer code={link.classCode} />}
 
+      {/* While the sign-in loads, a visitor's page keeps the round's place, so
+          the notes under it do not jump when it arrives (feel.css). */}
+      <div className={showNotes && !guest ? "guest-room" : undefined}>
       {guest ? (
         <GuestRound key={skill.id} skill={skill} path={`/learn/${unitId}/${skillId}`} classCode={link.classCode} />
       ) : (
@@ -624,6 +634,9 @@ export function LearnContent({ unit, skill, unitId, skillId }: LearnContentProps
         )}
       </CourseGate>
       )}
+      </div>
+
+      {showNotes && <LessonNotes skill={skill} />}
     </div>
   );
 }

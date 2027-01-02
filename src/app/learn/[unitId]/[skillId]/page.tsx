@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { allUnits, getSkill, getUnit, isUnitVisible } from "@/data/curriculum";
+import { allUnits, courseOfUnit, getSkill, getUnit, isUnitVisible } from "@/data/curriculum";
+import { lessonDescription } from "@/lib/lesson-meta";
 import { LearnContent } from "@/components/LearnContent";
 import { Algebra2Gate } from "@/components/Algebra2Gate";
 
@@ -23,8 +24,25 @@ export async function generateMetadata({
   const unit = getUnit(unitId);
   const skill = getSkill(unitId, skillId);
   if (!unit || !skill) return {};
+  const title = `${skill.title}, Unit ${unit.number}`;
   // A hidden course's pages stay out of search.
-  return { title: `${skill.title}, Unit ${unit.number}`, ...(isUnitVisible(unitId) ? {} : { robots: { index: false, follow: false } }) };
+  if (!isUnitVisible(unitId)) return { title, robots: { index: false, follow: false } };
+  const description = lessonDescription(skill, courseOfUnit(unitId)!.title);
+  // One address per lesson: a class link (?class=) is the same page.
+  const url = `/learn/${unitId}/${skillId}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      siteName: "AlgeBridge",
+      title,
+      description,
+      url,
+      images: [{ url: "https://algebridge.org/og.png", width: 1200, height: 630, alt: "AlgeBridge" }],
+    },
+  };
 }
 
 export default async function LearnPage({
