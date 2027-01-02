@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     siteName: "AlgeBridge",
     title: "AlgeBridge, free Algebra 1 for grades 7 to 10",
     description: "Free, ad-free Algebra 1: short lessons, videos, practice with instant feedback, and mastery tracking.",
-    images: [{ url: "https://algebridge.org/og.png", width: 1200, height: 630, alt: "AlgeBridge" }],
+    images: [{ url: "https://algebridge.org/images/algebridge-free-algebra-1.png", width: 1200, height: 630, alt: "Algebridge, free Algebra 1: a two-step equation with feedback that names the mistake" }],
   },
   twitter: { card: "summary_large_image" },
 };

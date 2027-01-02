@@ -14,14 +14,14 @@
 <meta property="og:title" content="Every student deserves to master Algebra 1.">
 <meta property="og:description" content="Free Algebra 1: 15 units, 65 skills, feedback that names the slip, an AI helper that refuses to give answers, and real tutors. Built by students.">
 <meta property="og:url" content="https://algebridge.org/">
-<meta property="og:image" content="https://algebridge.org/og.png">
+<meta property="og:image" content="https://algebridge.org/images/algebridge-free-algebra-1.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Algebridge: every student deserves to master Algebra 1.">
+<meta property="og:image:alt" content="Algebridge, free Algebra 1: a two-step equation with feedback that names the mistake">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Every student deserves to master Algebra 1.">
 <meta name="twitter:description" content="Free Algebra 1: 15 units, 65 skills, feedback that names the slip, an AI helper that refuses to give answers, and real tutors. Built by students.">
-<meta name="twitter:image" content="https://algebridge.org/og.png">
+<meta name="twitter:image" content="https://algebridge.org/images/algebridge-free-algebra-1.png">
 <meta name="google-site-verification" content="IeZni3c_m0n9Y9cXaDHAdbJ1JSt1FNoZM44xfhoIA1s">
 
 <!-- Analytics: Google Analytics 4. Set GA_ID to the property's measurement ID (G-XXXXXXXXXX) and the same
@@ -51,6 +51,7 @@
       "name": "Algebridge",
       "url": "https://algebridge.org/",
       "logo": "https://algebridge.org/algebridge%20logo%20icon.png",
+      "image": "https://algebridge.org/images/algebridge-algebra-1-practice.png",
       "email": "info@algebridge.org",
       "telephone": "+1-302-401-6107",
       "foundingDate": "2026",
@@ -62,6 +63,7 @@
       "description": "Fifteen units and sixty-five skills covering Algebra 1, each with a video, a key idea, practice that regenerates, and feedback that names the slip behind a wrong answer.",
       "provider": { "@id": "https://algebridge.org/#org" },
       "url": "https://learn.algebridge.org/",
+      "image": "https://algebridge.org/images/algebridge-algebra-1-practice.png",
       "isAccessibleForFree": true,
       "educationalLevel": "Grades 7 to 10",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -280,6 +282,9 @@ img{display:block;max-width:100%;}
   animation:shimmer 2.2s linear infinite;}
 @keyframes shimmer{from{background-position:100% 0;}to{background-position:0 0;}}
 .demo-wait span{font-size:.8125rem;color:var(--muted);text-align:center;padding:0 1rem;}
+/* a picture of the same screen until the live one loads, and if it never does */
+.demo-poster{padding:0;animation:none;background:var(--frame);}
+.demo-poster img{width:100%;height:100%;object-fit:contain;object-position:top;}
 .demo.live .demo-wait{display:none;}
 .demo.failed .demo-wait{animation:none;background:var(--frame);}
 .demo-open{display:none;position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);
@@ -1000,7 +1005,7 @@ img{display:block;max-width:100%;}
             without giving the answer away. After two tries it offers the worked steps. This one opens on a wrong
             answer: fix it.</p>
         </div>
-        <div class="frame"><div class="demo" data-demo="/try?wrong=1&fixed=1" data-title="The feedback for a wrong answer" style="--h:500px;--hp:560px"><div class="demo-wait" aria-hidden="true"><span>Loading from learn.algebridge.org</span></div><a class="demo-open" href="https://learn.algebridge.org/try" target="_blank" rel="noopener">Open the feedback on a wrong answer on the platform</a></div></div>
+        <div class="frame"><div class="demo" data-demo="/try?wrong=1&fixed=1" data-title="The feedback for a wrong answer" style="--h:500px;--hp:560px"><div class="demo-wait demo-poster"><img src="images/algebridge-algebra-1-practice.png" width="1600" height="1200" loading="lazy" alt="Algebridge practice problem, 4x minus 6 equals 22. The student typed 4, and the feedback says to add 6 to both sides first."></div><a class="demo-open" href="https://learn.algebridge.org/try" target="_blank" rel="noopener">Open the feedback on a wrong answer on the platform</a></div></div>
       </div>
       <div class="row rv">
         <div class="row-text">

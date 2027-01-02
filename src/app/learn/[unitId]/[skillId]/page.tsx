@@ -40,7 +40,7 @@ export async function generateMetadata({
       title,
       description,
       url,
-      images: [{ url: "https://algebridge.org/og.png", width: 1200, height: 630, alt: "AlgeBridge" }],
+      images: [{ url: "https://algebridge.org/images/algebridge-free-algebra-1.png", width: 1200, height: 630, alt: "Algebridge, free Algebra 1: a two-step equation with feedback that names the mistake" }],
     },
   };
 }

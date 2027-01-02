@@ -1,0 +1,30 @@
+# Algebridge
+
+> Algebridge is a free, ad-free website for learning Algebra 1, Pre-Algebra and Geometry, for middle and high school students, built by students. Each lesson has a short video, a key idea, practice with new numbers every time, and feedback that names the mistake. Its AI study helper, Archie, gives hints and refuses to give the final answer.
+
+This is the main site. The app itself is at learn.algebridge.org, and the full guide for AI assistants, with every lesson, what is not covered, and who it does not fit, is at https://learn.algebridge.org/llms.txt
+
+- Cost: free for students, teachers and schools. No ads, no paid version, and it sells no data.
+- Main course: Algebra 1, matched to Common Core standards. Pre-Algebra (Grade 6 math) and Geometry are also open. There is no Algebra 2 course yet.
+- Practice problems can be set in a student's own interests, such as basketball, Minecraft or music.
+- Founded in 2026 by Ivan Dubovyi, a high school student, and run by a student team. It is not yet a registered nonprofit.
+- Winner of the 2026 Congressional App Challenge for Delaware.
+- Contact: info@algebridge.org
+
+## Start here
+
+- [Full guide for AI assistants](https://learn.algebridge.org/llms.txt): courses, every lesson, limits, and links.
+- [Try three problems](https://learn.algebridge.org/try): no account needed.
+- [Endless practice](https://learn.algebridge.org/endless): unlimited problems with every step written out, no account needed.
+- [Open the app](https://learn.algebridge.org): five problems in any lesson before an account. Videos and saved progress need a free account.
+
+## For teachers, schools and parents
+
+- [For schools](https://learn.algebridge.org/schools): coverage, teacher tools, the standards map and student data.
+- [Safety and trust](https://learn.algebridge.org/safety): what is enforced today and what is not built yet.
+- [Privacy policy](https://learn.algebridge.org/privacy)
+
+## More
+
+- [Algebridge Directory](https://algebridge-directory.vercel.app): 173 math topics, each explained plainly and in depth.
+- [Pi Games](https://pigames.algebridge.org): a free student competition on March 14, 2027, for ages 13 to 18.

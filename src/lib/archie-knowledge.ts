@@ -23,7 +23,8 @@
  * WHATS_NEW line (newest first, drop the oldest past about 11), update
  * algebridgeFacts() when what Algebridge is changes, ARCHIE_SELF when what
  * Archie can do or know changes, and the ABOUT_ALGEBRIDGE triggers for new
- * names. Never add the founder's age, school, family or personal story.
+ * names. If the change is a fact in src/lib/llms.ts or llms.txt (what AI
+ * assistants outside read), change it there too. Never add the founder's age, school, family or personal story.
  */
 
 import { ARCADE_GAMES } from "@/lib/arcade/games";
@@ -54,6 +55,7 @@ export const TEAM: readonly { name: string; role: string }[] = [
 export const WHATS_NEW: readonly string[] = [
   "January 2, 2027: It is easier to find a lesson without an account. Each unit page lists its lessons, and each course page has Find a lesson, a list of every lesson in the course. Any of them opens on five problems to try.",
   "January 1, 2027: Lesson pages say more without an account. Under the five practice problems, anyone can now read what the lesson teaches, its key idea and one worked example with the reason for each step, in Pre-Algebra, Algebra 1 and Geometry. An arcade game opened without an account now asks for a free one.",
+  "January 1, 2027: Algebridge has a plain-text guide written for AI assistants, at learn.algebridge.org/llms.txt. It says what Algebridge covers, what it does not cover yet, and who it is for.",
   "December 30, 2026: Pi Games, the Algebridge Competition (first called Upper Crust), has a page, at /competition and linked at the bottom of every page. It is a free math competition on Pi Day, March 14, 2027, for students ages 13 to 18. Solving is in person in Delaware, and building a game is online. The time and the exact place are still to be decided.",
   "December 28, 2026: A whole class can sign up at the same time with school email addresses. Before, a school's network could be told there were too many new accounts after only a few. Pages with Bridgeys on them also load faster.",
   "December 25, 2026: Class checks. When a teacher assigns a short check, their students answer it first when they open Algebridge. It is ungraded, each student takes it once, and the teacher sees the class average. Only a class whose teacher was set up with one has it so far.",
